@@ -242,3 +242,35 @@ def test_load_transactions_with_stats_returns_stats(
     assert stats.transactions_parsed == 2, "Should report 2 transactions parsed"
     assert not stats.has_errors, "Should have no errors"
     assert stats.success_rate == 100.0, "Should have 100% success rate"
+
+
+def test_parse_qif_unified_protocol_reads_patched_stream(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Verify parse_qif_unified_protocol reads through open_for_read and parses the text.
+
+    ``open_for_read`` is patched at the loader's import location to return an
+    in-memory account-list stream, so no real file is opened.
+    """
+    # Arrange
+    open_calls: list[tuple[Path, bool, dict[str, object]]] = []
+
+    def fake_open_for_read(
+        path: Path, binary: bool = False, **kwargs: object
+    ) -> io.StringIO:
+        """Record the open arguments and return an account list as a stream."""
+        open_calls.append((path, binary, kwargs))
+        return io.StringIO("!Account\nNChecking\nTBank\n^\nNSavings\nTBank\n^\n")
+
+    monkeypatch.setattr(ql, "open_for_read", fake_open_for_read)
+
+    # Act
+    qif = ql.parse_qif_unified_protocol(Path("accounts.qif"), encoding="cp1252")
+
+    # Assert
+    assert open_calls == [
+        (Path("accounts.qif"), False, {"encoding": "cp1252", "errors": "replace"})
+    ], "The loader must open the path in text mode with the requested encoding"
+    assert [a.name for a in qif.accounts] == ["Checking", "Savings"]
+    assert qif.transactions == []

@@ -43,11 +43,11 @@ The CI step `Enforce Python coverage thresholds` reads the figures from `CLAUDE.
 
 ## Acceptance Criteria
 
-- [ ] US-1: The full pytest launcher suite passes, and `artifacts/python/coverage.json` of that run reports at least 86% line and 76% branch coverage repo-wide (spec AC-1, AC-2).
-- [ ] US-2: `CLAUDE.md` `## Coverage Thresholds` states `- Line coverage >= 85%` and `- Branch coverage >= 75%` with no interim label, edited only after US-1 is recorded (spec AC-3, AC-4).
-- [ ] US-3: No production file under `quicken_helper/` is changed, no `omit` or `exclude` entry names a path under `quicken_helper/`, and no new suppression or `# pragma: no cover` is added (spec AC-6, AC-7, AC-8).
-- [ ] US-4: No file in the coverage report has lower line or branch coverage than at the `Phase 0 baseline` (spec AC-9).
-- [ ] US-5: New tests use no temporary files and no real filesystem, subprocess, network, or OS API, and do not assert a known defect as expected behavior (spec AC-10, AC-13).
+- [x] US-1: The full pytest launcher suite passes, and `artifacts/python/coverage.json` of that run reports at least 86% line and 76% branch coverage repo-wide (spec AC-1, AC-2).
+- [x] US-2: `CLAUDE.md` `## Coverage Thresholds` states `- Line coverage >= 85%` and `- Branch coverage >= 75%` with no interim label, edited only after US-1 is recorded (spec AC-3, AC-4).
+- [x] US-3: No production file under `quicken_helper/` is changed, no `omit` or `exclude` entry names a path under `quicken_helper/`, and no new suppression or `# pragma: no cover` is added (spec AC-6, AC-7, AC-8).
+- [x] US-4: No file in the coverage report has lower line or branch coverage than at the `Phase 0 baseline` (spec AC-9).
+- [x] US-5: New tests use no temporary files and no real filesystem, subprocess, network, or OS API, and do not assert a known defect as expected behavior (spec AC-10, AC-13).
 - [ ] US-6: Black, Ruff, and Pyright are clean, and workflow `CI` is green on the pull request head (spec AC-14, AC-15; CI result orchestrator-verified).
 
 ## Non-Goals

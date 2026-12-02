@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import Any
 
 import pytest
 
@@ -185,3 +186,20 @@ def test_flatten_qif_txns_handles_missing_optional_fields_gracefully() -> None:
     # Amounts parsed
     assert views[0].amount == Decimal("-1.00")
     assert views[1].amount == Decimal("-2.00")
+
+
+def test_flatten_skips_unsplit_record_with_invalid_amount() -> None:
+    """A record without splits whose amount cannot be parsed is skipped; later records keep their index."""
+    # Arrange
+    txns: list[dict[str, Any]] = [
+        {"date": "2025-01-02", "amount": "not-a-number"},
+        {"date": "2025-01-02", "amount": "5.00"},
+    ]
+
+    # Act
+    views = _flatten_qif_txns(txns)
+
+    # Assert
+    assert [(v.key, v.amount) for v in views] == [
+        (QIFItemKey(1, None), Decimal("5.00"))
+    ]
