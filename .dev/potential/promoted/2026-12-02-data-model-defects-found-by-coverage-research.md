@@ -1,10 +1,13 @@
-# data-model-defects-found-by-coverage-research (Potential Bug)
+# data-model-defects-found-by-coverage-research (Issue #34)
 
 - Date captured: 2026-12-02
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0034-data-model-defects-found-by-coverage-research/ (Issue #34)
 - Source: `.dev/active/0032-coverage-threshold-increase/research/2026-12-02T21-30-coverage-threshold-increase-research.md`, `## Research Question 5`
 
+- Issue: #34
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/34
+- Last Updated: 2026-12-02
 ## Problem / Why
 
 The coverage research for issue #32 read the uncovered branches of the data model, controllers, and utilities and reported the findings below. Each is a finding from code reading; none was confirmed by running code. Issue #32 adds tests only and does not fix them. Each item should be confirmed with a failing test before it is fixed, and items may be promoted separately.
