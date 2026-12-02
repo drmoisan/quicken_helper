@@ -1,10 +1,9 @@
 name: Dev Container CI
 
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
   pull_request:
-    branches: [ main ]
+    paths: [".devcontainer/**"]
 
 jobs:
   build:

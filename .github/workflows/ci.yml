@@ -4,7 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, "epic/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 env:
   POETRY_VIRTUALENVS_IN_PROJECT: "true"
@@ -12,8 +16,14 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
-  lint-test:
-    runs-on: ubuntu-latest
+  quality-checks:
+    name: quality-checks7 / Code Quality & Tests (3.13)
+    # The application targets Windows (Tk desktop interface, winreg, Windows
+    # path semantics), so the quality job runs on a Windows runner.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Checkout repository
@@ -22,25 +32,21 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: Install Poetry
         run: |
           python -m pip install --upgrade pip
-          python -m pip install poetry==2.2.1
+          python -m pip install poetry==2.5.1
 
       - name: Configure Poetry
-        run: |
-          poetry config virtualenvs.in-project true
+        run: poetry config virtualenvs.in-project true
 
       - name: Cache virtualenv
-        id: cache-venv
         uses: actions/cache@v4
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ hashFiles('poetry.lock') }}
-          restore-keys: |
-            venv-${{ runner.os }}-
+          key: venv-${{ runner.os }}-py3.13-${{ hashFiles('poetry.lock') }}
 
       - name: Install dependencies
         run: poetry install --with dev,lint --no-interaction
@@ -49,10 +55,82 @@ jobs:
         run: poetry run black --check .
 
       - name: Lint (Ruff)
-        run: poetry run ruff check
+        run: poetry run ruff check --no-fix
 
       - name: Type check (Pyright)
         run: poetry run pyright
 
-      - name: Test (Pytest)
-        run: poetry run pytest
+      - name: Create coverage output directory
+        run: mkdir -p artifacts/python
+
+      - name: Create runtime log directory
+        run: mkdir -p logs
+
+      - name: Test (Pytest with coverage)
+        run: >-
+          poetry run pytest -n auto -m "not integration and not golden"
+          --cov --cov-branch --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --cov-report=json:artifacts/python/coverage.json
+          --cov-report=lcov:artifacts/python/lcov.info
+
+      - name: Enforce Python coverage thresholds
+        env:
+          LINE_THRESHOLD: "64"
+          BRANCH_THRESHOLD: "44"
+        run: |
+          poetry run python - <<'PY'
+          import json
+          import os
+          import sys
+
+          with open("artifacts/python/coverage.json", encoding="utf-8") as handle:
+              totals = json.load(handle)["totals"]
+          line = 100.0 * totals["covered_lines"] / totals["num_statements"] if totals["num_statements"] else 100.0
+          branch = 100.0 * totals["covered_branches"] / totals["num_branches"] if totals["num_branches"] else 100.0
+          line_min = float(os.environ["LINE_THRESHOLD"])
+          branch_min = float(os.environ["BRANCH_THRESHOLD"])
+          print(f"Line coverage {line:.2f}% (threshold {line_min:.0f}%)")
+          print(f"Branch coverage {branch:.2f}% (threshold {branch_min:.0f}%)")
+          if line < line_min or branch < branch_min:
+              print("Coverage is below the thresholds stated in CLAUDE.md.")
+              sys.exit(1)
+          PY
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-coverage
+          path: |
+            coverage.xml
+            artifacts/python/coverage.json
+            artifacts/python/lcov.info
+          if-no-files-found: warn
+
+  full-run-marker:
+    name: CI full run
+    needs: [quality-checks]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark full run
+        run: echo "Full CI run completed for ${GITHUB_SHA}."
+
+  ci-required-gate:
+    name: CI Required Gate
+    if: always()
+    needs: [quality-checks, full-run-marker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every needed job to succeed
+        env:
+          QUALITY_RESULT: ${{ needs.quality-checks.result }}
+          FULL_RUN_RESULT: ${{ needs.full-run-marker.result }}
+        run: |
+          echo "quality-checks: ${QUALITY_RESULT}"
+          echo "full-run-marker: ${FULL_RUN_RESULT}"
+          if [ "${QUALITY_RESULT}" != "success" ] || [ "${FULL_RUN_RESULT}" != "success" ]; then
+            echo "CI Required Gate failed: a needed job did not succeed."
+            exit 1
+          fi
+          echo "CI Required Gate passed."

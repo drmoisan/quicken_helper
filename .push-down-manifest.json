@@ -935,6 +935,11 @@
       "pack": "core",
       "sha256": "2605b48ad0904906b73e3db175e51db395b42dbae841788cb4ae825e2284989c"
     },
+    ".claude/agents/typescript-engineer.md": {
+      "layer": "claude",
+      "pack": "typescript",
+      "sha256": "e6069ebc775004408be940748190893fd27ec09dd6f0a88b526cc6bb4651ed06"
+    },
     ".claude/hooks/bash-command-shape-guidance.ps1": {
       "layer": "claude",
       "pack": "core",
@@ -2835,6 +2840,16 @@
       "pack": "core",
       "sha256": "3e76e7dd1ccbf65ea49e26d32f670402de162b39e50d521589b1ae7d311b599c"
     },
+    ".claude/rules/typescript-suppressions.md": {
+      "layer": "claude",
+      "pack": "typescript",
+      "sha256": "50f0bb60f07d59126eeb3473ca760caf2385e37736a928c04989283d9e584be3"
+    },
+    ".claude/rules/typescript.md": {
+      "layer": "claude",
+      "pack": "typescript",
+      "sha256": "919855f355ab13525275a68049cb9418349d5b2e406dc161707d8f779b869758"
+    },
     ".claude/settings.json": {
       "layer": "claude",
       "pack": "core",
@@ -3521,11 +3536,12 @@
   "selection": {
     "claude": {
       "csharp_variant": "modern",
-      "memory_mode": "overwrite",
+      "memory_mode": "merge",
       "packs": [
         "core",
         "powershell",
-        "python"
+        "python",
+        "typescript"
       ]
     }
   }

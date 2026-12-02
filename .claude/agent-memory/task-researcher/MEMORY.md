@@ -1,0 +1,1 @@
+- [Destination harness gaps](project_destination_harness_gaps.md) — quicken_helper lacks scripts/ and harness CI; coverage hook reads artifacts/python/lcov.info
