@@ -8,10 +8,10 @@ Claude-specific standing instructions for this repository. `AGENTS.md`, imported
 
 These thresholds govern every Python coverage gate in this repository, including the CI step `Enforce Python coverage thresholds`.
 
-- Line coverage >= 64% (interim threshold; measured Phase 0 baseline, `.dev/active/0022-harness-baseline-integration/evidence/baseline/pytest-coverage-baseline.2026-12-02T13-20.md`)
-- Branch coverage >= 44% (interim threshold; measured Phase 0 baseline, `.dev/active/0022-harness-baseline-integration/evidence/baseline/pytest-coverage-baseline.2026-12-02T13-20.md`)
+- Line coverage >= 85%
+- Branch coverage >= 75%
 
-Both figures are interim. The planned increase to the harness defaults is tracked in `.dev/potential/2026-12-02-coverage-threshold-increase.md`. Thresholds are never met by excluding production files from measurement, and changed lines must not lose coverage.
+These figures are the harness defaults. Issue #32 raised them from 64% line and 44% branch; the supporting run is the final-QA coverage evidence under `.dev/active/0032-coverage-threshold-increase/evidence/qa-gates/`. Thresholds are never met by excluding production files from measurement, and changed lines must not lose coverage.
 
 ## Compliance Reading Order
 

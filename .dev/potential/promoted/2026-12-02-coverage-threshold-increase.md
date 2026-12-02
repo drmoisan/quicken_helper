@@ -1,9 +1,12 @@
-# coverage-threshold-increase (Potential)
+# coverage-threshold-increase (Issue #32)
 
 - Date captured: 2026-12-02
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0032-coverage-threshold-increase/ (Issue #32)
 
+- Issue: #32
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/32
+- Last Updated: 2026-12-02
 ## Problem / Why
 
 The harness defaults are 85% line coverage and 75% branch coverage. The issue #22 `Phase 0 baseline` measured lower figures, so the root `CLAUDE.md` states interim thresholds under the research Q9 decision rule:
