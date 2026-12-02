@@ -62,6 +62,7 @@ In an agent worktree, run Poetry commands as `env -u VIRTUAL_ENV poetry ...`, as
 
 - `main` is the trunk. Pull requests target `main`.
 - Workflow `CI` (`.github/workflows/ci.yml`) produces the checks `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate`.
+- The quality job runs on a Windows runner because the application targets Windows; Pyright is pinned to the Windows platform in `pyproject.toml` for the same reason.
 - The quality job contains the step `Enforce Python coverage thresholds`, which fails when the totals of `artifacts/python/coverage.json` fall below the thresholds stated in `## Coverage Thresholds`.
 
 ## Repository Hygiene
