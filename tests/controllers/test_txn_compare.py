@@ -3,8 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import TYPE_CHECKING, cast
 
 from quicken_helper.controllers.transaction_compare import compare_txn
+
+if TYPE_CHECKING:
+    from quicken_helper.data_model.interfaces import ITransaction
 
 
 @dataclass(frozen=True)
@@ -117,3 +121,18 @@ def test_features_dictionary_contains_expected_keys_and_types() -> None:
     assert isinstance(f["date_days"], int)
     assert isinstance(f["payee_a"], str) and isinstance(f["payee_b"], str)
     assert isinstance(f["payee_sim"], float)
+
+
+def test_one_sided_payee_scores_zero_similarity() -> None:
+    """A payee present on only one side gives zero similarity and no payee points."""
+    # Arrange
+    a = cast("ITransaction", _t("2025-08-01", "10.00", "Acme"))
+    b = cast("ITransaction", _t("2025-08-01", "10.00", ""))
+
+    # Act
+    ms = compare_txn(a, b)
+
+    # Assert
+    assert ms.features["payee_sim"] == 0.0
+    assert ms.score == 100
+    assert "Payee similarity 0.00 (+0)" in ms.reasons
