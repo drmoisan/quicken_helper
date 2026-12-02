@@ -1,0 +1,69 @@
+# convert-tab-empty-input-path-guard (Plan)
+
+- **Issue:** #28
+- **Parent (optional):** none
+- **Owner:** drmoisan
+- **Last Updated:** 2026-12-02T11-50
+- **Status:** Draft
+- **Version:** 0.2
+- **Work Mode:** minor-audit (small path)
+
+`FEATURE` is `.dev/active/0028-convert-tab-empty-input-path-guard`. `SCRATCH` is `<session scratchpad>/issue-28/`; every helper script and staged copy lives under `SCRATCH` and its file name starts with `issue-28-`. Tool routes, the launcher, and command-text restrictions follow the `execution-environment` skill and are not restated here. Evidence artifacts are named `<name>.<timestamp>.md` with the clock-read UTC write time and carry `Timestamp:`, `Command:`, `EXIT_CODE:`, and `Output Summary:`.
+
+**Fail-closed evidence rule:** a missing baseline, final-QA, or coverage-comparison artifact makes the verdict BLOCKED, never PASS.
+
+**Runtime tier:** Runtime tiers: pytest=CURRENT. The final QA test task is a full run with coverage compared with the `Phase 0 baseline`.
+
+## Requirement Source and Acceptance Criteria
+
+Requirement source: `.dev/active/0028-convert-tab-empty-input-path-guard/issue.md` and `.dev/potential/promoted/2026-12-02-convert-tab-empty-input-path-guard.md`. There is no spec.md on the small path; the criteria below are the criteria of record.
+
+Defect: `ConvertTab.run_conversion` in `quicken_helper/gui_viewers/convert_tab.py` builds `Path(...)` objects before validating. `Path("")` is the current directory, which is truthy and exists, so the input and output guards never fire for an empty field.
+
+Design: add a pure module-level function `validate_conversion_paths(in_text: str, out_text: str, *, is_file: Callable[[Path], bool]) -> str | None` and a thin module-level helper `_is_existing_file(path: Path) -> bool` defined as `path.exists() and not path.is_dir()`. The function returns "Please select a valid input QIF file." for empty, whitespace-only, missing, or directory input (input first), "Please choose an output file." for empty or whitespace-only output, else `None`. `run_conversion` reads the raw strings, calls the function with `is_file=_is_existing_file`, shows `self.mb.showerror("Error", message)` and returns on a message, and only then builds the `Path` objects. Nothing else in `run_conversion` changes.
+
+Chosen seam: `_is_existing_file` calls `Path.exists`, which the existing helper `_patch_path_exists` in `tests/gui_viewers/test_convert_tab.py` already patches, and `Path.is_dir`, which is False for the fake paths on every platform. Every existing test therefore keeps working with no change to `_patch_path_exists`. The pure function takes `is_file` as a parameter, so the new unit tests need no filesystem access.
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-1 | Empty or whitespace-only input produces "Please select a valid input QIF file." from the guard, not the exception handler | `test_run_missing_input_shows_error` (parametrized over empty and whitespace-only) asserts the exact message and that `log.exception` was not called and the tab log holds no `ERROR:` line |
+| AC-2 | Empty or whitespace-only output produces "Please choose an output file." | `test_run_missing_output_shows_error` asserts the exact message; `test_validate_conversion_paths_reports_message` covers the output cases |
+| AC-3 | A directory or missing input is rejected by the guard | `test_validate_conversion_paths_reports_message` (directory and missing cases through `is_file`) and `test_is_existing_file_rejects_directory_and_missing` |
+| AC-4 | New and strengthened tests are platform independent | No assertion depends on Windows path semantics; no real file access and no temporary file; the tests are the same on Windows and POSIX path semantics (the CI test job runs on Windows; the Linux job runs static checks only) |
+| AC-5 | Black, Ruff `--no-fix`, Pyright report no errors and add no suppression | Final static artifact; `git diff` against the merge base of `origin/main` and `HEAD` for the two changed files, searched for added lines (starting with `+`) containing `noqa` or `type: ignore`, finds none; existing `# type: ignore[misc]` lines are context lines, not additions |
+| AC-6 | Launcher suite passes; coverage at or above `CLAUDE.md` thresholds and no drop against `Phase 0 baseline` for totals and `quicken_helper/gui_viewers/convert_tab.py` (line and branch covered counts) | Final test artifact and coverage-comparison artifact |
+| AC-7 | Only `quicken_helper/gui_viewers/convert_tab.py` and `tests/gui_viewers/test_convert_tab.py` change; no `.push-down-manifest.json` change; CI on the PR head green (orchestrator-owned) | Scope-check artifact; CI is orchestrator-owned |
+
+Existing behavior changed: `run_conversion` guard order and `Path` construction. Tests that reference it: `tests/gui_viewers/test_convert_tab.py::test_run_missing_input_shows_error` (updated: asserts the exact guard message, no writer, no loader), `::test_run_missing_output_shows_error` (updated: same strengthening), `::test_run_decline_overwrite_does_not_write` (unchanged: exists is patched True and `is_dir` is False for the fake path), `::test_run_writes_csv_windows_profile` (unchanged: same reason). `tests/gui_viewers/test_app.py` stubs the module and `tests/gui_viewers/test_merge_tab.py` imports it only by name; both are unaffected.
+
+## Pre-Mortem
+
+- Review checklists: the self-review task walks the policy-audit, code-review, and feature-audit templates against the branch diff; the new function carries a Google-style docstring and decision comments per the commenting rule, and no numbered notes.
+- Coverage: the repository branch margin is small, so the coverage-comparison task compares covered counts (line and branch) for totals and for `convert_tab.py` against the `Phase 0 baseline`; the new branches are each exercised by a parametrized case.
+- Mirror parity: not applicable, no mirrored, bundled, or push-down file and no fact of the execution-environment brief changes; the scope check also asserts `.push-down-manifest.json` is unchanged.
+- File size: `convert_tab.py` and `test_convert_tab.py` are far below the 500-line guidance; the final QA records their physical line counts.
+- Test isolation: tests patch with `monkeypatch`, use the in-memory Tk stubs, and create no temporary file; the gate is one `pytest -n auto` run through the launcher, re-run only after a fix.
+- CI-only behavior: assertions avoid drive-letter and backslash semantics so the Linux CI job matches the Windows job; fake paths are never resolved against a real directory.
+- Evidence: every artifact is written under `FEATURE/evidence/<kind>/` with the required fields; coverage figures are read from `artifacts/python/coverage.json` through a helper script under `SCRATCH` because `jq` is not installed.
+
+### Phase 0 — Baseline Capture
+
+- [x] [P0-T1] Run `poetry run black --check .` (Poetry form per the `execution-environment` skill) and write `FEATURE/evidence/baseline/black-baseline.<timestamp>.md`. Acceptance: the artifact records the exit code and the finding count, and the artifact file exists.
+- [x] [P0-T2] Run `poetry run ruff check --no-fix` and write `FEATURE/evidence/baseline/ruff-baseline.<timestamp>.md`. Acceptance: the artifact records the exit code and the finding count.
+- [x] [P0-T3] Run `poetry run pyright` and write `FEATURE/evidence/baseline/pyright-baseline.<timestamp>.md`. Acceptance: the artifact records the exit code and the error count.
+- [x] [P0-T4] Run the one `Phase 0 baseline` test gate through the launcher: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest --cov=quicken_helper --cov-branch --cov-report=term-missing`, and write `FEATURE/evidence/baseline/pytest-coverage-baseline.<timestamp>.md`. Acceptance: the artifact records pass and fail counts and the exit code, and `artifacts/python/coverage.json` exists.
+- [x] [P0-T5] Write the helper `SCRATCH/issue-28-coverage-summary.py` (reads `artifacts/python/coverage.json`, prints for the totals and for `quicken_helper/gui_viewers/convert_tab.py` the covered and total counts of lines and of branches and the percentages) and run it through Poetry; write the output to `FEATURE/evidence/baseline/coverage-record-baseline.<timestamp>.md`. Acceptance: the artifact holds eight integers for the two scopes (covered and total, lines and branches) and the two percentages each.
+
+### Phase 1 — Tests, then Fix
+
+- [x] [P1-T1] [expect-fail] Edit `tests/gui_viewers/test_convert_tab.py`. Add `test_validate_conversion_paths_reports_message` (parametrized: empty input, whitespace-only input, missing input and directory input through a fake `is_file` that returns False, valid input with empty output, valid input with whitespace-only output, both valid returning `None`); add `test_is_existing_file_rejects_directory_and_missing` (patches `Path.exists` and `Path.is_dir` with `monkeypatch`; cases file, directory, missing); strengthen `test_run_missing_input_shows_error` (parametrized over empty and whitespace-only input) and `test_run_missing_output_shows_error` to assert the exact guard message, that the CSV writer recorder from `_patch_csv_writers` was not called, that a loader recorder substituted for `_load_qif_transactions_with_stats` was not called, that `convert_mod.log.exception` was not called, and that the tab log holds no `ERROR:` text. No temporary file and no real filesystem access. Acceptance: the new tests fail before the fix (attribute missing on the module and unguarded empty input); record the failing run through the launcher over `tests/gui_viewers/test_convert_tab.py` in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md` with `ExpectedExitCode: 1` and the failing test names.
+- [x] [P1-T2] Edit `quicken_helper/gui_viewers/convert_tab.py`. Add `validate_conversion_paths` and `_is_existing_file` as module-level functions with full Google-style docstrings (purpose, `Args`, `Returns`, side effects: none) and decision comments on the input-before-output ordering and the empty-text-before-`is_file` ordering; change `run_conversion` as stated in the design, keeping the `try` block, the overwrite prompt, and all later behavior unchanged. No new suppression comment. Acceptance: task check passes for `tests/gui_viewers/test_convert_tab.py` (every test passes, including the two existing unchanged tests) and the diff adds no `noqa` or `type: ignore` line.
+- [x] [P1-T3] [phase-gate] Run the phase gate per `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: stages 1 to 6, and the unit stage over `tests/gui_viewers/test_convert_tab.py`, which has no remaining expected failures once [P1-T2] lands. Record `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md` with the union and the rule that produced it. Acceptance: one clean pass; the unit stage reports zero failures.
+
+### Phase 2 — Final QA Loop
+
+- [x] [P2-T1] Run the static loop in order and write one artifact `FEATURE/evidence/qa-gates/python-static-final.<timestamp>.md`: `poetry run black --check .` (its success output ends with "files would be left unchanged."; when it reports a file that would be reformatted, fix the formatting, observe the changed file list with `git status --porcelain`, and restart from this step), `poetry run ruff check --no-fix`, `poetry run pyright`. Acceptance: the artifact records each step's command, exit code, and finding count; Black reports no file to reformat, Ruff reports zero findings, Pyright reports zero errors (AC-5).
+- [x] [P2-T2] Run the full test gate in coverage mode through the launcher: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest --cov=quicken_helper --cov-branch --cov-report=term-missing`, and write `FEATURE/evidence/qa-gates/pytest-coverage-final.<timestamp>.md` with Pass type full, Tier CURRENT, Restart reason, Trigger files none, and Duration seconds. Acceptance: zero failing tests; pass count is at least the baseline pass count plus the new test cases; total line coverage at least 64% and total branch coverage at least 44% (`CLAUDE.md` thresholds). On any failure, fix and restart at [P2-T1]. A launcher exit 75 is a queue timeout: re-run.
+- [x] [P2-T3] Run `SCRATCH/issue-28-coverage-summary.py` on the new `artifacts/python/coverage.json` and write `FEATURE/evidence/qa-gates/coverage-comparison.<timestamp>.md` comparing it with the lexicographically greatest `coverage-record-baseline.*.md` under `FEATURE/evidence/baseline/`. Acceptance: covered line count and covered branch count of the totals and of `quicken_helper/gui_viewers/convert_tab.py` are each at or above the baseline values, and the missed counts of `convert_tab.py` do not exceed baseline plus zero for the new function and helper (every new line and branch is covered); the artifact lists both sets of figures (AC-6).
+- [x] [P2-T4] Write `SCRATCH/issue-28-scope-check.sh` that derives the merge base of `origin/main` and `HEAD`, then lists changed paths with `git diff --name-only <merge base> -- quicken_helper tests .push-down-manifest.json` and `git status --porcelain -- quicken_helper tests .push-down-manifest.json`; run it with `sh` and write `FEATURE/evidence/qa-gates/scope-check.<timestamp>.md`. Acceptance: the union of both lists is exactly `quicken_helper/gui_viewers/convert_tab.py` and `tests/gui_viewers/test_convert_tab.py`, and `.push-down-manifest.json` is absent from it (AC-7, local part; CI on the PR head is orchestrator-owned).
+- [x] [P2-T5] Walk the policy-audit, code-review, and feature-audit templates under `SCRATCH/templates/` (the repository holds no `.dev/templates/policy_audit/` folder) against the branch diff from the merge base and write `FEATURE/evidence/qa-gates/self-review.<timestamp>.md` with one PASS, FAIL, or N/A row per checklist item, including the AC-1 to AC-7 rows. Acceptance: no FAIL row; a FAIL row is fixed and the loop re-run from [P2-T1] before the file is rewritten.

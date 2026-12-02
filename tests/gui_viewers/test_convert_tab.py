@@ -486,41 +486,96 @@ def test_parse_payee_filters_parses_lines_and_commas(
     assert got == ["Alpha", "Beta", "Gamma"]
 
 
-def test_run_missing_input_shows_error(convert_mod: types.ModuleType) -> None:
-    """Arrange: missing input; Act: run_conversion; Assert: error dialog reported; no writer call needed."""
+def _patch_loader_recorder(
+    monkeypatch: pytest.MonkeyPatch, convert_mod: types.ModuleType
+) -> list[object]:
+    """Replace the QIF loader with a recorder and return the list of recorded calls."""
+    loader_calls: list[object] = []
+
+    def _loader(self: object, path: object, *a: object, **k: object) -> object:
+        loader_calls.append(path)
+        raise AssertionError("Loader must not run when the path guard rejects input")
+
+    monkeypatch.setattr(
+        convert_mod.ConvertTab, "_load_qif_transactions_with_stats", _loader
+    )
+    return loader_calls
+
+
+def _patch_log_exception_recorder(
+    monkeypatch: pytest.MonkeyPatch, convert_mod: types.ModuleType
+) -> list[object]:
+    """Replace the module logger's exception method with a recorder."""
+    exception_calls: list[object] = []
+
+    def _exception(msg: object, *a: object, **k: object) -> None:
+        exception_calls.append(msg)
+
+    monkeypatch.setattr(convert_mod.log, "exception", _exception)
+    return exception_calls
+
+
+@pytest.mark.parametrize("input_text", ["", "   "], ids=["empty", "whitespace"])
+def test_run_missing_input_shows_error(
+    convert_mod: types.ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    input_text: str,
+) -> None:
+    """Arrange: empty or whitespace input; Act: run_conversion; Assert: the guard reports the exact message, nothing runs."""
     # Arrange
     tab, mb = _make_tab(convert_mod)
-    tab.in_path.set("")  # missing
+    tab.in_path.set(input_text)
     tab.out_path.set(r"C:\fake\out.csv")
     tab.emit_var.set("csv")
     tab.csv_profile.set("quicken-windows")
+    writer_calls: list[tuple[str, int, str]] = []
+    _patch_csv_writers(monkeypatch, convert_mod, writer_calls)
+    loader_calls = _patch_loader_recorder(monkeypatch, convert_mod)
+    exception_calls = _patch_log_exception_recorder(monkeypatch, convert_mod)
     # Act
     tab.run_conversion()
     # Assert
-    assert any(
-        kind == "showerror" for kind, *_ in mb.calls  # type: ignore[misc]
-    ), "Expected error dialog for missing input"
+    errors = [a for kind, a, _ in mb.calls if kind == "showerror"]
+    assert errors == [
+        ("Error", "Please select a valid input QIF file.")
+    ], "Expected the input guard message"
+    assert writer_calls == [], "No writer should run when input is missing"
+    assert loader_calls == [], "No loader should run when input is missing"
+    assert exception_calls == [], "The exception handler must not be reached"
+    assert "ERROR:" not in tab.log.get("1.0", "end"), "Tab log must hold no ERROR line"
 
 
+@pytest.mark.parametrize("output_text", ["", "   "], ids=["empty", "whitespace"])
 def test_run_missing_output_shows_error(
-    convert_mod: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+    convert_mod: types.ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    output_text: str,
 ) -> None:
-    """Arrange: valid input exists but output missing; Act: run_conversion; Assert: error dialog reported."""
+    """Arrange: valid input but empty or whitespace output; Act: run_conversion; Assert: exact guard message, nothing runs."""
     # Arrange
     tab, mb = _make_tab(convert_mod)
     tab.in_path.set(r"C:\fake\input.qif")
-    tab.out_path.set("")  # missing
+    tab.out_path.set(output_text)
     tab.emit_var.set("csv")
     tab.csv_profile.set("quicken-windows")
     _patch_path_exists(
         monkeypatch, convert_mod, predicate=lambda p: p.endswith("input.qif")
     )
+    writer_calls: list[tuple[str, int, str]] = []
+    _patch_csv_writers(monkeypatch, convert_mod, writer_calls)
+    loader_calls = _patch_loader_recorder(monkeypatch, convert_mod)
+    exception_calls = _patch_log_exception_recorder(monkeypatch, convert_mod)
     # Act
     tab.run_conversion()
     # Assert
-    assert any(
-        kind == "showerror" for kind, *_ in mb.calls  # type: ignore[misc]
-    ), "Expected error dialog for missing output"
+    errors = [a for kind, a, _ in mb.calls if kind == "showerror"]
+    assert errors == [
+        ("Error", "Please choose an output file.")
+    ], "Expected the output guard message"
+    assert writer_calls == [], "No writer should run when output is missing"
+    assert loader_calls == [], "No loader should run when output is missing"
+    assert exception_calls == [], "The exception handler must not be reached"
+    assert "ERROR:" not in tab.log.get("1.0", "end"), "Tab log must hold no ERROR line"
 
 
 def test_run_decline_overwrite_does_not_write(
@@ -581,3 +636,95 @@ def test_run_writes_csv_windows_profile(
     assert any(
         kind == "showinfo" for kind, *_ in mb.calls  # type: ignore[misc]
     ), "Expected completion info dialog"
+
+
+_INPUT_MESSAGE = "Please select a valid input QIF file."
+_OUTPUT_MESSAGE = "Please choose an output file."
+
+
+@pytest.mark.parametrize(
+    ("in_text", "out_text", "input_is_file", "expected"),
+    [
+        ("", "out.csv", True, _INPUT_MESSAGE),
+        ("   ", "out.csv", True, _INPUT_MESSAGE),
+        ("missing.qif", "out.csv", False, _INPUT_MESSAGE),
+        ("a_directory", "out.csv", False, _INPUT_MESSAGE),
+        ("", "", True, _INPUT_MESSAGE),
+        ("input.qif", "", True, _OUTPUT_MESSAGE),
+        ("input.qif", "   ", True, _OUTPUT_MESSAGE),
+        ("input.qif", "out.csv", True, None),
+    ],
+    ids=[
+        "empty-input",
+        "whitespace-input",
+        "missing-input",
+        "directory-input",
+        "input-reported-before-output",
+        "empty-output",
+        "whitespace-output",
+        "both-valid",
+    ],
+)
+def test_validate_conversion_paths_reports_message(
+    convert_mod: types.ModuleType,
+    in_text: str,
+    out_text: str,
+    input_is_file: bool,
+    expected: str | None,
+) -> None:
+    """Arrange: path texts and a fake is_file; Act: validate_conversion_paths; Assert: expected message or None."""
+
+    # Arrange
+    def _is_file(path: Path) -> bool:
+        return input_is_file
+
+    # Act
+    message = convert_mod.validate_conversion_paths(in_text, out_text, is_file=_is_file)
+    # Assert
+    assert message == expected, f"Unexpected guard result for {in_text!r}, {out_text!r}"
+
+
+@pytest.mark.parametrize("in_text", ["", "   "], ids=["empty", "whitespace"])
+def test_validate_conversion_paths_skips_is_file_for_empty_input(
+    convert_mod: types.ModuleType, in_text: str
+) -> None:
+    """Arrange: empty input text; Act: validate; Assert: is_file is never consulted."""
+    # Arrange
+    probed: list[Path] = []
+
+    def _is_file(path: Path) -> bool:
+        probed.append(path)
+        return True
+
+    # Act
+    convert_mod.validate_conversion_paths(in_text, "out.csv", is_file=_is_file)
+    # Assert
+    assert probed == [], "Empty input must be rejected before any path check"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [("file.qif", True), ("a_directory", False), ("missing.qif", False)],
+    ids=["file", "directory", "missing"],
+)
+def test_is_existing_file_rejects_directory_and_missing(
+    convert_mod: types.ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    expected: bool,
+) -> None:
+    """Arrange: patched exists/is_dir; Act: _is_existing_file; Assert: only an existing non-directory passes."""
+
+    # Arrange
+    def _exists(self: Path) -> bool:
+        return self.name in ("file.qif", "a_directory")
+
+    def _is_dir(self: Path) -> bool:
+        return self.name == "a_directory"
+
+    monkeypatch.setattr(Path, "exists", _exists)
+    monkeypatch.setattr(Path, "is_dir", _is_dir)
+    # Act
+    result = convert_mod._is_existing_file(Path(name))
+    # Assert
+    assert result is expected, f"Unexpected result for {name}"
