@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": 1,
+  "development_docs_root": ".dev",
+  "routes": {
+    "small": {
+      "description": "Minor-audit path for work inside the applicable language budget.",
+      "codex_topology_requirement": {
+        "receipt_key": "codex_topology_receipts",
+        "required_execution_context": "standalone",
+        "required_route": "small",
+        "delegation_agent_source": "resolved_language_typed_engineer"
+      },
+      "required_agents": [
+        "atomic-planner",
+        "atomic-executor",
+        "feature-review"
+      ],
+      "required_skills": [
+        "orchestrate",
+        "feature-promotion-lifecycle",
+        "atomic-plan-contract",
+        "acceptance-criteria-tracking",
+        "pr-context-artifacts",
+        "pr-base-branch-merge-base"
+      ],
+      "required_mcp_tools": [
+        "new_potential_entry",
+        "potential_to_issue",
+        "new_active_feature_folder",
+        "collect_pr_context",
+        "validate_orchestration_artifacts"
+      ]
+    },
+    "large": {
+      "description": "Full feature or bug path for work outside small-path budget.",
+      "requires_pr_gate": true,
+      "required_agents": [
+        "task-researcher",
+        "prd-feature",
+        "atomic-planner",
+        "atomic-executor",
+        "feature-review",
+        "pr-author"
+      ],
+      "required_skills": [
+        "orchestrate",
+        "feature-promotion-lifecycle",
+        "atomic-plan-contract",
+        "acceptance-criteria-tracking",
+        "pr-context-artifacts",
+        "pr-base-branch-merge-base"
+      ],
+      "required_mcp_tools": [
+        "new_potential_entry",
+        "potential_to_issue",
+        "new_active_feature_folder",
+        "collect_pr_context",
+        "validate_orchestration_artifacts"
+      ]
+    },
+    "remediation": {
+      "description": "Review-triggered remediation loop.",
+      "required_agents": [
+        "atomic-planner",
+        "atomic-executor",
+        "feature-review"
+      ],
+      "required_skills": [
+        "orchestrate",
+        "atomic-plan-contract",
+        "acceptance-criteria-tracking",
+        "pr-context-artifacts"
+      ],
+      "required_mcp_tools": [
+        "collect_pr_context",
+        "validate_orchestration_artifacts"
+      ]
+    },
+    "preparation": {
+      "description": "Epic preparation path driven by epic-planner: promotion, research, feature documents, atomic planning, and preflight clearance only. Atomic execution, PR authoring, and CI monitoring are out of scope and deferred to the epic execution phase, so this route requires no CI gate at completion.",
+      "requires_ci_gate": false,
+      "required_agents": [
+        "task-researcher",
+        "prd-feature",
+        "atomic-planner",
+        "atomic-executor"
+      ],
+      "required_skills": [
+        "orchestrate",
+        "feature-promotion-lifecycle",
+        "atomic-plan-contract"
+      ],
+      "required_mcp_tools": [
+        "new_potential_entry",
+        "potential_to_issue",
+        "new_active_feature_folder",
+        "validate_orchestration_artifacts"
+      ]
+    },
+    "parallel": {
+      "description": "Parallel path for scheduling independent items into blast-radius cohorts across parallel worktrees; each item PRs to main independently with no integration branch.",
+      "requires_pr_gate": false,
+      "required_agents": [
+        "orchestrator",
+        "pr-author"
+      ],
+      "required_skills": [
+        "parallel-orchestrate",
+        "orchestrate",
+        "feature-promotion-lifecycle",
+        "atomic-plan-contract",
+        "acceptance-criteria-tracking",
+        "evidence-and-timestamp-conventions",
+        "pr-context-artifacts",
+        "pr-base-branch-merge-base"
+      ],
+      "required_mcp_tools": [
+        "collect_pr_context",
+        "validate_orchestration_artifacts"
+      ]
+    },
+    "epic": {
+      "description": "Epic path for scheduling a dependency graph of child features across parallel worktrees with fan-in via a shared integration branch.",
+      "requires_pr_gate": true,
+      "required_agents": [
+        "orchestrator",
+        "pr-author"
+      ],
+      "required_skills": [
+        "epic-orchestrate",
+        "orchestrate",
+        "feature-promotion-lifecycle",
+        "atomic-plan-contract",
+        "acceptance-criteria-tracking",
+        "evidence-and-timestamp-conventions",
+        "pr-context-artifacts",
+        "pr-base-branch-merge-base"
+      ],
+      "required_mcp_tools": [
+        "collect_pr_context",
+        "validate_orchestration_artifacts"
+      ]
+    }
+  },
+  "model_policy": {
+    "description": "Judgment-based complexity-band model selection. This block governs only the delegation model tier. It is not a route input, and route is not an input to model selection.",
+    "tier_order": [
+      "haiku",
+      "sonnet",
+      "opus",
+      "fable"
+    ],
+    "complexity": {
+      "scale": "C1 trivial or mechanical change with no behavior effect. C2 localized feature or bug change confined to a small surface. C3 cross-cutting change that alters an invariant, contract, or behavior across module boundaries. C4 novel, ambiguous, or research-heavy change requiring the most capable tier; C4 is reached only by judgment and is never floor-forced.",
+      "signals": [
+        {
+          "name": "classifier_or_model_logic",
+          "floor": true,
+          "anchor": "Changes to classifier engines, scoring, or model-affecting logic (T1 modules)."
+        },
+        {
+          "name": "auth_or_token_handling",
+          "floor": true,
+          "anchor": "Changes to authentication, token handling, or other security-sensitive paths."
+        },
+        {
+          "name": "concurrency_or_ordering",
+          "floor": true,
+          "anchor": "Introduces or modifies concurrency, ordering, or state-transition invariants."
+        },
+        {
+          "name": "cross_module_contract_change",
+          "floor": true,
+          "anchor": "Alters a public contract or schema consumed across module boundaries."
+        },
+        {
+          "name": "single_file_localized_edit",
+          "floor": false,
+          "anchor": "A localized edit confined to one file with no cross-cutting effect."
+        },
+        {
+          "name": "mechanical_rename_or_move",
+          "floor": false,
+          "anchor": "A mechanical rename, move, or formatting change with no behavior change."
+        },
+        {
+          "name": "docs_or_comment_only",
+          "floor": false,
+          "anchor": "A documentation-only or comment-only change."
+        }
+      ]
+    },
+    "complexity_to_model": {
+      "C1": "haiku",
+      "C2": "sonnet",
+      "C3": "opus",
+      "C4": "fable"
+    },
+    "preferred_overlay": {
+      "description": "Applied only under fable_policy preferred. Changes only the C3 cell to fable, and only for the listed agents. No other agent and no other band is affected.",
+      "agents": [
+        "atomic-planner",
+        "prd-feature",
+        "feature-review",
+        "task-researcher"
+      ],
+      "band": "C3",
+      "model": "fable"
+    }
+  },
+  "model_budget": {
+    "description": "Session-level model budget. fable_policy is a three-way switch controlling whether the fable tier is disabled (removed and clamped to opus), available (used as-is), or preferred (applies the preferred_overlay).",
+    "fable_policy": "available"
+  },
+  "codex_topology_policy": {
+    "description": "Codex-native production-file-count routing. This axis selects the initial implementation topology independently from C1-C4 model selection.",
+    "execution_contexts": [
+      "standalone",
+      "epic_preparation_child",
+      "epic_execution_child"
+    ],
+    "language_budgets": {
+      "python": {
+        "direct_mode_enabled": true,
+        "max_production_files": 3,
+        "max_test_files": 3,
+        "logical_agent": "python-typed-engineer"
+      },
+      "powershell": {
+        "direct_mode_enabled": true,
+        "max_production_files": 2,
+        "max_test_files": 3,
+        "logical_agent": "powershell-typed-engineer"
+      },
+      "csharp": {
+        "direct_mode_enabled": true,
+        "max_production_files": 3,
+        "max_test_files": 3,
+        "logical_agent": "csharp-typed-engineer"
+      },
+      "typescript": {
+        "direct_mode_enabled": false,
+        "max_production_files": 0,
+        "max_test_files": 0,
+        "logical_agent": "typescript-engineer"
+      }
+    },
+    "orchestrator_logical_agent": "orchestrator",
+    "epic_child_contexts": [
+      "epic_preparation_child",
+      "epic_execution_child"
+    ],
+      "forced_root_personas": [
+        "epic-planner",
+        "epic-orchestrator"
+      ],
+      "parallelism": {
+        "default_max_parallel_features": 4,
+        "hard_max_parallel_features": 8
+      },
+      "escalation_precedence": [
+      "epic_child_context",
+      "invalid_estimate",
+      "cross_language",
+      "unsupported_language",
+      "cross_cutting",
+        "direct_mode_disabled",
+        "production_budget_exceeded"
+    ],
+    "receipt_key": "codex_topology_receipts"
+  },
+  "discovery_operations": {
+    "inventory-legacy-system": {
+      "logical_agent": "legacy-parity-analyst",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["coverage-ledger", "evidence-reference", "inventory-snapshot", "required-output-manifest", "unspecified-behavior", "unspecified-behavior-collection"],
+      "gate_mode": "agent-output"
+    },
+    "extract-feature-contract": {
+      "logical_agent": "legacy-parity-analyst",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["coverage-ledger", "evidence-reference", "feature-contract", "required-output-manifest", "unspecified-behavior", "unspecified-behavior-collection"],
+      "gate_mode": "agent-output"
+    },
+    "characterize-runtime-behavior": {
+      "logical_agent": "runtime-characterization-analyst",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["evidence-payload", "evidence-reference", "required-output-manifest", "runtime-characterization-scenario", "unspecified-behavior", "unspecified-behavior-collection"],
+      "gate_mode": "agent-output"
+    },
+    "reconcile-parity-matrix": {
+      "logical_agent": "requirements-reconciler",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["parity-matrix", "required-output-manifest", "unspecified-behavior", "unspecified-behavior-collection"],
+      "gate_mode": "agent-output"
+    },
+    "review-discovery-coverage": {
+      "logical_agent": "migration-coverage-reviewer",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["completion-report", "coverage-report", "parity-report", "required-output-manifest", "validation-report"],
+      "gate_mode": "agent-output"
+    },
+    "adjudicate-unspecified-behavior": {
+      "logical_agent": "requirements-reconciler",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["acceptance-specification", "acceptance-view", "product-decision", "product-decision-collection", "required-output-manifest", "unspecified-behavior", "unspecified-behavior-collection"],
+      "gate_mode": "agent-output"
+    },
+    "generate-acceptance-scenarios": {
+      "logical_agent": "requirements-reconciler",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["acceptance-specification", "acceptance-view", "required-output-manifest"],
+      "gate_mode": "agent-output"
+    },
+    "initialize-discovery-workspace": {
+      "logical_agent": "migration-coverage-reviewer",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["coverage-report", "required-output-manifest", "validation-report"],
+      "gate_mode": "agent-output"
+    },
+    "validate-discovery-artifacts": {
+      "logical_agent": "migration-coverage-reviewer",
+      "output_contract_version": "2.0.0",
+      "permissible_artifact_kinds": ["coverage-report", "required-output-manifest", "validation-report"],
+      "gate_mode": "agent-output"
+    }
+  },
+  "codex_model_policy": {
+    "description": "Codex-native deployment profiles. Complexity selects model and reasoning independently from the file-count route; exact model slugs are mandatory and unavailable profiles do not fall back silently.",
+    "profile_order": [
+      "c1",
+      "c2",
+      "c3",
+      "c3-elevated",
+      "c4"
+    ],
+    "execution_contexts": [
+      "standalone",
+      "epic_preparation_child",
+      "epic_execution_child"
+    ],
+    "logical_agent_aliases": {
+      "feature-review": "feature-reviewer"
+    },
+    "complexity_to_profile": {
+      "C1": {
+        "suffix": "c1",
+        "model": "gpt-6-luna",
+        "model_reasoning_effort": "low"
+      },
+      "C2": {
+        "suffix": "c2",
+        "model": "gpt-6.1-sol",
+        "model_reasoning_effort": "medium"
+      },
+      "C3": {
+        "suffix": "c3",
+        "model": "gpt-6.1-sol",
+        "model_reasoning_effort": "high"
+      },
+      "C4": {
+        "suffix": "c4",
+        "model": "gpt-6-astra",
+        "model_reasoning_effort": "max"
+      }
+    },
+      "c3_elevated_profile": {
+      "suffix": "c3-elevated",
+      "model": "gpt-6-astra",
+      "model_reasoning_effort": "high",
+      "activation": {
+        "operator": "any",
+        "execution_contexts": [
+          "epic_execution_child",
+          "epic_preparation_child"
+        ],
+        "orchestration_complexity_ceiling": "C4"
+      }
+      },
+      "ceiling_transition_policy": {
+        "monotonic": true,
+        "receipt_key": "ceiling_transition",
+        "affected_delegation_ids_required_on_increase": true
+      },
+      "forced_personas": {
+      "epic-planner": {
+        "suffix": "",
+        "model": "gpt-6-astra",
+        "model_reasoning_effort": "ultra"
+      },
+      "epic-orchestrator": {
+        "suffix": "",
+        "model": "gpt-6-astra",
+        "model_reasoning_effort": "ultra"
+      }
+    },
+    "generated_agent_families": [
+      "orchestrator",
+      "atomic-planner",
+      "atomic-executor",
+      "feature-reviewer",
+      "task-researcher",
+      "prd-feature",
+      "pr-author",
+      "commit-steward",
+      "python-typed-engineer",
+      "powershell-typed-engineer",
+      "csharp-typed-engineer",
+      "typescript-engineer",
+      "legacy-parity-analyst",
+      "runtime-characterization-analyst",
+      "requirements-reconciler",
+      "migration-coverage-reviewer"
+    ]
+  },
+  "docs_operations": {
+    "documentation-workflow": {
+      "logical_agent": "root",
+      "mcp_tools": []
+    },
+    "docs-init": {
+      "logical_agent": "root",
+      "mcp_tools": []
+    },
+    "docs-inventory-surface": {
+      "logical_agent": "docs-architect",
+      "mcp_tools": ["run_docs_inventory"]
+    },
+    "docs-plan-ia": {
+      "logical_agent": "docs-architect",
+      "mcp_tools": ["run_docs_inventory", "run_docs_coverage", "run_docs_check"]
+    },
+    "docs-author-page": {
+      "logical_agent": "docs-author",
+      "mcp_tools": ["generate_docs_reference", "run_docs_check"]
+    },
+    "docs-reconcile-behavior": {
+      "logical_agent": "docs-reconciler",
+      "mcp_tools": ["run_docs_coverage", "update_docs_ledger", "validate_docs_artifacts"]
+    },
+    "docs-review-coverage": {
+      "logical_agent": "docs-coverage-reviewer",
+      "mcp_tools": ["run_docs_coverage", "validate_docs_artifacts", "run_docs_check"]
+    },
+    "docs-validate": {
+      "logical_agent": "docs-coverage-reviewer",
+      "mcp_tools": ["validate_docs_artifacts", "run_docs_check"]
+    }
+  }
+}

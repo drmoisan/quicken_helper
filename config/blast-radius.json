@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "shared_surfaces": [
+    ".claude/settings.json",
+    "config/blast-radius.json",
+    "config/orchestration-routing.json",
+    "package-lock.json",
+    "poetry.lock"
+  ],
+  "shared_surface_globs": [],
+  "mandate_reads": [
+    ".claude/rules/**",
+    ".claude/skills/atomic-plan-contract/SKILL.md",
+    ".claude/skills/evidence-and-timestamp-conventions/SKILL.md",
+    ".github/instructions/**",
+    "artifacts/**",
+    "quality-tiers.yml",
+    ".claude/skills/acceptance-criteria-tracking/SKILL.md",
+    ".claude/skills/policy-compliance-order/SKILL.md",
+    ".claude/agent-memory/**",
+    ".agents/skills/**",
+    "scripts/vscode/**",
+    ".github/copilot-instructions.md"
+  ],
+  "mergeable_paths": [
+    "**/*.csproj",
+    "**/packages.config",
+    "**/app.config",
+    "**/*.vbproj",
+    "**/*.props"
+  ],
+  "conflict_tolerance": {
+    "tolerance_percent": 100,
+    "weights": {
+      "same_file": 90,
+      "possible_overlap": 20,
+      "append_only": 10,
+      "module": 10,
+      "separable": 15,
+      "contract": 90
+    },
+    "band_durations": {
+      "C1": 30,
+      "C2": 45,
+      "C3": 90,
+      "C4": 180
+    },
+    "default_band": "C1",
+    "append_only_paths": [
+      "**/CHANGELOG.md",
+      "extensions/drm-copilot/resources/claude-customizations/pack-manifests/core.json",
+      "quality-tiers.yml",
+      "extensions/drm-copilot/resources/**"
+    ],
+    "combination_threshold_percent": 400
+  },
+  "write_intent_extraction": true,
+  "path_roots": [],
+  "modules": {
+    "config": [
+      "config/**"
+    ],
+    "quicken_helper": [
+      "quicken_helper/**"
+    ]
+  },
+  "over_breadth_fraction": 0.25
+}
