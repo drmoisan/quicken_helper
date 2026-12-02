@@ -37,6 +37,52 @@ def _txn_to_dict(obj: Any) -> TxnDict:
     raise TypeError(f"Cannot convert transaction to dict: {type(obj)!r}")
 
 
+def _is_existing_file(path: Path) -> bool:
+    """Report whether a path exists and is not a directory.
+
+    Thin filesystem seam for `validate_conversion_paths`; keeping it separate
+    lets the validation logic stay pure and testable without disk access.
+
+    Args:
+        path: The candidate input path.
+
+    Returns:
+        True when the path exists and is not a directory, otherwise False.
+
+    Side effects:
+        None. Reads filesystem metadata only.
+    """
+    return path.exists() and not path.is_dir()
+
+
+def validate_conversion_paths(
+    in_text: str, out_text: str, *, is_file: Callable[[Path], bool]
+) -> str | None:
+    """Validate the raw input and output path text of a conversion request.
+
+    Args:
+        in_text: Raw text of the input path field.
+        out_text: Raw text of the output path field.
+        is_file: Predicate that reports whether a path is an existing file.
+
+    Returns:
+        The user-facing error message for the first failing check, or None when
+        both paths are acceptable.
+
+    Side effects:
+        None. Any filesystem access happens only inside `is_file`.
+    """
+    # Input is checked before output so the user fixes the first field first.
+    # Empty text is rejected before `is_file` is consulted because Path("") is
+    # the current directory, which would otherwise look like a valid path.
+    stripped_in = in_text.strip()
+    if not stripped_in or not is_file(Path(stripped_in)):
+        return "Please select a valid input QIF file."
+    if not out_text.strip():
+        return "Please choose an output file."
+    return None
+
+
 class MessageBoxProtocol(Protocol):
     def showinfo(self, title: str, message: str) -> Any: ...
 
@@ -315,17 +361,19 @@ class ConvertTab(ttk.Frame):
 
     def run_conversion(self) -> None:
         try:
-            in_path = Path(self.in_path.get().strip())
-            out_path = Path(self.out_path.get().strip())
+            in_text = self.in_path.get()
+            out_text = self.out_path.get()
+            message = validate_conversion_paths(
+                in_text, out_text, is_file=_is_existing_file
+            )
+            if message is not None:
+                self.mb.showerror("Error", message)
+                return
+            in_path = Path(in_text.strip())
+            out_path = Path(out_text.strip())
             log.info(
                 "ConvertTab.run_conversion start | in=%s out=%s", in_path, out_path
             )
-            if not in_path or not in_path.exists():
-                self.mb.showerror("Error", "Please select a valid input QIF file.")
-                return
-            if not out_path:
-                self.mb.showerror("Error", "Please choose an output file.")
-                return
             if Path(out_path).exists():
                 if not self.mb.askyesno(
                     "Confirm Overwrite",
