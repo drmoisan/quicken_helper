@@ -18,7 +18,12 @@ env:
 jobs:
   quality-checks:
     name: quality-checks7 / Code Quality & Tests (3.13)
-    runs-on: ubuntu-latest
+    # The application targets Windows (Tk desktop interface, winreg, Windows
+    # path semantics), so the quality job runs on a Windows runner.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Checkout repository
