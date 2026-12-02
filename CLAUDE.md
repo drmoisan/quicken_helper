@@ -54,8 +54,6 @@ Run the toolchain in this order and restart from the first step when any step fa
 
 Coverage runs write `artifacts/python/lcov.info` and `artifacts/python/coverage.json`; CI also writes `coverage.xml`.
 
-Runtime precondition: a fresh clone needs the `logs/` directory at the repository root before tests or the application run, because the logging configuration opens `logs/app.log` at import time. Create it with `mkdir -p logs`. The directory is ignored by `.gitignore`.
-
 In an agent worktree, run Poetry commands as `env -u VIRTUAL_ENV poetry ...`, as the execution-environment skill states.
 
 ## Trunk and CI

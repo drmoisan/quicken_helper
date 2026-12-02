@@ -7,10 +7,11 @@ The coverage thresholds, the policy reading order, and the CI check names are st
 All commands below assume you are in the project root and have run:
 
 - `poetry install --with dev,lint` – create the managed `.venv` with runtime, dev, and lint dependencies.
-- `mkdir -p logs` – create the runtime log directory. A fresh clone needs `logs/` before the tests or the application run, because the logging configuration opens `logs/app.log` at import time. The directory is ignored by git.
 - `poetry run pre-commit install` – install local git hooks that mirror CI behavior.
 
 You can either activate the Poetry virtualenv (`poetry shell`) or prefix commands with `poetry run`.
+
+Logging: importing the package no longer configures logging, so the tests and the toolchain need no `logs/` directory. The GUI entry point (`python -m quicken_helper.gui_viewers.app`) calls `configure_logging()` at start-up, which writes `app.log` to the repository-root `logs/` directory by default and creates the directory when it is absent. Set the environment variable `QUICKEN_HELPER_LOG_DIR` to write the log to another directory. The `logs/` directory is ignored by git.
 
 ## Formatting – Black
 

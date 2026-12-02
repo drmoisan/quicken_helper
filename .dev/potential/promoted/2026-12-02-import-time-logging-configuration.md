@@ -1,9 +1,12 @@
-# import-time-logging-configuration (Potential)
+# import-time-logging-configuration (Issue #30)
 
 - Date captured: 2026-12-02
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0030-import-time-logging-configuration/ (Issue #30)
 
+- Issue: #30
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/30
+- Last Updated: 2026-12-02
 ## Problem / Why
 
 Six modules call `logging.config.dictConfig(LOGGING)` at import time: `quicken_helper/controllers/data_session.py`, `quicken_helper/data_model/qif_parsers_emitters/qif_file_parser_emitter.py`, `quicken_helper/gui_viewers/app.py`, `quicken_helper/gui_viewers/convert_tab.py`, `quicken_helper/gui_viewers/merge_tab.py`, and `quicken_helper/gui_viewers/probe_tab.py`. `LOGGING` in `quicken_helper/utilities/config_logging.py` defines a rotating file handler for `logs/app.log`, relative to the working directory. The `logs/` directory is ignored by `.gitignore`, so on a fresh clone and in CI the first import fails with `ValueError: Unable to configure handler 'file'`.

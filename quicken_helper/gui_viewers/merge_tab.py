@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-import logging.config
 import tkinter as tk
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -36,9 +35,7 @@ from quicken_helper.gui_viewers.helpers import (
 from quicken_helper.gui_viewers.message_box_api import MessageBoxAPI
 
 # import qif_item_key
-from quicken_helper.utilities import LOGGING
 
-logging.config.dictConfig(LOGGING)
 log = logging.getLogger(__name__)
 
 
