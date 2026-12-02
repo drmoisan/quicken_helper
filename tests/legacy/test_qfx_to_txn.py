@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import io
 import sys
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from types import ModuleType
@@ -12,6 +14,56 @@ from quicken_helper.legacy.qfx_to_txns import (
     _to_date,  # type: ignore[reportPrivateUsage]
     _tx,  # type: ignore[reportPrivateUsage]
 )
+
+OpenRecord = tuple[bool, object, object]
+
+
+def _make_fake_open_for_read(
+    text: str, calls: list[OpenRecord]
+) -> Callable[..., io.StringIO | io.BytesIO]:
+    """Build a recording stand-in for ``qfx.open_for_read``.
+
+    Args:
+        text: The file content the fake serves; text mode returns it as
+            ``io.StringIO`` and binary mode returns its UTF-8 bytes as ``io.BytesIO``.
+        calls: List that receives one ``(binary, encoding, errors)`` record per call.
+
+    Returns:
+        A callable with the ``open_for_read`` call shape that opens no real file.
+    """
+
+    def fake_open_for_read(
+        path: Path, binary: bool = False, **kwargs: object
+    ) -> io.StringIO | io.BytesIO:
+        """Record the open arguments and return an in-memory stream."""
+        calls.append((binary, kwargs.get("encoding"), kwargs.get("errors")))
+        # Binary callers (the ofxparse branch) get bytes; text callers get str.
+        if binary:
+            return io.BytesIO(text.encode("utf-8"))
+        return io.StringIO(text)
+
+    return fake_open_for_read
+
+
+class _FailingParser:
+    """Stand-in for ``ofxparse.OfxParser`` whose parse always raises.
+
+    Installing it forces ``parse_qfx`` into its SGML fallback scan, so the
+    fallback branch runs deterministically whether or not ofxparse is installed.
+    """
+
+    @staticmethod
+    def parse(f: object) -> None:
+        """Raise to simulate an ofxparse failure.
+
+        Args:
+            f: The binary file object passed by ``parse_qfx`` (unused).
+
+        Raises:
+            RuntimeError: Always.
+        """
+        raise RuntimeError("boom")
+
 
 # ------------------------------- _to_date -------------------------------------
 
@@ -54,7 +106,7 @@ def test__tx_formats_amount_and_schema_defaults() -> None:
 
 
 def test_parse_qfx_uses_ofxparse_when_available(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """parse_qfx: when 'ofxparse' is importable, it uses OfxParser.parse(...)
     and maps transactions -> dicts via _tx. We install a fake ofxparse module
@@ -112,11 +164,12 @@ def test_parse_qfx_uses_ofxparse_when_available(
     fake_mod.OfxParser = FakeParser  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "ofxparse", fake_mod)
 
-    # Write any file contents (parser ignores)
-    p = tmp_path / "sample.qfx"
-    p.write_text("dummy", encoding="utf-8")
+    # Serve any file contents in memory (parser ignores them)
+    calls: list[OpenRecord] = []
+    monkeypatch.setattr(qfx, "open_for_read", _make_fake_open_for_read("dummy", calls))
 
-    out = qfx.parse_qfx(p)
+    out = qfx.parse_qfx(Path("sample.qfx"))
+    assert calls == [(False, "utf-8", "ignore"), (True, None, None)]
     assert len(out) == 2
     # Txn 0
     assert out[0]["amount"] == "12.34"
@@ -134,7 +187,7 @@ def test_parse_qfx_uses_ofxparse_when_available(
 
 
 def test_parse_qfx_fallback_scans_stmttrn_blocks(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """parse_qfx (fallback): when ofxparse fails, scans <STMTTRN>...</STMTTRN>
     blocks and extracts TRNAMT/NAME/MEMO/DTPOSTED/CHECKNUM into _tx schema.
@@ -169,10 +222,11 @@ def test_parse_qfx_fallback_scans_stmttrn_blocks(
   </BANKMSGSRSV1>
 </OFX>
 """
-    p = tmp_path / "fallback.qfx"
-    p.write_text(qfx_text, encoding="utf-8")
+    calls: list[OpenRecord] = []
+    monkeypatch.setattr(qfx, "open_for_read", _make_fake_open_for_read(qfx_text, calls))
 
-    out = qfx.parse_qfx(p)
+    out = qfx.parse_qfx(Path("fallback.qfx"))
+    assert calls == [(False, "utf-8", "ignore"), (True, None, None)]
     assert len(out) == 2
 
     # First block
@@ -190,3 +244,80 @@ def test_parse_qfx_fallback_scans_stmttrn_blocks(
     assert t1["memo"] == "Memo only"
     assert t1["date"] == "01/16/2025"
     assert t1["checknum"] == ""  # missing → empty
+
+
+def test_parse_qfx_returns_empty_list_for_empty_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """parse_qfx (fallback): empty file text yields no transactions."""
+    failing_mod = ModuleType("ofxparse")
+    monkeypatch.setitem(sys.modules, "ofxparse", failing_mod)
+    monkeypatch.setattr(failing_mod, "OfxParser", _FailingParser, raising=False)
+    calls: list[OpenRecord] = []
+    monkeypatch.setattr(qfx, "open_for_read", _make_fake_open_for_read("", calls))
+
+    out = qfx.parse_qfx(Path("empty.qfx"))
+
+    assert out == []
+    assert calls[0] == (False, "utf-8", "ignore")
+
+
+def test_parse_qfx_returns_empty_list_for_unterminated_stmttrn(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """parse_qfx (fallback): a <STMTTRN> block with no closing tag is malformed
+    input and yields no transactions."""
+    failing_mod = ModuleType("ofxparse")
+    monkeypatch.setitem(sys.modules, "ofxparse", failing_mod)
+    monkeypatch.setattr(failing_mod, "OfxParser", _FailingParser, raising=False)
+    text = "<OFX>\n<STMTTRN>\n<TRNAMT>-5.00\n<NAME>Open block\n</OFX>\n"
+    calls: list[OpenRecord] = []
+    monkeypatch.setattr(qfx, "open_for_read", _make_fake_open_for_read(text, calls))
+
+    out = qfx.parse_qfx(Path("unterminated.qfx"))
+
+    assert out == []
+
+
+def test_parse_qfx_non_numeric_trnamt_yields_zero_amount(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """parse_qfx (fallback): a non-numeric TRNAMT is malformed input; the
+    transaction is kept with amount "0.00" and its other fields intact."""
+    failing_mod = ModuleType("ofxparse")
+    monkeypatch.setitem(sys.modules, "ofxparse", failing_mod)
+    monkeypatch.setattr(failing_mod, "OfxParser", _FailingParser, raising=False)
+    text = "<STMTTRN>\n<TRNAMT>not-a-number\n<NAME>Shop\n</STMTTRN>\n"
+    calls: list[OpenRecord] = []
+    monkeypatch.setattr(qfx, "open_for_read", _make_fake_open_for_read(text, calls))
+
+    out = qfx.parse_qfx(Path("bad_amount.qfx"))
+
+    assert len(out) == 1
+    assert out[0]["amount"] == "0.00"
+    assert out[0]["payee"] == "Shop"
+
+
+def test_parse_qfx_propagates_file_not_found_from_open_for_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """parse_qfx: a FileNotFoundError from the text read propagates, because the
+    text read happens before (outside) the ofxparse try block."""
+    failing_mod = ModuleType("ofxparse")
+    monkeypatch.setitem(sys.modules, "ofxparse", failing_mod)
+    monkeypatch.setattr(failing_mod, "OfxParser", _FailingParser, raising=False)
+    calls: list[OpenRecord] = []
+
+    def missing_open_for_read(
+        path: Path, binary: bool = False, **kwargs: object
+    ) -> io.StringIO:
+        """Record the call and raise as a missing file would."""
+        calls.append((binary, kwargs.get("encoding"), kwargs.get("errors")))
+        raise FileNotFoundError(str(path))
+
+    monkeypatch.setattr(qfx, "open_for_read", missing_open_for_read)
+
+    with pytest.raises(FileNotFoundError):
+        qfx.parse_qfx(Path("missing.qfx"))
+
+    assert calls == [(False, "utf-8", "ignore")], "only the text read is attempted"

@@ -6,6 +6,7 @@ import contextlib
 import csv
 import io
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -67,12 +68,29 @@ def memfs(monkeypatch: pytest.MonkeyPatch):  # type: ignore[reportUnusedFunction
 
 
 def test__open_for_write_uses_builtins_open(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """_open_for_write: creates the parent directory with parents=True and
+    exist_ok=True, then opens the file through builtins.open. A stub path records
+    the mkdir arguments, so no real directory or file is touched."""
     # Arrange
     from quicken_helper.legacy.qif_writer import (
         _open_for_write,  # type: ignore[reportPrivateUsage]
     )
+
+    mkdir_calls: list[tuple[bool, bool]] = []
+
+    class _StubParent:
+        """Parent-directory stub that records mkdir arguments instead of creating a directory."""
+
+        def mkdir(self, *, parents: bool = False, exist_ok: bool = False) -> None:
+            """Record the parents and exist_ok arguments."""
+            mkdir_calls.append((parents, exist_ok))
+
+    class _StubPath:
+        """Output-path stub exposing only the parent attribute _open_for_write uses."""
+
+        parent = _StubParent()
 
     called = {"open": False}
 
@@ -94,11 +112,14 @@ def test__open_for_write_uses_builtins_open(
     monkeypatch.setattr("builtins.open", fake_open)
 
     # Act
-    with _open_for_write(tmp_path / "x.data_model"):
+    with _open_for_write(cast("Path", _StubPath())):
         pass
 
     # Assert
     assert called["open"] is True
+    assert mkdir_calls == [(True, True)], "parent.mkdir must use parents and exist_ok"
+    parents, exist_ok = mkdir_calls[0]
+    assert parents is True and exist_ok is True
 
 
 # ---------- write_qif (bank) ----------

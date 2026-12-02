@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import csv
 import io
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -74,17 +75,84 @@ def _capture_csv_text(
     return captured["text"]  # type: ignore[return-value]
 
 
+# ----------------------------- QIF capture helper -----------------------------
+
+
+def _capture_qif(
+    monkeypatch: pytest.MonkeyPatch,
+    txns: Iterable[Mapping[str, object]],
+    **kwargs: Any,  # forwarded unchanged to write_qif (newline, encoding, ensure_parent)
+) -> tuple[str, dict[str, object]]:
+    """Run ``write_qif`` against an in-memory stream and return the written text.
+
+    Replaces ``qw._open_for_write`` (the writer's only file boundary) with a fake
+    that accepts the QIF call shape, builds ``io.StringIO(newline=newline)`` from
+    the received ``newline`` so newline translation matches a text file, and
+    captures the text when ``write_qif`` closes the stream. The helper is kept in
+    this file because ``tests/`` has no importable support module.
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture used to replace the opener.
+        txns: Transactions passed to ``write_qif``.
+        **kwargs: Keyword arguments forwarded to ``write_qif``.
+
+    Returns:
+        A tuple of the captured text and a record holding the opener's
+        ``encoding``, ``ensure_parent``, ``newline``, ``path``, and ``calls``
+        (the number of times the opener was called).
+    """
+    record: dict[str, object] = {"calls": 0, "text": ""}
+    opened_paths: list[Path] = []
+
+    def fake_open(
+        path: Path,
+        binary: bool = False,
+        *,
+        ensure_parent: bool = True,
+        newline: str | None = "\n",
+        encoding: str | None = "utf-8",
+        **open_kwargs: object,
+    ) -> io.StringIO:
+        """Record the opener arguments and return a capturing in-memory stream."""
+        opened_paths.append(path)
+        record["calls"] = len(opened_paths)
+        record["path"] = path
+        record["binary"] = binary
+        record["encoding"] = encoding
+        record["ensure_parent"] = ensure_parent
+        record["newline"] = newline
+
+        class CapturingStringIO(io.StringIO):
+            """In-memory text stream that stores its contents in ``record`` on close."""
+
+            def close(self) -> None:
+                """Capture the written text, then close the stream."""
+                record["text"] = self.getvalue()
+                super().close()
+
+        return CapturingStringIO(newline=newline)
+
+    monkeypatch.setattr(qw, "_open_for_write", fake_open, raising=True)
+    qw.write_qif(Path("out.qif"), txns, **kwargs)
+    return str(record["text"]), record
+
+
 # ----------------------------- QIF extra coverage -----------------------------
 
 
-def test_write_qif_empty_input_produces_empty_output(tmp_path: Path) -> None:
-    """write_qif: when given an empty list of transactions, writes nothing."""
-    out_path = tmp_path / "out.qif"
-    qw.write_qif(out_path, [])
-    assert out_path.read_text(encoding="utf-8") == ""
+def test_write_qif_empty_input_produces_empty_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """write_qif: when given an empty list of transactions, opens the output once
+    and writes nothing."""
+    captured, record = _capture_qif(monkeypatch, [])
+    assert record["calls"] == 1
+    assert captured == ""
 
 
-def test_write_qif_skips_optional_fields_when_missing(tmp_path: Path) -> None:
+def test_write_qif_skips_optional_fields_when_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """write_qif: when memo/category/checknum/cleared/address/splits are absent,
     omits the corresponding lines (M/L/N/C/A/S/E/$). Only core D/T/P are present.
 
@@ -101,9 +169,7 @@ def test_write_qif_skips_optional_fields_when_missing(tmp_path: Path) -> None:
             # no memo/category/checknum/cleared/address/splits
         }
     ]
-    out_path = tmp_path / "out.qif"
-    qw.write_qif(out_path, txns)
-    out = out_path.read_text(encoding="utf-8")
+    out, _record = _capture_qif(monkeypatch, txns)
 
     # Present: date, amount, payee
     assert "D02/01/2025\n" in out
@@ -127,7 +193,7 @@ def test_write_qif_skips_optional_fields_when_missing(tmp_path: Path) -> None:
 
 
 def test_write_qif_investment_minimal_action_only_skips_missing_security_fields(
-    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """write_qif (Invst): if only 'action' is supplied, emit N<Action> but omit
     Y/Q/I/O when security/quantity/price/commission are missing."""
@@ -142,9 +208,7 @@ def test_write_qif_investment_minimal_action_only_skips_missing_security_fields(
             # security/quantity/price/commission intentionally omitted
         }
     ]
-    out_path = tmp_path / "out.qif"
-    qw.write_qif(out_path, txns)
-    out = out_path.read_text(encoding="utf-8")
+    out, _record = _capture_qif(monkeypatch, txns)
 
     assert "NBuy\n" in out  # action present
     assert "Y" not in out  # no security line

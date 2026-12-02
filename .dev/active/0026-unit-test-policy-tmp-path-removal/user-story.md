@@ -59,12 +59,12 @@ The feature changes two production modules (`quicken_helper/legacy/qfx_to_txns.p
 
 Each item below is satisfied when the referenced spec criteria are verified.
 
-- [ ] US-1: A maintainer can run the six in-scope test files without any test reworked or added by this feature touching the real file system, and no `tmp_path`, `tmpdir`, or `tempfile` reference remains in them (spec AC-1, AC-2).
-- [ ] US-2: A reviewer can confirm that no in-scope test file lost tests and that each reworked test keeps equivalent assertions, including the `run_probe` input combinations and the writer newline, CRLF, and UTF-8 behavior (spec AC-3, AC-4, AC-5, AC-6).
-- [ ] US-3: Existing callers of the production modules work without modification: public signatures are unchanged, only `quicken_helper/legacy/qfx_to_txns.py` and `quicken_helper/legacy/qdx_probe.py` change under `quicken_helper/`, and no dependency is added (spec AC-7, AC-8).
-- [ ] US-4: Each new production helper and the new `parse_qfx` read seam have their own unit tests for valid, empty, and error input where applicable (spec AC-9).
-- [ ] US-5: The toolchain is clean with no new suppression, the launcher suite passes, and total and per-file coverage meet the `CLAUDE.md` thresholds without falling below the Phase 0 baseline (spec AC-10, AC-11, AC-12).
-- [ ] US-6: Out-of-scope and harness-managed files are untouched: `tests/gui_viewers/test_merge_tab.py` is unchanged, no `.push-down-manifest.json` path changes, and every touched file is at or below 800 logical lines (spec AC-13, AC-14, AC-15).
+- [x] US-1: A maintainer can run the six in-scope test files without any test reworked or added by this feature touching the real file system, and no `tmp_path`, `tmpdir`, or `tempfile` reference remains in them (spec AC-1, AC-2).
+- [x] US-2: A reviewer can confirm that no in-scope test file lost tests and that each reworked test keeps equivalent assertions, including the `run_probe` input combinations and the writer newline, CRLF, and UTF-8 behavior (spec AC-3, AC-4, AC-5, AC-6).
+- [x] US-3: Existing callers of the production modules work without modification: public signatures are unchanged, only `quicken_helper/legacy/qfx_to_txns.py` and `quicken_helper/legacy/qdx_probe.py` change under `quicken_helper/`, and no dependency is added (spec AC-7, AC-8).
+- [x] US-4: Each new production helper and the new `parse_qfx` read seam have their own unit tests for valid, empty, and error input where applicable (spec AC-9).
+- [x] US-5: The toolchain is clean with no new suppression, the launcher suite passes, and total and per-file coverage meet the `CLAUDE.md` thresholds without falling below the Phase 0 baseline (spec AC-10, AC-11, AC-12).
+- [x] US-6: Out-of-scope and harness-managed files are untouched: `tests/gui_viewers/test_merge_tab.py` is unchanged, no `.push-down-manifest.json` path changes, and every touched file is at or below 800 logical lines (spec AC-13, AC-14, AC-15).
 - [ ] US-7: CI on the pull-request head is green (spec AC-16; CI-dependent, checked off at S9).
 
 ## Non-Goals
