@@ -2,9 +2,12 @@
 
 This document summarizes the core developer tooling for `quicken_helper`: what it is for, and the basic commands you should run during everyday development.
 
+The coverage thresholds, the policy reading order, and the CI check names are stated in [CLAUDE.md](../CLAUDE.md) at the repository root.
+
 All commands below assume you are in the project root and have run:
 
-- `poetry install` – create the managed `.venv` with runtime + dev dependencies.
+- `poetry install --with dev,lint` – create the managed `.venv` with runtime, dev, and lint dependencies.
+- `mkdir -p logs` – create the runtime log directory. A fresh clone needs `logs/` before the tests or the application run, because the logging configuration opens `logs/app.log` at import time. The directory is ignored by git.
 - `poetry run pre-commit install` – install local git hooks that mirror CI behavior.
 
 You can either activate the Poetry virtualenv (`poetry shell`) or prefix commands with `poetry run`.
@@ -20,30 +23,35 @@ You can either activate the Poetry virtualenv (`poetry shell`) or prefix command
 ## Linting – Ruff
 
 - **Purpose**: Catch common bugs and style issues (imports, unused variables, etc.).
-- **Primary command**: `poetry run ruff check`
-  - Configuration lives in `pyproject.toml` under `[tool.ruff]` and `[tool.ruff.lint]`.
+- **Primary command**: `poetry run ruff check` (applies safe fixes, because `pyproject.toml` sets `fix = true`)
+  - Check only (no writes, as in CI): `poetry run ruff check --no-fix`
+  - Configuration lives in `pyproject.toml` under `[tool.ruff]` and `[tool.ruff.lint]`. The pushed-down harness trees (`.claude`, `.agents`, `.codex`) and `artifacts` are excluded.
 - **When to use**: After formatting and before committing or opening a PR.
 
 ## Type Checking – Pyright
 
 - **Purpose**: Enforce strict typing (`typeCheckingMode = "strict"`) for the `quicken_helper` package.
 - **Primary command**: `poetry run pyright`
-  - Configuration: `[tool.pyright]` in `pyproject.toml` (tests are currently excluded).
+  - Configuration: `[tool.pyright]` in `pyproject.toml`. The package and `tests/` are both checked; the harness trees (`.claude`, `.agents`, `.codex`), `artifacts`, and `.dev` are excluded.
 - **When to use**: Before any non-trivial change is merged. Avoid adding new Pyright errors.
 
 ## Testing – Pytest
 
 - **Purpose**: Run the automated test suite to validate behavior.
-- **Primary command**: `poetry run pytest`
-  - Test configuration: `pytest.ini` and `docs/unit-test-policy.md`.
+- **Primary command**: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest`
+  - The launcher runs `poetry run pytest -n auto` (parallel workers through `pytest-xdist`) with the `integration` and `golden` lanes excluded, under a machine-wide test-suite lock.
+  - Test configuration: the pytest options table in `pyproject.toml` (`testpaths`, `markers`, `addopts`). Test policy: [general-unit-test.md](../.claude/rules/general-unit-test.md) and [python.md](../.claude/rules/python.md).
+  - A plain `poetry run pytest` still works for a quick serial run, for example from the VS Code Test Explorer.
 - **When to use**: Before pushing changes, and after any change to production code or tests.
 
 ## Coverage – Coverage.py
 
 - **Purpose**: Measure and report how much of the codebase is exercised by tests.
-- **Typical commands**:
-  - Run tests with coverage: `poetry run coverage run -m pytest`
-  - Generate HTML report: `poetry run coverage html` (open `htmlcov/index.html`).
+- **Primary command**: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest --cov --cov-branch --cov-report=term-missing`
+  - Reports: `artifacts/python/lcov.info` and `artifacts/python/coverage.json` (set by the pytest `addopts` setting in `pyproject.toml`); CI also writes `coverage.xml`.
+  - Measurement source and branch mode come from `[tool.coverage.run]` in `pyproject.toml`; every module under `quicken_helper/` is measured.
+  - Thresholds: stated in `## Coverage Thresholds` of [CLAUDE.md](../CLAUDE.md) and enforced in CI by the step `Enforce Python coverage thresholds`.
+  - HTML report (optional): `poetry run coverage html` after a coverage run (open `htmlcov/index.html`).
 - **When to use**: When validating how well new or refactored code is covered by tests.
 
 ## Pre-commit Hooks
@@ -85,10 +93,12 @@ You can invoke these via **Terminal → Run Task…** (or the Command Palette: �
 For each change, aim to follow this sequence:
 
 1. Format: `poetry run black .`
-2. Lint: `poetry run ruff check`
+2. Lint: `poetry run ruff check --no-fix`
 3. Type-check: `poetry run pyright`
-4. Test: `poetry run pytest`
-5. (Optional) Coverage / profiling for larger refactors
+4. Test: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest`
+5. Coverage for larger changes: add `--cov --cov-branch --cov-report=term-missing` to the launcher command; profiling as needed
+
+Restart from step 1 when a step fails or rewrites a file.
 
 This keeps the codebase consistent, typed, and well-tested as it evolves.
 
