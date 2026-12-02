@@ -6,6 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
+from quicken_helper.utilities.core_util import open_for_read
+
 
 def _to_date(s: str) -> str:
     # ofx dates often like 20250115 or 20250115T120000
@@ -47,7 +49,10 @@ def parse_qfx(path: Path | str) -> list[dict[str, Any]]:
     Prefers ofxparse if installed; falls back to a light SGML parser.
     """
     p = Path(path)
-    raw = p.read_text(encoding="utf-8", errors="ignore")
+    # Both reads go through the module-level open_for_read boundary so tests can
+    # replace it; the text read stays outside the try so a missing file raises.
+    with open_for_read(p, binary=False, encoding="utf-8", errors="ignore") as text_file:
+        raw = text_file.read()
 
     # --- try ofxparse first ---
     try:
@@ -56,7 +61,7 @@ def parse_qfx(path: Path | str) -> list[dict[str, Any]]:
         parser_cls = cast("Any", getattr(ofxparse, "OfxParser", None))
         if parser_cls is None:
             raise ImportError("ofxparse.OfxParser is unavailable")
-        with p.open("rb") as f:
+        with open_for_read(p, binary=True) as f:
             ofx_root: Any = parser_cls.parse(f)
         out: list[dict[str, Any]] = []
         accounts = cast("Sequence[Any] | None", getattr(ofx_root, "accounts", None))

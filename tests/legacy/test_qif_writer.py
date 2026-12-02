@@ -2,18 +2,80 @@ from __future__ import annotations
 
 import csv
 import io
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 import quicken_helper.legacy.qif_writer as qw
 
+# ----------------------------- QIF capture helper -----------------------------
+
+
+def _capture_qif(
+    monkeypatch: pytest.MonkeyPatch,
+    txns: Iterable[Mapping[str, object]],
+    **kwargs: Any,  # forwarded unchanged to write_qif (newline, encoding, ensure_parent)
+) -> tuple[str, dict[str, object]]:
+    """Run ``write_qif`` against an in-memory stream and return the written text.
+
+    Replaces ``qw._open_for_write`` (the writer's only file boundary) with a fake
+    that accepts the QIF call shape, builds ``io.StringIO(newline=newline)`` from
+    the received ``newline`` so newline translation matches a text file, and
+    captures the text when ``write_qif`` closes the stream.
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture used to replace the opener.
+        txns: Transactions passed to ``write_qif``.
+        **kwargs: Keyword arguments forwarded to ``write_qif``.
+
+    Returns:
+        A tuple of the captured text and a record holding the opener's
+        ``encoding``, ``ensure_parent``, ``newline``, ``path``, and ``calls``
+        (the number of times the opener was called).
+    """
+    record: dict[str, object] = {"calls": 0, "text": ""}
+    opened_paths: list[Path] = []
+
+    def fake_open(
+        path: Path,
+        binary: bool = False,
+        *,
+        ensure_parent: bool = True,
+        newline: str | None = "\n",
+        encoding: str | None = "utf-8",
+        **open_kwargs: object,
+    ) -> io.StringIO:
+        """Record the opener arguments and return a capturing in-memory stream."""
+        opened_paths.append(path)
+        record["calls"] = len(opened_paths)
+        record["path"] = path
+        record["binary"] = binary
+        record["encoding"] = encoding
+        record["ensure_parent"] = ensure_parent
+        record["newline"] = newline
+
+        class CapturingStringIO(io.StringIO):
+            """In-memory text stream that stores its contents in ``record`` on close."""
+
+            def close(self) -> None:
+                """Capture the written text, then close the stream."""
+                record["text"] = self.getvalue()
+                super().close()
+
+        return CapturingStringIO(newline=newline)
+
+    monkeypatch.setattr(qw, "_open_for_write", fake_open, raising=True)
+    qw.write_qif(Path("out.qif"), txns, **kwargs)
+    return str(record["text"]), record
+
+
 # ----------------------------- QIF writer tests ------------------------------
 
 
 def test_write_qif_emits_account_and_type_headers_and_resets_on_account_change(
-    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """write_qif: emits an !Account block on account changes (with N and T lines)
     and emits !Type:<Type> whenever the transaction type changes. After switching
@@ -53,9 +115,7 @@ def test_write_qif_emits_account_and_type_headers_and_resets_on_account_change(
         },
     ]
 
-    out_path = tmp_path / "out.qif"
-    qw.write_qif(out_path, txns)
-    out = out_path.read_text(encoding="utf-8")
+    out, _record = _capture_qif(monkeypatch, txns)
 
     # First account header
     assert "!Account\nNChecking\nTBank\n^\n" in out
@@ -74,7 +134,7 @@ def test_write_qif_emits_account_and_type_headers_and_resets_on_account_change(
 
 
 def test_write_qif_writes_core_fields_memo_address_splits_and_terminator(
-    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """write_qif: writes D/T/P/M/L core fields; emits one M line *per* memo line
     (not a single M with embedded newline); splits 'address' into multiple A lines;
@@ -99,9 +159,7 @@ def test_write_qif_writes_core_fields_memo_address_splits_and_terminator(
         }
     ]
 
-    out_path = tmp_path / "out.qif"
-    qw.write_qif(out_path, txns)
-    out = out_path.read_text(encoding="utf-8")
+    out, _record = _capture_qif(monkeypatch, txns)
 
     # Core lines
     assert "D01/02/2025\n" in out
@@ -136,7 +194,9 @@ def test_write_qif_writes_core_fields_memo_address_splits_and_terminator(
     assert out.strip().endswith("^")
 
 
-def test_write_qif_investment_fields_and_checknum_lines(tmp_path: Path) -> None:
+def test_write_qif_investment_fields_and_checknum_lines(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """write_qif: in investment transactions, writes investment fields:
     N<Action> (action), Y<security>, Q<quantity>, I<price>, O<commission>.
     The writer also writes check number with 'N<checknum>' (so two 'N' lines can appear).
@@ -157,9 +217,7 @@ def test_write_qif_investment_fields_and_checknum_lines(tmp_path: Path) -> None:
         }
     ]
 
-    out_path = tmp_path / "out.qif"
-    qw.write_qif(out_path, txns)
-    out = out_path.read_text(encoding="utf-8")
+    out, _record = _capture_qif(monkeypatch, txns)
 
     # Two different N-lines: one for checknum, one for action
     assert "N99\n" in out
@@ -170,16 +228,20 @@ def test_write_qif_investment_fields_and_checknum_lines(tmp_path: Path) -> None:
     assert "O5.00\n" in out
 
 
-def test_write_qif_writes_to_path_with_utf8_encoding(tmp_path: Path) -> None:
-    """write_qif: writes to a filesystem path when 'out' is a pathlike; output is
-    encoded as specified (default utf-8). This test verifies that content lands on disk.
+def test_write_qif_writes_to_path_with_utf8_encoding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """write_qif: opens a pathlike output with the requested encoding (default
+    utf-8). The opener receives encoding "utf-8", and the captured text encoded with
+    that encoding round-trips through UTF-8 with the non-ASCII payee intact.
     """
     txns = [{"date": "01/06/2025", "amount": "1.23", "payee": "Café"}]
 
-    out_path = tmp_path / "out.data_model"
-    qw.write_qif(out_path, txns)  # default encoding 'utf-8'
+    captured, record = _capture_qif(monkeypatch, txns)  # default encoding 'utf-8'
 
-    text = out_path.read_text(encoding="utf-8")
+    encoding = str(record["encoding"])
+    assert encoding == "utf-8"
+    text = captured.encode(encoding).decode("utf-8")
     assert "PCafé\n" in text
     assert text.strip().endswith("^")
 
