@@ -1,0 +1,5589 @@
+{
+  "created_count": 3,
+  "destination_root": "c:/Users/DanMoisan/repos/quicken_helper",
+  "files": [
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/acceptance-criteria-tracking/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/acceptance-criteria-tracking/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/adjudicate-unspecified-behavior/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/adjudicate-unspecified-behavior/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/atomic-plan-contract/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/atomic-plan-contract/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/characterize-runtime-behavior/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/characterize-runtime-behavior/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/commit-message/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/commit-message/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/csharp-change-budget-router/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/csharp-change-budget-router/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/csharp-orchestration-state-machine/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/csharp-orchestration-state-machine/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/csharp-qa-gate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/csharp-qa-gate/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-behavior-reconciliation/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-behavior-reconciliation/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-coverage-ledger/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-coverage-ledger/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-parity-matrix/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-parity-matrix/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-repo-inventory/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-repo-inventory/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-runtime-characterization/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-runtime-characterization/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-validate-artifacts/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-validate-artifacts/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-workflow/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/discovery-workflow/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/adr.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/alerts-catalog.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/api-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/architecture-overview.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/cli-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/config-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/explanation.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/how-to.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/http-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/onboarding.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/playbook.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/product-overview.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/runbook.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/security.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/service-management.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-author-page/templates/tutorial.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-init/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-init/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-inventory-surface/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-inventory-surface/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-plan-ia/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-plan-ia/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-reconcile-behavior/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-reconcile-behavior/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-review-coverage/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-review-coverage/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-validate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/docs-validate/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/documentation-workflow/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/documentation-workflow/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/epic-orchestrate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/epic-orchestrate/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/epic-plan/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/epic-plan/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/epic-run/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/epic-run/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/evidence-and-timestamp-conventions/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/evidence-and-timestamp-conventions/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/execute-hard-lock/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/execute-hard-lock/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/execution-environment/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/execution-environment/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/extract-feature-contract/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/extract-feature-contract/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/feature-promotion-lifecycle/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/feature-promotion-lifecycle/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/feature-review-workflow/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/feature-review-workflow/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/fill-feature-docs/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/fill-feature-docs/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/generate-acceptance-scenarios/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/generate-acceptance-scenarios/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/human-exception-runbook/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/human-exception-runbook/example.runbook.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/human-exception-runbook/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/initialize-discovery-workspace/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/initialize-discovery-workspace/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/inventory-legacy-system/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/inventory-legacy-system/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/invoke-csharp-engineer/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/invoke-csharp-engineer/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/invoke-powershell-engineer/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/invoke-powershell-engineer/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/invoke-python-engineer/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/invoke-python-engineer/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/make-skill-template/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/make-skill-template/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/orchestrate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/orchestrate/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/owner-directives/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/owner-directives/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/policy-audit-template-usage/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/policy-audit-template-usage/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/policy-compliance-order/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/policy-compliance-order/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/powershell-change-budget-router/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/powershell-change-budget-router/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/powershell-orchestration-state-machine/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/powershell-orchestration-state-machine/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/powershell-qa-gate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/powershell-qa-gate/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/pr-author/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/pr-author/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/pr-base-branch-merge-base/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/pr-base-branch-merge-base/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/pr-context-artifacts/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/pr-context-artifacts/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/push-down-integration/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/push-down-integration/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/python-change-budget-router/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/python-change-budget-router/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/python-qa-gate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/python-qa-gate/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/reconcile-parity-matrix/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/reconcile-parity-matrix/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/remediation-handoff-atomic-planner/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/remediation-handoff-atomic-planner/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/research-issue/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/research-issue/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-discovery-coverage/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-discovery-coverage/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-epic/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-epic/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-feature/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-feature/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-staged/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/review-staged/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/skill-canonical-location-audit/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/skill-canonical-location-audit/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/test-execution-policy/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/test-execution-policy/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/translate-copilot-to-claude/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/translate-copilot-to-claude/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/update-status/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/update-status/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/validate-discovery-artifacts/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".agents/skills/validate-discovery-artifacts/references/standard.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": "config/orchestration-handoff-registry.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": "config/orchestration-handoff.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "merge",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": "config/orchestration-routing.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": "AGENTS.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/atomic-executor.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/atomic-planner.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/commit-message.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/discovery-capability-sentinel.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/docs-architect.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/docs-author.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/docs-coverage-reviewer.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/docs-reconciler.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/epic-orchestrator.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/epic-planner.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/epic-review.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/feature-review.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/human-exception-runbook.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/legacy-parity-analyst.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/migration-coverage-reviewer.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/orchestrator.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/parallel-orchestrator.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/parallel-planner.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/powershell-typed-engineer.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/pr-author.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/prd-feature.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/python-typed-engineer.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/requirements-reconciler.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/runtime-characterization-analyst.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/staged-review.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/status-updater.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/task-researcher.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "create",
+      "destination_status": "created",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/agents/typescript-engineer.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/bash-command-shape-guidance.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/check-powershell-test-purity.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/check-python-test-purity.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/discovery-capability-probe.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/docs-role-contract.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-batch-budget-route.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-checkpoint-monotonic.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-completion-consistency.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-completion-helpers.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-discovery-artifact-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-discovery-planning-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-docs-complete-gate-target.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-docs-complete-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-docs-role-write-scope.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-invocation-origin.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-authorization.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-child-ci.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-command.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-direct.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-green-ci.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-regeneration.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-release.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-resolution.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate-review.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-merge-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-wave-barrier.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-worktree-removal-gate-resolution.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-epic-worktree-removal-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-evidence-locations.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-feature-folder-order.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-file-size-limit.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-mermaid-validation.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-model-routing-receipt-docs.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-model-routing-receipt-parallel.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-model-routing-receipt-release.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-model-routing-receipt.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-bookkeeping.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-classify.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-cleanup.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-commands.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-docs.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-epic-scope.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-helpers.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-modes.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-operands.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-parallel-records.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-release-receipt.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-release.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate-targets.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-orchestration-preimplementation-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-owner-directive-pass-down.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-parallel-abandon-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-parallel-cohort-barrier-helpers.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-parallel-cohort-barrier.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-parallel-drift-gate-helpers.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-parallel-drift-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-parallel-worktree-removal-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-powershell-batch-budget.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-command-allowlist.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill-helpers.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill.artifact-root.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill.cleanup.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill.current-branch.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill.docs-only.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill.epic-base-branch.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-pr-author-skill.release.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-prd-feature-before-planner-helpers.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-prd-feature-before-planner.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-promotion-mcp-only.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-python-batch-budget.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-test-execution-policy.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-worktree-poetry-venv.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/enforce-worktree-removal-gate-planner.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/epic-invocation-nesting-depth.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/epic-wave-barrier-early-start.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/feature-folder-resolution.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/feature-review-coverage-thresholds.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-cleanup-context.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-command-heredoc.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-command-invocation-operands.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-command-invocation.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-command-payload-powershell.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-command-payload.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-command-scanner.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-dependency-guard.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-docs-estate-context.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-docs-only-diff.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-epic-fan-in.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-epic-regeneration.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-parallel-records-context.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-planner-worktree-removal.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-release-allowance-context.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/hook-release-pull-request-context.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/invoke-pretooluse-dispatch.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/owner-directive-pass-down-target.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/persist-session-id.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/premortem-section.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/pretooluse-dispatch.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/record-discovery-agent-start.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/subagentstop-envelope.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/subagentstop-target-worktree.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/test-execution-command-form.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/test-execution-lock-decision.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/test-execution-lock.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/test-execution-policy.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-bash.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-discovery-artifact-gate.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-docs-role-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-executor-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-feature-review-coverage-freshness.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-feature-review-coverage-metrics.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-feature-review-coverage-rules.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-feature-review-coverage.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-human-exception-runbook-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-orchestrator-output-feature-folder.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-orchestrator-output-owner-pass-down.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-orchestrator-output-rejection.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-orchestrator-output-resolution.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-orchestrator-output-routing.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-orchestrator-output-target.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-orchestrator-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-planner-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-pr-author-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-prd-feature-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-required-artifact-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/validate-task-researcher-output.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/hooks/worktree-poetry-venv-policy.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/abandon-parallel-item.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/compute-cohorts.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/compute-concurrency-batches.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/mutate-parallel-run.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-cohorts.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-common.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-items-validate.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-lane-assertion.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-manifest-pairs.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-manifest-validate.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-mutation-cli.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-mutation-ops.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-mutation.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-yaml-emit.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/parallel-yaml-scan.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/remove-parallel-item.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/report-lane-assertion.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/bash/validate-parallel-manifest.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadius.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusAccess.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusAggregate.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusCombination.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusConfig.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusConflict.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusExtraction.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusGlob.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusNormalization.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusScheduling.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusTokenShape.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusValidation.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/blast-radius/BlastRadiusWriteIntent.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/ci-gate/Invoke-CiGateParser.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/ci-gate/Invoke-MergeConfirmationParser.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/cleanup-manifest/CleanupWorktreeManifest.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/codex-routing/CodexDeployment.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/codex-routing/CodexDiscoveryRouting.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/codex-routing/CodexTopology.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/development-docs/DevelopmentDocsRoot.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryAuthority.psd1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryAuthority.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryAuthorization.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryCapability.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryEncoding.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryManifest.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryObservation.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryPayload.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryPlanning.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryRootGrant.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryStart.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryStartRecord.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryStop.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryToolRouting.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/discovery-validation/DiscoveryValidation.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerArchitecture.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerConfigFiles.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerDotnetApi.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerDotnetConfig.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerDotnetHttp.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerExtensionImport.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerPythonApi.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerPythonCli.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerPythonHttp.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerPythonNative.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerRegistry.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerTypeScriptCli.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerTypeScriptExports.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsAnalyzerTypeScriptHttp.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsCSharpMember.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsCSharpSyntax.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsCSharpTokens.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsCompleteGate.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsCoverageReport.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsEvidencePins.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsExtensionShape.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsFamilyCheck.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsFinding.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsInventory.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsInventorySnapshot.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsJson.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsJsonSchemaKeys.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsLedger.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsLedgerBatch.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsLedgerBindRefs.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsLedgerCommands.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsLedgerMutation.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsLedgerRules.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPageCheck.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPageDiataxis.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPageFrontMatter.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPageLinks.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPageMarkdown.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPageMetadata.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPageOrphans.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPagePlaceholder.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsParity.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsProfile.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsProfileCommands.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsProfileFamilies.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsProfileSourceRoot.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonBindings.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonCliArgparse.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonCliClick.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonCliTyper.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonHttpSites.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonNativeProtocol.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonSyntax.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsPythonTokens.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReceipt.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReceiptRevision.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReferenceFrontMatter.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReferenceMarkers.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReferencePlan.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReferenceRender.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReferenceReport.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReferenceSplit.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReferenceWriter.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsReviewCadence.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsScannerCommon.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsSchema.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsSchemaWalk.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsSourceText.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsStaleness.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsSurface.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsSurfaceDelta.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsSurfaceDeltaCommands.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsTomlKeys.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsTypeScriptCliSupport.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsTypeScriptHttpDeclaration.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsTypeScriptHttpSupport.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsTypeScriptSyntax.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsTypeScriptTokens.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsValidateCommands.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsValidation.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/DocsYamlKeys.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/Invoke-DocsCommand.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/__init__.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/architecture.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/call_sites.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/cli.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/cli_argparse.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/cli_click.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/cli_typer.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/facts.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/imports.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/module_names.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/protocol.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/public_api.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/route_model.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/route_sites.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/routes.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/source.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/docs_python_native/walk.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/python/run_docs_python_native.py",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/common.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/docs-command-envelope.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/docs-coverage-ledger.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/docs-evidence-pin.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/docs-parity-matrix.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/docs-profile.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/docs-validation-receipt.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/page-metadata.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/schemas/v1/surface-inventory-snapshot.schema.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/_docs-quality.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/markdownlint.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale.ini",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/DocsBase/HeadingPunctuation.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/DocsBase/Placeholders.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/DocsTonality/Certainty.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/DocsTonality/Exclamation.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/DocsTonality/Filler.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/DocsTonality/Hyperbole.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/DocsTonality/Intensifiers.yml",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/docs/templates/page-check/vale/Project/accept.txt",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/epic-wave/EpicCrossDependency.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/epic-wave/EpicWave.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/epic-wave/Invoke-EpicCrossReadiness.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/epic-wave/Invoke-EpicWave.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/file-size-policy/FileSizePolicy.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/hook-dispatch/HookDispatch.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/hook-dispatch/HookDispatchRunner.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/hook-payload/HookPayload.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/mermaid/MermaidGrammar.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/mermaid/MermaidLineScanner.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/mermaid/MermaidMarkdownFences.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/mermaid/MermaidValidation.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/model-routing/ModelRouting.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorState.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateCheckpointValue.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateCodexModelReceipts.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateCodexTopologyReceipts.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateCompletion.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateCompletionChecks.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateEpicCrossDependency.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateEpicWaveBarrier.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateFastMode.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateFeatureFolderRecord.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateIssueAdoption.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateModelReceipts.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveDecision.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveSelection.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateOwnerDirectives.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateReceipts.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateRemediationAccounting.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateRoutingContract.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateRoutingMatrix.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/orchestrator-state/OrchestratorStateUnconditional.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-admission/ParallelAdmission.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-admission/ParallelAdmissionJson.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-admission/ParallelAdmissionPrecedence.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-admission/ParallelAdmissionPrecedenceGate.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-drift/Invoke-ParallelDriftDetection.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-drift/ParallelDrift.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-drift/ParallelDriftAccess.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/parallel-drift/ParallelDriftHalt.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/project-file-merge/ProjectFileMerge.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/project-file-merge/ProjectFileMergeGrammar.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/project-file-merge/Resolve-MergeableConflict.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/regeneration/Invoke-RegenerationPath.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/regeneration/RegenerationClassifier.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/regeneration/RegenerationConfig.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/regeneration/RegenerationDelta.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/requirements/GeneratedDocumentCounters.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/review-verdict/Invoke-ReviewVerdictStatus.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/review-verdict/ReviewVerdictEligibility.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/runbook/RunbookCommandVersion.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/AgentTargetWorktree.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/EpicScopeReadiness.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/EpicScopeResolution.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/HookTargetWorktree.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/WorktreeItemResolution.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/WorktreeResolution.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/WorktreeRunRecordPath.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/WorktreeRunResolution.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/lib/worktree-resolution/WorktreeTargetResolution.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/architecture-boundaries.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/bash-command-shape.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/benchmark-baselines.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/ci-workflows.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/general-code-change.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/general-unit-test.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/mermaid.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/orchestrator-state.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/parallel-orchestration.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/plan-acceptance-gates.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/powershell.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/python-suppressions.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/python.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/quality-tiers.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/self-explanatory-code-commenting.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/shell.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/tonality.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "create",
+      "destination_status": "created",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/typescript-suppressions.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "create",
+      "destination_status": "created",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/rules/typescript.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/settings.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/acceptance-criteria-tracking/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/adjudicate-unspecified-behavior/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/atomic-plan-contract/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/characterize-runtime-behavior/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup-worktrees.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_actions_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_detached_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_dirt_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_enumerate_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_preserve_eol_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_preserve_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_preserve_merge_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_report_records_lib.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_scan_helper.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/commit-message/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/discovery-behavior-reconciliation/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/discovery-coverage-ledger/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/discovery-parity-matrix/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/discovery-repo-inventory/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/discovery-runtime-characterization/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/discovery-validate-artifacts/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/discovery-workflow/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/adr.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/alerts-catalog.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/api-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/architecture-overview.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/cli-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/config-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/explanation.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/how-to.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/http-reference.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/onboarding.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/playbook.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/product-overview.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/runbook.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/security.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/service-management.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-author-page/templates/tutorial.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-init/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-inventory-surface/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-plan-ia/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-reconcile-behavior/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-review-coverage/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/docs-validate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/documentation-workflow/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-orchestrate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-plan/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.CriticalPath.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.CrossEpic.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Durations.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Gather.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Logic.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Metrics.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Render.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Schedule.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Stages.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.State.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Steps.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Velocity.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/epic-run/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/evidence-and-timestamp-conventions/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/execute-hard-lock/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/execution-environment/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/extract-feature-contract/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/feature-promotion-lifecycle/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/feature-review-workflow/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/fill-feature-docs/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/generate-acceptance-scenarios/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/human-exception-runbook/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/human-exception-runbook/example.runbook.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/identify-session-id/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/initialize-discovery-workspace/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/inventory-legacy-system/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/invoke-powershell-engineer/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/invoke-python-engineer/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/make-skill-template/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/c4.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/class.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/er.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/flowchart.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/gantt.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/other-types.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/pie.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/sequence.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/mermaid-diagram/references/state.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/orchestrate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/owner-directives/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/parallel-add/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/parallel-close/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/parallel-orchestrate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/parallel-plan/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/parallel-remove/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/parallel-run/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/policy-audit-template-usage/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/policy-compliance-order/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/powershell-change-budget-router/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/powershell-orchestration-state-machine/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/powershell-qa-gate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/pr-author/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/pr-base-branch-merge-base/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/pr-context-artifacts/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/push-down-integration/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/python-change-budget-router/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/python-qa-gate/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/quota-throttling/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/reconcile-parity-matrix/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/remediation-handoff-atomic-planner/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/research-issue/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/review-discovery-coverage/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/review-epic/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/review-feature/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/review-staged/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/show-my-agent-tree/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/skill-canonical-location-audit/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/scripts/Invoke-PesterSuite.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/scripts/TestCadenceCoverage.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/test-execution-policy/scripts/run-test-suite.sh",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/translate-copilot-to-claude/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/update-status/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".claude/skills/validate-discovery-artifacts/SKILL.md",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "merge",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": "config/blast-radius.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    },
+    {
+      "action": "unchanged",
+      "destination_status": "overwritten",
+      "placeholder_rewrite_count": 0,
+      "relative_path": ".mcp.json",
+      "rewritten_reference_count": 0,
+      "unmatched_references": []
+    }
+  ],
+  "finished_at": "2026-12-02T12:52:22.295Z",
+  "overwritten_count": 694,
+  "placeholder_rewrite_count": 0,
+  "repo_root": "c:/Users/DanMoisan/.vscode-insiders/extensions/danmoisan.drm-copilot-2.0.2/resources/claude-customizations",
+  "rewritten_reference_count": 0,
+  "started_at": "2026-12-02T12:52:22.199Z",
+  "unmatched_references": []
+}

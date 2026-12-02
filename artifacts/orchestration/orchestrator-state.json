@@ -1,0 +1,59 @@
+{
+  "objective": "Adapt the repository to orchestration harness 2.0.2 so that a feature can pass every harness gate from promotion through merge (issue #22): root CLAUDE.md, CI checks on main, test-execution launcher prerequisites, file-size baseline, legacy process document translation, and stale-file removal.",
+  "change_budget_estimate": {
+    "production_files": 0,
+    "test_files": 0,
+    "other_files": "about 20 configuration, workflow, and documentation files",
+    "rationale": "No production Python module changes. The change is cross-cutting across CI, repository configuration, and process documentation, so the large path applies."
+  },
+  "path_selected": "large",
+  "route_id": "large",
+  "lifecycle_ready": true,
+  "review_mode": "concurrent",
+  "promotion-type": "feature",
+  "short-name": "harness-baseline-integration",
+  "relativeFile": ".dev/potential/2026-12-02-harness-baseline-integration.md",
+  "long-name": "2026-12-02-harness-baseline-integration",
+  "issue-num": "22",
+  "feature-folder": ".dev/active/0022-harness-baseline-integration",
+  "work-mode": "full-feature",
+  "plan-path": ".dev/active/0022-harness-baseline-integration/plan.2026-12-02T07-40.md",
+  "branch": "feature/harness-baseline-integration-22",
+  "base_branch": "main",
+  "model_budget": { "fable_policy": "disabled" },
+  "completed_steps": ["S0_startup_checks", "S1_change_budget_estimation"],
+  "promotion_status": "completed before research; S3_promotion is appended after S2_research to keep canonical order",
+  "next_step": "S2_research",
+  "last_updated": "2026-12-02T12:41:25Z",
+  "step5_status": "pending",
+  "step6_status": "pending",
+  "step7_status": "pending",
+  "step8_status": "pending",
+  "step9_status": "pending",
+  "step10_status": "pending",
+  "blocked_reason": "none",
+  "delegation_receipts": [],
+  "promotion_receipts": {
+    "potential_entry": {"ok": true, "tool": "new_potential_entry", "summary": "Created a new potential entry for 'harness-baseline-integration'.", "artifacts": [".dev/potential/2026-12-02-harness-baseline-integration.md"]},
+    "issue": {"ok": true, "tool": "potential_to_issue", "summary": "Promoted as a feature workflow in full-feature mode.", "artifacts": ["https://github.com/drmoisan/quicken_helper/issues/22"], "destination_path": ".dev/potential/promoted/2026-12-02-harness-baseline-integration.md", "target_repository": "drmoisan/quicken_helper"},
+    "feature_folder": {"ok": true, "tool": "new_active_feature_folder", "summary": "Created a new active feature feature folder for '2026-12-02-harness-baseline-integration'.", "artifacts": [".dev/active/0022-harness-baseline-integration/issue.md"], "destination_path": ".dev/active/0022-harness-baseline-integration"}
+  },
+  "skill_receipts": [
+    {"skill": "orchestrate", "required": true, "evidence": "read:.claude/skills/orchestrate/SKILL.md"},
+    {"skill": "feature-promotion-lifecycle", "required": true, "evidence": "read:.claude/skills/feature-promotion-lifecycle/SKILL.md"}
+  ],
+  "mcp_call_receipts": [
+    {"tool": "new_potential_entry", "ok": true, "evidence": ".dev/potential/2026-12-02-harness-baseline-integration.md created"},
+    {"tool": "potential_to_issue", "ok": true, "evidence": "https://github.com/drmoisan/quicken_helper/issues/22"},
+    {"tool": "new_active_feature_folder", "ok": true, "evidence": ".dev/active/0022-harness-baseline-integration/issue.md created"}
+  ],
+  "complexity_assessments": [
+    {"phase": "S2_research", "band": "C3", "floor": "C1", "signals_present": [], "rationale": "The work is cross-cutting: it defines the CI check contract, coverage thresholds, and repository conventions that every later gate reads. No floor signal applies; C3 is assessed by judgment.", "assessed_at": "2026-12-02T12:41:25Z"}
+  ],
+  "model_routing_receipts": [
+    {"agent": "task-researcher", "phase": "S2_research", "complexity_band": "C3", "fable_policy": "disabled", "table_model": "opus", "clamped_from": null, "model": "opus"}
+  ],
+  "stage_timing": [
+    {"stage": "S2_research", "attempt": 1, "started_at": "2026-12-02T12:41:25Z", "ended_at": null}
+  ]
+}
