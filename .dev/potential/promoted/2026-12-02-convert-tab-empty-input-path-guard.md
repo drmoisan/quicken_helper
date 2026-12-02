@@ -1,9 +1,12 @@
-# convert-tab-empty-input-path-guard (Potential)
+# convert-tab-empty-input-path-guard (Issue #28)
 
 - Date captured: 2026-12-02
 - Author: Dan Moisan
-- Status: Draft
+- Status: Promoted -> .dev/active/0028-convert-tab-empty-input-path-guard/ (Issue #28)
 
+- Issue: #28
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/28
+- Last Updated: 2026-12-02
 ## Problem / Why
 
 `ConvertTab.run_conversion` in `quicken_helper/gui_viewers/convert_tab.py` builds `in_path = Path(self.in_path.get().strip())` and then guards with `if not in_path or not in_path.exists()`. An empty input field yields `Path("")`, which is the current directory: it is truthy and it exists, so the guard never fires for an empty input. The same applies to the `if not out_path` guard.
