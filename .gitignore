@@ -6,3 +6,8 @@ __pycache__/
 .vscode/*
 !.vscode/tasks.json
 *.pyc
+
+# BEGIN drm-copilot managed ignores
+.claude/state/
+.codex/state/
+# END drm-copilot managed ignores
