@@ -23,9 +23,9 @@ The test `tests/gui_viewers/test_convert_tab.py::test_run_missing_input_shows_er
 
 ## Acceptance Criteria (early draft)
 
-- [ ] An empty input field produces the "Please select a valid input QIF file." dialog from the guard, not from the exception handler, on every platform.
-- [ ] An empty output field produces the "Please choose an output file." dialog.
-- [ ] An input path that names a directory is rejected by the guard.
+- [x] An empty input field produces the "Please select a valid input QIF file." dialog from the guard, not from the exception handler, on every platform.
+- [x] An empty output field produces the "Please choose an output file." dialog.
+- [x] An input path that names a directory is rejected by the guard.
 - [ ] `test_run_missing_input_shows_error` asserts the guard message and passes on Windows and Linux.
 
 ## Constraints & Risks
