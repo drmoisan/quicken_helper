@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import logging
-import logging.config
 import tkinter as tk
+from collections.abc import Callable
 from tkinter import font as tkfont, messagebox, ttk
 from types import SimpleNamespace
 from typing import Any, cast
@@ -14,12 +14,11 @@ from quicken_helper.gui_viewers.convert_tab import ConvertTab
 # project modules
 from quicken_helper.gui_viewers.merge_tab import MergeTab
 from quicken_helper.gui_viewers.probe_tab import ProbeTab
-from quicken_helper.utilities import LOGGING
+from quicken_helper.utilities.config_logging import configure_logging
 
 from .message_box_api import MessageBoxAPI
 from .scaling import apply_global_font_scaling, detect_system_font_scale
 
-logging.config.dictConfig(LOGGING)
 log = logging.getLogger(__name__)
 
 
@@ -141,6 +140,33 @@ class App(tk.Tk):
         self.nb.add(self.probe_tab, text="QDX Probe")
 
 
-if __name__ == "__main__":
-    app = App()
+def main(
+    *,
+    configure: Callable[[], object] = configure_logging,
+    app_factory: Callable[[], App] = App,
+) -> None:
+    """Run the GUI: configure logging, construct the window, and enter the loop.
+
+    Logging is configured before the window is constructed so that records
+    emitted while the tabs are built reach the application log file.
+
+    Args:
+        configure: Logging configuration callable; defaults to
+            :func:`quicken_helper.utilities.config_logging.configure_logging`.
+        app_factory: Callable that constructs the application window; defaults
+            to :class:`App`.
+
+    Returns:
+        None.
+
+    Side effects:
+        Creates the log directory, reconfigures the root logger, and blocks in
+        the Tk event loop until the window closes.
+    """
+    configure()
+    app = app_factory()
     app.mainloop()
+
+
+if __name__ == "__main__":
+    main()

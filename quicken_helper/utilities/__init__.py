@@ -1,4 +1,4 @@
-from .config_logging import LOGGING
+from .config_logging import LOGGING, configure_logging
 from .converters_scalar import to_date, to_decimal
 from .core_util import (
     convert_value,
@@ -19,4 +19,5 @@ __all__ = [
     "is_runtime_protocol_type",
     "open_for_read",
     "LOGGING",
+    "configure_logging",
 ]

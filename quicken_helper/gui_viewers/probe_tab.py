@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-import logging.config
 import os
 import subprocess
 import sys
@@ -14,9 +13,7 @@ from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.gui_viewers.helpers import decode_best_effort
 from quicken_helper.gui_viewers.message_box_api import MessageBoxAPI
 from quicken_helper.legacy import qdx_probe
-from quicken_helper.utilities import LOGGING
 
-logging.config.dictConfig(LOGGING)
 log = logging.getLogger(__name__)
 
 
