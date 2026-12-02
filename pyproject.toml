@@ -97,7 +97,8 @@ typeCheckingMode = "strict"
 reportMissingTypeArgument = "none"
 pythonVersion = "3.12"
 # The application targets Windows (winreg and windll in gui_viewers/scaling.py);
-# pin the analysis platform so results match on every host, including Linux CI.
+# pin the analysis platform so Pyright reports the same results on every host,
+# including the Linux static-check CI job and the dev container.
 pythonPlatform = "Windows"
 venvPath = "."
 venv = ".venv"
