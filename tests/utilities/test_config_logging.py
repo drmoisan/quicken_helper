@@ -7,7 +7,6 @@ reconfigures the real root logger.
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -38,12 +37,13 @@ class _Recorder:
 
     def __init__(self) -> None:
         """Create an empty call list."""
-        self.calls: list[tuple[str, Any]] = []
+        self.calls: list[tuple[str, object]] = []
 
     def ensure_dir(self, path: Path) -> None:
         """Record a directory-creation request."""
         self.calls.append(("ensure_dir", path))
 
+    # dict[str, Any] mirrors the apply_config seam type of configure_logging.
     def apply_config(self, config: dict[str, Any]) -> None:
         """Record a configuration application."""
         self.calls.append(("apply_config", config))
@@ -113,6 +113,7 @@ def test_build_logging_config_sets_file_name_and_leaves_template_unchanged() -> 
     assert LOGGING == before, "LOGGING must not be mutated"
     assert result["handlers"]["file"]["filename"] == str(log_file)
     expected = copy.deepcopy(before)
+    # dict[str, Any] narrows the nested handlers value of the mixed-type template.
     cast("dict[str, Any]", expected["handlers"])["file"]["filename"] = str(log_file)
     assert result == expected, "only handlers.file.filename may differ"
 
@@ -135,30 +136,44 @@ def test_configure_logging_creates_directory_before_applying_config() -> None:
 
     assert [name for name, _ in recorder.calls] == ["ensure_dir", "apply_config"]
     assert recorder.calls[0][1] == LOG_DIR
+    # dict[str, Any] mirrors the apply_config seam type of the recorded argument.
     applied = cast("dict[str, Any]", recorder.calls[1][1])
     assert applied["handlers"]["file"]["filename"] == str(LOG_DIR / "app.log")
     assert result == LOG_DIR / "app.log"
 
 
-def test_ensure_dir_calls_mkdir_with_parents_and_exist_ok() -> None:
-    """_ensure_dir delegates to Path.mkdir with parents=True and exist_ok=True."""
-    calls: list[dict[str, object]] = []
+def test_configure_logging_default_ensure_dir_calls_mkdir_with_parents_and_exist_ok() -> (
+    None
+):
+    """The default ensure_dir creates the log directory with parents and exist_ok."""
+    mkdir_calls: list[dict[str, object]] = []
 
-    class _StubPath:
-        """Stand-in for Path that records mkdir keyword arguments."""
+    class _StubLogDir:
+        """Stand-in log directory that records mkdir calls and joins to a real Path."""
 
         def mkdir(self, **kwargs: object) -> None:
             """Record the keyword arguments of the mkdir call."""
-            calls.append(kwargs)
+            mkdir_calls.append(kwargs)
 
-    stub = _StubPath()
-    # Look the private helper up through the module namespace so the test can
-    # call it directly without a private-usage suppression.
-    ensure_dir = cast("Callable[[Path], None]", vars(config_logging)["_ensure_dir"])
+        def __truediv__(self, name: str) -> Path:
+            """Return the log file path under the stub directory."""
+            return LOG_DIR / name
 
-    ensure_dir(cast("Path", stub))
+    recorder = _Recorder()
 
-    assert calls == [{"parents": True, "exist_ok": True}]
+    result = configure_logging(
+        log_dir=cast("Path", _StubLogDir()),
+        environ={},
+        apply_config=recorder.apply_config,
+    )
+
+    assert mkdir_calls == [
+        {"parents": True, "exist_ok": True}
+    ], "default ensure_dir must call mkdir once with parents and exist_ok"
+    assert [name for name, _ in recorder.calls] == [
+        "apply_config"
+    ], "configuration must be applied once"
+    assert result == LOG_DIR / "app.log"
 
 
 def test_configure_logging_is_idempotent() -> None:
@@ -220,6 +235,7 @@ def test_configure_logging_propagates_apply_config_error_and_retries() -> None:
     """A ValueError from apply_config propagates and a later call retries both seams."""
     recorder = _Recorder()
 
+    # dict[str, Any] mirrors the apply_config seam type of configure_logging.
     def failing_apply_config(config: dict[str, Any]) -> None:
         """Record the call and fail as an invalid configuration would."""
         recorder.calls.append(("failing_apply_config", config))
