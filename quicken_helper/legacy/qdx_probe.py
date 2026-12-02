@@ -41,6 +41,62 @@ def read_bytes(p: Path) -> bytes:
         return f.read()
 
 
+def ensure_dir(path: Path) -> None:
+    """Create a directory and any missing parents.
+
+    Thin boundary wrapper around ``Path.mkdir`` so callers such as ``run_probe``
+    route directory creation through one patchable module-level function.
+
+    Args:
+        path: Directory to create; an existing directory is accepted.
+
+    Returns:
+        None.
+
+    Raises:
+        OSError: Propagated unchanged from ``path.mkdir``.
+    """
+    path.mkdir(parents=True, exist_ok=True)
+
+
+def write_bytes(path: Path, data: bytes) -> None:
+    """Write binary data to a file, replacing any existing content.
+
+    Thin boundary wrapper around ``Path.write_bytes`` so artifact writes go
+    through one patchable module-level function.
+
+    Args:
+        path: Destination file path.
+        data: Bytes to write; may be empty.
+
+    Returns:
+        None.
+
+    Raises:
+        OSError: Propagated unchanged from ``path.write_bytes``.
+    """
+    path.write_bytes(data)
+
+
+def write_text(path: Path, text: str) -> None:
+    """Write text to a file as UTF-8, replacing any existing content.
+
+    Thin boundary wrapper around ``Path.write_text`` so report writes go
+    through one patchable module-level function.
+
+    Args:
+        path: Destination file path.
+        text: Text to write; may be empty.
+
+    Returns:
+        None.
+
+    Raises:
+        OSError: Propagated unchanged from ``path.write_text``.
+    """
+    path.write_text(text, encoding="utf-8")
+
+
 def is_zip(data: bytes) -> bool:
     return data.startswith(b"PK\x03\x04")
 
@@ -190,7 +246,7 @@ def run_probe(
         else:
             out_dir = out
             out_report = out_dir / "qdx_probe_report.txt"
-        out_dir.mkdir(parents=True, exist_ok=True)
+        ensure_dir(out_dir)
         report_io = io.StringIO()
     else:
         report_io = io.StringIO()
@@ -262,7 +318,7 @@ def run_probe(
                 )
             if out_dir:
                 out_blob = out_dir / f"zlib_{off:08X}.bin"
-                out_blob.write_bytes(decomp)
+                write_bytes(out_blob, decomp)
                 artifacts.append(out_blob)
 
     # QIF compare
@@ -277,7 +333,7 @@ def run_probe(
 
     report_text = report_io.getvalue()
     if out_report:
-        out_report.write_text(report_text, encoding="utf-8")
+        write_text(out_report, report_text)
 
     return report_text, artifacts
 

@@ -1,6 +1,7 @@
 # tests/controllers/test_qif_loader_protocol.py
 from __future__ import annotations
 
+import io
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -187,16 +188,17 @@ def test_splits_passthrough(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_load_transactions_with_stats_returns_stats(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
     Verify load_transactions_with_stats returns transactions and stats.
 
-    Tests statistics collection during loading. Follows unit-test-policy.md.
+    Tests statistics collection during loading. The line-count read goes through
+    a fake ``open_for_read`` patched at the loader's import location, so no real
+    file is created or read. Follows unit-test-policy.md.
     """
-    # Arrange
-    from dataclasses import dataclass
 
+    # Arrange
     @dataclass
     class FakeTxn:
         date: object = None
@@ -214,19 +216,29 @@ def test_load_transactions_with_stats_returns_stats(
     def fake_parse(path: Path, encoding: str = "utf-8") -> FakeFile:
         return FakeFile()
 
-    import quicken_helper.controllers.qif_loader as ql
+    open_calls: list[tuple[Path, bool, dict[str, object]]] = []
+
+    def fake_open_for_read(
+        path: Path, binary: bool = False, **kwargs: object
+    ) -> io.StringIO:
+        """Record the open arguments and return the QIF text as an in-memory stream."""
+        open_calls.append((path, binary, kwargs))
+        return io.StringIO("!Type:Bank\nD01/01/2025\n^")
 
     monkeypatch.setattr(ql, "parse_qif_unified_protocol", fake_parse)
+    monkeypatch.setattr(ql, "open_for_read", fake_open_for_read)
 
-    qif_file = tmp_path / "test.qif"
-    qif_file.write_text("!Type:Bank\nD01/01/2025\n^")
+    qif_file = Path("test.qif")
 
     # Act
     txns, stats = ql.load_transactions_with_stats(qif_file)
 
     # Assert
+    assert open_calls == [
+        (qif_file, False, {"encoding": "utf-8", "errors": "replace"})
+    ], "Line count must be read through open_for_read in text mode"
     assert len(txns) == 2, "Should load 2 transactions from fake"
-    assert stats.lines_read > 0, "Should count lines read"
+    assert stats.lines_read == 3, "Should count the three lines read"
     assert stats.transactions_parsed == 2, "Should report 2 transactions parsed"
     assert not stats.has_errors, "Should have no errors"
     assert stats.success_rate == 100.0, "Should have 100% success rate"
