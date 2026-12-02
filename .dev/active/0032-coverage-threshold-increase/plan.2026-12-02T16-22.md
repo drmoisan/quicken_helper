@@ -2,65 +2,177 @@
 
 - **Issue:** #32
 - **Parent (optional):** none
-- **Owner:** drmoisan
+- **Owner:** repository owner
 - **Last Updated:** 2026-12-02T16-22
 - **Status:** Draft
-- **Version:** 0.1
+- **Version:** 0.2
+- **Work Mode:** full-feature
+- **Inputs:** `spec.md` (authoritative), `user-story.md`, `issue.md`, `research/2026-12-02T21-30-coverage-threshold-increase-research.md`, `evidence/baseline/test-cadence-tier.2026-12-02T21-37.md` (all in `FEATURE`)
 
 ## Required References
 
-- General Coding Standards: [`.github/instructions/general-code-change.instructions.md`](../../../.github/instructions/general-code-change.instructions.md)
-- General Unit Test Policy: [`.github/instructions/general-unit-test.instructions.md`](../../../.github/instructions/general-unit-test.instructions.md)
-- (Add language-specific policies as needed, e.g. `python-code-change.instructions.md`)
+- Policy reading order: `.claude/skills/policy-compliance-order/SKILL.md`; rules `.claude/rules/general-code-change.md`, `.claude/rules/general-unit-test.md`, `.claude/rules/python.md`, `.claude/rules/python-suppressions.md`, `.claude/rules/self-explanatory-code-commenting.md`, `.claude/rules/tonality.md`.
+- Tool routes, the test-execution launcher, Poetry forms, and command-text restrictions: `.claude/skills/execution-environment/SKILL.md`; this plan does not restate them. Evidence conventions: `.claude/skills/evidence-and-timestamp-conventions/SKILL.md`. Test cadence: `## Test Cadence (Mandatory)` of `.claude/skills/atomic-plan-contract/SKILL.md`.
 
-**All work must comply with these policies; do not duplicate their content here.**
+## Execution Terms
+
+- `FEATURE` is `.dev/active/0032-coverage-threshold-increase`. `SCRATCH` resolves to `<session scratchpad>/issue-32/`; helper files are named `issue-32-<purpose>.<ext>`. Artifacts record the token `SCRATCH`, never a host path.
+- Runtime tiers: pytest=CURRENT (`FEATURE/evidence/baseline/test-cadence-tier.2026-12-02T21-37.md`). The full suite runs only in [P0-T5] and in the final QA loop ([P7-T2], and its restart in [P7-T3]). Task checks run the task's selection; phase gates run the union of the phase's selections.
+- Evidence: every artifact is `FEATURE/evidence/<kind>/<name>.<timestamp>.md` with the UTC write time and carries `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:`. A consumer selects the lexicographically greatest `<name>.*.md`. Task checks write `FEATURE/evidence/other/task-check.P<N>-T<M>.<timestamp>.md`.
+- `BASE` is the output of `git merge-base origin/main HEAD`. The executor does not commit, push, or open pull requests; `HEAD` is therefore the cycle-start commit for the change-set checks. Forbidden-path checks ([P7-T4]) are path-limited diffs from `BASE`, so the branch's earlier documentation commit does not affect them.
+- Change type: tests only, plus the `## Coverage Thresholds` section of `CLAUDE.md` in [P7-T5]. No file under `quicken_helper/`, `.github/`, `config/`, `pyproject.toml`, or `poetry.lock` is edited, so the batch budget does not apply and no existing test changes disposition (no production symbol changes behavior).
+- Test rules for every new or extended test: Arrange-Act-Assert; a docstring per test, class, and helper; intent comments above loops and comprehensions; `monkeypatch` for every module-global, `sys.modules`, `sys.argv`, and environment change, patched at the import location used by the unit under test; no `tmp_path`, `tempfile`, `mkdir`, real file read or write, subprocess, network, display, OS API, or working-directory change; writers receive `io.StringIO` through a fake path object passed as `cast("Path", fake)` or a patched module-level `open`. Ruff: `cast` types are quoted (TC006); no `setattr(obj, "<literal>", value)` (B010), so use `monkeypatch.setattr` or a loop over a name-to-value mapping. Pyright strict: each `Any` carries a one-line justification comment above it. No `# type: ignore`, `# noqa`, `# pyright:`, or `# pragma: no cover` is added; private names are not imported (paths reachable only through private names are left uncovered). Each test asserts a returned value, a raised exception type and message fragment, written text, or a recorded stub call.
+- Defect rule (spec `## Known Defects (Follow-ups)` F1 to F5 and F11, plus research finding F6): no test asserts a defective result as expected. A task whose path meets a defect covers the non-defective paths only and writes `FEATURE/evidence/other/defect-note.P<N>-T<M>.<timestamp>.md` naming the defect, the skipped path, and the test file.
+- New test files: each basename is unique across `tests/` (checked with a Glob of `tests/**/<basename>` before creation; `tests/` has no `__init__.py` or `conftest.py`), each stays under 500 logical lines; extended files stay under 500 lines. `tests/utilities/test_converters_scalar.py`, `tests/gui_viewers/test_merge_tab.py`, and `tests/gui_viewers/test_convert_tab.py` are not edited. Existing helper `tests/gui_viewers/headless_tk.py` may be imported and is not edited.
+- `SCRATCH/issue-32-coverage.py` (created in [P0-T4]), reading `artifacts/python/coverage.json` and comparing file keys after replacing `\` with `/`:
+  - `--save <label>` copies the report to `SCRATCH/issue-32-cov-<label>.json`.
+  - `--table` prints one row per file under `quicken_helper/` as `<path> | <covered_lines>/<num_statements> | <covered_branches>/<num_branches>` and one `TOTAL` row.
+  - `--totals` prints `covered_lines/num_statements` and `covered_branches/num_branches` with percentages to two decimals computed from those counts, and `PASS` or `FAIL` against 86% line and 76% branch; exits 1 on `FAIL`.
+  - `--compare <source>` (a saved label, or a baseline artifact whose `--table` rows it parses) prints one `FAIL` line per file whose `covered_lines` or `covered_branches` is below the source, whose denominators differ, or that is missing; exits 1 on any `FAIL`.
+  - `--residual` prints in-scope modules (spec `## Scope`) with missed branches and missed lines, sorted by missed branches, then missed lines, descending.
+  - `--check-claude-md` reads `CLAUDE.md`, applies the CI expression `^- {metric} coverage >= (\d+(?:\.\d+)?)%` (MULTILINE) for `Line` and `Branch`, prints both values and the CI comparison against the report totals, and exits 1 unless the `## Coverage Thresholds` section holds the whole lines `- Line coverage >= 85%` and `- Branch coverage >= 75%`, holds no `interim` token, holds no `.dev/potential/2026-12-02-coverage-threshold-increase.md` token, and the totals meet both values.
+
+### Test Selections
+
+- Rule: a new or extended test file selects itself; no production file changes, so no other file is selected. The union of a phase's selections is the phase gate's unit stage.
+- P1: S1 `tests/data_model/q_wrapper/test_qif_transaction_ordering.py`; S2 `tests/data_model/q_wrapper/test_qif_security_ordering.py`; S3 `tests/data_model/q_wrapper/test_qif_file_emit_fallbacks.py`; S4 `tests/data_model/q_wrapper/test_qif_value_object_ordering.py`; S5 `tests/data_model/interfaces/test_enum_cleared_status.py`.
+- P2: S6 `tests/data_model/excel/test_excel_transaction.py`; S7 `tests/data_model/excel/test_excel_split.py`; S8 `tests/data_model/qif_parsers_emitters/test_qif_file_parser_emitter_edges.py`.
+- P3: S9 `tests/utilities/test_core_util_convert_value.py`; S10 `tests/utilities/test_converters_scalar_edges.py`; S11 `tests/utilities/test_converters_collection_edges.py`, `tests/utilities/test_data_conversion.py`, `tests/utilities/test_excel_io.py`.
+- P4: S12 `tests/controllers/test_match_excel_workflows.py`; S13 `tests/controllers/test_match_session_internals.py`; S14 `tests/controllers/test_io_service_errors.py`, `tests/controllers/test_qif_loader_protocol.py`; S15 `tests/controllers/test_category_match_session.py`, `tests/controllers/test_txn_compare.py`, `tests/controllers/test_match_helpers.py`.
+- P5: S16 `tests/legacy/test_qdx_probe_cli.py`; S17 `tests/legacy/test_qif_writer_legacy_write.py`; S18 `tests/legacy/test_qfx_to_txn.py`.
+- P6: S19 `tests/gui_viewers/test_helpers.py` (or `test_helpers_filters.py` and `test_helpers_formatting.py` when split); S20 `tests/gui_viewers/test_tk_protocols.py`; S21 `tests/gui_viewers/test_csv_profiles.py`; S22 `tests/gui_viewers/test_category_popout.py`, `tests/gui_viewers/test_gui_viewers_package.py`.
+- Task-check form: Black check, Ruff `--no-fix`, and Pyright on the task's files, then the launcher pytest run of the selection with `--cov=<dotted module of the task> --cov-branch --cov-report=term-missing`; the module figure is informational (research estimate in the task text), not gate evidence. Acceptance of every test task: the task check exits 0 with every named test passing and the file-size limit held.
+
+## Stop Conditions
+
+- `BLOCKED` is reported only before [P0-T1] (preflight defect, or a launcher or Poetry environment that cannot start).
+- From [P0-T1] on, a failing test that the task cannot fix in test code, a launcher refusal (`TEST_EXECUTION_POLICY_BLOCKED:`), a file-size denial, a Pyright error that needs a suppression, or a coverage run that writes no `artifacts/python/coverage.json` stops execution: no further box is checked, and `FEATURE/evidence/other/execution-stop.<timestamp>.md` records the failure with the four fields. The coverage shortfall stop is defined in [P7-T3].
+- Exit 75 is a queue timeout: re-run after the lock holder finishes. Workers are never reduced.
 
 ## Implementation Plan (Atomic Tasks)
 
-> **Instructions for this section:**
-> - Break work into **Phases** (broad buckets) and **Atomic Tasks** (binary, 5-30 min units).
-> - Use `- [ ] [P#-T#]` for every task.
-> - Start every task with a **strong verb** (Implement, Create, Update, Verify).
-> - No "bucket" tasks like "Refactor module" or "Write tests"; split them into specific, verifiable steps.
-> - **Self-Validating Phases:** Include necessary test creation/update tasks *within* the phase that implements the code. Do not defer verification to a final "Testing" phase.
-> - Include explicit baseline artifact tasks (static baselines and one `Phase 0 baseline` run of each test gate), final-QA artifact tasks, and coverage-comparison tasks for every language in scope when policy requires coverage.
-> - Name the expected artifact path or location in each evidence-producing task's acceptance criteria.
-> - If any required baseline artifact, QA artifact, or coverage-comparison artifact is missing, the audit verdict must be BLOCKED or INCOMPLETE, never PASS.
+### Phase 0 — Baseline
 
-### Phase 0: Context & Inputs
-- [ ] [P0-T1] <Atomic task>
+- [ ] [P0-T1] Capture the Black check over `.` in `FEATURE/evidence/baseline/black-baseline.<timestamp>.md`.
+  - Acceptance: records the exit code and the count of files that would be reformatted; a clean tree prints `would be left unchanged`. Drift is recorded and not fixed.
+- [ ] [P0-T2] Capture Ruff `--no-fix` in `FEATURE/evidence/baseline/ruff-baseline.<timestamp>.md`.
+  - Acceptance: records the exit code and finding count; a clean tree prints `All checks passed!`.
+- [ ] [P0-T3] Capture Pyright in `FEATURE/evidence/baseline/pyright-baseline.<timestamp>.md`.
+  - Acceptance: records the exit code and error count; a clean tree prints `0 errors`.
+- [ ] [P0-T4] Create `SCRATCH/issue-32-coverage.py` per `## Execution Terms`, and record its mode list in `FEATURE/evidence/other/coverage-script.<timestamp>.md`.
+  - Acceptance: `--check-claude-md` run against the current `CLAUDE.md` exits 1 (the section states 64 and 44 with the `interim` label), which shows the check can fail; the artifact records that exit code and the printed values `64` and `44`.
+- [ ] [P0-T5] Run the `Phase 0 baseline`: the launcher pytest suite with `--cov=quicken_helper --cov-branch --cov-report=term-missing`, then `issue-32-coverage.py --save phase0`, `--totals`, and `--table`; record `FEATURE/evidence/baseline/pytest-coverage-baseline.<timestamp>.md`.
+  - Acceptance: `Output Summary:` records the passed and failed counts, `covered_lines/num_statements` and `covered_branches/num_branches` with percentages (research expectation 3403/4376 and 792/1354); the body holds the full `--table` output, which is the per-file reference for AC-9. `--totals` reporting `FAIL` here is expected and is not a stop.
 
-### Phase 1: <Phase Name>
-- [ ] [P1-T1] <Atomic task with strong verb>
-- [ ] [P1-T2] <Atomic task>
-  - Preconditions: <optional>
-  - Acceptance: <optional>
-- [ ] [P1-T3] [phase-gate] Run the phase gate (stages 1 to 6, unit stage over the union of the phase's task test selections) per `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+### Phase 1 — Q-Wrapper and Interface Tests
 
-### Phase 2: <Phase Name>
-- [ ] [P2-T1] <Atomic task>
-- [ ] [P2-T2] <Atomic task>
+- [ ] [P1-T1] Create `tests/data_model/q_wrapper/test_qif_transaction_ordering.py` (S1) for `QTransaction` in `quicken_helper/data_model/q_wrapper/q_transaction.py` (estimate +48 lines, +31 branches): `test_is_valid_reports_required_fields`, `test_splits_exist_distinguishes_explicit_splits`, `test_eq_returns_notimplemented_for_non_transaction`, `test_eq_and_hash_agree_for_equal_transactions`, `test_lt_tie_break_chain` (parametrized over each tie-break field), `test_emit_qif_writes_security_block`, `test_to_dict_with_default_account_serializes_fields`. Every constructed transaction passes explicit `splits` (F1); `to_dict` uses the default account only and no assertion covers its `splits` value, which is serialized with `str(list)` (F2); write the defect note.
+- [ ] [P1-T2] Create `tests/data_model/q_wrapper/test_qif_security_ordering.py` (S2) for `QSecurity` in `quicken_helper/data_model/q_wrapper/q_security.py` (estimate +30, +27): `test_eq_returns_notimplemented_for_non_security`, `test_lt_orders_by_each_field` (parametrized over the `__lt__` chain), `test_to_dict_serializes_fields`.
+- [ ] [P1-T3] Create `tests/data_model/q_wrapper/test_qif_file_emit_fallbacks.py` (S3) for `QuickenFile.emit_section`, `emit_qif`, and `to_dict` in `quicken_helper/data_model/q_wrapper/q_file.py` (estimate +39, +16) with stub items: `test_emit_section_skips_item_without_emitter`, `test_emit_section_handles_signature_failure` (a callable whose `__signature__` is not a `Signature`), `test_emit_section_calls_positional_and_no_argument_emitters`, `test_emit_section_retries_with_out_buffer`, `test_emit_qif_writes_accounts_and_transactions_sections`, `test_to_dict_serializes_sections` (stub tags, categories, accounts, and transactions; no `QAccount`, whose `to_dict` raises by design).
+- [ ] [P1-T4] Create `tests/data_model/q_wrapper/test_qif_value_object_ordering.py` (S4) for `QSplit`, `QTag`, `QAccount`, `QCategory`, `QifHeader` under `quicken_helper/data_model/q_wrapper/` (estimate +32, +19): `test_eq_returns_notimplemented_for_foreign_type` and `test_lt_branches` (parametrized per class), `test_hash_is_stable_for_equal_objects`, `test_to_dict_serializes_value_objects`, and `test_qaccount_to_dict_raises_not_implemented` (designed behavior, not F2).
+- [ ] [P1-T5] Create `tests/data_model/interfaces/test_enum_cleared_status.py` (S5) for `EnumClearedStatus` in `quicken_helper/data_model/interfaces/enum_cleared_status.py` (estimate +6, +5): `test_eq_and_lt_with_non_enum_operand`, `test_lt_orders_each_member_pair` (parametrized), `test_to_dict_returns_type_and_value`.
+- [ ] [P1-T6] [phase-gate] Run the Phase 1 gate: Black check, Ruff `--no-fix`, Pyright repository-wide (no architecture or contract stage is defined), and the unit stage over S1 to S5; record `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md` with the union and its rule.
+  - Acceptance: every stage exits 0 in one pass; Black prints `would be left unchanged`; Ruff prints `All checks passed!`; Pyright prints `0 errors`; no test fails.
 
-**Runtime tier rule:** the test tasks of each suite follow the cadence that the Runtime tiers: line of the planner prompt names for that suite, and CURRENT when the line is absent, as `### Runtime Tiers` in the `atomic-plan-contract` skill states. A suite at the T4 tier gets a final-QA task for one full confirmation pass after the scoped passes; a suite at the T6 tier runs the selection of changed code locally, and the CI run on the PR head is its full run.
+### Phase 2 — Excel and QIF Parser Tests
+
+- [ ] [P2-T1] Create `tests/data_model/excel/test_excel_transaction.py` (S6) for `quicken_helper/data_model/excel/excel_transaction.py` (estimate +33, +25): `test_excel_transaction_hash_is_stable`, `test_map_group_to_excel_txn_rejects_empty_group` (`ValueError`), `test_build_transaction_no_splits_maps_single_row`, `test_extract_decimal_max_from_rows_returns_max`, `test_build_transaction_with_splits_maps_memo_and_rationale`, `test_get_security_max_and_map_security_attributes`. `extract_string_field_from_rows` is asserted only with one distinct value (F5); write the defect note.
+- [ ] [P2-T2] Create `tests/data_model/excel/test_excel_split.py` (S7) for `ExcelSplit` in `quicken_helper/data_model/excel/excel_split.py` (estimate +21, +16): `test_to_dict_serializes_fields`, `test_emit_qif_raises_not_implemented`, `test_eq_and_hash_agree`, `test_lt_orders_by_each_field` (parametrized).
+- [ ] [P2-T3] Create `tests/data_model/qif_parsers_emitters/test_qif_file_parser_emitter_edges.py` (S8) for `QifFileParserEmitter.parse` in `quicken_helper/data_model/qif_parsers_emitters/qif_file_parser_emitter.py` with in-memory QIF text (estimate +11, +10): `test_parse_empty_input_yields_empty_file`, `test_parse_malformed_account_group_is_skipped_with_warning`, `test_parse_unparseable_account_is_skipped`, `test_parse_empty_group_header_and_body_warn` (the module logger `log` replaced through `monkeypatch.setattr` with a recording stub whose `warning` calls are asserted), `test_parse_account_section_builds_accounts`. No assertion on investment security fields after parse (F3); write the defect note.
+- [ ] [P2-T4] [phase-gate] Run the Phase 2 gate in the [P1-T6] form with the unit stage over S6 to S8; record `FEATURE/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
+  - Acceptance: every stage exits 0 in one pass; no test fails.
+
+### Phase 3 — Utilities Tests
+
+- [ ] [P3-T1] Create `tests/utilities/test_core_util_convert_value.py` (S9) for `convert_value` and `from_dict` in `quicken_helper/utilities/core_util.py` (estimate +33, +26): `test_convert_value_optional_union_none_first`, `test_convert_value_union_total_failure_raises`, `test_convert_value_dataclass_from_non_mapping_raises`, `test_convert_value_enum_unknown_name_raises`, `test_convert_value_unwraps_annotated`, `test_convert_value_resolves_string_alias` (parametrized), `test_convert_value_unnormalizable_type_raises`, `test_convert_value_uses_registered_protocol_implementation` (`monkeypatch.setitem` on `protocol_implementation`), `test_convert_value_fallback_construction_failure_raises`, `test_from_dict_delegates_non_type_target_to_convert_value`, `test_from_dict_rejects_non_string_keys`. No test of `from_dict` with a dataclass target and a non-mapping source (F6); write the defect note.
+- [ ] [P3-T2] Create `tests/utilities/test_converters_scalar_edges.py` (S10) for `quicken_helper/utilities/converters_scalar.py` (estimate +35, +13): `test_to_decimal_rejects_invalid_text`, `test_clean_number_like_string_auto_detects_separator` (parametrized), `test_int_conversion_rejects_bool_when_disallowed` (`monkeypatch.setattr` on `_ALLOW_BOOL_TO_INT`), `test_int_conversion_rejects_non_integer_string`, `test_to_date_rejects_unparseable_iso_text`, `test_to_date_day_month_year_heuristic` (parametrized: `31/12/2024`, `13/13/2024`), `test_to_date_excel_serial_overflow_raises`, `test_to_date_excel_serial_below_sixty`.
+- [ ] [P3-T3] Create `tests/utilities/test_converters_collection_edges.py`, `tests/utilities/test_data_conversion.py`, and `tests/utilities/test_excel_io.py` (S11) for `quicken_helper/utilities/converters_collection.py`, `quicken_helper/utilities/data_conversion.py`, and `quicken_helper/utilities/excel_io.py` (estimate +5, +2): `test_to_tuple_without_type_args` and `test_to_dict_rejects_non_iterable_source` (collection converters through `COLLECTION_CONVERTERS`), `test_as_transaction_returns_transaction` and its rejection case, `test_read_excel_df_reraises_reader_error` (`pandas.read_excel` patched at `quicken_helper.utilities.excel_io` with a stub that raises a `TypeError` whose message lacks `sheet_name`).
+- [ ] [P3-T4] [phase-gate] Run the Phase 3 gate in the [P1-T6] form with the unit stage over S9 to S11; record `FEATURE/evidence/qa-gates/phase-gate.P3.<timestamp>.md`.
+  - Acceptance: every stage exits 0 in one pass; no test fails.
+
+### Phase 4 — Controller Tests
+
+- [ ] [P4-T1] Create `tests/controllers/test_match_excel_workflows.py` (S12) for `quicken_helper/controllers/match_excel.py` (estimate +40, +21) with `read_excel_df` and `load_transactions_protocol` patched on that module to return an in-memory `pandas.DataFrame` and a transaction list: `test_build_session_from_paths_builds_session`, `test_run_excel_qif_merge_returns_session_and_counts`, `test_load_excel_rows_parses_datetime_and_string_dates`, `test_groups_to_excel_transactions_and_make_session`, `test_extract_excel_categories_missing_column`, `test_apply_excel_splits_assigns_splits_and_clears_category` (parametrized over `clear_top_category` and `clone_splits`, including the skip for an Excel side without splits), `test_emit_qif_transactions_dispatch` (stub with `emit_qif(out)`, stub with `to_qif()` with and without a trailing newline, and the `TypeError` for neither). `emit_qif_transactions` is exercised with stubs only, never with `QTransaction` (F4); write the defect note. The split-amount conversion failure in `_txn_amount` has no public caller and stays uncovered.
+- [ ] [P4-T2] Create `tests/controllers/test_match_session_internals.py` (S13) for `MatchSession` internals in `quicken_helper/controllers/match_session.py` through public methods (estimate +23, +17): `test_session_rejects_unconvertible_item` and `test_session_converts_item_through_convert_value` (`monkeypatch.setattr` on the module alias `convert_value`), `test_nonmatch_reason_orders_by_feature_types` (`compare_txn` patched on `quicken_helper.controllers.match_session` to return string and non-numeric features), `test_nonmatch_reason_skips_matched_candidates`, `test_index_errors_raise` (parametrized over the public methods that validate indexes).
+- [ ] [P4-T3] Create `tests/controllers/test_io_service_errors.py` and extend `tests/controllers/test_qif_loader_protocol.py` (S14; estimate +10, +2): `test_write_csv_normalizes_transaction_and_dataclass_rows`, `test_write_csv_wraps_generic_failure_in_oserror`, `test_parse_qif_unified_protocol_reads_patched_stream` (`open_for_read` patched in `quicken_helper.controllers.qif_loader` to return `io.StringIO`). `write_csv` rows avoid `ITransaction` objects with a non-default account, and no assertion covers a serialized `splits` value (F2).
+- [ ] [P4-T4] Extend `tests/controllers/test_category_match_session.py`, `tests/controllers/test_txn_compare.py`, and `tests/controllers/test_match_helpers.py` (S15; estimate +4, +4) with one test per missed branch reported by the [P0-T5] `term-missing` output for `category_match_session.py`, `transaction_compare.py`, and `match_helpers.py`, each named for its behavior.
+- [ ] [P4-T5] [phase-gate] Run the Phase 4 gate in the [P1-T6] form with the unit stage over S12 to S15; record `FEATURE/evidence/qa-gates/phase-gate.P4.<timestamp>.md`.
+  - Acceptance: every stage exits 0 in one pass; no test fails.
+
+### Phase 5 — Legacy Tests
+
+- [ ] [P5-T1] Create `tests/legacy/test_qdx_probe_cli.py` (S16) for `quicken_helper/legacy/qdx_probe.py` (estimate +40, +27): `test_entropy_of_empty_bytes_is_zero`, `test_iter_ascii_strings_yields_trailing_string`, `test_iter_utf16le_strings_deduplicates`, `test_try_decompress_at_raw_deflate`, `test_run_probe_reads_zip_container` (archive built by `zipfile.ZipFile(io.BytesIO())`; the module seams `read_bytes`, `ensure_dir`, `write_bytes`, and `write_text` patched on the module), `test_run_probe_reports_gzip_header`, `test_run_probe_truncates_string_lists`, `test_main_runs_probe_and_prints_summary` and `test_main_reports_missing_input` (`sys.argv`, `Path.exists`, and `run_probe` patched; output read through `capsys`).
+- [ ] [P5-T2] Create `tests/legacy/test_qif_writer_legacy_write.py` (S17) for `write_qif` and `legacy_write` in `quicken_helper/legacy/qif_writer.py` (estimate +11, +15): `test_write_qif_serializes_to_dict_and_dataclass_records`, `test_write_qif_rejects_unsupported_record`, `test_write_qif_without_ensure_parent` (`open` patched on the module to return a non-closing `io.StringIO`), `test_legacy_write_emits_field_branches` (parametrized), `test_legacy_write_address_sequence` (including a failing iterable). Every `write_qif` call passes `ensure_parent=False`, because the default calls the real `Path.mkdir`.
+- [ ] [P5-T3] Extend `tests/legacy/test_qfx_to_txn.py` (S18; estimate +1, +1) with `test_parse_qfx_<branch>` tests for the missed branches of `parse_qfx` and `_to_date` reported by [P0-T5], through `parse_qfx` with in-memory content supplied by patching `open_for_read` on `quicken_helper.legacy.qfx_to_txns` to return `io.StringIO`.
+- [ ] [P5-T4] [phase-gate] Run the Phase 5 gate in the [P1-T6] form with the unit stage over S16 to S18; record `FEATURE/evidence/qa-gates/phase-gate.P5.<timestamp>.md`.
+  - Acceptance: every stage exits 0 in one pass; no test fails.
+
+### Phase 6 — GUI Pure-Logic Tests
+
+- [ ] [P6-T1] Create `tests/gui_viewers/test_helpers.py` (S19; or `tests/gui_viewers/test_helpers_filters.py` and `tests/gui_viewers/test_helpers_formatting.py`) for `quicken_helper/gui_viewers/helpers.py` (estimate +118, +70), split by concern when one file would reach 500 lines: `test_parse_date_maybe_retries_curly_quotes`, `test_filter_date_range_bounds` (parametrized), `test_local_filter_by_payee_modes` (all six modes, glob smart case), `test_apply_multi_payee_filters_any_and_all`, `test_apply_multi_payee_filters_local_fallback` (`monkeypatch.delattr` of `filter_by_payee` on the module object that `helpers` uses), `test_set_text_writes_and_swallows_widget_error` (recording stub), `test_fmt_txn_formats_fields`, `test_fmt_excel_row_formats_fields`, `test_decode_best_effort_variants` (parametrized: binary, control-heavy, odd-length UTF-16). No assertion on filter call counts (F8).
+- [ ] [P6-T2] Create `tests/gui_viewers/test_tk_protocols.py` (S20) for `pack_widget` and `grid_widget` in `quicken_helper/gui_viewers/tk_protocols.py` (estimate +38, +34): `test_pack_widget_forwards_each_option` and `test_grid_widget_forwards_each_option` (parametrized per option plus the empty call), asserting the recorded keyword arguments of a stub widget.
+- [ ] [P6-T3] Create `tests/gui_viewers/test_csv_profiles.py` (S21) for `write_csv_quicken_windows` and `write_csv_quicken_mac` in `quicken_helper/gui_viewers/csv_profiles.py` (estimate +22, +4): `test_write_csv_quicken_windows_writes_header_and_rows` and `test_write_csv_quicken_mac_writes_header_and_rows` through a fake path whose `open()` returns a non-closing `io.StringIO`.
+- [ ] [P6-T4] Extend `tests/gui_viewers/test_category_popout.py` and create `tests/gui_viewers/test_gui_viewers_package.py` (S22; estimate +16, +12): `test_compute_category_sets_coerces_dicts_to_dict_objects_and_splits` (parametrized; `mex` replaced through `monkeypatch.setattr` with a recording namespace providing `build_matched_only_txns`, `extract_qif_categories`, and `extract_excel_categories`, asserting the coerced dictionaries it receives and the returned sets), `test_compute_category_sets_without_excel_module` (`mex` set to `None`; `RuntimeError` with `merge_excel module not available`), `test_lazy_app_attribute_returns_app_class` (`monkeypatch.setitem` of `sys.modules` for `quicken_helper.gui_viewers.app` with a stub module), `test_unknown_attribute_raises_attribute_error`. No real Tk window and no `detect_system_font_scale` call (F11).
+- [ ] [P6-T5] [phase-gate] Run the Phase 6 gate in the [P1-T6] form with the unit stage over S19 to S22; record `FEATURE/evidence/qa-gates/phase-gate.P6.<timestamp>.md`.
+  - Acceptance: every stage exits 0 in one pass; no test fails.
+
+### Phase 7 — Final QA, Threshold Raise, and Self-Review
+
+- [ ] [P7-T1] Run the final static stages: Black check over `.`, Ruff `--no-fix`, Pyright; record `FEATURE/evidence/qa-gates/final-qc-python-static.<timestamp>.md` with each step's command, exit code, and finding count.
+  - Acceptance: Black prints `would be left unchanged`, Ruff prints `All checks passed!`, Pyright prints `0 errors`. A failure or rewrite is fixed in a test file and the loop restarts at [P7-T1].
+- [ ] [P7-T2] Run the final full suite: the launcher pytest suite with `--cov=quicken_helper --cov-branch --cov-report=term-missing`, then `issue-32-coverage.py --save final`, `--totals`, and `--table`; record `FEATURE/evidence/qa-gates/final-qc-pytest.<timestamp>.md` with `Pass type: full`, `Tier: CURRENT`, `Restart reason:`, `Trigger files:`, and `Duration seconds:`.
+  - Acceptance: pytest exits 0 with zero failures (AC-1); `Output Summary:` records the passed and failed counts and both totals from the report counts (AC-2); `--totals` prints `PASS` for both metrics. A failing test restarts the loop at [P7-T1]; a `--totals` `FAIL` goes to [P7-T3].
+- [ ] [P7-T3] Coverage shortfall branch. When [P7-T2] `--totals` prints `PASS`, record `FEATURE/evidence/other/coverage-shortfall.<timestamp>.md` with `EXIT_CODE: 0` and `Output Summary: not required` (approved skip branch). Otherwise run `--residual` and add tests in that printed order for the remaining reachable lines and branches of in-scope modules (research classes P and S; never class D paths), in new files named `tests/<package path>/test_<module>_residual.py`; restart the loop at [P7-T1] and re-measure once. When the re-measured `--totals` still prints `FAIL`, stop before [P7-T4]: record the measured line and branch figures in the shortfall artifact, name the research's optional candidates in priority order, `quicken_helper/gui_viewers/scaling.py` (estimate +84, +27) then `quicken_helper/gui_viewers/utils.py` (estimate +96, +44), as outside spec scope and requiring an owner scope decision, and report to the orchestrator. Thresholds are never raised below the margin.
+  - Acceptance: the artifact exists with the four fields and states `not required`, `met after residual tests`, or `stopped below margin` with the figures.
+- [ ] [P7-T4] Verify regression and scope: run `issue-32-coverage.py --compare phase0` (or `--compare` with the [P0-T5] artifact when the saved copy is absent); count the logical lines of every created or extended test file; Glob each created basename across `tests/`; search the created files for `tmp_path`, `tempfile`, `mkdir`, `subprocess`, `os.system`, `# type: ignore`, `# noqa`, `# pyright:`, and `# pragma: no cover`, and compare each token count in the extended files with its count in `git show HEAD:<path>`; list each `open(` match in the created files and the added lines of the extended files; search `pyproject.toml` for `omit` and `exclude_lines` and for `hypothesis`; run `git diff --name-only HEAD`, `git status --porcelain`, and `git diff --name-only BASE -- quicken_helper/ .github/workflows/ci.yml pyproject.toml poetry.lock tests/utilities/test_converters_scalar.py tests/gui_viewers/test_merge_tab.py tests/gui_viewers/test_convert_tab.py`; record `FEATURE/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
+  - Acceptance: `--compare` prints no `FAIL` line (AC-9); every created or extended file is under 500 logical lines and each created basename matches exactly one path (AC-12); the token search finds no match in created files and no count increase in extended files (AC-8, AC-10); each listed `open(` match is a call on a fake path object or a patched module-level `open` (AC-10); `pyproject.toml` has no `omit` or `exclude_lines` entry and no `hypothesis` (AC-6, AC-11); the `BASE` diff lists no path (AC-5, AC-7, AC-11, AC-12); the changes outside `FEATURE` and `.claude/agent-memory/` are exactly the test files of `### Test Selections` plus any `_residual` files of [P7-T3].
+- [ ] [P7-T5] Edit `CLAUDE.md` `## Coverage Thresholds` only when the newest `final-qc-pytest.*.md` records `--totals` `PASS` and the newest `coverage-comparison.*.md` records no `FAIL`. Replace the section body with the spec `## API / CLI Surface` text, with one wording change so that AC-4 holds: the clause `raised them from the interim 64% and 44%` becomes `raised them from 64% line and 44% branch`. The two threshold lines are exactly `- Line coverage >= 85%` and `- Branch coverage >= 75%`. Then run `issue-32-coverage.py --check-claude-md` against the [P7-T2] report and re-run Black check, Ruff `--no-fix`, and Pyright (no test reads `CLAUDE.md`, so no new test run is needed); record `FEATURE/evidence/qa-gates/threshold-edit.<timestamp>.md` naming the consumed `final-qc-pytest` artifact and its stamp.
+  - Acceptance: `--check-claude-md` exits 0 and prints `85` and `75` (AC-4, AC-15 preview); the static stages print `would be left unchanged`, `All checks passed!`, and `0 errors`; the artifact stamp is later than the consumed `final-qc-pytest` stamp (AC-3); `git diff --name-only HEAD` together with `git status --porcelain` adds only `CLAUDE.md` to the [P7-T4] change set. If the precondition is unmet, `CLAUDE.md` is not edited and the artifact records `not edited` with the measured figures.
+- [ ] [P7-T6] Record `FEATURE/evidence/other/defect-followups.<timestamp>.md` for the orchestrator: each defect F1 to F6 and F11 with the `defect-note.*.md` artifacts that cite it and the test files that avoid its path, decisions D1 and D2, and the agent memory files that restate 64% and 44%.
+  - Acceptance: the artifact holds one entry each for F1, F2, F3, F4, F5, F6, F11, D1, and D2 (AC-13).
+- [ ] [P7-T7] Self-review: walk the policy-audit, code-review, and feature-audit templates staged by the orchestrator under `SCRATCH/templates/` (`.dev/templates/policy_audit/` does not exist in this repository) against the diff from `BASE` plus working-tree changes, and write `FEATURE/evidence/qa-gates/self-review.<timestamp>.md` with one PASS, FAIL, or N/A row per checklist item, including a review of every new test against the defect list (AC-13).
+  - Acceptance: no FAIL row; a FAIL is fixed, the loop re-runs from [P7-T1], and the self-review is rewritten. When the templates are absent, the executor stops per `## Stop Conditions`.
+
+**Runtime tier rule:** the test tasks of each suite follow the cadence that the Runtime tiers: line of the planner prompt names for that suite, and CURRENT when the line is absent, as `### Runtime Tiers` in the `atomic-plan-contract` skill states. pytest is at CURRENT, so no T4 confirmation pass or T6 CI coverage gate applies.
+
+## Acceptance Traceability
+
+| AC | Implementing task(s) | Check that fails when unmet |
+|---|---|---|
+| AC-1 | P1 to P6 test tasks | [P7-T2] pytest exit code |
+| AC-2 | P1 to P6, [P7-T3] | [P7-T2] `--totals` |
+| AC-3 | [P7-T5] | [P7-T5] precondition and stamp order |
+| AC-4 | [P7-T5] | `--check-claude-md` (shown failing in [P0-T4]) |
+| AC-5, AC-7 | scope of every task | [P7-T4] `BASE` path-limited diff |
+| AC-6, AC-11 | no task edits `pyproject.toml` or `poetry.lock` | [P7-T4] searches and diff |
+| AC-8, AC-10 | test rules in `## Execution Terms` | [P7-T4] token searches |
+| AC-9 | [P0-T5] reference table | [P7-T4] `--compare` |
+| AC-12 | new-file rules | [P7-T4] line counts, basename Glob, diff |
+| AC-13 | defect rule; [P7-T6] | [P7-T7] defect review row; [P7-T6] entries |
+| AC-14 | every task check and gate | [P7-T1] and [P7-T5] static stages |
+| AC-15 | [P7-T5] | orchestrator-verified `CI` run on the pull request head at S9 (not an executor task) |
+
+## Size Justification
+
+- The plan has 40 tasks because the spec requires one phase per package group (six test phases, each with a mandatory `[phase-gate]` task), a five-task Phase 0 (three static baselines, the coverage script, and the `Phase 0 baseline` run), and a final phase that holds the conditional shortfall branch, the regression and scope verification, the gated `CLAUDE.md` edit, the defect follow-up record, and the self-review. Each test task creates or extends the files for one production module group, so merging tasks would combine unrelated modules into one acceptance outcome.
 
 ## Pre-Mortem
 
-<!-- One bullet per label; state how the next review or CI run could fail on that dimension and the mitigation, or "not applicable" with the reason. -->
-- Review checklists:
-- Coverage:
-- Mirror parity:
-- File size:
-- Test isolation:
-- CI-only behavior:
-- Evidence:
+- Review checklists: every new test carries a docstring, AAA layout, intent comments, and a behavioral assertion; [P7-T4] checks suppressions, temporary-file tokens, sizes, and basenames; [P7-T7] walks the three templates and reviews tests against the defect list.
+- Coverage: per-module figures are research estimates; the binding check is [P7-T2] `--totals` at 86% line and 76% branch from report counts, not the combined percentage; [P7-T3] adds residual tests once and otherwise stops before the edit; [P7-T4] `--compare` blocks any per-file drop; no production file is excluded.
+- Mirror parity: not applicable; `CLAUDE.md` is not in `.push-down-manifest.json`, only `tests/` and `CLAUDE.md` change, and no fact of the execution-environment brief changes.
+- File size: every new file stays under 500 lines (helpers tests split by concern); extended files stay under 500; the 798-line scalar converter test file, `test_merge_tab.py`, and `test_convert_tab.py` are not edited and [P7-T4] diffs them from `BASE`.
+- Test isolation: one `pytest -n auto` run through the launcher per gate, re-run only after a fix; every module-global, `sys.modules`, `sys.argv`, and environment change goes through `monkeypatch`; unique basenames prevent collection mismatches without `__init__.py`.
+- CI-only behavior: CI runs tests on Windows and static checks on Linux with Pyright pinned to Windows; no new test depends on platform, local time, hash-seed order (F5), or a real DPI call (F11); the CI step reads `CLAUDE.md`, which `--check-claude-md` reproduces locally, and the green `CI` run is orchestrator-verified.
+- Evidence: every artifact is under `FEATURE/evidence/<kind>/` with the four fields and UTC write-time stamps; the [P0-T5] artifact holds the per-file table; scratch paths are recorded as `SCRATCH`.
 
 ## Test Plan
 
-- Unit: ...
-- Integration: ...
-- Manual/CLI: ...
-- Coverage evidence: list baseline artifact paths (static and `Phase 0 baseline`), post-change artifact paths, and comparison artifact paths, with the per-file threshold results from the single gate run, for each in-scope language
+- Unit: the 22 selections S1 to S22 (plus any [P7-T3] residual files), each run in its task check and in its phase gate.
+- Integration: none local; integration and golden lanes run in CI only.
+- Coverage evidence: `FEATURE/evidence/baseline/pytest-coverage-baseline.<timestamp>.md` (`Phase 0 baseline`), `FEATURE/evidence/qa-gates/final-qc-pytest.<timestamp>.md` (final run), `FEATURE/evidence/qa-gates/coverage-comparison.<timestamp>.md` (per-file comparison), `FEATURE/evidence/qa-gates/threshold-edit.<timestamp>.md` (CI-expression check).
 
 ## Open Questions / Notes
 
-- ...
+- The spec replacement body contains `the interim 64% and 44%`, while AC-4 requires no `interim` match in the section. [P7-T5] uses `64% line and 44% branch` so that AC-4 holds; the orchestrator may align the spec text.
+- A permission prompt for the `CLAUDE.md` edit is possible; no agent message grants it.
