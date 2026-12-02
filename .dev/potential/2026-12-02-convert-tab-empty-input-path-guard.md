@@ -14,6 +14,7 @@ The test `tests/gui_viewers/test_convert_tab.py::test_run_missing_input_shows_er
 
 - Validate the raw input and output strings before building `Path` objects: an empty or whitespace-only value shows the corresponding error dialog and returns.
 - An input path that is a directory is rejected with the same input error dialog.
+- Fixing the defect allows a test step to be restored in the `Dev Container CI` workflow (`.github/workflows/devcontainer-ci.yml`). Issue #24 removed that step, because the suite fails on Linux until this defect is fixed.
 
 ## Acceptance Criteria (early draft)
 
