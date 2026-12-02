@@ -1,8 +1,13 @@
-# unit-test-policy-tmp-path-removal (Potential)
+# unit-test-policy-tmp-path-removal (Issue #26)
 
 - Date captured: 2026-12-02
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0026-unit-test-policy-tmp-path-removal/ (Issue #26)
+
+- Issue: #26
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/26
+- Last Updated: 2026-12-02
+- Work Mode: full-feature
 
 ## Problem / Why
 
