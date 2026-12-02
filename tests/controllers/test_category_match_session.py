@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -253,3 +254,63 @@ def test_apply_to_excel_respects_explicit_output_path(
     assert out_path == explicit
     assert isinstance(captured["out_path"], Path)
     assert captured["out_path"] == explicit
+
+
+def test_manual_match_keeps_mappings_to_other_qif_names() -> None:
+    """manual_match removes only the mappings that target the same QIF name."""
+    # Arrange
+    s = CategoryMatchSession(qif_cats=["Q1", "Q2"], excel_cats=["E1", "E2"])
+    s.mapping = {"E1": "Q1"}
+
+    # Act
+    ok, message = s.manual_match("E2", "Q2")
+
+    # Assert
+    assert (ok, message) == (True, "Matched.")
+    assert s.mapping == {"E1": "Q1", "E2": "Q2"}
+
+
+def test_apply_to_excel_maps_missing_and_numeric_cells(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """None and NaN cells (float or Decimal) map through the empty key; other numbers map by text."""
+    # Arrange
+    cells: list[object] = [
+        None,
+        float("nan"),
+        Decimal("NaN"),
+        1.5,
+        Decimal("2"),
+        " Food ",
+    ]
+    df = pd.DataFrame({"Canonical MECE Category": pd.Series(cells, dtype=object)})
+
+    def fake_read_excel_df(path: Path) -> pd.DataFrame:
+        """Return the in-memory frame instead of reading a workbook."""
+        return df
+
+    monkeypatch.setattr(cms, "read_excel_df", fake_read_excel_df)
+    captured: dict[str, object] = {}
+
+    def fake_to_excel(self: pd.DataFrame, out_path: Path, index: bool = False) -> None:
+        """Capture the output path and the mapped column values."""
+        captured["out_path"] = out_path
+        captured["values"] = list(self["Canonical MECE Category"])
+
+    monkeypatch.setattr(pd.DataFrame, "to_excel", fake_to_excel, raising=False)
+    s = CategoryMatchSession(qif_cats=["Groceries", "None"], excel_cats=["Food"])
+    s.mapping = {"Food": "Groceries", "": "Uncategorized"}
+
+    # Act
+    out_path = s.apply_to_excel(Path("cats.xlsx"))
+
+    # Assert
+    assert out_path == Path("cats_normalized.xlsx")
+    assert captured["values"] == [
+        "Uncategorized",
+        "Uncategorized",
+        "Uncategorized",
+        "1.5",
+        "2",
+        "Groceries",
+    ]

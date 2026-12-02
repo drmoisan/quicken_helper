@@ -321,3 +321,121 @@ def test_parse_qfx_propagates_file_not_found_from_open_for_read(
         qfx.parse_qfx(Path("missing.qfx"))
 
     assert calls == [(False, "utf-8", "ignore")], "only the text read is attempted"
+
+
+# ------------------------- parse_qfx missed branches --------------------------
+
+
+class _AccountsParser:
+    """Stand-in for ``ofxparse.OfxParser`` returning a configured account list.
+
+    Attributes:
+        accounts: Account objects exposed on the parsed root.
+    """
+
+    accounts: list[object] = []
+
+    @classmethod
+    def parse(cls, f: object) -> ModuleType:
+        """Return a root object whose ``accounts`` attribute is ``cls.accounts``.
+
+        Args:
+            f: The binary file object passed by ``parse_qfx`` (unused).
+
+        Returns:
+            ModuleType: A namespace object carrying ``accounts``.
+        """
+        root = ModuleType("ofx_root")
+        root.__dict__["accounts"] = cls.accounts
+        return root
+
+
+class _Holder:
+    """Plain attribute holder used to build fake account and statement objects."""
+
+    def __init__(self, **attributes: object) -> None:
+        """Store the given attributes.
+
+        Args:
+            **attributes: Attribute names and values to expose.
+        """
+        self.__dict__.update(attributes)
+
+
+def _install_ofxparse(
+    monkeypatch: pytest.MonkeyPatch, parser: type | None
+) -> list[OpenRecord]:
+    """Install a fake ``ofxparse`` module and an in-memory ``open_for_read``.
+
+    Args:
+        monkeypatch: Pytest fixture that restores ``sys.modules`` and the module seam.
+        parser: Class exposed as ``ofxparse.OfxParser``, or ``None`` to omit it.
+
+    Returns:
+        list[OpenRecord]: The open-call records, filled as ``parse_qfx`` runs.
+    """
+    fake_mod = ModuleType("ofxparse")
+    # Expose the parser only when one is given, so the missing-attribute path can run.
+    if parser is not None:
+        monkeypatch.setattr(fake_mod, "OfxParser", parser, raising=False)
+    monkeypatch.setitem(sys.modules, "ofxparse", fake_mod)
+    calls: list[OpenRecord] = []
+    text = "<STMTTRN><TRNAMT>-5.00<NAME>Shop<DTPOSTED>20250201</STMTTRN>"
+    monkeypatch.setattr(qfx, "open_for_read", _make_fake_open_for_read(text, calls))
+    return calls
+
+
+def test_parse_qfx_missing_ofxparser_uses_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An ``ofxparse`` module without ``OfxParser`` sends parsing to the SGML fallback."""
+    # Arrange
+    calls = _install_ofxparse(monkeypatch, None)
+
+    # Act
+    out = qfx.parse_qfx(Path("sample.qfx"))
+
+    # Assert
+    assert calls == [(False, "utf-8", "ignore")]
+    assert [(t["amount"], t["payee"], t["date"]) for t in out] == [
+        ("-5.00", "Shop", "02/01/2025")
+    ]
+
+
+def test_parse_qfx_without_accounts_returns_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A parsed root with no accounts yields an empty list without using the fallback."""
+    # Arrange
+    monkeypatch.setattr(_AccountsParser, "accounts", [])
+    calls = _install_ofxparse(monkeypatch, _AccountsParser)
+
+    # Act
+    out = qfx.parse_qfx(Path("sample.qfx"))
+
+    # Assert
+    assert calls == [(False, "utf-8", "ignore"), (True, None, None)]
+    assert out == []
+
+
+def test_parse_qfx_skips_accounts_without_transactions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Accounts without a statement or with no transactions are skipped."""
+    # Arrange
+    txn = _Holder(amount=7.5, payee="Pay", memo="", date=None, checknum=None)
+    accounts: list[object] = [
+        _Holder(statement=None),
+        _Holder(statement=_Holder(transactions=[])),
+        _Holder(statement=_Holder(transactions=[txn])),
+    ]
+    monkeypatch.setattr(_AccountsParser, "accounts", accounts)
+    _install_ofxparse(monkeypatch, _AccountsParser)
+
+    # Act
+    out = qfx.parse_qfx(Path("sample.qfx"))
+
+    # Assert
+    assert [(t["amount"], t["payee"], t["date"], t["checknum"]) for t in out] == [
+        ("7.50", "Pay", "", "")
+    ]
