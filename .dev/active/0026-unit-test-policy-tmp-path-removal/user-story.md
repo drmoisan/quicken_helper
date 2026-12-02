@@ -65,7 +65,7 @@ Each item below is satisfied when the referenced spec criteria are verified.
 - [x] US-4: Each new production helper and the new `parse_qfx` read seam have their own unit tests for valid, empty, and error input where applicable (spec AC-9).
 - [x] US-5: The toolchain is clean with no new suppression, the launcher suite passes, and total and per-file coverage meet the `CLAUDE.md` thresholds without falling below the Phase 0 baseline (spec AC-10, AC-11, AC-12).
 - [x] US-6: Out-of-scope and harness-managed files are untouched: `tests/gui_viewers/test_merge_tab.py` is unchanged, no `.push-down-manifest.json` path changes, and every touched file is at or below 800 logical lines (spec AC-13, AC-14, AC-15).
-- [ ] US-7: CI on the pull-request head is green (spec AC-16; CI-dependent, checked off at S9).
+- [x] US-7: CI on the pull-request head is green (spec AC-16; CI-dependent, checked off at S9).
 
 ## Non-Goals
 

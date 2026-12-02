@@ -106,7 +106,7 @@ Contracts: each helper is a thin boundary wrapper, adds no branch, and propagate
 - [x] AC-13: `tests/gui_viewers/test_merge_tab.py` is unchanged. Verify: `git diff --name-only main...HEAD -- tests/gui_viewers/test_merge_tab.py` prints nothing.
 - [x] AC-14: No path listed as a key in `.push-down-manifest.json` is changed. Verify: the intersection of `git diff --name-only main...HEAD` with the manifest keys is empty; result recorded under `evidence/qa/`.
 - [x] AC-15: Every touched production and test file is at or below 800 logical lines. Verify: logical line count of each file in `git diff --name-only main...HEAD -- quicken_helper/ tests/`.
-- [ ] AC-16: CI on the pull-request head is green: `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` conclude `success` for the head SHA. Verify: `gh pr checks <pr-number>` and the S9 CI green gate record. This criterion is CI-dependent and is checked off at S9 per the `acceptance-criteria-tracking` skill.
+- [x] AC-16: CI on the pull-request head is green: `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` conclude `success` for the head SHA. Verify: `gh pr checks <pr-number>` and the S9 CI green gate record. This criterion is CI-dependent and is checked off at S9 per the `acceptance-criteria-tracking` skill.
 
 ## Non-Goals
 
