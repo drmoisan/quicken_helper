@@ -1,0 +1,29 @@
+{
+  "issue-num": "28",
+  "stage_timing": [
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-02T16:50:45Z",
+      "ended_at": "2026-12-02T16:54:45Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2026-12-02T16:54:45Z",
+      "ended_at": "2026-12-02T17:01:17Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2026-12-02T17:01:17Z",
+      "ended_at": "2026-12-02T17:15:09Z"
+    },
+    {
+      "stage": "S9_ci_gate",
+      "attempt": 1,
+      "started_at": "2026-12-02T17:15:09Z",
+      "ended_at": null
+    }
+  ]
+}
