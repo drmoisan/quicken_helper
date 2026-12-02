@@ -1,0 +1,37 @@
+version: 2
+
+# One multi-ecosystem group: every version update for every ecosystem arrives in
+# one pull request into main. GitHub reads this file only from the default branch.
+multi-ecosystem-groups:
+  all-dependencies:
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Etc/UTC
+    target-branch: main
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
+
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+
+  - package-ecosystem: pre-commit
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+
+  - package-ecosystem: devcontainers
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies

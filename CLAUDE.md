@@ -61,9 +61,13 @@ In an agent worktree, run Poetry commands as `env -u VIRTUAL_ENV poetry ...`, as
 ## Trunk and CI
 
 - `main` is the trunk. Pull requests target `main`.
-- Workflow `CI` (`.github/workflows/ci.yml`) produces the checks `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate`.
-- The quality job runs on a Windows runner because the application targets Windows; Pyright is pinned to the Windows platform in `pyproject.toml` for the same reason.
-- The quality job contains the step `Enforce Python coverage thresholds`, which fails when the totals of `artifacts/python/coverage.json` fall below the thresholds stated in `## Coverage Thresholds`.
+- Workflow `CI` (`.github/workflows/ci.yml`) produces the checks `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate`.
+  - `Workflow lint` runs actionlint, the commit-SHA pin check for every action reference, and the schema check of `.github/dependabot.yml`.
+  - `quality-checks7 / Python 3.13 static` runs on a Linux runner: `poetry check --lock`, Black, Ruff, and Pyright.
+  - `quality-checks7 / Code Quality & Tests (3.13)` runs on a Windows runner, because the application targets Windows: pytest with coverage and the coverage threshold step. Pyright is pinned to the Windows platform in `pyproject.toml` so that the Linux static job reports the same results.
+  - `CI full run` requires the three jobs above; `CI Required Gate` fails unless every other job succeeds.
+- The test job contains the step `Enforce Python coverage thresholds`. The step reads `## Coverage Thresholds` of this file and requires the exact forms `- Line coverage >= NN%` and `- Branch coverage >= NN%` at the start of a line; a missing line, or a total of `artifacts/python/coverage.json` below its threshold, fails the step. The workflow holds no other copy of the thresholds.
+- `.github/dependabot.yml` groups every ecosystem in one weekly pull request into `main`. It takes effect only when the file is on the default branch; `docs/developer-tooling.md` describes the activation step and the limits.
 
 ## Repository Hygiene
 

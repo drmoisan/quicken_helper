@@ -64,6 +64,43 @@ You can either activate the Poetry virtualenv (`poetry shell`) or prefix command
   - Reject commits that contain `DELETE_ME` or `REMOVE_BEFORE_MERGE` markers in Python code.
   - Format, lint, and type-check Python files according to project configuration.
 
+## Continuous Integration and Dependabot
+
+### CI jobs
+
+The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces five checks:
+
+| Check | Runner | Purpose |
+|---|---|---|
+| `Workflow lint` | Linux | Runs actionlint on every workflow, requires every action reference to be pinned to a full commit SHA with a version comment, and validates `.github/dependabot.yml` against the Dependabot schema. |
+| `quality-checks7 / Python 3.13 static` | Linux | Runs `poetry check --lock`, Black (check only), Ruff (`--no-fix`), and Pyright. |
+| `quality-checks7 / Code Quality & Tests (3.13)` | Windows | Runs pytest with coverage and the step `Enforce Python coverage thresholds`, which reads the thresholds from `## Coverage Thresholds` of [CLAUDE.md](../CLAUDE.md). |
+| `CI full run` | Linux | Runs after the three jobs above succeed and marks the run as complete. |
+| `CI Required Gate` | Linux | Always runs and fails unless every other job succeeded. |
+
+A superseded pull-request run is cancelled; push and dispatch runs always complete. Every job has a timeout. The workflow `Dev Container CI` (`.github/workflows/devcontainer-ci.yml`) builds and starts the dev container when `.devcontainer/` changes, or on manual dispatch, and checks the Poetry installation inside it.
+
+### Dependabot
+
+- **Mechanism**: `.github/dependabot.yml` defines one multi-ecosystem group, `all-dependencies`, that covers the `pip` (Poetry), `github-actions`, `pre-commit`, and `devcontainers` ecosystems. Dependabot checks the manifests on `main` on a weekly schedule (Monday 07:00 `Etc/UTC`) and opens one pull request into `main` with every version update it finds, labelled `dependencies`, with the commit-message prefix `chore(deps)`.
+- **Activation**: GitHub reads `dependabot.yml` only from the default branch. The default branch of this repository is `master`, so the configuration stays inactive until the repository owner either changes the default branch to `main` or merges `.github/dependabot.yml` into `master`. After activation, later edits to the file must also reach the default branch.
+- **Limits**:
+  - Grouping: Dependabot opens one pull request per scheduled run of the group, with all updates found, and later runs update or replace the open group pull request.
+  - Security updates are not covered: Dependabot security updates are separate from this group and always target the default branch.
+  - Coupled failure: one breaking update fails CI for the whole grouped pull request. Push a fix commit to the Dependabot branch, or add an `ignore` entry for that dependency and version.
+  - Feature versions only: the `devcontainers` entry updates the dev container Feature versions, not the base image tag.
+  - Whether Dependabot updates `poetry.lock` and the Poetry `dev` and `lint` groups together with `pyproject.toml` is not yet confirmed; the first grouped pull request shows it.
+
+### Local validation
+
+Run these from the repository root before pushing a workflow or Dependabot change:
+
+- Workflow lint: `actionlint` (install shellcheck as well to get the shell checks that CI applies to `run:` blocks).
+- Dependabot schema: `uvx --from check-jsonschema==0.40.0 check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml`
+- Lock consistency: `poetry check --lock`
+
+The workflows themselves run only on GitHub; the pull-request CI run is the first full run of a workflow change.
+
 ## VS Code Tasks
 
 If you use VS Code, `.vscode/tasks.json` defines one-click tasks that wrap the commands above:

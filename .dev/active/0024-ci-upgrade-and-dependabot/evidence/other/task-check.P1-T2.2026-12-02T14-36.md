@@ -1,0 +1,10 @@
+# Task Check [P1-T2]
+
+Timestamp: 2026-12-02T14-36
+Command: sh SCRATCH/issue-24-taskcheck-lint.sh .github/workflows/devcontainer-ci.yml (runs actionlint .github/workflows/devcontainer-ci.yml from the repository root)
+EXIT_CODE: 0
+Output Summary:
+- Changed files: `.github/workflows/devcontainer-ci.yml`.
+- Format, lint, and type check scoped to the changed files: YAML only, so Black, Ruff, and Pyright select no file; actionlint (with shellcheck on PATH) reported 0 findings, exit 0.
+- Test selection: no selected tests. Rule: tests that name the changed path; a search of `tests/` for `devcontainer-ci` returned no file (plan `## Execution Terms`).
+- Acceptance of the task is verified by [P1-T4] and [P1-T5].
