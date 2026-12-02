@@ -1,0 +1,1 @@
+- [Review validator format](project_review_validator_format.md) — exact heading and per-language line forms the MCP validator requires
