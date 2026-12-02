@@ -96,7 +96,7 @@ Workflow names and structure:
 - [x] AC-2: `.github/workflows/ci.yml` defines the top-level jobs named `Workflow lint` and `quality-checks7 / Python 3.13 static`, no job in the file has a job-level `uses:` key (no reusable workflow), and the job named `quality-checks7 / Code Quality & Tests (3.13)` has `runs-on: windows-latest`. Verified by file-content check.
 - [x] AC-3: `actionlint` run from the repository root exits 0 on the feature head, covering every file under `.github/workflows/`. Evidence under `evidence/qa-gates/` records the command, exit code, and output.
 - [x] AC-4: Every external `uses:` reference in `.github/workflows/*.yml` matches `@<40 hex> # v<version>`: the pin-check pipeline of the step `Require commit-SHA pinned actions`, run locally from a scratch script, exits 0, and `grep -nE 'uses:[[:space:]]*[^.[:space:]][^@]*@v[0-9]' .github/workflows/*.yml` prints nothing.
-- [ ] AC-5: For every pinned reference, the SHA equals the output of `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` for the tag named in the version comment. Evidence under `evidence/qa-gates/` records each command and result.
+- [x] AC-5: For every pinned reference, the SHA equals the output of `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` for the tag named in the version comment. Evidence under `evidence/qa-gates/` records each command and result.
 - [x] AC-6: `.github/workflows/ci.yml` and `.github/workflows/devcontainer-ci.yml` each set workflow-level `permissions` with `contents: read`, no `permissions` entry in either file has the value `write`, and every `actions/checkout` step sets `persist-credentials: false`. Verified by file-content check.
 - [x] AC-7: Both workflow files define workflow-level `concurrency` whose group contains `${{ github.event_name }}` and whose `cancel-in-progress` is `${{ github.event_name == 'pull_request' }}`. Verified by file-content check.
 - [x] AC-8: Every job in `.github/workflows/ci.yml` and `.github/workflows/devcontainer-ci.yml` sets `timeout-minutes`, with the values 10 (`Workflow lint`), 15 (`quality-checks7 / Python 3.13 static`), 20 (`quality-checks7 / Code Quality & Tests (3.13)`), 5 (`CI full run`), 5 (`CI Required Gate`), and 30 (`Dev container build`). Verified by file-content check.
@@ -110,7 +110,7 @@ Coverage thresholds:
 - [x] AC-13: The step `Enforce Python coverage thresholds` reads `CLAUDE.md` and parses the lines `- Line coverage >= NN%` and `- Branch coverage >= NN%`, and exits 1 with a message when either line is missing. Verified by file-content check of the step's `run:` block.
 - [x] AC-14: The workflow holds no second copy of the thresholds: `grep -nE 'LINE_THRESHOLD|BRANCH_THRESHOLD|--min-line|--min-branch' .github/workflows/ci.yml` prints nothing, and `grep -nE '\b(64|44)(\.0)?%?\b' .github/workflows/ci.yml` prints nothing.
 - [x] AC-15: The coverage threshold lines of `CLAUDE.md` are unchanged: `git diff <base>...HEAD -- CLAUDE.md` contains no added or removed line that begins with `- Line coverage` or `- Branch coverage`.
-- [ ] AC-16 (**CI-dependent**): The log of the step `Enforce Python coverage thresholds` on the pull-request head prints the line and branch thresholds with the source `CLAUDE.md`, and the printed thresholds equal the values in `CLAUDE.md` `## Coverage Thresholds`.
+- [x] AC-16 (**CI-dependent**): The log of the step `Enforce Python coverage thresholds` on the pull-request head prints the line and branch thresholds with the source `CLAUDE.md`, and the printed thresholds equal the values in `CLAUDE.md` `## Coverage Thresholds`.
 
 Dependabot:
 
@@ -122,7 +122,7 @@ Dependabot:
 Dev container workflow:
 
 - [x] AC-21: `.github/workflows/devcontainer-ci.yml` installs `@devcontainers/cli@0.91.0`, runs `devcontainer up --workspace-folder .`, has `pull_request` branches `main` and `"epic/**"` with `paths` `.devcontainer/**`, keeps `workflow_dispatch`, and contains no `pytest` invocation. Verified by file-content check.
-- [ ] AC-22: Either a `Dev Container CI` `workflow_dispatch` run on the feature branch concludes `success`, or a non-blocking deviation record under `evidence/other/` states that no `Dev Container CI` workflow with `workflow_dispatch` exists on the default branch and that the workflow was not exercised.
+- [x] AC-22: Either a `Dev Container CI` `workflow_dispatch` run on the feature branch concludes `success`, or a non-blocking deviation record under `evidence/other/` states that no `Dev Container CI` workflow with `workflow_dispatch` exists on the default branch and that the workflow was not exercised.
 
 Carry-over and documentation:
 
@@ -135,13 +135,13 @@ Scope boundaries:
 
 - [x] AC-27: `git diff --name-only <base>...HEAD -- quicken_helper tests` prints nothing.
 - [x] AC-28: No path listed in `.push-down-manifest.json` changes: `git diff --name-only <base>...HEAD -- .push-down-manifest.json` prints nothing, and no path printed by `git diff --name-only <base>...HEAD` is a key of `.push-down-manifest.json`.
-- [ ] AC-29: The `validate_push_down_integration` verdict is `pass` on the final branch head. Evidence under `evidence/qa-gates/` records the verdict and head SHA.
+- [x] AC-29: The `validate_push_down_integration` verdict is `pass` on the final branch head. Evidence under `evidence/qa-gates/` records the verdict and head SHA.
 - [x] AC-30: `origin/master` resolves to the same commit at final QA as at the `Phase 0 baseline` (both SHAs recorded in evidence).
 
 CI result:
 
-- [ ] AC-31 (**CI-dependent**): The newest `CI` `pull_request` run on the pull-request head concludes `success`, and the checks `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` each conclude `success` on that head SHA. Evidence: `evidence/qa-gates/ci-run.<timestamp>.md`.
-- [ ] AC-32 (**CI-dependent**): `gh pr checks <pr>` on the pull-request head reports no failing and no pending check.
+- [x] AC-31 (**CI-dependent**): The newest `CI` `pull_request` run on the pull-request head concludes `success`, and the checks `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` each conclude `success` on that head SHA. Evidence: `evidence/qa-gates/ci-run.<timestamp>.md`.
+- [x] AC-32 (**CI-dependent**): `gh pr checks <pr>` on the pull-request head reports no failing and no pending check.
 
 ## Inputs / Outputs
 

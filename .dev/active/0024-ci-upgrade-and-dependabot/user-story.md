@@ -69,7 +69,7 @@ Items marked **CI-dependent** need the CI result on the pull-request head and st
 
 - [x] US-1: The workflow `CI` keeps the harness-read names: workflow `CI`, checks `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate`, step `Enforce Python coverage thresholds` in the job `quality-checks7 / Code Quality & Tests (3.13)`, and `pull_request` branches `main` and `"epic/**"` (spec AC-1). Verified by file-content check.
 - [x] US-2: `actionlint` run from the repository root exits 0 on the feature head (spec AC-3).
-- [ ] US-3: Every external `uses:` reference in `.github/workflows/*.yml` matches `@<40 hex> # v<version>`, and each SHA equals the `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` output for its tag (spec AC-4, AC-5).
+- [x] US-3: Every external `uses:` reference in `.github/workflows/*.yml` matches `@<40 hex> # v<version>`, and each SHA equals the `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` output for its tag (spec AC-4, AC-5).
 - [x] US-4: Every job in both workflow files sets `timeout-minutes`, both workflow files define pull-request-only concurrency cancellation, and no permission in either file is `write` (spec AC-6, AC-7, AC-8). Verified by file-content check.
 - [x] US-5: The step `Enforce Python coverage thresholds` reads the thresholds from `CLAUDE.md`, fails closed when a threshold line of the required form is missing, and the workflow holds no second copy of the threshold values (spec AC-13, AC-14). Verified by file-content check and the `grep` commands of AC-14 printing nothing.
 - [x] US-6: `uvx --from check-jsonschema==0.40.0 check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml` exits 0 locally (spec AC-17).
@@ -77,8 +77,8 @@ Items marked **CI-dependent** need the CI result on the pull-request head and st
 - [x] US-8: `docs/developer-tooling.md` documents the CI jobs, the Dependabot mechanism, the activation step, and its limits, and `CLAUDE.md` `## Trunk and CI` lists the new checks and the required threshold line form (spec AC-24, AC-25). Verified by file-content check.
 - [x] US-9: The Dependabot activation dependency and the omitted dependency review are recorded as follow-ups: the `.dev/potential/` entries `dependabot-activation-default-branch` and `dependency-review-job` are filled in, and a deviation record under `evidence/other/` states that the first grouped pull request is not observable in this feature (spec AC-20, AC-26).
 - [x] US-10: `git diff --name-only origin/main...HEAD -- quicken_helper tests` prints nothing, and no path listed in `.push-down-manifest.json` changes (spec AC-27, AC-28).
-- [ ] US-11: The `validate_push_down_integration` verdict is `pass` on the final branch head (spec AC-29).
-- [ ] US-12 (**CI-dependent**): The newest `CI` `pull_request` run on the pull-request head concludes `success`, with `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` each concluding `success` on that head SHA (spec AC-31).
+- [x] US-11: The `validate_push_down_integration` verdict is `pass` on the final branch head (spec AC-29).
+- [x] US-12 (**CI-dependent**): The newest `CI` `pull_request` run on the pull-request head concludes `success`, with `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` each concluding `success` on that head SHA (spec AC-31).
 
 ## Non-Goals
 
