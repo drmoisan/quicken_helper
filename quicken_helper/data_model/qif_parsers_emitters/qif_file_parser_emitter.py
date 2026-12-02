@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import logging.config
 import re
 from collections.abc import Callable
 from itertools import pairwise  # Python 3.10+
@@ -18,7 +17,6 @@ from quicken_helper.data_model.q_wrapper import (
     QTransaction,
     QuickenFile,
 )
-from quicken_helper.utilities import LOGGING
 from quicken_helper.utilities.core_util import (
     from_dict,
     is_null_or_whitespace,
@@ -37,8 +35,6 @@ from ..interfaces import (
     QuickenFileType,
     RecursiveDictStr,
 )
-
-logging.config.dictConfig(LOGGING)
 
 log = logging.getLogger(__name__)
 

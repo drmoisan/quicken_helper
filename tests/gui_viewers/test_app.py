@@ -260,3 +260,34 @@ def test_app_init_builds_tabs(app_mod: types.ModuleType) -> None:
     assert hasattr(app, "convert_tab"), "ConvertTab should be constructed"
     assert hasattr(app, "merge_tab"), "MergeTab should be constructed"
     assert hasattr(app, "probe_tab"), "ProbeTab should be constructed"
+
+
+def test_main_configures_logging_before_constructing_app(
+    app_mod: types.ModuleType,
+) -> None:
+    """main() configures logging, then constructs the app, then runs one mainloop."""
+    calls: list[str] = []
+
+    class _StubApp:
+        """Application stand-in that records its event-loop call."""
+
+        def mainloop(self) -> None:
+            """Record the event-loop call."""
+            calls.append("mainloop")
+
+    def configure() -> None:
+        """Record the logging configuration call."""
+        calls.append("configure")
+
+    def app_factory() -> _StubApp:
+        """Record the application construction and return the stub."""
+        calls.append("app_factory")
+        return _StubApp()
+
+    app_mod.main(configure=configure, app_factory=app_factory)
+
+    assert calls == [
+        "configure",
+        "app_factory",
+        "mainloop",
+    ], f"unexpected call order: {calls}"

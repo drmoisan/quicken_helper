@@ -47,12 +47,12 @@ Issue #22 worked around the failure by creating `logs/` on the host and adding `
 
 ## Acceptance Criteria
 
-- [ ] US1. A developer can run the unit test suite from a fresh clone with no `logs/` directory, because no module under `quicken_helper/` configures logging, installs a root handler, or constructs a file handler at import. Verification: `tests/test_import_side_effects.py` (spec AC2) passes, and the repository search of spec AC1 returns `dictConfig` only inside `configure_logging`.
-- [ ] US2. Launching the GUI writes `app.log` in the resolved log directory, created when absent: the explicit argument, then `QUICKEN_HELPER_LOG_DIR`, then the repository-root `logs/` directory. Verification: unit tests of spec AC3 and AC6 with injected seams and an injected environment mapping; no test creates a file or directory.
-- [ ] US3. Logging is configured once per process, and a failed configuration attempt can be retried. Verification: unit tests of spec AC4 and AC5.
-- [ ] US4. The GUI entry point configures logging before the application window is constructed. Verification: the `main()` ordering test of spec AC8.
-- [ ] US5. Existing imports of `LOGGING` keep working. Verification: the import test of spec AC9.
-- [ ] US6. The CI workflow and the developer documentation no longer require or create `logs/`, and the documentation states where the log is written and how to override it. Verification: diff review of spec AC10 and AC11.
+- [x] US1. A developer can run the unit test suite from a fresh clone with no `logs/` directory, because no module under `quicken_helper/` configures logging, installs a root handler, or constructs a file handler at import. Verification: `tests/test_import_side_effects.py` (spec AC2) passes, and the repository search of spec AC1 returns `dictConfig` only inside `configure_logging`.
+- [x] US2. Launching the GUI writes `app.log` in the resolved log directory, created when absent: the explicit argument, then `QUICKEN_HELPER_LOG_DIR`, then the repository-root `logs/` directory. Verification: unit tests of spec AC3 and AC6 with injected seams and an injected environment mapping; no test creates a file or directory.
+- [x] US3. Logging is configured once per process, and a failed configuration attempt can be retried. Verification: unit tests of spec AC4 and AC5.
+- [x] US4. The GUI entry point configures logging before the application window is constructed. Verification: the `main()` ordering test of spec AC8.
+- [x] US5. Existing imports of `LOGGING` keep working. Verification: the import test of spec AC9.
+- [x] US6. The CI workflow and the developer documentation no longer require or create `logs/`, and the documentation states where the log is written and how to override it. Verification: diff review of spec AC10 and AC11.
 - [ ] US7. The change keeps repository coverage at or above line coverage >= 64% and branch coverage >= 44%, with every added executable line covered, and the `CI` workflow is green on the branch head. Verification: spec AC12 and AC13; US7 is CI-dependent and is checked off at S9 after the CI green gate.
 
 ## Non-Goals

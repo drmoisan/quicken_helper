@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-import logging.config
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -16,9 +15,7 @@ from quicken_helper.data_model.excel import (
     map_group_to_excel_txn,
 )
 from quicken_helper.data_model.interfaces import ITransaction
-from quicken_helper.utilities import LOGGING
 
-logging.config.dictConfig(LOGGING)
 log = logging.getLogger(__name__)
 
 

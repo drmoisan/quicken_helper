@@ -65,10 +65,6 @@ cd quicken_helper
 # 2) Install the project with its development and lint dependencies
 #    (Poetry creates the in-project virtual environment .venv)
 poetry install --with dev,lint
-
-# 3) Create the runtime log directory (ignored by git; required before
-#    the tests or the application run)
-mkdir -p logs
 ```
 
 ---
@@ -84,6 +80,8 @@ python -m quicken_helper.gui_viewers.app
 * **Convert**: Load a `.qif`, pick a CSV profile (Quicken Windows/Mac), export.
 * **Merge**: Load QIF + Excel sources, auto‑match and refine, then apply/save.
 * **Probe**: Open QIF/QDX to inspect headers, sections, and parsed artifacts.
+
+The GUI writes its log to `app.log` in the repository-root `logs/` directory by default and creates the directory when it is absent. Set the environment variable `QUICKEN_HELPER_LOG_DIR` to write the log to another directory.
 
 ### Use as a Library
 
@@ -119,6 +117,14 @@ txns = load_transactions_protocol(text)  # iterable of transactions adhering to 
 ```
 
 > Exact attributes/methods are governed by the interfaces in `quicken_helper/data_model/interfaces`. See unit tests for canonical examples of expected shapes and behaviors.
+
+Importing the package configures no logging and installs no handlers. Without a configuration of your own, records at `WARNING` and above reach stderr through the standard library's last-resort handler, and lower levels are dropped. To write the application log file, call `configure_logging()` once:
+
+```python
+from quicken_helper.utilities import configure_logging
+
+log_file = configure_logging()  # returns the path of app.log; honors QUICKEN_HELPER_LOG_DIR
+```
 
 ---
 

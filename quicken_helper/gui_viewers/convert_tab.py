@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-import logging.config
 import tkinter as tk
 from collections.abc import Callable
 from pathlib import Path
@@ -16,9 +15,7 @@ from quicken_helper.gui_viewers.helpers import (
     filter_date_range,
 )
 from quicken_helper.legacy import qif_writer as mod
-from quicken_helper.utilities import LOGGING
 
-logging.config.dictConfig(LOGGING)
 log = logging.getLogger(__name__)
 
 TxnDict = dict[str, Any]
