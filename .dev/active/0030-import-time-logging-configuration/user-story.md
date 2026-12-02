@@ -53,7 +53,7 @@ Issue #22 worked around the failure by creating `logs/` on the host and adding `
 - [x] US4. The GUI entry point configures logging before the application window is constructed. Verification: the `main()` ordering test of spec AC8.
 - [x] US5. Existing imports of `LOGGING` keep working. Verification: the import test of spec AC9.
 - [x] US6. The CI workflow and the developer documentation no longer require or create `logs/`, and the documentation states where the log is written and how to override it. Verification: diff review of spec AC10 and AC11.
-- [ ] US7. The change keeps repository coverage at or above line coverage >= 64% and branch coverage >= 44%, with every added executable line covered, and the `CI` workflow is green on the branch head. Verification: spec AC12 and AC13; US7 is CI-dependent and is checked off at S9 after the CI green gate.
+- [x] US7. The change keeps repository coverage at or above line coverage >= 64% and branch coverage >= 44%, with every added executable line covered, and the `CI` workflow is green on the branch head. Verification: spec AC12 and AC13; US7 is CI-dependent and is checked off at S9 after the CI green gate.
 
 ## Non-Goals
 

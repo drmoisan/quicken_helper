@@ -140,20 +140,20 @@ Example invocations:
 - [x] AC10. The CI workflow no longer creates `logs`. Verification: the `Create output directories` step of `.github/workflows/ci.yml` reads `mkdir -p artifacts/python`, confirmed by diff review.
 - [x] AC11. The `logs/` precondition is removed from the documentation and the log location is documented. Verification: diff review confirms that the `Runtime precondition` paragraph is removed from `CLAUDE.md`, that the `mkdir -p logs` instructions are removed from `docs/developer-tooling.md` and `docs/README.md`, and that `docs/developer-tooling.md` and `docs/README.md` state the default log location, the `QUICKEN_HELPER_LOG_DIR` override, and that importing the package no longer configures logging.
 - [x] AC12. Coverage totals stay at or above the `CLAUDE.md` thresholds and new lines are covered. Verification: the final QA coverage run (`--cov --cov-branch`) records `artifacts/python/coverage.json` totals of line coverage >= 64% and branch coverage >= 44% under `evidence/qa-gates/`, and the per-file report shows every added executable line in `quicken_helper/utilities/config_logging.py` and in `main()` of `quicken_helper/gui_viewers/app.py` as covered. No coverage `omit` or `exclude` entry is added for a production path.
-- [ ] AC13. The `CI` workflow is green on the branch head. Verification: the `CI` run for the pull request head SHA reports success for `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate`. This criterion is CI-dependent and is checked off at S9 after the CI green gate.
+- [x] AC13. The `CI` workflow is green on the branch head. Verification: the `CI` run for the pull request head SHA reports success for `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate`. This criterion is CI-dependent and is checked off at S9 after the CI green gate.
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests or review steps
-- [ ] Behavior matches acceptance criteria on the Windows CI runner and the local Windows host
-- [ ] Tests added (unit) as listed in Implementation Strategy
-- [ ] Edge cases and error handling covered by tests (blank environment value, seam failures, repeated calls)
-- [ ] Docs updated (`CLAUDE.md`, `docs/developer-tooling.md`, `docs/README.md`)
-- [ ] Logging configuration location changed as specified; handlers unchanged
-- [ ] Toolchain pass completed (format, lint, type check, test)
+- [x] Acceptance criteria documented and mapped to tests or review steps
+- [x] Behavior matches acceptance criteria on the Windows CI runner and the local Windows host
+- [x] Tests added (unit) as listed in Implementation Strategy
+- [x] Edge cases and error handling covered by tests (blank environment value, seam failures, repeated calls)
+- [x] Docs updated (`CLAUDE.md`, `docs/developer-tooling.md`, `docs/README.md`)
+- [x] Logging configuration location changed as specified; handlers unchanged
+- [x] Toolchain pass completed (format, lint, type check, test)
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Import of each affected module without a `logs/` directory (covered by AC2 under D5).
-- [ ] Entry-point configuration with the directory present and absent (covered by AC3; the seam accepts an existing directory through `exist_ok=True`).
-- [ ] Idempotence of calling the configuration function twice (covered by AC4).
+- [x] Import of each affected module without a `logs/` directory (covered by AC2 under D5).
+- [x] Entry-point configuration with the directory present and absent (covered by AC3; the seam accepts an existing directory through `exist_ok=True`).
+- [x] Idempotence of calling the configuration function twice (covered by AC4).
