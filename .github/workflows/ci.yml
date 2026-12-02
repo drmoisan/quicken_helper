@@ -10,46 +10,86 @@ on:
 permissions:
   contents: read
 
+# Cancel a superseded pull-request run only. Push runs on main and dispatched
+# runs always complete, because later gates read them.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
+  POETRY_VERSION: "2.5.1"
   POETRY_VIRTUALENVS_IN_PROJECT: "true"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONUNBUFFERED: "1"
 
-jobs:
-  quality-checks:
-    name: quality-checks7 / Code Quality & Tests (3.13)
-    # The application targets Windows (Tk desktop interface, winreg, Windows
-    # path semantics), so the quality job runs on a Windows runner.
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
+defaults:
+  run:
+    shell: bash
 
+jobs:
+  workflow-lint:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+        run: go install "github.com/rhysd/actionlint/cmd/actionlint@v${ACTIONLINT_VERSION}"
+
+      - name: Lint workflows (actionlint)
+        run: |
+          "$(go env GOPATH)/bin/actionlint" -color
+
+      - name: Require commit-SHA pinned actions
+        run: |
+          unpinned="$(grep -nE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*[^.[:space:]]' .github/workflows/*.yml \
+            | grep -vE 'uses:[[:space:]]*[^[:space:]]+@[0-9a-f]{40}[[:space:]]+#[[:space:]]*v[0-9]+(\.[0-9]+)*[[:space:]]*$' || true)"
+          if [ -n "${unpinned}" ]; then
+            echo "Action references without a full commit SHA and version comment:"
+            echo "${unpinned}"
+            exit 1
+          fi
+          echo "Every action reference is pinned to a full commit SHA."
+
+      - name: Validate dependabot.yml
+        run: pipx run --spec check-jsonschema==0.40.0 check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
+
+  static-checks:
+    name: quality-checks7 / Python 3.13 static
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        id: setup-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
 
       - name: Install Poetry
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install poetry==2.5.1
-
-      - name: Configure Poetry
-        run: poetry config virtualenvs.in-project true
+        run: python -m pip install "poetry==${POETRY_VERSION}"
 
       - name: Cache virtualenv
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .venv
-          key: venv-${{ runner.os }}-py3.13-${{ hashFiles('poetry.lock') }}
+          key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('poetry.lock') }}
 
       - name: Install dependencies
         run: poetry install --with dev,lint --no-interaction
+
+      - name: Verify poetry.lock is in sync
+        run: poetry check --lock
 
       - name: Check formatting (Black)
         run: poetry run black --check .
@@ -60,11 +100,38 @@ jobs:
       - name: Type check (Pyright)
         run: poetry run pyright
 
-      - name: Create coverage output directory
-        run: mkdir -p artifacts/python
+  quality-checks:
+    name: quality-checks7 / Code Quality & Tests (3.13)
+    # The application targets Windows (Tk desktop interface, winreg, Windows
+    # path semantics), so the test job runs on a Windows runner.
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Create runtime log directory
-        run: mkdir -p logs
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry
+        run: python -m pip install "poetry==${POETRY_VERSION}"
+
+      - name: Cache virtualenv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('poetry.lock') }}
+
+      - name: Install dependencies
+        run: poetry install --with dev --no-interaction
+
+      - name: Create output directories
+        run: mkdir -p artifacts/python logs
 
       - name: Test (Pytest with coverage)
         run: >-
@@ -75,23 +142,31 @@ jobs:
           --cov-report=lcov:artifacts/python/lcov.info
 
       - name: Enforce Python coverage thresholds
-        env:
-          LINE_THRESHOLD: "64"
-          BRANCH_THRESHOLD: "44"
+        # The thresholds are read from the "## Coverage Thresholds" lines of
+        # CLAUDE.md, the single source of truth. A missing line fails the step.
         run: |
           poetry run python - <<'PY'
           import json
-          import os
+          import re
           import sys
+          from pathlib import Path
 
-          with open("artifacts/python/coverage.json", encoding="utf-8") as handle:
-              totals = json.load(handle)["totals"]
+          policy = Path("CLAUDE.md").read_text(encoding="utf-8")
+
+          def threshold(metric: str) -> float:
+              match = re.search(rf"^- {metric} coverage >= (\d+(?:\.\d+)?)%", policy, re.MULTILINE)
+              if match is None:
+                  print(f"CLAUDE.md does not state a line of the form '- {metric} coverage >= NN%'.")
+                  sys.exit(1)
+              return float(match.group(1))
+
+          line_min = threshold("Line")
+          branch_min = threshold("Branch")
+          totals = json.loads(Path("artifacts/python/coverage.json").read_text(encoding="utf-8"))["totals"]
           line = 100.0 * totals["covered_lines"] / totals["num_statements"] if totals["num_statements"] else 100.0
           branch = 100.0 * totals["covered_branches"] / totals["num_branches"] if totals["num_branches"] else 100.0
-          line_min = float(os.environ["LINE_THRESHOLD"])
-          branch_min = float(os.environ["BRANCH_THRESHOLD"])
-          print(f"Line coverage {line:.2f}% (threshold {line_min:.0f}%)")
-          print(f"Branch coverage {branch:.2f}% (threshold {branch_min:.0f}%)")
+          print(f"Line coverage {line:.2f}% (threshold {line_min:g}% from CLAUDE.md)")
+          print(f"Branch coverage {branch:.2f}% (threshold {branch_min:g}% from CLAUDE.md)")
           if line < line_min or branch < branch_min:
               print("Coverage is below the thresholds stated in CLAUDE.md.")
               sys.exit(1)
@@ -99,7 +174,7 @@ jobs:
 
       - name: Upload coverage reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-coverage
           path: |
@@ -110,8 +185,9 @@ jobs:
 
   full-run-marker:
     name: CI full run
-    needs: [quality-checks]
+    needs: [workflow-lint, static-checks, quality-checks]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Mark full run
         run: echo "Full CI run completed for ${GITHUB_SHA}."
@@ -119,18 +195,19 @@ jobs:
   ci-required-gate:
     name: CI Required Gate
     if: always()
-    needs: [quality-checks, full-run-marker]
+    needs: [workflow-lint, static-checks, quality-checks, full-run-marker]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Require every needed job to succeed
         env:
-          QUALITY_RESULT: ${{ needs.quality-checks.result }}
-          FULL_RUN_RESULT: ${{ needs.full-run-marker.result }}
+          NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
-          echo "quality-checks: ${QUALITY_RESULT}"
-          echo "full-run-marker: ${FULL_RUN_RESULT}"
-          if [ "${QUALITY_RESULT}" != "success" ] || [ "${FULL_RUN_RESULT}" != "success" ]; then
-            echo "CI Required Gate failed: a needed job did not succeed."
+          printf '%s\n' "${NEEDS_JSON}" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          # Every needed job must report success; any other result fails the gate.
+          failed="$(printf '%s\n' "${NEEDS_JSON}" | jq -r 'to_entries[] | select(.value.result != "success") | .key')"
+          if [ -n "${failed}" ]; then
+            echo "CI Required Gate failed; jobs not successful: ${failed}"
             exit 1
           fi
           echo "CI Required Gate passed."

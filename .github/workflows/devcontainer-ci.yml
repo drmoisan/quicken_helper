@@ -3,30 +3,36 @@ name: Dev Container CI
 on:
   workflow_dispatch:
   pull_request:
+    branches: [main, "epic/**"]
     paths: [".devcontainer/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
+    name: Dev container build
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
-      # Checkout repo
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      # Set up Dev Container CLI
       - name: Install Dev Container CLI
-        run: npm install -g @devcontainers/cli
+        run: npm install -g @devcontainers/cli@0.91.0
 
-      # Build dev container
-      - name: Build Dev Container
-        run: devcontainer build --workspace-folder .
+      # "up" builds the image, starts the container, and runs postCreateCommand
+      # (poetry install --with dev,lint).
+      - name: Start dev container
+        run: devcontainer up --workspace-folder .
 
-      # Run install (postCreateCommand equivalent)
-      - name: Install dependencies with Poetry
+      - name: Verify the toolchain in the container
         run: |
-          devcontainer exec --workspace-folder . poetry install --with dev,lint
-
-      # Run tests inside dev container
-      - name: Run tests
-        run: |
-          devcontainer exec --workspace-folder . poetry run pytest -q
+          devcontainer exec --workspace-folder . poetry --version
+          devcontainer exec --workspace-folder . poetry check --lock
