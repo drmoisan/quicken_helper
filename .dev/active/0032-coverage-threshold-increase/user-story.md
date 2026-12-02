@@ -48,7 +48,7 @@ The CI step `Enforce Python coverage thresholds` reads the figures from `CLAUDE.
 - [x] US-3: No production file under `quicken_helper/` is changed, no `omit` or `exclude` entry names a path under `quicken_helper/`, and no new suppression or `# pragma: no cover` is added (spec AC-6, AC-7, AC-8).
 - [x] US-4: No file in the coverage report has lower line or branch coverage than at the `Phase 0 baseline` (spec AC-9).
 - [x] US-5: New tests use no temporary files and no real filesystem, subprocess, network, or OS API, and do not assert a known defect as expected behavior (spec AC-10, AC-13).
-- [ ] US-6: Black, Ruff, and Pyright are clean, and workflow `CI` is green on the pull request head (spec AC-14, AC-15; CI result orchestrator-verified).
+- [x] US-6: Black, Ruff, and Pyright are clean, and workflow `CI` is green on the pull request head (spec AC-14, AC-15; CI result orchestrator-verified).
 
 ## Non-Goals
 

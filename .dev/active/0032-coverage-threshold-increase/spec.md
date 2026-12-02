@@ -195,18 +195,18 @@ The research identified the following likely production defects by code reading.
 - [x] AC-12: Test file constraints hold. Verification: `tests/utilities/test_converters_scalar.py`, `tests/gui_viewers/test_merge_tab.py`, and `tests/gui_viewers/test_convert_tab.py` are absent from `git diff --name-only main...HEAD`; every new test file is under 500 logical lines; every new test file basename is unique across `tests/`.
 - [x] AC-13: No new test asserts a defective behavior listed in `## Known Defects (Follow-ups)` as the expected result, and each defect encountered is reported for a follow-up bug entry. Verification: review of the new tests against the defect list; the orchestrator summary lists the follow-up entries.
 - [x] AC-14: The toolchain is clean. Verification: `poetry run black --check .`, `poetry run ruff check --no-fix`, and `poetry run pyright` (0 errors) exit 0 on the final tree, recorded in the final-QA evidence.
-- [ ] AC-15: Workflow `CI` is green on the pull request head, including the step `Enforce Python coverage thresholds` reporting at least 85% line and 75% branch. Verification: orchestrator-verified CI run on the pull request head SHA (CI-dependent criterion; checked off at S9).
+- [x] AC-15: Workflow `CI` is green on the pull request head, including the step `Enforce Python coverage thresholds` reporting at least 85% line and 75% branch. Verification: orchestrator-verified CI run on the pull request head SHA (CI-dependent criterion; checked off at S9).
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests or evidence
-- [ ] Tests added for the recommended set, covering positive, negative, edge, and error paths through public functions
-- [ ] `CLAUDE.md` `## Coverage Thresholds` updated after AC-2 is met
-- [ ] Known defects and follow-ups D1 and D2 reported to the orchestrator for follow-up entries
-- [ ] Toolchain pass completed (format, lint, type check, test)
+- [x] Acceptance criteria documented and mapped to tests or evidence
+- [x] Tests added for the recommended set, covering positive, negative, edge, and error paths through public functions
+- [x] `CLAUDE.md` `## Coverage Thresholds` updated after AC-2 is met
+- [x] Known defects and follow-ups D1 and D2 reported to the orchestrator for follow-up entries
+- [x] Toolchain pass completed (format, lint, type check, test)
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Unit tests for the QIF parser and emitter modules with valid, malformed, and empty input.
-- [ ] Branch coverage of the `q_wrapper` domain objects' comparison and conversion paths.
-- [ ] A coverage run at the `Phase 0 baseline` and in the final QA loop, compared against each other (replaces a run after each increment; see `## Behavior`).
+- [x] Unit tests for the QIF parser and emitter modules with valid, malformed, and empty input.
+- [x] Branch coverage of the `q_wrapper` domain objects' comparison and conversion paths.
+- [x] A coverage run at the `Phase 0 baseline` and in the final QA loop, compared against each other (replaces a run after each increment; see `## Behavior`).
