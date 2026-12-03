@@ -49,6 +49,41 @@ const branchThreshold = readThreshold(
   /^- Branch coverage >= ([\d.]+)%/m,
 );
 
+// Production files of the Electron shell (issue 46), each held to both thresholds by an
+// explicit entry. The type-only modules desktop/main/ports.ts and
+// desktop/shared/ipc/bridge-api.ts have no executable code and no coverage entry.
+const shellProductionFiles = [
+  "desktop/main/console-logger.ts",
+  "desktop/main/dialog-adapter.ts",
+  "desktop/main/index.ts",
+  "desktop/main/ipc-handlers.ts",
+  "desktop/main/json-rpc-client.ts",
+  "desktop/main/lifecycle-status.ts",
+  "desktop/main/ndjson-framer.ts",
+  "desktop/main/notification-forwarder.ts",
+  "desktop/main/python-command.ts",
+  "desktop/main/sidecar-lifecycle.ts",
+  "desktop/main/system-clock.ts",
+  "desktop/main/system-timers.ts",
+  "desktop/main/window-options.ts",
+  "desktop/preload/create-bridge.ts",
+  "desktop/preload/index.ts",
+  "desktop/renderer/app.tsx",
+  "desktop/renderer/api/quicken-helper-client.ts",
+  "desktop/renderer/api/sidecar-status-store.ts",
+  "desktop/renderer/components/sidecar-status-banner.tsx",
+  "desktop/shared/ipc/channels.ts",
+  "desktop/shared/protocol/json-rpc.ts",
+  "desktop/shared/protocol/v1-methods.ts",
+];
+
+const perFileThresholds = Object.fromEntries(
+  shellProductionFiles.map((file) => [
+    `./${file}`,
+    { lines: lineThreshold, branches: branchThreshold },
+  ]),
+);
+
 /** @type {import("jest").Config} */
 module.exports = {
   // desktop is a root so that coverage also reports production files no test imports;
@@ -77,11 +112,13 @@ module.exports = {
   collectCoverageFrom: ["desktop/**/*.{ts,tsx}", "!desktop/**/*.d.ts"],
   coverageDirectory: "artifacts/typescript/coverage",
   coverageReporters: ["text", "json-summary", "lcov"],
-  // A glob key applies to each matched file, so every production file is held to both thresholds.
+  // A glob key applies to each matched file, so every production file is held to both
+  // thresholds; the explicit per-file entries name each file of the Electron shell.
   coverageThreshold: {
     "./desktop/**/*.{ts,tsx}": {
       lines: lineThreshold,
       branches: branchThreshold,
     },
+    ...perFileThresholds,
   },
 };

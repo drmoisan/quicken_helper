@@ -67,6 +67,20 @@ module.exports = {
       to: { path: [nodeBuiltinPath, ...electronPaths] },
     },
     {
+      name: "electron-value-import-outside-entry",
+      comment:
+        "Only the main and preload entry points import Electron values; other modules use type-only imports or ports.",
+      severity: "error",
+      from: {
+        path: "(^|/)desktop/",
+        pathNot: [
+          "(^|/)desktop/main/index\\.ts$",
+          "(^|/)desktop/preload/index\\.ts$",
+        ],
+      },
+      to: { path: electronPaths, dependencyTypesNot: ["type-only"] },
+    },
+    {
       name: "no-circular",
       comment: "Modules do not depend on each other in a cycle.",
       severity: "error",
