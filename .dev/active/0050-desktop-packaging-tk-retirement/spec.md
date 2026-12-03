@@ -80,7 +80,7 @@ No other dependency is added. Dependabot needs no change (`pip` covers Poetry gr
 
 - [x] No module under `quicken_helper/` imports `tkinter`.
 - [x] The relocated modules keep their behavior, shown by their moved tests.
-- [ ] The packaging smoke build succeeds in CI on `windows-latest`.
+- [x] The packaging smoke build succeeds in CI on `windows-latest`.
 - [x] `config/file-size-baseline.json` lists no deleted file.
 - [x] Python and TypeScript production files meet the coverage thresholds stated in `CLAUDE.md`.
 - [x] Before deletion, the parity check of DPK-1 is recorded under the feature `evidence/` folder with every listed Tk behavior mapped to a parity row or an intended difference; a gap halts execution with `premise_falsified`.
@@ -88,15 +88,15 @@ No other dependency is added. Dependabot needs no change (`pip` covers Poetry gr
 - [x] `quicken_helper/controllers/transaction_filters.py` and `quicken_helper/utilities/csv_profiles.py` exist with tests at `tests/controllers/test_transaction_filters.py` and `tests/utilities/test_csv_profiles.py`, each file at or above 85% line and 75% branch coverage in the final-QA coverage run.
 - [x] `conversion_pipeline.py` and `io_service.py` import from the new locations, and `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest` passes with every test under `tests/controllers/`.
 - [x] The display and probe helpers of DPK-4 are absent from the repository, confirmed by `git grep -n -E "fmt_excel_row|decode_best_effort|TextWidgetProtocol" -- quicken_helper tests` returning no match.
-- [ ] `docs/README.md` records the Probe tab as an intended difference and documents `python -m quicken_helper.legacy.qdx_probe`; the pull request body states the same.
-- [ ] `pyproject.toml` declares no console script and holds no entry naming a deleted module; `poetry check --lock` passes in `quality-checks7 / Python 3.13 static`.
+- [x] `docs/README.md` records the Probe tab as an intended difference and documents `python -m quicken_helper.legacy.qdx_probe`; the pull request body states the same.
+- [x] `pyproject.toml` declares no console script and holds no entry naming a deleted module; `poetry check --lock` passes in `quality-checks7 / Python 3.13 static`.
 - [x] `quicken_helper/sidecar/__main__.py` calls `configure_logging()` before serving, uses absolute imports, and keeps `main()` behind `if __name__ == "__main__"`; `tests/test_import_side_effects.py` passes.
 - [x] `desktop/main/sidecar-command.ts` and `tests/desktop/main/sidecar-command.test.ts` exist; the test covers the packaged path, development with and without `QUICKEN_HELPER_PYTHON`, an empty-string variable, and the log directory variable; the module meets 85% line and 75% branch in the TypeScript Jest coverage run, with a per-file threshold entry when the toolchain uses a per-file map.
-- [ ] The Electron main entry spawns the command returned by `resolveSidecarCommand` with `windowsHide: true`, shown by its existing main-process tests passing in the TypeScript CI job.
+- [x] The Electron main entry spawns the command returned by `resolveSidecarCommand` with `windowsHide: true`, shown by its existing main-process tests passing in the TypeScript CI job.
 - [x] `electron-builder.yml` exists with `win.target: dir`, the `extraResources` sidecar mapping, and output under `artifacts/desktop-build/electron`; `npm run package` runs `electron-builder --win dir --publish never` and the PyInstaller command of DPK-10.
-- [ ] `Desktop packaging smoke` passes on the branch head, including the frozen-sidecar handshake with `protocol_version` `1.0` and the presence of `resources/sidecar/quicken-helper-sidecar.exe`, and `Workflow lint` passes with every action pinned to a commit SHA.
-- [ ] `desktop-package-smoke` is listed in `needs` of both `CI full run` and `CI Required Gate`, and `CI Required Gate` succeeds on the branch head.
-- [ ] `pyinstaller` is in Poetry group `packaging`, `electron-builder` is in npm `devDependencies`, `openpyxl` is a main dependency if it was absent at execution time, and the pull request body lists each with its reason.
+- [x] `Desktop packaging smoke` passes on the branch head, including the frozen-sidecar handshake with `protocol_version` `1.0` and the presence of `resources/sidecar/quicken-helper-sidecar.exe`, and `Workflow lint` passes with every action pinned to a commit SHA.
+- [x] `desktop-package-smoke` is listed in `needs` of both `CI full run` and `CI Required Gate`, and `CI Required Gate` succeeds on the branch head.
+- [x] `pyinstaller` is in Poetry group `packaging`, `electron-builder` is in npm `devDependencies`, `openpyxl` is a main dependency if it was absent at execution time, and the pull request body lists each with its reason.
 - [x] `.dev/potential/2026-12-03-merge-tab-value-based-transaction-lookup.md` has status Declined, a `## Resolution` section mapping each finding, and a checked Next Step noting the decline.
 - [x] `docs/README.md` and `docs/developer-tooling.md` describe the desktop interface, development setup, packaging build, and new module paths, with the `viztracer` example using `python -m quicken_helper.sidecar`.
 - [x] `CLAUDE.md` `## Architecture` lists `sidecar` and `desktop/` and no `gui_viewers`, `## Toolchain` lists the packaging commands, and `## Trunk and CI` lists `Desktop packaging smoke`.
@@ -104,6 +104,6 @@ No other dependency is added. Dependabot needs no change (`pip` covers Poetry gr
 
 ## Definition of Done
 
-- [ ] Every acceptance criterion above is verified and checked off per the `acceptance-criteria-tracking` skill.
-- [ ] CI evidence for the packaging smoke and the required gate is recorded under `evidence/qa-gates/`.
-- [ ] The pull request body lists the dependencies and the Probe intended difference.
+- [x] Every acceptance criterion above is verified and checked off per the `acceptance-criteria-tracking` skill.
+- [x] CI evidence for the packaging smoke and the required gate is recorded under `evidence/qa-gates/`.
+- [x] The pull request body lists the dependencies and the Probe intended difference.
