@@ -17,9 +17,8 @@ from typing import Any
 
 from hypothesis import given, settings, strategies as st
 
-from quicken_helper.controllers import conversion_pipeline as cp
+from quicken_helper.controllers import conversion_pipeline as cp, transaction_filters
 from quicken_helper.controllers.io_service import ParseStats
-from quicken_helper.gui_viewers import helpers
 
 type Record = dict[str, Any]
 type Step = Callable[[cp.ConversionContext, None], cp.ConversionContext]
@@ -96,11 +95,13 @@ def make_context(
 def helper_result(
     name: str, records: list[Record], request: cp.ConversionRequest
 ) -> Any:
-    """Return the ``helpers`` result that the step named ``name`` must equal."""
+    """Return the ``transaction_filters`` result that the step named ``name`` must equal."""
     # The date step mirrors filter_date_range; the payee step mirrors the multi filter.
     if name == "filter_date_range":
-        return helpers.filter_date_range(records, request.date_from, request.date_to)
-    return helpers.apply_multi_payee_filters(
+        return transaction_filters.filter_date_range(
+            records, request.date_from, request.date_to
+        )
+    return transaction_filters.apply_multi_payee_filters(
         records,
         list(request.payee_queries),
         mode=request.payee_match_mode,
@@ -153,7 +154,7 @@ def test_property_filter_step_equals_helper_and_keeps_input(
     records: list[Record], options: dict[str, Any], name: str
 ) -> None:
     """Property: for any records and options, each filter step returns a tuple equal to
-    the corresponding helpers result, each returned record is an input record by
+    the corresponding transaction_filters result, each returned record is an input record by
     identity, and the input context and records equal a deep copy taken before."""
     # Arrange
     context = make_context(records, options)

@@ -43,6 +43,8 @@ interface EntryFakes {
   readonly ipcMain: FakeIpcMain;
   readonly spawn: jest.Mock<FakeChildProcess, unknown[]>;
   readonly children: FakeChildProcess[];
+  /** The value the mocked `app.isPackaged` returns. */
+  isPackaged: boolean;
   window: unknown;
   resolveReady: () => void;
   readonly ready: Promise<void>;
@@ -81,6 +83,7 @@ function createFakes(): EntryFakes {
       return child;
     }),
     children,
+    isPackaged: false,
     window: undefined,
     resolveReady,
     ready,
@@ -104,7 +107,10 @@ function mockElectronModule(): unknown {
   return {
     app: {
       getAppPath: () => "/app",
-      isPackaged: false,
+      getPath: (name: string) => path.join("/user-data", name),
+      get isPackaged() {
+        return mockFakes.isPackaged;
+      },
       on: (event: string, listener: Listener) => {
         mockFakes.appListeners.set(event, listener);
       },
@@ -172,6 +178,38 @@ describe("desktop main entry", () => {
   afterEach(() => {
     jest.useRealTimers();
     jest.resetAllMocks();
+    jest.restoreAllMocks();
+    Reflect.deleteProperty(process, "resourcesPath");
+  });
+
+  it("packaged mode spawns the resolved sidecar hidden", async () => {
+    // Arrange
+    const resources = "C:\\Program Files\\Quicken Helper\\resources";
+    const logs = path.join("/user-data", "logs");
+    mockFakes.isPackaged = true;
+    Object.defineProperty(process, "resourcesPath", {
+      value: resources,
+      configurable: true,
+      writable: true,
+    });
+    jest.replaceProperty(process, "env", { PATH: "C:\\Windows" });
+
+    // Act
+    await loadEntry({ ready: true });
+    const call = mockFakes.spawn.mock.calls.at(0);
+
+    // Assert
+    expect(mockFakes.spawn).toHaveBeenCalledTimes(1);
+    expect(call?.[0]).toBe(
+      "C:\\Program Files\\Quicken Helper\\resources\\sidecar\\quicken-helper-sidecar.exe",
+    );
+    expect(call?.[1]).toEqual([]);
+    expect(call?.[2]).toEqual({
+      cwd: resources,
+      windowsHide: true,
+      shell: false,
+      env: { PATH: "C:\\Windows", QUICKEN_HELPER_LOG_DIR: logs },
+    });
   });
 
   it("creates the window with buildWindowOptions", async () => {
@@ -257,6 +295,11 @@ describe("desktop main entry", () => {
       "-m",
       "quicken_helper.sidecar",
     ]);
+    expect(mockFakes.spawn.mock.calls.at(0)?.[2]).toMatchObject({
+      cwd: "/app",
+      windowsHide: true,
+      shell: false,
+    });
     expect(child?.methods).toContain("system.handshake");
     expect(mockFakes.webContents.send).toHaveBeenCalledWith(CHANNEL_STATUS, {
       state: "handshaking",

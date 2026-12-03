@@ -49,7 +49,7 @@ const branchThreshold = readThreshold(
   /^- Branch coverage >= ([\d.]+)%/m,
 );
 
-// Production files of the Electron shell (issue 46), each held to both thresholds by an
+// Production files of the Electron shell (issue 46; sidecar-command.ts from issue 50), each held to both thresholds by an
 // explicit entry. The type-only modules desktop/main/ports.ts and
 // desktop/shared/ipc/bridge-api.ts have no executable code and no coverage entry.
 const shellProductionFiles = [
@@ -62,6 +62,7 @@ const shellProductionFiles = [
   "desktop/main/ndjson-framer.ts",
   "desktop/main/notification-forwarder.ts",
   "desktop/main/python-command.ts",
+  "desktop/main/sidecar-command.ts",
   "desktop/main/sidecar-lifecycle.ts",
   "desktop/main/system-clock.ts",
   "desktop/main/system-timers.ts",
