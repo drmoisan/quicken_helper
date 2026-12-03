@@ -1,0 +1,1 @@
+- [Prepared epic child checkpoint](project_prepared_epic_child_checkpoint.md) — first checkpoint write of a prepared child needs lifecycle_ready, issue_adoption, and preparation-run receipts
