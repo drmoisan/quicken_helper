@@ -232,9 +232,9 @@ Each rule criterion names its positive, negative, and boundary tests in `tests/s
 ### CI job and documentation
 
 - [x] AC31. `.github/workflows/ci.yml` contains job `privacy-scan` named `Privacy scan` with the steps and conditions stated in B6, and `privacy-scan` appears in the `needs:` lists of both `full-run-marker` and `ci-required-gate` (file check).
-- [ ] AC32. **[CI]** Every `uses:` reference in `.github/workflows/` is pinned to a 40-character commit SHA, and the `Workflow lint` check passes on the pull-request run.
-- [ ] AC33. **[CI]** The `Privacy scan` job succeeds on the pull-request run, and its log shows that the range step and the tree step both ran and that `git check-ignore` succeeded.
-- [ ] AC34. **[CI]** Every check of the `CI` workflow, including `CI full run` and `CI Required Gate`, succeeds on the pull-request head, and the run lists eight checks.
+- [x] AC32. **[CI]** Every `uses:` reference in `.github/workflows/` is pinned to a 40-character commit SHA, and the `Workflow lint` check passes on the pull-request run.
+- [x] AC33. **[CI]** The `Privacy scan` job succeeds on the pull-request run, and its log shows that the range step and the tree step both ran and that `git check-ignore` succeeded.
+- [x] AC34. **[CI]** Every check of the `CI` workflow, including `CI full run` and `CI Required Gate`, succeeds on the pull-request head, and the run lists eight checks.
 - [x] AC35. `CLAUDE.md` `## Trunk and CI` states eight checks with `Privacy scan` in the list, has a bullet describing the job, and states six jobs for `CI full run`; `docs/developer-tooling.md` states the same counts, has a `Privacy scan` table row, and has a `## Privacy Scan` section covering rules, modes, the local file, secret setup without a value in any command, baseline policy, and sanitizing of push-down records; no other `CLAUDE.md` text changes (file check and branch diff).
 - [x] AC36. `.pre-commit-config.yaml` contains the `privacy-scan` hook stated in B7, `docs/developer-tooling.md` `## Pre-commit Hooks` lists it, and no `.githooks/` directory exists (file check).
 
@@ -252,7 +252,7 @@ Each rule criterion names its positive, negative, and boundary tests in `tests/s
 - [x] AC43. New and changed tests are deterministic: they create no temporary files, run no real git or other process, make no network calls, read no real environment variable or local pattern file, perform no waits, and assemble every sample value at run time (review check of the test diff and AC30).
 - [x] AC44. Every Python test file basename under `tests/` is unique (Glob check of `tests/**/test_*.py`).
 - [x] AC45. The local toolchain passes in one clean pass: `poetry run black --check .`, `poetry run ruff check --no-fix`, `poetry run pyright` with 0 errors, the Python test suite, and the TypeScript stages `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run lint:arch`, and the Jest suite.
-- [ ] AC46. **[CI]** The `quality-checks7 / Code Quality & Tests (3.13)` job, including `Enforce Python coverage thresholds` with `scripts` in the measured source, succeeds on the pull-request run.
+- [x] AC46. **[CI]** The `quality-checks7 / Code Quality & Tests (3.13)` job, including `Enforce Python coverage thresholds` with `scripts` in the measured source, succeeds on the pull-request run.
 - [x] AC47. `test_summary_reports_rule_counts_baselined_and_stale` in `tests/scripts/privacy/test_privacy_cli.py` passes: for known findings, baselined hits, and stale entries, the rendered summary holds the exact `PRV001=<n>` to `PRV012=<n>` fields, `baselined=<k>`, and `stale=<s>` stated in B3.
 
 ## Definition of Done
