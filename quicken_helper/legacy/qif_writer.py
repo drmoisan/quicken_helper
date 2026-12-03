@@ -492,15 +492,25 @@ def _qif_date_text(value: Any) -> str:
     The value is parsed with ``to_date(value, False)``, which accepts ISO text,
     ``MM/DD/YYYY``, Quicken ``M/D'YY``, and ``date`` objects. A parsed date is
     written as ``MM/DD/YYYY``, the form Quicken imports; text that cannot be
-    parsed is written unchanged so that no input is lost.
+    parsed is written unchanged so that no input is lost. Text whose stripped
+    form is non-empty and all ASCII digits is also written unchanged, because
+    ``to_date`` would read it as a spreadsheet serial number (``"2"`` became
+    ``01/02/1900``) or reject it with an error (``"99999999"``).
 
     Args:
         value: The record's ``date`` value (text or ``date``); typed ``Any``
             because legacy records are ``dict[str, Any]``.
 
     Returns:
-        str: ``MM/DD/YYYY`` text, or ``str(value)`` when the value cannot be parsed.
+        str: ``MM/DD/YYYY`` text, or ``str(value)`` when the value is digit-only
+        text or cannot be parsed.
     """
+    # Digit-only text is not a date form this writer recognizes; it is checked
+    # before to_date so that it is never converted as a serial number.
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped and stripped.isascii() and stripped.isdigit():
+            return str(value)
     parsed = to_date(value, False)
     # to_date returns the default_date() sentinel for unparseable input; keep
     # the original text in that case instead of writing the sentinel date.

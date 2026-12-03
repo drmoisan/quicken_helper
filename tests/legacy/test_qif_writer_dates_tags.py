@@ -69,6 +69,30 @@ def test_legacy_write_normalizes_date(date_value: object, expected_line: str) ->
 
 
 @pytest.mark.parametrize(
+    ("date_value", "expected_line"),
+    [
+        pytest.param("2", "D2", id="single-digit"),
+        pytest.param("99999999", "D99999999", id="eight-digits"),
+        pytest.param(" 20250102 ", "D 20250102 ", id="padded-digits"),
+    ],
+)
+def test_legacy_write_keeps_digit_only_date_text(
+    date_value: str, expected_line: str
+) -> None:
+    """Digit-only date text is written unchanged instead of read as a serial number."""
+    # Arrange
+    record: dict[str, object] = {"date": date_value, "amount": "1"}
+
+    # Act
+    lines = _write(record).splitlines()
+
+    # Assert
+    # Collect the date lines, which start with the D code.
+    date_lines = [line for line in lines if line.startswith("D")]
+    assert date_lines == [expected_line]
+
+
+@pytest.mark.parametrize(
     ("record", "expected_line"),
     [
         pytest.param(

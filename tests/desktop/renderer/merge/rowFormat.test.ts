@@ -307,4 +307,40 @@ describe("rowFormat", () => {
     expect(missingPathLine).toBe("Wrote .");
     expect(summary).toBe("Found categories: QIF 3, Excel 6; pairs 2.");
   });
+
+  it.each([
+    [
+      "2",
+      2,
+      "Wrote out/a.qif (7 transactions). Skipped 2 transfer transactions (left unchanged).",
+    ],
+    [
+      "1",
+      1,
+      "Wrote out/a.qif (7 transactions). Skipped 1 transfer transactions (left unchanged).",
+    ],
+    ["0", 0, "Wrote out/a.qif (7 transactions)."],
+    ["absent", undefined, "Wrote out/a.qif (7 transactions)."],
+    ["null", null, "Wrote out/a.qif (7 transactions)."],
+    ["the text 2", "2", "Wrote out/a.qif (7 transactions)."],
+  ])(
+    "save status line with transfers_skipped %s",
+    (_label: string, skipped: unknown, expected: string) => {
+      // Arrange
+      const saved =
+        skipped === undefined
+          ? { output_path: "out/a.qif", transactions_written: 7 }
+          : {
+              output_path: "out/a.qif",
+              transactions_written: 7,
+              transfers_skipped: skipped,
+            };
+
+      // Act
+      const line = saveStatusLine(saved);
+
+      // Assert
+      expect(line).toBe(expected);
+    },
+  );
 });

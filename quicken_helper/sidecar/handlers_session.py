@@ -147,9 +147,11 @@ def handle_save(context: HandlerContext, params: JsonObject) -> DeferredStart:
 
     ``merged_qif`` needs a ``MatchSession``: the operation applies the Excel
     splits, selects the matched bank rows (``only_matched``) or all bank rows,
-    and writes them as QIF. ``normalized_excel`` needs a
-    ``CategoryMatchSession`` and a loaded workbook: the operation writes the
-    normalized workbook and reports ``transactions_written`` as ``None``.
+    and writes them as QIF; its result reports ``transfers_skipped``, the number
+    of matched transfer transactions that the split application left unchanged.
+    ``normalized_excel`` needs a ``CategoryMatchSession`` and a loaded workbook:
+    the operation writes the normalized workbook and reports
+    ``transactions_written`` and ``transfers_skipped`` as ``None``.
 
     Args:
         context: The handler context.
@@ -176,8 +178,18 @@ def handle_save(context: HandlerContext, params: JsonObject) -> DeferredStart:
         def write_merged(
             progress: ProgressReporter, token: CancellationToken
         ) -> JsonObject:
-            """Apply the Excel splits and write the selected bank rows as QIF."""
-            services.apply_excel_splits(match)
+            """Apply the Excel splits and write the selected bank rows as QIF.
+
+            Args:
+                progress: Progress reporter of the task (unused by this writer).
+                token: Cancellation token of the task (unused by this writer).
+
+            Returns:
+                JsonObject: ``target``, ``output_path``, ``transactions_written``
+                (the number of rows written), and ``transfers_skipped`` (the
+                number of transfer pairs the split application left unchanged).
+            """
+            skipped = services.apply_excel_splits(match)
             rows = (
                 services.build_matched_only_txns(match)
                 if request.only_matched
@@ -188,6 +200,7 @@ def handle_save(context: HandlerContext, params: JsonObject) -> DeferredStart:
                 "target": request.target,
                 "output_path": request.output_path,
                 "transactions_written": len(rows),
+                "transfers_skipped": skipped,
             }
 
         return context.tasks.begin(write_merged)
@@ -201,12 +214,23 @@ def handle_save(context: HandlerContext, params: JsonObject) -> DeferredStart:
     def write_normalized(
         progress: ProgressReporter, token: CancellationToken
     ) -> JsonObject:
-        """Write the workbook with the mapped category names."""
+        """Write the workbook with the mapped category names.
+
+        Args:
+            progress: Progress reporter of the task (unused by this writer).
+            token: Cancellation token of the task (unused by this writer).
+
+        Returns:
+            JsonObject: ``target``, ``output_path``, and ``transactions_written``
+            and ``transfers_skipped`` as ``None``, because a workbook write
+            counts no transactions.
+        """
         services.apply_categories_to_excel(categories, excel_path, output)
         return {
             "target": request.target,
             "output_path": request.output_path,
             "transactions_written": None,
+            "transfers_skipped": None,
         }
 
     return context.tasks.begin(write_normalized)
