@@ -1,0 +1,59 @@
+{
+  "issue-num": "45",
+  "stage_timing": [
+    {
+      "stage": "promotion",
+      "attempt": 1,
+      "started_at": "2026-12-03T06:03:55Z",
+      "ended_at": "2026-12-03T06:05:00Z"
+    },
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2026-12-03T06:05:00Z",
+      "ended_at": "2026-12-03T06:10:00Z"
+    },
+    {
+      "stage": "feature_documents",
+      "attempt": 1,
+      "started_at": "2026-12-03T06:10:00Z",
+      "ended_at": "2026-12-03T06:14:18Z"
+    },
+    {
+      "stage": "planning",
+      "attempt": 1,
+      "started_at": "2026-12-03T06:14:18Z",
+      "ended_at": "2026-12-03T06:25:13Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2026-12-03T06:25:13Z",
+      "ended_at": "2026-12-03T06:40:06Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2026-12-03T07:29:04Z",
+      "ended_at": "2026-12-03T08:06:25Z"
+    },
+    {
+      "stage": "pr_open",
+      "attempt": 1,
+      "started_at": "2026-12-03T08:06:25Z",
+      "ended_at": "2026-12-03T08:21:33Z"
+    },
+    {
+      "stage": "review_and_ci",
+      "attempt": 1,
+      "started_at": "2026-12-03T08:11:44Z",
+      "ended_at": "2026-12-03T08:21:33Z"
+    },
+    {
+      "stage": "merge_gate",
+      "attempt": 1,
+      "started_at": "2026-12-03T08:21:33Z",
+      "ended_at": null
+    }
+  ]
+}
