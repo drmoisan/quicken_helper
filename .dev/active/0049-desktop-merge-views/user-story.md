@@ -37,15 +37,15 @@ The Tk Merge tab (`quicken_helper/gui_viewers/merge_tab.py`) recovers a selected
 
 ## Acceptance Criteria
 
-- [ ] Selecting the second of two value-equal unmatched transactions and pressing Pair, Unpair, or "Why not matched?" sends that transaction's own index, verified by a regression component test with a fake API client.
-- [ ] Load, auto-match, list display, manual pair, manual unpair, and reason display work through the transaction view, verified by component tests with a fake API client.
-- [ ] Category run, list, pair, unpair, and normalized workbook save work through the category view, which is enabled once a transaction pair exists, verified by component tests.
-- [ ] Saving the QIF writes all items or matched items only to the dialog-chosen path, verified by component tests.
-- [ ] Long operations show progress and can be cancelled, and actions are disabled while a task runs, verified by component and hook tests.
-- [ ] Each handled D4 error code produces an inline message, verified by unit and component tests.
-- [ ] The spec's `## Parity Table` maps every Tk Merge tab and category pop-out control and behavior to the views, with intentional differences recorded.
-- [ ] Every new or modified TypeScript production file meets the coverage thresholds stated in `CLAUDE.md`.
-- [ ] The Tk interface and its tests are unchanged and pass.
+- [x] Selecting the second of two value-equal unmatched transactions and pressing Pair, Unpair, or "Why not matched?" sends that transaction's own index, verified by a regression component test with a fake API client.
+- [x] Load, auto-match, list display, manual pair, manual unpair, and reason display work through the transaction view, verified by component tests with a fake API client.
+- [x] Category run, list, pair, unpair, and normalized workbook save work through the category view, which is enabled once a transaction pair exists, verified by component tests.
+- [x] Saving the QIF writes all items or matched items only to the dialog-chosen path, verified by component tests.
+- [x] Long operations show progress and can be cancelled, and actions are disabled while a task runs, verified by component and hook tests.
+- [x] Each handled D4 error code produces an inline message, verified by unit and component tests.
+- [x] The spec's `## Parity Table` maps every Tk Merge tab and category pop-out control and behavior to the views, with intentional differences recorded.
+- [x] Every new or modified TypeScript production file meets the coverage thresholds stated in `CLAUDE.md`.
+- [x] The Tk interface and its tests are unchanged and pass.
 
 ## Non-Goals
 

@@ -10,6 +10,12 @@ import {
 } from "./api/sidecar-status-store";
 import { SidecarStatusBanner } from "./components/sidecar-status-banner";
 import { ConvertViewHost } from "./convert/ConvertViewHost";
+import {
+  createMergeApi,
+  MergeApiProvider,
+  type MergeApi,
+} from "./merge/mergeApi";
+import { MergeView } from "./merge/MergeView";
 
 /** Properties of the application root component. */
 export interface AppProps {
@@ -41,19 +47,38 @@ function useStatusStore(
 }
 
 /**
+ * Return the Merge port over the preload bridge and the banner's status store (MD19), or
+ * null when there is no store or no bridge. The port is built once per mount.
+ */
+function useMergePort(store: SidecarStatusStore | null): MergeApi | null {
+  const [port] = useState<MergeApi | null>(() =>
+    store !== null && hasQuickenHelperApi(window)
+      ? createMergeApi(getQuickenHelperApi(window), store)
+      : null,
+  );
+  return port;
+}
+
+/**
  * The application root: a main landmark that holds the page heading and, inside the
- * desktop shell, the sidecar status banner.
+ * desktop shell, the sidecar status banner and the Merge view.
  *
  * @param props The component properties.
  * @returns The rendered application root.
  */
 export function App({ title, statusStore }: AppProps): JSX.Element {
   const store = useStatusStore(statusStore);
+  const mergePort = useMergePort(store);
   return (
     <main>
       <h1>{title}</h1>
       {store === null ? null : <SidecarStatusBanner store={store} />}
       <ConvertViewHost />
+      {mergePort === null ? null : (
+        <MergeApiProvider api={mergePort}>
+          <MergeView />
+        </MergeApiProvider>
+      )}
     </main>
   );
 }
