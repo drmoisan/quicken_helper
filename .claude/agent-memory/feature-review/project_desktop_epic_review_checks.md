@@ -7,5 +7,7 @@ metadata:
 
 The issue #46 review (2026-12-03, head 011ae8e) found that `vite.config.ts` has no `base`, so `dist/renderer/index.html` loads `/assets/...`; `desktop/main/index.ts` uses `loadFile`, so under `file://` the renderer script does not load. Every gate passed because D10 forbids launching Electron. Raised as a blocking autonomous finding, Remediation-Path full (vite.config.ts was outside the branch diff).
 
+Re-audit at aff7616 (2026-12-03T10-20) passed: `base: "./"` plus a text-matching contract test (`tests/desktop/contracts/renderer-build-base.contract.test.ts`). Remediation gates run Jest over all of `tests/desktop/` because one-file coverage runs fail the per-file thresholds; that is the whole Jest population, so its `coverage-summary.json` is usable as a full figure.
+
 **Why:** desktop children are reviewed only through unit tests and evidence; built-output checks (`dist/renderer/index.html`, `dist/desktop/preload.cjs` requires) are the only runtime signal available.
 **How to apply:** on later desktop children (#48, #49, #50), read the built `dist/` files if present and confirm relative asset paths and that the preload bundle requires only `electron`. TypeScript coverage is `artifacts/typescript/coverage/coverage-summary.json` (the local `lcov.info` may be a stale selection run). Epic children target `epic/gui-modernization-integration`; the orchestrator may delegate review before the PR exists, so CI-dependent criteria are UNVERIFIED and orchestrator-owned, not findings. Related: [[review-validator-format]].
