@@ -97,3 +97,42 @@ def test_write_csv_quicken_mac_writes_header_and_rows() -> None:
         "01/03/2025,Employer,Employer,250.00,credit,,,,",
         ",Unknown,Unknown,0.00,credit,,,,",
     ]
+
+
+TAGGED_TXNS: list[dict[str, Any]] = [
+    {"date": "01/02/2025", "payee": "Store", "amount": "-5", "tag": "Trip"},
+    {"date": "01/03/2025", "payee": "Store", "amount": "-6"},
+]
+
+
+def test_write_csv_quicken_windows_writes_tag_column() -> None:
+    """The Windows profile writes the record's tag in the Tag column; untagged rows leave it empty."""
+    # Arrange
+    path = FakePath()
+
+    # Act
+    csv_profiles.write_csv_quicken_windows(TAGGED_TXNS, cast("Path", path))
+
+    # Assert
+    assert path.buffer.getvalue().splitlines() == [
+        "Date,Payee,FI Payee,Amount,Debit/Credit,Category,Account,Tag,Memo,Chknum",
+        "01/02/2025,Store,,-5,,,,Trip,,",
+        "01/03/2025,Store,,-6,,,,,,",
+    ]
+
+
+def test_write_csv_quicken_mac_writes_labels_column() -> None:
+    """The Mac profile writes the record's tag in the Labels column; untagged rows leave it empty."""
+    # Arrange
+    path = FakePath()
+
+    # Act
+    csv_profiles.write_csv_quicken_mac(TAGGED_TXNS, cast("Path", path))
+
+    # Assert
+    assert path.buffer.getvalue().splitlines() == [
+        "Date,Description,Original Description,Amount,Transaction Type,"
+        "Category,Account Name,Labels,Notes",
+        "01/02/2025,Store,Store,5.00,debit,,,Trip,",
+        "01/03/2025,Store,Store,6.00,debit,,,,",
+    ]

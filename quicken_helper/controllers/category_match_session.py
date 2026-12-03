@@ -7,6 +7,7 @@ from math import isnan
 from pathlib import Path
 from typing import Any
 
+from quicken_helper.controllers.transfer_guard import is_transfer_category
 from quicken_helper.utilities.excel_io import read_excel_df
 
 from .cross_reference_registry import CrossReferenceRegistry
@@ -82,6 +83,11 @@ class CategoryMatchSession:
     def auto_match(self, threshold: float = 0.84):
         """Link the fuzzy-matched pairs returned by ``fuzzy_autopairs``.
 
+        QIF transfer names (an account in square brackets, such as ``[Savings]``)
+        are excluded from the candidates, so an ordinary Excel category is never
+        auto-paired with a transfer account. They stay in ``qif_cats`` and remain
+        available to ``manual_match``.
+
         The mapping is not cleared first. Each ``(qif_name, excel_name, score)`` pair
         is linked in returned order, so a later pair for the same QIF name evicts
         an earlier one.
@@ -92,7 +98,9 @@ class CategoryMatchSession:
         Returns:
             None.
         """
-        pairs, _, _ = fuzzy_autopairs(self.qif_cats, self.excel_cats, threshold)
+        # Offer only non-transfer QIF names to the fuzzy matcher.
+        candidates = [q for q in self.qif_cats if not is_transfer_category(q)]
+        pairs, _, _ = fuzzy_autopairs(candidates, self.excel_cats, threshold)
         # Link each returned pair in order; the registry enforces one-to-one.
         for qif_name, excel_name, _score in [(p[0], p[1], p[2]) for p in pairs]:
             self._links.link(excel_name, qif_name)

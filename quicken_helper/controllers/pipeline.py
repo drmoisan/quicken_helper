@@ -54,6 +54,9 @@ from quicken_helper.utilities.progress import (
 type StepRole = Literal["source", "transform", "sink"]
 type StepFunction[C] = Callable[[C, CancellationToken | None], C]
 
+# The role names a PipelineStep accepts; StepRole is not enforced at run time.
+_STEP_ROLES: frozenset[str] = frozenset({"source", "transform", "sink"})
+
 
 @dataclass(frozen=True)
 class PipelineStep[C]:
@@ -68,8 +71,9 @@ class PipelineStep[C]:
         called as ``run(context, cancellation)`` and returns the next context.
 
     Invariants:
-        ``name`` is non-empty. The dataclass is frozen, so a step never changes
-        after construction.
+        ``name`` is non-empty and ``role`` is one of ``source``, ``transform``,
+        or ``sink``. The dataclass is frozen, so a step never changes after
+        construction.
 
     Attributes:
         name: Non-empty step name; unique within a pipeline.
@@ -83,16 +87,30 @@ class PipelineStep[C]:
     role: StepRole = "transform"
 
     def __post_init__(self) -> None:
-        """Reject an empty step name.
+        """Reject an empty step name and an unknown role.
+
+        The name is checked first, so a step with both defects reports the
+        name error.
 
         Returns:
             None.
 
         Raises:
-            ValueError: When ``name`` is empty.
+            ValueError: When ``name`` is empty, or when ``role`` is not
+                ``source``, ``transform``, or ``sink``; the role message names
+                the allowed roles and the ``repr`` of the rejected value.
         """
         if not self.name:
             raise ValueError("pipeline step name must not be empty")
+        # A str copy of the role is compared, because the Literal type does not
+        # stop a caller (for example through cast) from passing another value.
+        role: str = self.role
+        if role not in _STEP_ROLES:
+            # Quote each allowed role in sorted order so the message is stable.
+            allowed = ", ".join(repr(name) for name in sorted(_STEP_ROLES))
+            raise ValueError(
+                f"pipeline step role must be one of {allowed}; got {role!r}"
+            )
 
 
 class PipelineConfigurationError(ValueError):

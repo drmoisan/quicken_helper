@@ -10,8 +10,9 @@ on:
 permissions:
   contents: read
 
-# Cancel a superseded pull-request run only. Push runs on main and dispatched
-# runs always complete, because later gates read them.
+# A superseded pull-request run is cancelled.
+# Push and dispatch runs are not cancelled while in progress;
+# a pending run is replaced by a newer run in the same group.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -85,11 +86,11 @@ jobs:
           path: .venv
           key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('poetry.lock') }}
 
-      - name: Install dependencies
-        run: poetry install --with dev,lint --no-interaction
-
       - name: Verify poetry.lock is in sync
         run: poetry check --lock
+
+      - name: Install dependencies
+        run: poetry install --with dev,lint --no-interaction
 
       - name: Check formatting (Black)
         run: poetry run black --check .
@@ -142,8 +143,9 @@ jobs:
           --cov-report=lcov:artifacts/python/lcov.info
 
       - name: Enforce Python coverage thresholds
-        # The thresholds are read from the "## Coverage Thresholds" lines of
-        # CLAUDE.md, the single source of truth. A missing line fails the step.
+        # The thresholds are read only from the "## Coverage Thresholds" section of
+        # CLAUDE.md (up to the next "## " heading), the single source of truth.
+        # A missing heading or a missing threshold line in the section fails the step.
         run: |
           poetry run python - <<'PY'
           import json
@@ -151,7 +153,14 @@ jobs:
           import sys
           from pathlib import Path
 
-          policy = Path("CLAUDE.md").read_text(encoding="utf-8")
+          text = Path("CLAUDE.md").read_text(encoding="utf-8")
+          heading = re.search(r"^## Coverage Thresholds[ \t]*$", text, re.MULTILINE)
+          if heading is None:
+              print("CLAUDE.md has no '## Coverage Thresholds' heading.")
+              sys.exit(1)
+          following = re.search(r"^## ", text[heading.end():], re.MULTILINE)
+          end = heading.end() + following.start() if following else len(text)
+          policy = text[heading.end():end]
 
           def threshold(metric: str) -> float:
               match = re.search(rf"^- {metric} coverage >= (\d+(?:\.\d+)?)%", policy, re.MULTILINE)

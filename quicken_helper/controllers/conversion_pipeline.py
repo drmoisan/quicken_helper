@@ -118,6 +118,9 @@ class ConversionRequest:
     def __post_init__(self) -> None:
         """Reject an option value outside its allowed set.
 
+        Returns:
+            None.
+
         Raises:
             ValueError: Naming the first invalid field in declaration order and
                 the ``repr`` of its value.
@@ -318,7 +321,18 @@ def conversion_step_registry(
     def load(
         context: ConversionContext, cancellation: CancellationToken | None
     ) -> ConversionContext:
-        """Load the request's input through ``loader`` and store records and stats."""
+        """Load the request's input through ``loader`` and store records and stats.
+
+        Args:
+            context: The pipeline context; its ``request`` names the input path
+                and encoding.
+            cancellation: Token passed to ``loader``; ``None`` disables
+                cancellation.
+
+        Returns:
+            ConversionContext: A copy of ``context`` holding the loaded records
+            as ``transactions`` and the parse statistics as ``stats``.
+        """
         request = context.request
         records, stats = loader(request.input_path, request.encoding, cancellation)
         return dataclasses.replace(context, transactions=tuple(records), stats=stats)
@@ -326,7 +340,16 @@ def conversion_step_registry(
     def write(
         context: ConversionContext, cancellation: CancellationToken | None
     ) -> ConversionContext:
-        """Write the current records through ``writer`` and return the context."""
+        """Write the current records through ``writer`` and return the context.
+
+        Args:
+            context: The pipeline context whose ``transactions`` are written
+                according to its ``request``.
+            cancellation: Unused; the write is not interruptible.
+
+        Returns:
+            ConversionContext: The same ``context``, unchanged.
+        """
         writer(list(context.transactions), context.request)
         return context
 

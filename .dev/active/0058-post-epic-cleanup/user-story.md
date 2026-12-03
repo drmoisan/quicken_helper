@@ -43,15 +43,15 @@ The GUI modernization epic (issue 44) removed the Tk interface and left a set of
 
 ## Acceptance Criteria
 
-- [ ] A test shows that applying a matched spreadsheet group with splits overwrites a bracketed transfer category before the fix, and after the fix the transfer transaction keeps its category and splits.
-- [ ] Saving a merged QIF file reports the number of skipped transfer transactions in the `session.save` result, and the desktop Merge view status line shows it when it is greater than 0.
-- [ ] Non-transfer transactions are merged exactly as before the change.
-- [ ] Category auto-match does not pair a spreadsheet category with a bracketed transfer name; manual matching to a transfer name remains available.
-- [ ] Digit-only date text is written unchanged to QIF output, and CSV Tag and Labels columns hold the transaction's tag.
-- [ ] A pipeline step with an unknown role is rejected when it is created.
-- [ ] Each QIF follow-up and review follow-up is delivered with a test or recorded in the spec as dropped or deferred with a reason.
+- [x] A test shows that applying a matched spreadsheet group with splits overwrites a bracketed transfer category before the fix, and after the fix the transfer transaction keeps its category and splits.
+- [x] Saving a merged QIF file reports the number of skipped transfer transactions in the `session.save` result, and the desktop Merge view status line shows it when it is greater than 0.
+- [x] Non-transfer transactions are merged exactly as before the change.
+- [x] Category auto-match does not pair a spreadsheet category with a bracketed transfer name; manual matching to a transfer name remains available.
+- [x] Digit-only date text is written unchanged to QIF output, and CSV Tag and Labels columns hold the transaction's tag.
+- [x] A pipeline step with an unknown role is rejected when it is created.
+- [x] Each QIF follow-up and review follow-up is delivered with a test or recorded in the spec as dropped or deferred with a reason.
 - [ ] The `CI` workflow passes `Workflow lint` with every action reference pinned to a commit SHA, and the dependency-review job is present or recorded as deferred according to the recorded dependency-graph check (checked after the pull-request CI run).
-- [ ] Coverage stays at or above 85% line and 75% branch for every new or modified production file, with no production file excluded from measurement.
+- [x] Coverage stays at or above 85% line and 75% branch for every new or modified production file, with no production file excluded from measurement.
 
 ## Non-Goals
 
