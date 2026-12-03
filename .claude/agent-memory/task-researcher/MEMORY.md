@@ -1,1 +1,4 @@
 - [Destination harness gaps](project_destination_harness_gaps.md) — quicken_helper lacks scripts/ and harness CI; coverage hook reads artifacts/python/lcov.info
+- [Default branch is master](project_default_branch_master.md) — dependabot.yml, schedule, dispatch only work from default `master`; trunk is `main`
+- [Coverage margin](project_coverage_branch_margin.md) — floors 85%/75% since #32; per-modified-file gate binds; read lcov per touched file before planning
+- [No clock tool](project_researcher_no_clock.md) — task-researcher cannot read UTC time; flag research filename stamps for orchestrator rename

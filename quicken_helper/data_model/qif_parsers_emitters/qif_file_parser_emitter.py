@@ -22,6 +22,12 @@ from quicken_helper.utilities.core_util import (
     from_dict,
     is_null_or_whitespace,
 )
+from quicken_helper.utilities.progress import (
+    NULL_PROGRESS,
+    CancellationToken,
+    ProgressReporter,
+    check_cancelled,
+)
 
 from ..interfaces import (
     EnumClearedStatus,
@@ -45,8 +51,33 @@ class QifFileParserEmitter(GenericParserEmitter[IQuickenFile]):
 
     file_format: QuickenFileType = QuickenFileType.QIF
 
-    def __init__(self, make_file: Callable[[], IQuickenFile] | None = None):
+    def __init__(
+        self,
+        make_file: Callable[[], IQuickenFile] | None = None,
+        *,
+        progress: ProgressReporter = NULL_PROGRESS,
+        cancellation: CancellationToken | None = None,
+    ) -> None:
+        """Create a parser with an optional file factory and progress hooks.
+
+        The hooks are stored beside the file factory because
+        ``IParserEmitter.parse(unparsed_string)`` has a fixed signature; they
+        apply to every later ``parse_transactions`` call of this instance.
+
+        Args:
+            make_file: Factory for the file object; ``QuickenFile`` when omitted.
+            progress: Reporter that receives ``start``, one ``advance`` per
+                transaction entry, and ``finish``; the no-op ``NULL_PROGRESS``
+                by default.
+            cancellation: Token checked after ``start`` and before each
+                transaction entry; ``None`` disables cancellation.
+
+        Returns:
+            None.
+        """
         self._make_file = make_file or QuickenFile  # default factory
+        self._progress = progress
+        self._cancellation = cancellation
 
     # --- required by IParserEmitter ---
 
@@ -602,16 +633,48 @@ class QifFileParserEmitter(GenericParserEmitter[IQuickenFile]):
         return transaction
 
     def parse_transactions(self, lines: list[str]) -> list[ITransaction]:
+        """Parse the lines of a transaction section into transactions.
+
+        The section is split into account-headed groups, each group into
+        transaction entries, and each entry into an ``ITransaction``. Progress
+        is reported to the instance's reporter: ``start`` with the entry count,
+        one ``advance`` after each entry, and ``finish`` exactly once on every
+        exit path after ``start``. The cancellation token is checked after
+        ``start`` and before each entry.
+
+        Args:
+            lines: Lines of the transaction section.
+
+        Returns:
+            list[ITransaction]: The parsed transactions in input order.
+
+        Raises:
+            OperationCancelledError: When the cancellation token is set at a
+                check point.
+            ValueError: When an entry holds an unknown field code or an invalid
+                split or security.
+        """
         field_map: dict[str, str] = self._FIELD_MAP.get("Transaction", {})
         text_block = "\n".join(lines)
         groups = self._extract_transaction_groups(text_block)
+        # Normalize each regex group into (account, header, entry lines) tuples.
         normalized_groups = [self._normalize_group(g) for g in groups]
-        # Flatten the list of lists
+        # Flatten the per-group lists into one ordered list of transaction entries.
         entries = [tup for sublist in normalized_groups for tup in sublist]
         transactions: list[ITransaction] = []
-        for entry in entries:
-            if entry and (txn := self._parse_transaction_entry(field_map, entry)):
-                transactions.append(txn)
+        progress = self._progress
+        progress.start(len(entries), label="Parsing QIF transactions")
+        try:
+            # Parse each entry in order; check for cancellation before the entry
+            # and report it as processed afterwards, whether or not it parsed.
+            for entry in entries:
+                check_cancelled(self._cancellation)
+                # Keep only entries that hold lines and produce a transaction.
+                if entry and (txn := self._parse_transaction_entry(field_map, entry)):
+                    transactions.append(txn)
+                progress.advance(1)
+        finally:
+            progress.finish()
         return transactions
 
     def _parse(self, unparsed_string: str) -> IQuickenFile:

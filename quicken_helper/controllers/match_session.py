@@ -14,7 +14,8 @@ Key points:
 Public surface (stable):
     class MatchSession:
         def __init__(self, txns, excel_txns, *, min_score_default: int = 50) -> None
-        def auto_match(self, min_score: int | None = None) -> list[tuple[ITransaction, ITransaction]]
+        def auto_match(self, min_score: int | None = None, *, progress: ProgressReporter = NULL_PROGRESS,
+                       cancellation: CancellationToken | None = None) -> list[tuple[ITransaction, ITransaction]]
         def manual_match(self, bank_index: int, excel_index: int) -> None
         def manual_unmatch(self, bank_index: int | None = None, excel_index: int | None = None) -> None
         def nonmatch_reason(self, bank_index: int, top_n: int = 3) -> str
@@ -52,6 +53,12 @@ from typing import (
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.utilities.core_util import (
     convert_value as _core_convert_value,
+)
+from quicken_helper.utilities.progress import (
+    NULL_PROGRESS,
+    CancellationToken,
+    ProgressReporter,
+    check_cancelled,
 )
 
 from .cross_reference_registry import CrossReferenceRegistry
@@ -159,6 +166,12 @@ class MatchSession:
     Manages matching between two transaction sequences (bank vs excel), both as ITransaction.
 
     All state is kept in terms of protocol objects and index-based selections suitable for GUI use.
+
+    Thread safety:
+        The session holds no locks. A caller must not call methods of the same
+        session from two threads at once; a session is owned by at most one
+        in-flight task (for example one ``TaskRunner`` task). ``auto_match``
+        calls its progress reporter on the thread that runs it.
     """
 
     # --- construction ---
@@ -298,7 +311,11 @@ class MatchSession:
     # --- matching ---
 
     def auto_match(
-        self, min_score: int | None = None
+        self,
+        min_score: int | None = None,
+        *,
+        progress: ProgressReporter = NULL_PROGRESS,
+        cancellation: CancellationToken | None = None,
     ) -> list[tuple[ITransaction, ITransaction]]:
         """
         Greedy one-to-one matching between bank and excel transactions using compare_txn.
@@ -307,55 +324,104 @@ class MatchSession:
         we pick the highest score, breaking ties by (closest date, highest payee similarity).
 
         Side effects:
-            • Clears the pairing registry (manual pairs are discarded), then links each
-              accepted (bank index, Excel index) pair in it.
+            • Computes the links into a local registry, then replaces the pairing
+              registry with them once, after the loop completes (manual pairs are
+              discarded on success).
+            • When the call raises (cancellation, a reporter error, or any other
+              error), the pairing registry is unchanged, including manual pairs.
 
         Args:
             min_score: Optional threshold to accept a pair. Defaults to self._min_score_default.
+            progress: Reporter that receives ``start`` with the bank transaction
+                count, one ``advance`` per bank transaction (including one with no
+                candidate or a score below the threshold), and ``finish`` exactly
+                once on every exit path after ``start``.
+            cancellation: Token checked after ``start`` and before each bank
+                transaction; ``None`` disables cancellation.
 
         Returns:
             A new list of accepted (bank_txn, excel_txn) pairs in bank index order,
             equal to ``pairs`` after the call.
+
+        Raises:
+            OperationCancelledError: When ``cancellation`` is set at a check point.
         """
         threshold: int = (
             self._min_score_default if min_score is None else int(min_score)
         )
         log.info("Starting auto_match with threshold=%d", threshold)
 
-        self._links.clear()
-
         # Pre-index excel candidates by amount for quick filtering
         by_amount: dict[str, list[int]] = {}  # str(amount) -> list of excel indices
         for j, et in enumerate(self._excel_txns):
             by_amount.setdefault(str(et.amount), []).append(j)
 
-        # Walk bank transactions in order and greedily link each to its best
-        # equal-amount Excel candidate that is not already linked.
-        for bi, bt in enumerate(self._bank_txns):
-            candidates_ix = [
-                j
-                for j in by_amount.get(str(bt.amount), [])
-                if not self._links.has_right(j)
-            ]
-            if not candidates_ix:
-                continue
+        # Links are computed into a local registry and committed once after the
+        # loop, so an interrupted call leaves the session's pairs unchanged.
+        proposed: CrossReferenceRegistry[int, int] = CrossReferenceRegistry()
+        progress.start(len(self._bank_txns), label="Matching bank transactions")
+        try:
+            # Walk bank transactions in order and greedily link each to its best
+            # equal-amount Excel candidate that this run has not linked yet;
+            # check for cancellation before each and report it afterwards.
+            for bi, bt in enumerate(self._bank_txns):
+                check_cancelled(cancellation)
+                best_j = self._best_candidate(
+                    bt, by_amount.get(str(bt.amount), []), proposed, threshold
+                )
+                # A bank transaction without an acceptable candidate stays unpaired.
+                if best_j is not None:
+                    proposed.link(bi, best_j)
+                progress.advance(1)
+        finally:
+            progress.finish()
 
-            scored: list[tuple[MatchScore, int]] = []
-            for j in candidates_ix:
-                ms = compare_txn(bt, self._excel_txns[j])
-                scored.append((ms, j))
-
-            # Choose best via deterministic tie-breaking
-            scored.sort(key=lambda t: _sort_key_for_match(t[0]))
-            best_ms, best_j = scored[0]
-
-            if best_ms.score < threshold:
-                continue
-
-            self._links.link(bi, best_j)
-
+        self._links.replace_all(proposed.snapshot())
         log.info("Auto-match complete: %d pairs matched", len(self._links))
         return self.pairs
+
+    def _best_candidate(
+        self,
+        bank_txn: ITransaction,
+        candidate_ix: list[int],
+        proposed: CrossReferenceRegistry[int, int],
+        threshold: int,
+    ) -> int | None:
+        """Return the best equal-amount Excel index for ``bank_txn``, or ``None``.
+
+        Only candidates not yet linked in ``proposed`` (the registry of the
+        current ``auto_match`` run) are scored; the session registry is not
+        consulted, because its prior pairs are discarded when the run succeeds.
+
+        Args:
+            bank_txn: The bank transaction to match.
+            candidate_ix: Excel indices whose amount equals the bank amount.
+            proposed: Links accepted so far in the current run.
+            threshold: Minimum score for acceptance.
+
+        Returns:
+            int | None: The Excel index of the best candidate, or ``None`` when no
+            free candidate exists or the best score is below ``threshold``.
+        """
+        # Keep only the candidates that this run has not linked yet.
+        free_ix = [j for j in candidate_ix if not proposed.has_right(j)]
+        if not free_ix:
+            return None
+
+        scored: list[tuple[MatchScore, int]] = []
+        # Score each free candidate against the bank transaction.
+        for j in free_ix:
+            ms = compare_txn(bank_txn, self._excel_txns[j])
+            scored.append((ms, j))
+
+        # Choose best via deterministic tie-breaking
+        scored.sort(key=lambda t: _sort_key_for_match(t[0]))
+        best_ms, best_j = scored[0]
+
+        # Reject the best candidate when it does not reach the acceptance threshold.
+        if best_ms.score < threshold:
+            return None
+        return best_j
 
     # --- manual operations ---
 

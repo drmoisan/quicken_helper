@@ -21,6 +21,11 @@ from quicken_helper.data_model.excel import (
     ExcelTxnGroup,
 )
 from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.utilities.progress import (
+    CancellationToken,
+    OperationCancelledError,
+    ProgressReporter,
+)
 
 QIF_PATH = Path("data") / "sample.qif"
 OTHER_QIF_PATH = Path("data") / "other.qif"
@@ -48,7 +53,7 @@ class QifLoaderRecorder:
         self.error = error
 
     def __call__(
-        self, path: Path, encoding: str = "utf-8"
+        self, path: Path, encoding: str = "utf-8", **_kwargs: object
     ) -> tuple[list[ITransaction], ParseStats]:
         """Record the call, then raise the configured error or return the canned result."""
         self.calls.append((path, encoding))
@@ -76,7 +81,7 @@ class ExcelRecorder:
         self.groups = groups
         self.error = error
 
-    def load_excel_rows(self, path: Path) -> list[ExcelRow]:
+    def load_excel_rows(self, path: Path, **_kwargs: object) -> list[ExcelRow]:
         """Record the read request and return the canned rows or raise."""
         self.calls.append(("load_excel_rows", path))
         if self.error is not None:
@@ -277,3 +282,236 @@ def test_load_excel_propagates_reader_error_and_keeps_state(
     assert session.excel_rows == []
     assert session.excel_groups == []
     assert session.excel_txns == []
+
+
+# --------------------------
+# progress and cancellation
+# --------------------------
+
+
+class EventRecorder:
+    """Progress reporter that records one ordered event list.
+
+    Events are ``("start", total, label)``, ``("advance", count)``, and
+    ``("finish",)``. The session tests replace the loaders, so a reporter that
+    reaches a stub records nothing.
+    """
+
+    def __init__(self) -> None:
+        """Create an empty recorder."""
+        self.events: list[tuple[object, ...]] = []
+
+    def start(self, total: int | None, *, label: str = "") -> None:
+        """Record the start event."""
+        self.events.append(("start", total, label))
+
+    def advance(self, count: int = 1) -> None:
+        """Record an advance event."""
+        self.events.append(("advance", count))
+
+    def finish(self) -> None:
+        """Record the finish event."""
+        self.events.append(("finish",))
+
+
+def test_load_qif_forwards_progress_and_cancellation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``load_qif`` passes the same reporter and token objects to the QIF loader."""
+    # Arrange
+    received: list[tuple[Path, str, ProgressReporter, CancellationToken | None]] = []
+    stats = ParseStats(lines_read=1, transactions_parsed=1)
+    txns = _txns(1)
+
+    def recording_loader(
+        path: Path,
+        encoding: str = "utf-8",
+        *,
+        progress: ProgressReporter,
+        cancellation: CancellationToken | None,
+    ) -> tuple[list[ITransaction], ParseStats]:
+        """Record every argument and return one transaction."""
+        received.append((path, encoding, progress, cancellation))
+        return list(txns), stats
+
+    monkeypatch.setattr(
+        data_session_module, "load_transactions_with_stats", recording_loader
+    )
+    reporter = EventRecorder()
+    token = CancellationToken()
+    session = DataSession()
+
+    # Act
+    result = session.load_qif(QIF_PATH, progress=reporter, cancellation=token)
+
+    # Assert
+    assert len(received) == 1
+    path, encoding, progress, cancellation = received[0]
+    assert (path, encoding) == (QIF_PATH, "utf-8")
+    assert progress is reporter
+    assert cancellation is token
+    assert result == txns
+    assert reporter.events == []
+
+
+def test_load_qif_cache_hit_skips_reporter_and_token(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A cache hit returns the cached list without a load, reporter call, or token check."""
+    # Arrange
+    recorder = QifLoaderRecorder(_txns(2))
+    _install_qif(monkeypatch, recorder)
+    session = DataSession()
+    first = session.load_qif(QIF_PATH)
+    reporter = EventRecorder()
+    token = CancellationToken()
+    token.cancel()
+
+    # Act
+    second = session.load_qif(QIF_PATH, progress=reporter, cancellation=token)
+
+    # Assert
+    assert second is first
+    assert len(recorder.calls) == 1, "a cache hit must not call the loader"
+    assert reporter.events == []
+
+
+def test_load_qif_cancelled_keeps_empty_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Control (passes before and after the change): a cancelled first load keeps the empty state."""
+    # Arrange
+    recorder = QifLoaderRecorder([], error=OperationCancelledError("stop"))
+    _install_qif(monkeypatch, recorder)
+    session = DataSession()
+
+    # Act / Assert
+    with pytest.raises(OperationCancelledError):
+        session.load_qif(QIF_PATH)
+    assert session.qif_path is None
+    assert session.qif_txns == []
+    assert session.qif_stats is None
+
+
+def test_load_qif_cancelled_keeps_previous_load(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control (passes before and after the change): a cancelled reload keeps the previous load."""
+    # Arrange
+    recorder = QifLoaderRecorder(_txns(2))
+    _install_qif(monkeypatch, recorder)
+    session = DataSession()
+    previous_txns = session.load_qif(QIF_PATH)
+    previous_stats = session.qif_stats
+    recorder.error = OperationCancelledError("stop")
+
+    # Act / Assert
+    with pytest.raises(OperationCancelledError):
+        session.load_qif(OTHER_QIF_PATH)
+    assert session.qif_path == QIF_PATH
+    assert session.qif_txns is previous_txns
+    assert session.qif_stats is previous_stats
+
+
+def test_load_excel_forwards_progress_and_cancellation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``load_excel`` passes the same reporter and token objects to the row loader."""
+    # Arrange
+    recorder = ExcelRecorder([cast("ExcelTxnGroup", object())])
+    received: list[tuple[Path, ProgressReporter, CancellationToken | None]] = []
+
+    def recording_rows(
+        path: Path,
+        *,
+        progress: ProgressReporter,
+        cancellation: CancellationToken | None,
+    ) -> list[ExcelRow]:
+        """Record every argument and return the canned rows."""
+        received.append((path, progress, cancellation))
+        return recorder.rows
+
+    namespace = SimpleNamespace(
+        load_excel_rows=recording_rows, group_excel_rows=recorder.group_excel_rows
+    )
+    monkeypatch.setattr(data_session_module, "mex", namespace)
+    monkeypatch.setattr(
+        data_session_module, "map_group_to_excel_txn", recorder.map_group
+    )
+    reporter = EventRecorder()
+    token = CancellationToken()
+    session = DataSession()
+
+    # Act
+    result = session.load_excel(EXCEL_PATH, progress=reporter, cancellation=token)
+
+    # Assert
+    assert len(received) == 1
+    path, progress, cancellation = received[0]
+    assert path == EXCEL_PATH
+    assert progress is reporter
+    assert cancellation is token
+    assert len(result) == 1
+    assert reporter.events == []
+
+
+def test_load_excel_cache_hit_skips_reporter_and_token(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A cache hit returns the cached list without a read, reporter call, or token check."""
+    # Arrange
+    recorder = ExcelRecorder([cast("ExcelTxnGroup", object())])
+    _install_excel(monkeypatch, recorder)
+    session = DataSession()
+    first = session.load_excel(EXCEL_PATH)
+    reporter = EventRecorder()
+    token = CancellationToken()
+    token.cancel()
+
+    # Act
+    second = session.load_excel(EXCEL_PATH, progress=reporter, cancellation=token)
+
+    # Assert
+    # Keep only the workbook reads from the ordered call log.
+    reads = [arg for name, arg in recorder.calls if name == "load_excel_rows"]
+    assert second is first
+    assert reads == [EXCEL_PATH], "a cache hit must not read the workbook"
+    assert reporter.events == []
+
+
+def test_load_excel_cancelled_keeps_empty_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control (passes before and after the change): a cancelled first load keeps the empty state."""
+    # Arrange
+    recorder = ExcelRecorder([], error=OperationCancelledError("stop"))
+    _install_excel(monkeypatch, recorder)
+    session = DataSession()
+
+    # Act / Assert
+    with pytest.raises(OperationCancelledError):
+        session.load_excel(EXCEL_PATH)
+    assert session.excel_path is None
+    assert session.excel_rows == []
+    assert session.excel_groups == []
+    assert session.excel_txns == []
+
+
+def test_load_excel_cancelled_keeps_previous_load(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control (passes before and after the change): a cancelled reload keeps the previous load."""
+    # Arrange
+    recorder = ExcelRecorder([cast("ExcelTxnGroup", object())])
+    _install_excel(monkeypatch, recorder)
+    session = DataSession()
+    previous_txns = session.load_excel(EXCEL_PATH)
+    previous_rows = session.excel_rows
+    previous_groups = session.excel_groups
+    recorder.error = OperationCancelledError("stop")
+
+    # Act / Assert
+    with pytest.raises(OperationCancelledError):
+        session.load_excel(OTHER_EXCEL_PATH)
+    assert session.excel_path == EXCEL_PATH
+    assert session.excel_rows is previous_rows
+    assert session.excel_groups is previous_groups
+    assert session.excel_txns is previous_txns

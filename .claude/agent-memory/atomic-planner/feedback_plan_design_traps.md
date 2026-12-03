@@ -1,0 +1,15 @@
+---
+name: plan-design-traps
+description: Planning traps seen in quicken_helper plans - percentage non-regression with shrinking files, Pyright errors in tests-first tasks for new APIs, Grep purity tokens in docstrings
+metadata:
+  type: feedback
+---
+
+Check these when writing atomic plans in this repository (observed while planning issue #38, 2026-12-02).
+
+- Per-file coverage ACs here compare percentages with the Phase 0 baseline. A refactor that removes covered statements while an uncovered statement remains lowers the percentage. Read the Phase 0 missing lines (term-missing log of the previous issue's scratch run) and plan to remove or cover them through the public API.
+- A tests-first `[expect-fail]` task that calls a not-yet-existing method or imports a not-yet-existing module produces Pyright strict errors in its task check. Either combine tests and module in one task (new module), or state the exact expected Pyright findings in the acceptance.
+- A purity Grep (for example `logging`, `open(`) over a new module also matches docstrings and comments; tell the implementer to keep those tokens out of prose.
+
+**Why:** each of these makes an acceptance condition unsatisfiable or a task check fail for reasons outside the task.
+**How to apply:** run through these during the adversarial self-review of every plan here.

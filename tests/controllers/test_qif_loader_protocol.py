@@ -213,7 +213,7 @@ def test_load_transactions_with_stats_returns_stats(
             if self.transactions is None:
                 self.transactions = [FakeTxn(), FakeTxn()]
 
-    def fake_parse(path: Path, encoding: str = "utf-8") -> FakeFile:
+    def fake_parse(path: Path, encoding: str = "utf-8", **_kwargs: object) -> FakeFile:
         return FakeFile()
 
     open_calls: list[tuple[Path, bool, dict[str, object]]] = []
