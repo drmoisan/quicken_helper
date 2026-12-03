@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 11,
+  "method": "session.load_qif",
+  "params": {
+    "path": "data/bank.qif",
+    "encoding": "utf-8"
+  }
+}

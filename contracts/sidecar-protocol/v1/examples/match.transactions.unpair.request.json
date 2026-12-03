@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 9,
+  "method": "match.transactions.unpair",
+  "params": {
+    "bank_index": 0
+  }
+}

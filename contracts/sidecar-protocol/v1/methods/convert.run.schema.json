@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/convert.run.schema.json",
+  "title": "convert.run method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "input_path": {
+          "type": "string"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "output_format": {
+          "enum": [
+            "csv",
+            "qif"
+          ]
+        },
+        "csv_profile": {
+          "enum": [
+            "default",
+            "quicken-windows",
+            "quicken-mac"
+          ]
+        },
+        "explode_splits": {
+          "type": "boolean"
+        },
+        "date_from": {
+          "type": "string"
+        },
+        "date_to": {
+          "type": "string"
+        },
+        "payee_queries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "payee_match_mode": {
+          "enum": [
+            "contains",
+            "exact",
+            "startswith",
+            "endswith",
+            "glob",
+            "regex"
+          ]
+        },
+        "payee_case_sensitive": {
+          "type": "boolean"
+        },
+        "payee_combine": {
+          "enum": [
+            "any",
+            "all"
+          ]
+        },
+        "encoding": {
+          "type": "string"
+        },
+        "overwrite": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "input_path",
+        "output_path"
+      ]
+    },
+    "result": {
+      "$ref": "../common.schema.json#/$defs/task_ref"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "convert.run"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "finished_result": {
+      "type": "object",
+      "properties": {
+        "output_path": {
+          "type": "string"
+        },
+        "transactions_written": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stats": {
+          "$ref": "../common.schema.json#/$defs/parse_stats_or_null"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "output_path",
+        "transactions_written",
+        "stats"
+      ]
+    },
+    "finished": {
+      "allOf": [
+        {
+          "$ref": "../notifications/task.finished.schema.json"
+        }
+      ],
+      "properties": {
+        "params": {
+          "properties": {
+            "outcome": {
+              "const": "succeeded"
+            },
+            "result": {
+              "$ref": "#/$defs/finished_result"
+            }
+          }
+        }
+      }
+    }
+  }
+}
