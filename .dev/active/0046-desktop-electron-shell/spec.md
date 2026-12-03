@@ -216,8 +216,8 @@ The counter counts consecutive restart attempts. At most three consecutive resta
 - [x] Every new TypeScript production file meets 85% line and 75% branch coverage with its own per-file `coverageThreshold` entry in the Jest configuration; `desktop/main/index.ts` and `desktop/preload/index.ts` contain only wiring over tested modules.
 - [x] No production file outside `desktop/main/system-timers.ts` and `desktop/main/system-clock.ts` references `setTimeout`, `setInterval`, `Date.now`, or `Math.random`, and ESLint passes with the determinism rule.
 - [x] No test requires a display, launches Electron, or spawns a real process (D10).
-- [ ] `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` are unchanged on the branch, and the existing Python CI jobs pass.
-- [ ] The pull request body lists `electron` and `ajv`, and `ajv-formats` when added, with the reason for each.
+- [x] `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` are unchanged on the branch, and the existing Python CI jobs pass.
+- [x] The pull request body lists `electron` and `ajv`, and `ajv-formats` when added, with the reason for each.
 
 ## Definition of Done
 
