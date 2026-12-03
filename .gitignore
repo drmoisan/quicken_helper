@@ -23,3 +23,6 @@ __pycache__/
 /pyright.log
 /pyright_errors.txt
 /gui_errors.txt
+/node_modules/
+/dist/
+/coverage/

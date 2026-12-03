@@ -1,0 +1,87 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+/**
+ * Read one coverage threshold from the text of CLAUDE.md.
+ *
+ * It accepts the same lines as the pattern ^- {metric} coverage >= (\d+(?:\.\d+)?)% of the
+ * CI step "Enforce Python coverage thresholds", so both gates read the same lines of
+ * "## Coverage Thresholds". The figure is captured as digits and dots and then validated,
+ * which keeps every regular expression free of nested quantifiers.
+ *
+ * @param {string} text The full text of CLAUDE.md.
+ * @param {string} metric The metric name as written in CLAUDE.md ("Line" or "Branch").
+ * @param {RegExp} pattern The multiline pattern of the metric's line.
+ * @returns {number} The threshold percentage.
+ * @throws {Error} When CLAUDE.md has no valid threshold line for the metric.
+ */
+function readThreshold(text, metric, pattern) {
+  const match = pattern.exec(text);
+  const figure = match === null ? "" : (match[1] ?? "");
+  const value = Number(figure);
+  // A valid figure is digits with at most one inner dot: Number rejects a second dot,
+  // and the start and end checks reject a leading or trailing dot.
+  const valid =
+    figure !== "" &&
+    Number.isFinite(value) &&
+    !figure.startsWith(".") &&
+    !figure.endsWith(".");
+  if (!valid) {
+    throw new Error(
+      `CLAUDE.md "## Coverage Thresholds" has no "- ${metric} coverage >= NN%" line.`,
+    );
+  }
+  return value;
+}
+
+// The thresholds live only in CLAUDE.md beside this file; no figure is repeated here.
+const claudeText = fs.readFileSync(path.join(__dirname, "CLAUDE.md"), "utf8");
+const lineThreshold = readThreshold(
+  claudeText,
+  "Line",
+  /^- Line coverage >= ([\d.]+)%/m,
+);
+const branchThreshold = readThreshold(
+  claudeText,
+  "Branch",
+  /^- Branch coverage >= ([\d.]+)%/m,
+);
+
+/** @type {import("jest").Config} */
+module.exports = {
+  // desktop is a root so that coverage also reports production files no test imports;
+  // testMatch still selects test files only.
+  roots: ["<rootDir>/desktop", "<rootDir>/tests/desktop"],
+  testMatch: ["**/*.test.ts", "**/*.test.tsx"],
+  // Renderer tests opt into jsdom with a "@jest-environment jsdom" docblock.
+  testEnvironment: "node",
+  transform: {
+    // tsconfig.json uses Bundler resolution for Vite; Jest needs CommonJS output.
+    "^.+\\.tsx?$": [
+      "ts-jest",
+      {
+        tsconfig: {
+          module: "CommonJS",
+          moduleResolution: "Node10",
+          isolatedModules: true,
+          jsx: "react-jsx",
+          esModuleInterop: true,
+          strict: true,
+          target: "ES2022",
+        },
+      },
+    ],
+  },
+  collectCoverageFrom: ["desktop/**/*.{ts,tsx}", "!desktop/**/*.d.ts"],
+  coverageDirectory: "artifacts/typescript/coverage",
+  coverageReporters: ["text", "json-summary", "lcov"],
+  // A glob key applies to each matched file, so every production file is held to both thresholds.
+  coverageThreshold: {
+    "./desktop/**/*.{ts,tsx}": {
+      lines: lineThreshold,
+      branches: branchThreshold,
+    },
+  },
+};

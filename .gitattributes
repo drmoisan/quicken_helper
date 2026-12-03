@@ -1,0 +1,13 @@
+# LF line endings for the TypeScript workspace, so Prettier agrees on every host.
+# Python files and other repository paths keep their existing line-ending handling.
+desktop/** text eol=lf
+tests/desktop/** text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+package.json text eol=lf
+package-lock.json text eol=lf
+tsconfig.json text eol=lf
+.prettierrc.json text eol=lf
+.nvmrc text eol=lf
