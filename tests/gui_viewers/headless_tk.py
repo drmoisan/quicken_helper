@@ -18,11 +18,18 @@ import pytest
 
 
 class VarStub:
-    """Stand-in for ``tk.StringVar`` and ``tk.BooleanVar``; ``value`` holds the value."""
+    """Stand-in for ``tk.StringVar`` and ``tk.BooleanVar``.
+
+    Attributes:
+        value: the current value.
+        traces: ``(mode, callback)`` pairs registered through ``trace_add``;
+            the callbacks are recorded, not called.
+    """
 
     def __init__(self, master: object = None, value: object = "") -> None:
         """Store the initial value; ``master`` is accepted and ignored."""
         self.value: object = value
+        self.traces: list[tuple[object, Callable[..., object]]] = []
 
     def get(self) -> object:
         """Return the current value."""
@@ -32,19 +39,32 @@ class VarStub:
         """Replace the current value."""
         self.value = value
 
+    def trace_add(self, mode: object, callback: Callable[..., object]) -> None:
+        """Record ``(mode, callback)`` in ``traces``; ``set`` does not call it."""
+        self.traces.append((mode, callback))
+
 
 class WidgetStub:
     """Stand-in for ttk widgets and the ``ttk.Frame`` base of a tab.
 
-    Geometry and configuration calls are accepted and ignored.
+    Geometry, configuration, ``destroy``, and ``update_idletasks`` calls are
+    accepted and ignored.
 
     Attributes:
         options: the keyword options given at construction.
+        master: the first positional construction argument, or ``None``.
     """
 
     def __init__(self, *args: object, **kwargs: object) -> None:
-        """Record construction options; positional arguments are ignored."""
+        """Record construction options and the first positional argument as ``master``."""
         self.options: dict[str, object] = dict(kwargs)
+        self.master: object = args[0] if args else None
+
+    def destroy(self) -> None:
+        """Accept a destroy call."""
+
+    def update_idletasks(self) -> None:
+        """Accept an update_idletasks call."""
 
     def pack(self, *args: object, **kwargs: object) -> None:
         """Accept a pack call."""
@@ -99,6 +119,9 @@ class TextStub(WidgetStub):
     def get(self, index1: object = "1.0", index2: object = None) -> str:
         """Return the whole content."""
         return self.content
+
+    def see(self, index: object) -> None:
+        """Accept a scroll request; the content is not changed."""
 
     def pack(self, *args: object, **kwargs: object) -> None:
         """Mark the widget as packed."""
@@ -228,7 +251,16 @@ def _build_stub_modules(dialogs: FileDialogStub) -> dict[str, types.ModuleType]:
     filedialog_module = types.ModuleType("tkinter.filedialog")
     messagebox_module = types.ModuleType("tkinter.messagebox")
     # Every ttk widget the tabs construct shares one inert stub class.
-    ttk_names = ("Frame", "LabelFrame", "Label", "Entry", "Button", "Checkbutton")
+    ttk_names = (
+        "Frame",
+        "LabelFrame",
+        "Label",
+        "Entry",
+        "Button",
+        "Checkbutton",
+        "Radiobutton",
+        "Combobox",
+    )
     _populate(ttk_module, dict.fromkeys(ttk_names, WidgetStub))
     _populate(
         filedialog_module,
