@@ -11,7 +11,7 @@ All commands below assume you are in the project root and have run:
 
 You can either activate the Poetry virtualenv (`poetry shell`) or prefix commands with `poetry run`.
 
-Logging: importing the package no longer configures logging, so the tests and the toolchain need no `logs/` directory. The GUI entry point (`python -m quicken_helper.gui_viewers.app`) calls `configure_logging()` at start-up, which writes `app.log` to the repository-root `logs/` directory by default and creates the directory when it is absent. Set the environment variable `QUICKEN_HELPER_LOG_DIR` to write the log to another directory. The `logs/` directory is ignored by git.
+Logging: importing the package no longer configures logging, so the tests and the toolchain need no `logs/` directory. The sidecar entry point (`python -m quicken_helper.sidecar`, started by the desktop shell) calls `configure_logging()` at start-up, which writes `app.log` to the repository-root `logs/` directory by default and creates the directory when it is absent. Set the environment variable `QUICKEN_HELPER_LOG_DIR` to write the log to another directory; the packaged desktop application sets it to the Electron logs folder of the user profile unless it is already set. The `logs/` directory is ignored by git.
 
 ## Formatting – Black
 
@@ -85,7 +85,7 @@ The desktop front end under `desktop/` and its tests under `tests/desktop/` use 
 
 ### CI jobs
 
-The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces six checks:
+The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces seven checks:
 
 | Check | Runner | Purpose |
 |---|---|---|
@@ -93,7 +93,8 @@ The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull
 | `quality-checks7 / Python 3.13 static` | Linux | Runs `poetry check --lock`, Black (check only), Ruff (`--no-fix`), and Pyright. |
 | `quality-checks7 / Code Quality & Tests (3.13)` | Windows | Runs pytest with coverage and the step `Enforce Python coverage thresholds`, which reads the thresholds from `## Coverage Thresholds` of [CLAUDE.md](../CLAUDE.md). |
 | `desktop / TypeScript toolchain` | Windows | Job `typescript-checks`: runs `npm ci`, Prettier (`format:check`), ESLint (`lint`), `tsc` (`typecheck`), dependency-cruiser (`lint:arch`), a step that requires the boundary-violation fixture to be rejected by `renderer-no-node-builtins`, Jest with coverage (`test:unit:coverage`, thresholds from [CLAUDE.md](../CLAUDE.md)), and the renderer build (`build:renderer`), then uploads `artifacts/typescript/coverage`. |
-| `CI full run` | Linux | Runs after the four jobs above, including `typescript-checks`, succeed and marks the run as complete. |
+| `Desktop packaging smoke` | Windows | Job `desktop-package-smoke`: installs the `main` and `packaging` Poetry groups and the npm dependencies, runs `npm run package`, sends a `system.handshake` and a `system.shutdown` request to the frozen sidecar and requires `protocol_version` `1.0` and exit code 0, and requires `win-unpacked/resources/sidecar/quicken-helper-sidecar.exe` in the unpacked build. |
+| `CI full run` | Linux | Runs after the five jobs above, including `typescript-checks` and `desktop-package-smoke`, succeed and marks the run as complete. |
 | `CI Required Gate` | Linux | Always runs and fails unless every other job succeeded. |
 
 A superseded pull-request run is cancelled; push and dispatch runs always complete. Every job has a timeout. The workflow `Dev Container CI` (`.github/workflows/devcontainer-ci.yml`) builds and starts the dev container when `.devcontainer/` changes, or on manual dispatch, and checks the Poetry installation inside it.
@@ -141,7 +142,7 @@ You can invoke these via **Terminal → Run Task…** (or the Command Palette: �
   - Profile a specific test module:  
     `poetry run viztracer -m pytest tests/path/to/test_module.py`
   - Profile a script or entry point:  
-    `poetry run viztracer python -m quicken_helper.gui_viewers.app`
+    `poetry run viztracer -m quicken_helper.sidecar` (traces `python -m quicken_helper.sidecar`; send requests on standard input and `system.shutdown` to end the trace)
 - **Output**: VizTracer produces a trace file that you can open in a browser to inspect timelines and call stacks.
 
 ## Recommended Local Workflow

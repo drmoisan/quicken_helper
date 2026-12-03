@@ -27,6 +27,7 @@ from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.sidecar import __main__ as entry
 from quicken_helper.sidecar.context import SidecarServices
+from quicken_helper.utilities import config_logging
 from quicken_helper.utilities.progress import CancellationToken, ProgressReporter
 
 QIF_TEXT = (
@@ -34,7 +35,7 @@ QIF_TEXT = (
     "D01/03/2024\nT-12.50\nPCoffee Grocer\nLFood\n^\n"
 )
 PACKAGE_DIR = Path(entry.__file__).resolve().parent
-DENIED_MODULES = {"socket", "http", "asyncio", "urllib", "ssl", "tkinter", "jsonschema"}
+DENIED_MODULES = {"socket", "http", "asyncio", "urllib", "ssl", "jsonschema"}
 HANDSHAKE = request_line("system.handshake", {"protocol_version": "1.0"}, request_id=1)
 SHUTDOWN = request_line("system.shutdown", request_id=99)
 
@@ -43,6 +44,37 @@ SHUTDOWN = request_line("system.shutdown", request_id=99)
 def clear_log_level(monkeypatch: pytest.MonkeyPatch) -> None:
     """Remove the level variable so each test starts from the default level."""
     monkeypatch.delenv(entry.LOG_LEVEL_ENV, raising=False)
+
+
+class ConfigureLoggingRecorder:
+    """Stand-in for ``configure_logging`` that records calls and writes no file.
+
+    Attributes:
+        events: Shared call log; each call appends ``"configure_logging"``.
+    """
+
+    def __init__(self, events: list[str]) -> None:
+        """Record into ``events``."""
+        self.events = events
+
+    def __call__(self, **kwargs: object) -> Path:
+        """Record the call and return a placeholder log path without any I/O."""
+        self.events.append("configure_logging")
+        return Path("app.log")
+
+
+@pytest.fixture(autouse=True)
+def replace_configure_logging(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Replace ``configure_logging`` so no test configures the root logger or a log file.
+
+    Both the entry module attribute (used by ``main``) and the source module
+    attribute (read when ``runpy`` re-executes the entry module) are replaced.
+    """
+    events: list[str] = []
+    recorder = ConfigureLoggingRecorder(events)
+    monkeypatch.setattr(entry, "configure_logging", recorder)
+    monkeypatch.setattr(config_logging, "configure_logging", recorder)
+    return events
 
 
 def capture_stderr(monkeypatch: pytest.MonkeyPatch) -> io.StringIO:
@@ -264,6 +296,28 @@ def test_main_restores_stdout_and_removes_handler() -> None:
     assert package_logger.level == level_before
 
 
+def test_main_configures_logging_before_serving(
+    monkeypatch: pytest.MonkeyPatch, replace_configure_logging: list[str]
+) -> None:
+    """``main`` calls ``configure_logging`` once, before ``serve`` reads any request."""
+    # Arrange
+    events = replace_configure_logging
+
+    def record_serve(reader: object, dispatcher: object) -> None:
+        """Record that serving started; read nothing."""
+        events.append("serve")
+
+    monkeypatch.setattr(entry, "serve", record_serve)
+
+    # Act
+    code, sink = run_main(HANDSHAKE, SHUTDOWN)
+
+    # Assert
+    assert code == 0
+    assert events == ["configure_logging", "serve"]
+    assert sink.messages == []
+
+
 def imported_modules(path: Path) -> set[str]:
     """Return every module name imported by the Python file at ``path``."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -277,8 +331,8 @@ def imported_modules(path: Path) -> set[str]:
     return names
 
 
-def test_sidecar_modules_import_no_network_or_gui_module() -> None:
-    """No sidecar module imports a network, server, GUI, or schema-validation module."""
+def test_sidecar_modules_import_no_network_or_schema_module() -> None:
+    """No sidecar module imports a network, server, or schema-validation module."""
     # Arrange
     files = sorted(PACKAGE_DIR.glob("*.py"))
 
@@ -288,7 +342,6 @@ def test_sidecar_modules_import_no_network_or_gui_module() -> None:
         for path in files
         for name in imported_modules(path)
         if name.split(".")[0] in DENIED_MODULES
-        or name.startswith("quicken_helper.gui_viewers")
     }
 
     # Assert
