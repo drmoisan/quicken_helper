@@ -1,10 +1,15 @@
-# desktop-convert-view (Potential Feature)
+# desktop-convert-view (Issue #48)
 
 - Date captured: 2026-12-03
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0048-desktop-convert-view/ (Issue #48)
 - Epic: gui-modernization (`.dev/epics/gui-modernization/epic.md`), wave 2, complexity C2
 - Depends on: desktop-python-sidecar (`convert.run`, `task.*`), desktop-electron-shell (preload bridge and API client)
+
+- Issue: #48
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/48
+- Last Updated: 2026-12-03
+- Work Mode: full-feature
 
 ## Problem / Why
 
