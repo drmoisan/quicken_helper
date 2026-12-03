@@ -33,7 +33,7 @@ Logging: importing the package no longer configures logging, so the tests and th
 
 - **Purpose**: Enforce strict typing (`typeCheckingMode = "strict"`) for the `quicken_helper` package.
 - **Primary command**: `poetry run pyright`
-  - Configuration: `[tool.pyright]` in `pyproject.toml`. The package and `tests/` are both checked; the harness trees (`.claude`, `.agents`, `.codex`), `artifacts`, and `.dev` are excluded.
+  - Configuration: `[tool.pyright]` in `pyproject.toml`. The package and `tests/` are both checked; the harness trees (`.claude`, `.agents`, `.codex`), `artifacts`, `.dev`, and `node_modules` are excluded.
 - **When to use**: Before any non-trivial change is merged. Avoid adding new Pyright errors.
 
 ## Testing – Pytest
@@ -55,6 +55,22 @@ Logging: importing the package no longer configures logging, so the tests and th
   - HTML report (optional): `poetry run coverage html` after a coverage run (open `htmlcov/index.html`).
 - **When to use**: When validating how well new or refactored code is covered by tests.
 
+## TypeScript Toolchain
+
+The desktop front end under `desktop/` and its tests under `tests/desktop/` use one root npm package (`package.json`, `package-lock.json`; Node 22 per `.nvmrc`). Install the dependencies once with `npm ci`.
+
+- **Scripts** (run with `npm run <script>`):
+  - `format` / `format:check` – Prettier over `desktop`, `tests/desktop`, and the root TypeScript, JavaScript, and JSON configuration files.
+  - `lint` – ESLint with `eslint.config.mjs` (typescript-eslint strict and stylistic type-checked rules, the `promise`, `security`, `import`, `react`, and `react-hooks` plugins, and the `no-restricted-syntax` ban on `Date.now`, `Math.random`, `setTimeout`, and `setInterval`).
+  - `typecheck` – `tsc --noEmit` with `tsconfig.json`.
+  - `lint:arch` – dependency-cruiser with `.dependency-cruiser.cjs` over `desktop`; the layer rules follow epic decision D6.
+  - `arch:violation-fixture` – cruises the committed fixture under `tests/desktop/architecture/fixtures/boundary-violation`, which must be rejected by `renderer-no-node-builtins`.
+  - `test:unit` / `test:unit:coverage` – Jest through `run-jest.cjs`; CI runs these scripts.
+  - `build:renderer` – Vite build of `desktop/renderer` into `dist/renderer` (ignored by git).
+- **Local tests**: run Jest through the launcher, `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest`; append `--coverage` for a coverage run. The test-execution hook denies a direct `node run-jest.cjs` or `npm test` locally.
+- **Coverage**: Jest writes `artifacts/typescript/coverage` (`coverage-summary.json`, `lcov.info`). `jest.config.cjs` reads the line and branch thresholds from `## Coverage Thresholds` of [CLAUDE.md](../CLAUDE.md) and applies them to each file under `desktop/`; every file under `desktop/` is measured.
+- **Line endings**: `.gitattributes` checks out the TypeScript, JavaScript, and JSON files of the workspace with LF line endings, so `prettier --check` gives the same result on Windows and in CI. Python files are not affected.
+
 ## Pre-commit Hooks
 
 - **Purpose**: Automatically run checks on changed files before every commit.
@@ -69,21 +85,22 @@ Logging: importing the package no longer configures logging, so the tests and th
 
 ### CI jobs
 
-The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces five checks:
+The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces six checks:
 
 | Check | Runner | Purpose |
 |---|---|---|
 | `Workflow lint` | Linux | Runs actionlint on every workflow, requires every action reference to be pinned to a full commit SHA with a version comment, and validates `.github/dependabot.yml` against the Dependabot schema. |
 | `quality-checks7 / Python 3.13 static` | Linux | Runs `poetry check --lock`, Black (check only), Ruff (`--no-fix`), and Pyright. |
 | `quality-checks7 / Code Quality & Tests (3.13)` | Windows | Runs pytest with coverage and the step `Enforce Python coverage thresholds`, which reads the thresholds from `## Coverage Thresholds` of [CLAUDE.md](../CLAUDE.md). |
-| `CI full run` | Linux | Runs after the three jobs above succeed and marks the run as complete. |
+| `desktop / TypeScript toolchain` | Windows | Job `typescript-checks`: runs `npm ci`, Prettier (`format:check`), ESLint (`lint`), `tsc` (`typecheck`), dependency-cruiser (`lint:arch`), a step that requires the boundary-violation fixture to be rejected by `renderer-no-node-builtins`, Jest with coverage (`test:unit:coverage`, thresholds from [CLAUDE.md](../CLAUDE.md)), and the renderer build (`build:renderer`), then uploads `artifacts/typescript/coverage`. |
+| `CI full run` | Linux | Runs after the four jobs above, including `typescript-checks`, succeed and marks the run as complete. |
 | `CI Required Gate` | Linux | Always runs and fails unless every other job succeeded. |
 
 A superseded pull-request run is cancelled; push and dispatch runs always complete. Every job has a timeout. The workflow `Dev Container CI` (`.github/workflows/devcontainer-ci.yml`) builds and starts the dev container when `.devcontainer/` changes, or on manual dispatch, and checks the Poetry installation inside it.
 
 ### Dependabot
 
-- **Mechanism**: `.github/dependabot.yml` defines one multi-ecosystem group, `all-dependencies`, that covers the `pip` (Poetry), `github-actions`, `pre-commit`, and `devcontainers` ecosystems. Dependabot checks the manifests on `main` on a weekly schedule (Monday 07:00 `Etc/UTC`) and opens one pull request into `main` with every version update it finds, labelled `dependencies`, with the commit-message prefix `chore(deps)`.
+- **Mechanism**: `.github/dependabot.yml` defines one multi-ecosystem group, `all-dependencies`, that covers five ecosystems: `pip` (Poetry), `github-actions`, `pre-commit`, `devcontainers`, and `npm`. The `npm` entry has two `ignore` entries for `version-update:semver-major` updates, of `typescript` and of `eslint`, because TypeScript 7 and ESLint 10 break the peer ranges of ts-jest, typescript-eslint, and the ESLint plugins; minor and patch updates still arrive. Dependabot checks the manifests on `main` on a weekly schedule (Monday 07:00 `Etc/UTC`) and opens one pull request into `main` with every version update it finds, labelled `dependencies`, with the commit-message prefix `chore(deps)`.
 - **Activation**: GitHub reads `dependabot.yml` only from the default branch. The default branch of this repository is `master`, so the configuration stays inactive until the repository owner either changes the default branch to `main` or merges `.github/dependabot.yml` into `master`. After activation, later edits to the file must also reach the default branch.
 - **Limits**:
   - Grouping: Dependabot opens one pull request per scheduled run of the group, with all updates found, and later runs update or replace the open group pull request.
@@ -99,6 +116,7 @@ Run these from the repository root before pushing a workflow or Dependabot chang
 - Workflow lint: `actionlint` (install shellcheck as well to get the shell checks that CI applies to `run:` blocks).
 - Dependabot schema: `uvx --from check-jsonschema==0.40.0 check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml`
 - Lock consistency: `poetry check --lock`
+- npm lockfile and TypeScript stages: `npm ci`, then `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run lint:arch`, `npm run arch:violation-fixture` (expected to exit non-zero and name `renderer-no-node-builtins`), and `npm run build:renderer`.
 
 The workflows themselves run only on GitHub; the pull-request CI run is the first full run of a workflow change.
 
@@ -137,6 +155,15 @@ For each change, aim to follow this sequence:
 5. Coverage for larger changes: add `--cov --cov-branch --cov-report=term-missing` to the launcher command; profiling as needed
 
 Restart from step 1 when a step fails or rewrites a file.
+
+For a change under `desktop/` or `tests/desktop/`, follow the same sequence with the npm commands:
+
+1. Format: `npm run format`
+2. Lint: `npm run lint`
+3. Type-check: `npm run typecheck`
+4. Architecture boundaries: `npm run lint:arch`
+5. Test with coverage: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest --coverage`
+6. Build: `npm run build:renderer`
 
 This keeps the codebase consistent, typed, and well-tested as it evolves.
 
