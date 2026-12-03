@@ -14,6 +14,9 @@ Related observations recorded during issue #34, not confirmed as defects:
 - `to_dict` writes `date` as ISO text and the legacy writer prints it verbatim (`D2025-01-02`); Quicken readers typically expect `m/d'yy`.
 - `QTransaction.is_valid` rejects a transaction with amount zero, so one zero-amount parsed transaction fails a whole Convert run.
 - A `$` line inside `!Type:Invst` is read as `transfer_amount`.
+- The legacy writers ignore the `tag` key on the transaction and on each split, so Convert and Merge output drops tags (review of pull request #35).
+- A parsed transaction with no category and no splits fails `is_valid()`, and one such transaction fails a whole Convert run or Merge save (review of pull request #35).
+- No test sends a Merge-shaped transaction carrying `ExcelSplit` splits through `legacy_write` (review of pull request #35).
 
 ## Expected Behavior
 

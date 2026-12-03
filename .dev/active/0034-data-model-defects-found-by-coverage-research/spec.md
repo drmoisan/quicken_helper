@@ -286,7 +286,7 @@ Each criterion names its verification method. "Fail-before evidence" means a rec
 - [x] AC-23: each modified production file listed under `#### Files/modules to change` meets line coverage >= 85% and branch coverage >= 75%, and no changed line loses coverage. Verification: per-file coverage JSON under `.dev/active/0034-data-model-defects-found-by-coverage-research/evidence/coverage/`.
 - [x] AC-24: repository totals remain at or above 85% line and 75% branch coverage (thresholds from `CLAUDE.md` `## Coverage Thresholds`). Verification: final QA coverage run recorded under `evidence/qa-gates/`.
 - [x] AC-25: `poetry run black --check .`, `poetry run ruff check --no-fix`, and `poetry run pyright` (0 errors) pass in one clean pass of the final QA loop. Verification: final QA gate artifacts under `evidence/qa-gates/`.
-- [ ] AC-26 (CI-dependent; orchestrator-verified at S9): workflow `CI` is green on the pull request head, including `CI Required Gate`. Verification: CI result on the final head SHA recorded by the orchestrator.
+- [x] AC-26 (CI-dependent; orchestrator-verified at S9): workflow `CI` is green on the pull request head, including `CI Required Gate`. Verification: CI result on the final head SHA recorded by the orchestrator.
 
 ## Declined Items and Follow-ups
 
