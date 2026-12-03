@@ -51,12 +51,12 @@ The QIF-to-CSV and QIF-to-QIF conversion flow exists only inside the Tk method `
 
 - [ ] Pipelines are built only from valid step lists; each invalid list raises its specific configuration error at construction, in the stated rule order (spec AC-2, AC-3, AC-4, AC-5, AC-6).
 - [ ] Step composition is verified by exhaustive ordering tests (spec AC-6, AC-7) and by property-based tests that state their properties explicitly for step composition, construction validation, request validation, and the pure filter steps (spec AC-33).
-- [ ] Property-based tests are deterministic and write nothing to disk (spec AC-34).
+- [ ] Property-based tests are deterministic and read or write no file through Hypothesis, and the Hypothesis tool cache `.hypothesis/` is ignored through `/.hypothesis/` in `.gitignore` so that no `.hypothesis` path appears in `git status` after the test run (spec AC-34).
 - [ ] `hypothesis` is added only to the development dependency group, with `poetry.lock` consistent and runtime dependencies unchanged (spec AC-32).
 - [ ] Each built-in step and the default loader and writer are tested in isolation without files (spec AC-13, AC-14, AC-15, AC-23).
 - [ ] The default pipeline produces output text identical to `ConvertTab.run_conversion` for each case in the spec test matrix (spec AC-20, AC-21).
 - [ ] The code documents step purity, the location of I/O, the absence of a production caller, and the duplicated Tk sequence (spec AC-22).
-- [ ] No existing production file, Tk file, runtime dependency, or CI workflow changes; the only change to `pyproject.toml` and `poetry.lock` is the `hypothesis` development dependency; and no suppression or coverage exclusion is added (spec AC-25, AC-32).
+- [ ] No existing production file, Tk file, runtime dependency, or CI workflow changes; the only change to `pyproject.toml` and `poetry.lock` is the `hypothesis` development dependency; the only change to `.gitignore` is the line `/.hypothesis/`; and no suppression or coverage exclusion is added (spec AC-25, AC-32).
 - [ ] Each new production file meets 85% line and 75% branch coverage, repository totals meet the `CLAUDE.md` thresholds, and file sizes stay below the guidance tier (spec AC-26, AC-27, AC-29).
 - [ ] Black, Ruff, Pyright strict, and the full test suite pass in one clean pass, and workflow `CI` succeeds on the pull request head (spec AC-28, AC-31).
 - [ ] The pull request body states that the Tk interface is unchanged, that the pipeline has no production caller yet, and that `hypothesis` is a new development dependency (spec AC-30).
