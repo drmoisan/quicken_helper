@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/session.save.schema.json",
+  "title": "session.save method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "enum": [
+            "merged_qif",
+            "normalized_excel"
+          ]
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "only_matched": {
+          "type": "boolean"
+        },
+        "overwrite": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "output_path"
+      ]
+    },
+    "result": {
+      "$ref": "../common.schema.json#/$defs/task_ref"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "session.save"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "finished_result": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "enum": [
+            "merged_qif",
+            "normalized_excel"
+          ]
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "transactions_written": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "output_path",
+        "transactions_written"
+      ]
+    },
+    "finished": {
+      "allOf": [
+        {
+          "$ref": "../notifications/task.finished.schema.json"
+        }
+      ],
+      "properties": {
+        "params": {
+          "properties": {
+            "outcome": {
+              "const": "succeeded"
+            },
+            "result": {
+              "$ref": "#/$defs/finished_result"
+            }
+          }
+        }
+      }
+    }
+  }
+}

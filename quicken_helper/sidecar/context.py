@@ -1,0 +1,272 @@
+"""Injected services, session state, and the handler context of the sidecar.
+
+- ``SidecarServices`` (SD24): a frozen dataclass of the callables through which
+  handlers reach the controllers and the file system. Each field defaults to a
+  module-level production function that looks its controller up at call time,
+  so tests inject fakes without temporary files, threads, or waits.
+- ``SidecarState`` (SD10, SD11): the ``DataSession`` and the optional
+  ``MatchSession`` and ``CategoryMatchSession``; a load drops both match
+  sessions so that indices always refer to the loaded files.
+- ``HandlerContext``: what every handler receives.
+
+Nothing is constructed at import time.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from quicken_helper.controllers import conversion_pipeline, io_service, match_excel
+from quicken_helper.controllers.category_match_session import CategoryMatchSession
+from quicken_helper.controllers.conversion_pipeline import (
+    ConversionContext,
+    ConversionRequest,
+)
+from quicken_helper.controllers.data_session import DataSession
+from quicken_helper.controllers.match_session import MatchSession
+from quicken_helper.data_model.excel import ExcelTransaction
+from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.sidecar.framing import INVALID_STATE, JsonObject, RpcError
+from quicken_helper.sidecar.tasks import DeferredStart, TaskManager
+from quicken_helper.utilities.progress import CancellationToken, ProgressReporter
+
+
+def default_load_qif(
+    session: DataSession,
+    path: Path,
+    encoding: str,
+    progress: ProgressReporter,
+    cancellation: CancellationToken,
+) -> list[ITransaction]:
+    """Load QIF transactions through ``DataSession.load_qif`` (SD23).
+
+    Args:
+        session: The data session that stores the result.
+        path: The QIF file.
+        encoding: The text encoding.
+        progress: The task's progress reporter.
+        cancellation: The task's cancellation token.
+
+    Returns:
+        list[ITransaction]: The session's QIF transactions.
+    """
+    return session.load_qif(
+        path, encoding=encoding, progress=progress, cancellation=cancellation
+    )
+
+
+def default_load_excel(
+    session: DataSession,
+    path: Path,
+    progress: ProgressReporter,
+    cancellation: CancellationToken,
+) -> list[ExcelTransaction]:
+    """Load Excel transactions through ``DataSession.load_excel`` (SD23).
+
+    Args:
+        session: The data session that stores the result.
+        path: The workbook.
+        progress: The task's progress reporter.
+        cancellation: The task's cancellation token.
+
+    Returns:
+        list[ExcelTransaction]: The session's Excel transactions.
+    """
+    return session.load_excel(path, progress=progress, cancellation=cancellation)
+
+
+def default_run_conversion(
+    request: ConversionRequest,
+    progress: ProgressReporter,
+    cancellation: CancellationToken,
+) -> ConversionContext:
+    """Run ``conversion_pipeline.run_conversion_pipeline`` for ``request``.
+
+    Args:
+        request: The conversion options.
+        progress: The task's progress reporter.
+        cancellation: The task's cancellation token.
+
+    Returns:
+        ConversionContext: The final pipeline context.
+    """
+    return conversion_pipeline.run_conversion_pipeline(
+        request, progress=progress, cancellation=cancellation
+    )
+
+
+def default_extract_qif_categories(records: list[dict[str, Any]]) -> list[str]:
+    """Return the QIF category names through ``match_excel.extract_qif_categories``."""
+    return match_excel.extract_qif_categories(records)
+
+
+def default_extract_excel_categories(path: Path) -> list[str]:
+    """Return the Excel category names through ``match_excel.extract_excel_categories``."""
+    return match_excel.extract_excel_categories(path)
+
+
+def default_apply_excel_splits(session: MatchSession) -> None:
+    """Copy matched Excel splits onto bank transactions, as the Tk merge save does (SD20)."""
+    match_excel.apply_excel_splits(session, clear_top_category=True)
+
+
+def default_build_matched_only_txns(session: MatchSession) -> list[ITransaction]:
+    """Return the matched bank transactions through ``match_excel.build_matched_only_txns``."""
+    return match_excel.build_matched_only_txns(session)
+
+
+def default_write_qif(transactions: Sequence[object], path: Path) -> None:
+    """Write ``transactions`` to ``path`` through ``io_service.write_qif``."""
+    io_service.write_qif(transactions, path)
+
+
+def default_path_exists(path: Path) -> bool:
+    """Return whether ``path`` exists (the SD21 overwrite check)."""
+    return path.exists()
+
+
+def default_apply_categories_to_excel(
+    session: CategoryMatchSession, excel_path: Path, output_path: Path
+) -> Path:
+    """Write the normalized workbook through ``CategoryMatchSession.apply_to_excel``.
+
+    Args:
+        session: The category session holding the mapping.
+        excel_path: The loaded workbook.
+        output_path: The workbook to write.
+
+    Returns:
+        Path: The path written.
+    """
+    return session.apply_to_excel(excel_path, output_path)
+
+
+@dataclass(frozen=True)
+class SidecarServices:
+    """The callables through which handlers reach controllers and files (SD24).
+
+    Every field has a production default defined in this module; tests pass
+    fakes for the fields they exercise.
+
+    Attributes:
+        load_qif: ``(session, path, encoding, progress, token)`` QIF load.
+        load_excel: ``(session, path, progress, token)`` Excel load.
+        run_conversion: ``(request, progress, token)`` conversion run.
+        extract_qif_categories: QIF category names from SD13 records.
+        extract_excel_categories: Excel category names from a workbook path.
+        apply_excel_splits: Copies matched Excel splits onto bank rows.
+        build_matched_only_txns: Matched bank transactions of a session.
+        write_qif: Writes transactions to a QIF path.
+        path_exists: Existence check of an output path.
+        apply_categories_to_excel: ``(session, excel_path, output_path)``
+            normalized workbook write.
+    """
+
+    load_qif: Callable[
+        [DataSession, Path, str, ProgressReporter, CancellationToken],
+        list[ITransaction],
+    ] = default_load_qif
+    load_excel: Callable[
+        [DataSession, Path, ProgressReporter, CancellationToken],
+        list[ExcelTransaction],
+    ] = default_load_excel
+    run_conversion: Callable[
+        [ConversionRequest, ProgressReporter, CancellationToken], ConversionContext
+    ] = default_run_conversion
+    extract_qif_categories: Callable[[list[dict[str, Any]]], list[str]] = (
+        default_extract_qif_categories
+    )
+    extract_excel_categories: Callable[[Path], list[str]] = (
+        default_extract_excel_categories
+    )
+    apply_excel_splits: Callable[[MatchSession], None] = default_apply_excel_splits
+    build_matched_only_txns: Callable[[MatchSession], list[ITransaction]] = (
+        default_build_matched_only_txns
+    )
+    write_qif: Callable[[Sequence[object], Path], None] = default_write_qif
+    path_exists: Callable[[Path], bool] = default_path_exists
+    apply_categories_to_excel: Callable[[CategoryMatchSession, Path, Path], Path] = (
+        default_apply_categories_to_excel
+    )
+
+
+def _invalid_state(required: str) -> RpcError:
+    """Return the -32002 error naming the ``required`` state."""
+    return RpcError(INVALID_STATE, data={"required": required})
+
+
+@dataclass
+class SidecarState:
+    """Session state shared by the handlers (SD10, SD11).
+
+    Thread safety: no locks; the dispatcher's busy gate (SD7) ensures that at
+    most one task, or the read loop when no task runs, uses the state.
+
+    Attributes:
+        data: The loaded QIF and Excel data.
+        match_session: The transaction matching session, or ``None``.
+        category_session: The category matching session, or ``None``.
+    """
+
+    data: DataSession = field(default_factory=DataSession)
+    match_session: MatchSession | None = None
+    category_session: CategoryMatchSession | None = None
+
+    def drop_match_sessions(self) -> None:
+        """Drop both match sessions after a load of either side (SD10).
+
+        Returns:
+            None.
+        """
+        self.match_session = None
+        self.category_session = None
+
+    def require_match_session(self) -> MatchSession:
+        """Return the transaction session; -32002 (``invalid_state``) when absent."""
+        if self.match_session is None:
+            raise _invalid_state("match_session")
+        return self.match_session
+
+    def require_category_session(self) -> CategoryMatchSession:
+        """Return the category session; -32002 (``invalid_state``) when absent."""
+        if self.category_session is None:
+            raise _invalid_state("category_session")
+        return self.category_session
+
+    def require_both_loaded(self) -> Path:
+        """Check that both sides are loaded and return the Excel path.
+
+        Returns:
+            Path: The loaded workbook path.
+
+        Raises:
+            RpcError: -32002 when the QIF or the Excel side is not loaded.
+        """
+        if self.data.qif_path is None:
+            raise _invalid_state("qif_loaded")
+        if self.data.excel_path is None:
+            raise _invalid_state("excel_loaded")
+        return self.data.excel_path
+
+
+@dataclass(frozen=True)
+class HandlerContext:
+    """What every method handler receives.
+
+    Attributes:
+        state: The session state.
+        services: The injected services.
+        tasks: The task manager for long-running methods.
+    """
+
+    state: SidecarState
+    services: SidecarServices
+    tasks: TaskManager
+
+
+# A method handler: reads its params, checks preconditions synchronously, and
+# returns the response result or, for a long-running method, a DeferredStart.
+type Handler = Callable[[HandlerContext, JsonObject], JsonObject | DeferredStart]

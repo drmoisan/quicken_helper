@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/common.schema.json",
+  "title": "Shared payload types of the sidecar protocol v1",
+  "$defs": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "index_or_null": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "date_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "split": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/$defs/decimal"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "memo",
+        "amount"
+      ]
+    },
+    "transaction": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "$ref": "#/$defs/index"
+        },
+        "date": {
+          "$ref": "#/$defs/date_or_null"
+        },
+        "amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "payee": {
+          "type": "string"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "checknum": {
+          "type": "string"
+        },
+        "cleared": {
+          "type": "string",
+          "enum": [
+            "*",
+            "N",
+            "R",
+            "?"
+          ]
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/split"
+          }
+        },
+        "split_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paired_index": {
+          "$ref": "#/$defs/index_or_null"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "date",
+        "amount",
+        "payee",
+        "memo",
+        "category",
+        "account",
+        "checknum",
+        "cleared",
+        "splits",
+        "split_count",
+        "paired_index"
+      ]
+    },
+    "bank_transaction": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "$ref": "#/$defs/index"
+        },
+        "date": {
+          "$ref": "#/$defs/date_or_null"
+        },
+        "amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "payee": {
+          "type": "string"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "checknum": {
+          "type": "string"
+        },
+        "cleared": {
+          "type": "string",
+          "enum": [
+            "*",
+            "N",
+            "R",
+            "?"
+          ]
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/split"
+          }
+        },
+        "split_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paired_index": {
+          "$ref": "#/$defs/index_or_null"
+        },
+        "nonmatch_reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "date",
+        "amount",
+        "payee",
+        "memo",
+        "category",
+        "account",
+        "checknum",
+        "cleared",
+        "splits",
+        "split_count",
+        "paired_index"
+      ]
+    },
+    "excel_transaction": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "$ref": "#/$defs/index"
+        },
+        "date": {
+          "$ref": "#/$defs/date_or_null"
+        },
+        "amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "payee": {
+          "type": "string"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "checknum": {
+          "type": "string"
+        },
+        "cleared": {
+          "type": "string",
+          "enum": [
+            "*",
+            "N",
+            "R",
+            "?"
+          ]
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/split"
+          }
+        },
+        "split_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paired_index": {
+          "$ref": "#/$defs/index_or_null"
+        },
+        "txn_id": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "date",
+        "amount",
+        "payee",
+        "memo",
+        "category",
+        "account",
+        "checknum",
+        "cleared",
+        "splits",
+        "split_count",
+        "paired_index",
+        "txn_id",
+        "rationale"
+      ]
+    },
+    "pair": {
+      "type": "object",
+      "properties": {
+        "bank_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excel_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bank_index",
+        "excel_index"
+      ]
+    },
+    "category_row": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string"
+        },
+        "paired_index": {
+          "$ref": "#/$defs/index_or_null"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "name",
+        "paired_index"
+      ]
+    },
+    "category_pair": {
+      "type": "object",
+      "properties": {
+        "excel_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qif_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "excel_index",
+        "qif_index"
+      ]
+    },
+    "parse_stats": {
+      "type": "object",
+      "properties": {
+        "lines_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transactions_parsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transactions_skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "lines_read",
+        "transactions_parsed",
+        "transactions_skipped",
+        "errors"
+      ]
+    },
+    "parse_stats_or_null": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/parse_stats"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "task_ref": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ]
+    },
+    "empty_params": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "required": []
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "error": {
+    "code": -32007,
+    "message": "busy",
+    "data": {
+      "method": "session.load_qif"
+    }
+  }
+}

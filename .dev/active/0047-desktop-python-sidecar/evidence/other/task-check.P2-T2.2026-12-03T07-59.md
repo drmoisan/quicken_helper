@@ -1,0 +1,11 @@
+Timestamp: 2026-12-03T07-59
+Command: sh SCRATCH/issue-47-taskcheck.sh quicken_helper.sidecar.handlers_session "quicken_helper/sidecar/handlers_session.py quicken_helper/sidecar/context.py tests/sidecar/sidecar_harness.py tests/sidecar/test_sidecar_handlers_session.py" tests/sidecar/test_sidecar_framing.py tests/sidecar/test_sidecar_payloads.py tests/sidecar/test_sidecar_tasks.py tests/sidecar/test_sidecar_context.py tests/sidecar/test_sidecar_handlers_session.py tests/test_import_side_effects.py
+EXIT_CODE: 0
+Output Summary:
+- Changed files: quicken_helper/sidecar/handlers_session.py (new); tests/sidecar/test_sidecar_handlers_session.py (new); quicken_helper/sidecar/context.py (added the `Handler` type alias, a mechanical micro-action so both handler modules and the dispatcher share one handler signature); tests/sidecar/sidecar_harness.py (added `make_handler_context` and `finished_of`).
+- Selection rule: files under tests/ matching the sidecar token `quicken_helper.sidecar`, plus the created test file, plus tests/test_import_side_effects.py.
+- Black check exit 0; Ruff --no-fix exit 0; Pyright exit 0 (0 errors).
+- Pytest selection: 163 passed, 0 failed; exit 0. Named tests present: load success shapes (QIF, Excel), test_load_qif_parse_failure_finishes_32004, test_load_qif_partial_parse_succeeds_with_stats, test_load_excel_missing_column_finishes_32004, test_load_missing_file_finishes_32003 (both loads), test_save_merged_qif_writes_through_services (only_matched false and true), test_save_normalized_excel_writes_through_services, test_existing_output_without_overwrite_returns_32003_before_task (convert.run, merged_qif, normalized_excel), test_save_without_required_session_returns_32002 (three cases), test_convert_value_error_returns_32602, test_convert_pipeline_step_error_mapping (-32003, -32004, -32603).
+- Informational coverage: quicken_helper/sidecar/handlers_session.py 74/74 statements, 8/8 branches; no missing line.
+- First run of this check failed (one call site missing the sink argument after a helper refactor, and two unused-variable findings); fixed in the test file and the run above is the clean re-run.
+- AC checked: spec "session.save ... writes through the injected services ... -32003 before any task starts" (S15); user story "convert.run and session.save refuse an existing output path" (U7).

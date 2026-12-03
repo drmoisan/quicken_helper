@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "error": {
+    "code": -32602,
+    "message": "invalid params",
+    "data": {
+      "param": "min_score",
+      "reason": "out of range"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -93,9 +93,40 @@ from .excel_txn_group import ExcelTxnGroup
 
 @dataclass
 class ExcelTransaction(QTransaction):
+    """Excel-side transaction built from one Excel transaction group.
+
+    Purpose:
+        Represent one group of Excel rows (one ``TxnID``) as a single
+        ``QTransaction`` so it can be matched against bank transactions.
+
+    Responsibilities:
+        Adds the Excel rationale text and the source group identifier to the
+        QIF transaction fields. It performs no I/O; instances are built by
+        ``map_group_to_excel_txn``.
+
+    Invariants:
+        Equality is the dataclass-generated field comparison, which excludes
+        ``txn_id``; the explicit ``__hash__`` also excludes it, so equality and
+        hashing stay consistent.
+
+    Attributes:
+        rationale: Rationale text of a single-row group; ``""`` otherwise.
+        txn_id: Identifier of the source Excel group (``ExcelTxnGroup.gid``,
+            the ``TxnID`` column). It is declared with ``compare=False`` so
+            that value-equal transactions from different groups stay equal,
+            as before the field existed, and it is not part of ``to_dict()``.
+    """
+
     rationale: str = ""
+    txn_id: str = field(default="", compare=False)
 
     def __hash__(self) -> int:
+        """Return a hash over the compared fields, excluding ``txn_id``.
+
+        Returns:
+            int: Hash of the account, type, date, payee, amount, memo,
+            category, rationale, tag, and sorted splits.
+        """
         # Required if you want to use instances in sets/dicts and keep it consistent with __eq__
         return hash(
             (
@@ -129,7 +160,7 @@ def map_group_to_excel_txn(group: ExcelTxnGroup) -> ExcelTransaction:
     Convert an ExcelTxnGroup (with one or more ExcelRow items) into a single ITransaction.
 
     Mapping rules:
-      • id      ← group.gid
+      • txn_id  ← group.gid
       • date    ← group.date
       • amount  ← group.total_amount (coerced to Decimal)
       • payee   ← first non-empty row.item (fallback: "")
@@ -152,13 +183,27 @@ def map_group_to_excel_txn(group: ExcelTxnGroup) -> ExcelTransaction:
 def build_transaction_no_splits(
     group: ExcelTxnGroup, row: ExcelRow
 ) -> ExcelTransaction:
-    """
-    Build a transaction without splits from an ExcelTxnGroup.
+    """Build a transaction without splits from a single-row Excel group.
+
+    The group supplies the amount, date, and ``txn_id``; the row supplies the
+    text fields, account, cleared status, and security values that differ
+    from a blank row.
+
+    Args:
+        group: The Excel transaction group; its ``gid`` becomes ``txn_id``.
+        row: The group's only row.
+
+    Returns:
+        ExcelTransaction: A new transaction with no splits.
+
+    Raises:
+        ValueError: When ``row.cleared`` holds an unknown status character.
     """
     txn = ExcelTransaction()
 
     txn.amount = group.total_amount
     txn.date = group.date
+    txn.txn_id = group.gid
 
     defaults: ExcelRow = ExcelRow("", _MISSING_DATE, Decimal(0), "")
 
@@ -172,13 +217,17 @@ def build_transaction_no_splits(
         "tag": "tag",
     }
 
+    # Copy each mapped row field onto the transaction, skipping values that
+    # equal a blank row so the transaction keeps its own defaults for them.
     for kvp in _MAP.items():
         if getattr(row, kvp[0]) != getattr(defaults, kvp[0]):
             setattr(txn, kvp[1], getattr(row, kvp[0]))
 
+    # An empty account name keeps the default account object.
     if row.account:
         txn.account = QAccount(name=row.account)
 
+    # An empty cleared cell keeps the default (unknown) cleared status.
     if row.cleared:
         txn.cleared = EnumClearedStatus.from_char(row.cleared)
 
@@ -217,12 +266,25 @@ def extract_decimal_max_from_rows(rows: Sequence[ExcelRow], field_name: str) -> 
 def build_transaction_with_splits(
     group: ExcelTxnGroup, rows: Sequence[ExcelRow]
 ) -> ExcelTransaction:
-    """
-    Build a transaction with splits from an ExcelTxnGroup.
+    """Build a transaction with one split per row from a multi-row Excel group.
+
+    The group supplies the amount, date, and ``txn_id``; the payee and action
+    are the distinct row values joined in first-seen order; each row becomes
+    one split; the security values are the per-field maximum across rows.
+
+    Args:
+        group: The Excel transaction group; its ``gid`` becomes ``txn_id`` and
+            its ``rows`` become the splits.
+        rows: The group's rows, used for the joined text fields and the
+            security values.
+
+    Returns:
+        ExcelTransaction: A new transaction holding the splits.
     """
     txn = ExcelTransaction()
     txn.amount = group.total_amount
     txn.date = group.date
+    txn.txn_id = group.gid
 
     defaults: ExcelRow = ExcelRow("", _MISSING_DATE, Decimal(0), "")
 
@@ -231,12 +293,16 @@ def build_transaction_with_splits(
         "payee": "payee",
     }
 
+    # Join the distinct values of each mapped text field across the rows and
+    # set it only when non-blank, so the transaction keeps its defaults.
     for kvp in _MAP.items():
         val = extract_string_field_from_rows(rows, kvp[0])
         if val != getattr(defaults, kvp[0]):
             setattr(txn, kvp[1], val)
 
-    # Splits: one per row
+    # Splits: one per row, in row order. A row's own memo is preferred over its
+    # rationale for the split memo; a blank category or memo keeps the split
+    # default.
     split_list: list[ISplit] = []
     for r in group.rows:
         split: ExcelSplit = ExcelSplit()
@@ -252,6 +318,7 @@ def build_transaction_with_splits(
     txn.splits = split_list
 
     sec = get_security_max(rows, defaults)
+    # Attach a security only when some row carried a non-default security value.
     if sec != _MISSING_SECURITY:
         txn.security = sec
     return txn

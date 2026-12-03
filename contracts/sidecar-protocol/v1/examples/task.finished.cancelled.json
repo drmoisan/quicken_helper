@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-3",
+    "outcome": "cancelled",
+    "error": {
+      "code": -32006,
+      "message": "task_cancelled"
+    }
+  }
+}

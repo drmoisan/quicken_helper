@@ -1,0 +1,18 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "path": "data/bank.qif",
+      "transaction_count": 2,
+      "stats": {
+        "lines_read": 12,
+        "transactions_parsed": 2,
+        "transactions_skipped": 0,
+        "errors": []
+      }
+    }
+  }
+}
