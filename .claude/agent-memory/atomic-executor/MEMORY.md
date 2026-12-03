@@ -1,0 +1,8 @@
+- [Ruff TC006 vs cast literal](project_ruff_tc006_cast_literal.md) — unquoted `cast(Path` and constant-name `setattr` (B010) fail Ruff here; flag at preflight
+- [Unregistered module exec fails](project_unregistered_module_exec_dataclass.md) — module_from_spec without sys.modules breaks dataclass modules (data_session)
+- [Bash gate and fixture naming](project_bash_gate_and_fixture_naming.md) — `S=$(...)` in Bash trips the preimpl gate; no `_` on autouse fixtures; vars() and module-typed tabs avoid suppressions
+- [Coverage compare vs deletions](project_preflight_coverage_compare.md) — percent-drop compare fails when covered code is deleted; no Python plan-validator CLI here
+- [Launcher queue timeout](project_launcher_queue_timeout.md) — launcher exit 75 means another repo holds the suite lock; retry in a bounded loop
+- [QIF round-trip pitfalls](project_qif_round_trip_pitfalls.md) — `L--Split--` emission, account block needed to parse, KeyError vs AssertionError
+- [MSYS path to Python](project_msys_path_to_python.md) — `/c/...` inside a python/pytest argument writes under `C:\c\`; pass `C:/...` form
+- [Commenting rule on touched code](project_commenting_rule_touched_code.md) — add docstrings/loop comments to edited legacy functions in the edit task, or self-review restarts final QA

@@ -1,1 +1,2 @@
 - [Tk replacement and file size](project_tk_replacement_and_file_size.md) — GUI to be replaced; oversized merge_tab files untouched; no file-size baseline
+- [Numeric evidence repo scope](feedback_numeric_evidence_repo_scope.md) — "all four cases"-style AC phrasing triggers the numeric-evidence check; package-only research scopes fail
