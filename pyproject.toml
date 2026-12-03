@@ -42,7 +42,7 @@ relative_files = true
 line-length = 88
 target-version = ["py312"]
 skip-string-normalization = false
-extend-exclude = '^/(\.claude|\.agents|\.codex|artifacts)/'
+extend-exclude = '^/(\.claude|\.agents|\.codex|artifacts|node_modules)/'
 
 [tool.ruff]
 line-length = 88
@@ -114,5 +114,6 @@ exclude = [
   ".agents",
   ".codex",
   "artifacts",
-  ".dev"
+  ".dev",
+  "node_modules"
 ]

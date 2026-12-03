@@ -183,9 +183,76 @@ jobs:
             artifacts/python/lcov.info
           if-no-files-found: warn
 
+  typescript-checks:
+    name: desktop / TypeScript toolchain
+    # The desktop front end targets Windows, like the Python test job.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Type check (tsc)
+        run: npm run typecheck
+
+      - name: Architecture boundaries (dependency-cruiser)
+        run: npm run lint:arch
+
+      - name: Reject the boundary-violation fixture
+        # The committed renderer fixture imports node:fs, so dependency-cruiser must exit
+        # non-zero and name renderer-no-node-builtins. errexit is suspended around the
+        # expected failure, and the success path ends with an explicit exit 0.
+        run: |
+          set +e
+          output="$(npm run arch:violation-fixture 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          if [ "$status" -eq 0 ]; then
+            echo "::error::arch:violation-fixture exited 0; the renderer fixture importing node:fs was not rejected."
+            exit 1
+          fi
+          if ! printf '%s\n' "$output" | grep -q "renderer-no-node-builtins"; then
+            echo "::error::arch:violation-fixture output does not name renderer-no-node-builtins."
+            exit 1
+          fi
+          echo "The boundary-violation fixture was rejected by renderer-no-node-builtins (exit status $status)."
+          exit 0
+
+      - name: Test (Jest with coverage)
+        run: npm run test:unit:coverage
+
+      - name: Build renderer (Vite)
+        run: npm run build:renderer
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: typescript-coverage
+          path: artifacts/typescript/coverage
+          if-no-files-found: warn
+
   full-run-marker:
     name: CI full run
-    needs: [workflow-lint, static-checks, quality-checks]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -195,7 +262,7 @@ jobs:
   ci-required-gate:
     name: CI Required Gate
     if: always()
-    needs: [workflow-lint, static-checks, quality-checks, full-run-marker]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, full-run-marker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
