@@ -49,7 +49,8 @@ describe("App status banner", () => {
     view.unmount();
 
     // Assert
-    expect(listenersWhileMounted).toBe(1);
+    // One listener for the banner store and one for the mounted Convert view.
+    expect(listenersWhileMounted).toBe(2);
     expect(api.statusListeners.size).toBe(0);
   });
 
