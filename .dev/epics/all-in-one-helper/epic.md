@@ -10,36 +10,38 @@ intent:
   leading_indicators: [Share of retailer transactions from 2025-01-01 onward matched to an order, Share of categorized items approved without correction, Split totals equal transaction amounts exactly]
   nfrs: [No personal data in the repository and all fixtures synthetic, Exact decimal arithmetic for every amount, Line coverage >= 85% and branch coverage >= 75% per new or modified production file, CI green on Windows, Only item descriptions merchant names the category definition and an age and gender per child are sent to the LLM]
 features:
-  - issue_num: 9001
-    feature_folder: storage-settings-foundation
+  - issue_num: 63
+    feature_folder: 0063-storage-settings-foundation
     depends_on: []
-  - issue_num: 9002
-    feature_folder: category-configuration
-    depends_on: [9001]
-  - issue_num: 9003
-    feature_folder: order-model-matcher
-    depends_on: [9001]
-  - issue_num: 9004
-    feature_folder: amazon-export-adapter
-    depends_on: [9001, 9003]
-  - issue_num: 9005
-    feature_folder: llm-categorizer-rules
-    depends_on: [9002, 9003]
-  - issue_num: 9006
-    feature_folder: split-builder-review-screen
-    depends_on: [9003, 9005]
-  - issue_num: 9007
-    feature_folder: target-walmart-sync-receipts
-    depends_on: [9003]
-  - issue_num: 9008
-    feature_folder: probe-view-grocery-baseline
-    depends_on: [9005]
+  - issue_num: 67
+    feature_folder: 0067-category-configuration
+    depends_on: [63]
+  - issue_num: 64
+    feature_folder: 0064-order-model-matcher
+    depends_on: [63]
+  - issue_num: 65
+    feature_folder: 0065-amazon-export-adapter
+    depends_on: [63, 64]
+  - issue_num: 66
+    feature_folder: 0066-llm-categorizer-rules
+    depends_on: [67, 64]
+  - issue_num: 68
+    feature_folder: 0068-split-builder-review-screen
+    depends_on: [64, 66]
+  - issue_num: 69
+    feature_folder: 0069-target-walmart-sync-receipts
+    depends_on: [64]
+  - issue_num: 70
+    feature_folder: 0070-probe-view-grocery-baseline
+    depends_on: [66]
 ---
 
 # Epic: All-in-One Quicken Helper (all-in-one-helper)
 
-Epic issue: #62. Placeholder issue numbers (9001 to 9008) and feature-folder basenames are back-filled from each
-child's promotion receipt as preparation completes.
+Epic issue: #62. Child issues: #63 storage and settings, #67 category configuration, #64 order
+model and matcher, #65 Amazon export adapter, #66 LLM categorizer and rules store, #68 split
+builder and review screen, #69 Target and Walmart sync with receipts, #70 Probe view and grocery
+baseline. Feature folders live under `.dev/active/`.
 
 ## Goal
 
@@ -209,18 +211,33 @@ final-QC evidence and a concurrent review, and every child acceptance criterion 
 CI is pending integration CI. The integration pull request into `main` still requires a green
 `CI` run. Children prepared before the directive arrived were revised for fast mode before fan-in.
 
+## Execution Instructions
+
+- **Review templates.** Each plan's final self-review task walks the templates under
+  `.dev/templates/policy_audit/`, which do not exist in this repository. Stage the policy-audit,
+  code-review, and feature-audit templates (for example under the issue's `SCRATCH/templates/`)
+  before the first child executes, or the self-review task blocks.
+- **Test base names.** Plans #64, #66, and #68 name test files with the same base names (for
+  example `tests/orders/test_repository.py` and `tests/orders/matching/test_service.py`); the
+  later child renames its files at Phase 0 when the earlier child has merged, as the #66 plan
+  states, because pytest base names must be unique.
+- **Model policy.** `fable_policy` is `available`, the value in `config/orchestration-routing.json`.
+  Routing receipts written before the resume of 2026-12-03 in #65 and #66 record `disabled`.
+- **Attribution.** Some preparation commits carry a `Co-Authored-By` trailer naming the session
+  model in use at the time; no commit carries a session link.
+
 ## Decomposition and Rationale
 
-| # | feature_folder | depends_on | wave | complexity | rationale |
-|---|---|---|---|---|---|
-| 1 | storage-settings-foundation | none | 0 | C3 | Dual-engine storage contract, migrations, and credential handling consumed by every child. |
-| 2 | category-configuration | 1 | 1 | C3 | Versioned configuration contract and date-rule engine with ordering invariants. |
-| 3 | order-model-matcher | 1 | 1 | C3 | Order model and adapter interface consumed by children 4 to 7; matching invariants. |
-| 4 | amazon-export-adapter | 1, 3 | 2 | C2 | One adapter over the established order model and storage. |
-| 5 | llm-categorizer-rules | 2, 3 | 2 | C4 | Model-affecting classifier logic, precedence, caching, cost, and API-key handling. |
-| 6 | split-builder-review-screen | 3, 5 | 3 | C3 | Exact allocation invariants plus a stateful review view across Python and TypeScript. |
-| 7 | target-walmart-sync-receipts | 3 | 2 | C4 | Session-based sync in Electron with login-challenge handling and receipt reconciliation. |
-| 8 | probe-view-grocery-baseline | 5 | 3 | C3 | Probe view parity plus a grocery analysis that uses the categorizer and public price data. |
+| # | issue | feature_folder | depends_on | wave | complexity | rationale |
+|---|---|---|---|---|---|---|
+| 1 | #63 | 0063-storage-settings-foundation | none | 0 | C3 | Dual-engine storage contract, migrations, and credential handling consumed by every child. |
+| 2 | #67 | 0067-category-configuration | #63 | 1 | C3 | Versioned configuration contract and date-rule engine with ordering invariants. |
+| 3 | #64 | 0064-order-model-matcher | #63 | 1 | C3 | Order model and adapter interface consumed by children 4 to 7; matching invariants. |
+| 4 | #65 | 0065-amazon-export-adapter | #63, #64 | 2 | C2 | One adapter over the established order model and storage. |
+| 5 | #66 | 0066-llm-categorizer-rules | #67, #64 | 2 | C4 | Model-affecting classifier logic, precedence, caching, cost, and API-key handling. |
+| 6 | #68 | 0068-split-builder-review-screen | #64, #66 | 3 | C3 | Exact allocation invariants plus a stateful review view across Python and TypeScript. |
+| 7 | #69 | 0069-target-walmart-sync-receipts | #64 | 2 | C4 | Session-based sync in Electron with login-challenge handling and receipt reconciliation. |
+| 8 | #70 | 0070-probe-view-grocery-baseline | #66 | 3 | C3 | Probe view parity plus a grocery analysis that uses the categorizer and public price data. |
 
 Edges are contract edges. The owner-stated order (2, 3, and 4 after 1; 5 after 2 and 3; 6 after 3
 and 5; 7 after 3; 8 after 5) is kept, with one planner-added edge: child 4 also depends on child 3,
@@ -229,10 +246,10 @@ defines. The edge does not lengthen the critical path (four waves either way).
 
 ## Planned Waves
 
-- Wave 0: storage-settings-foundation
-- Wave 1: category-configuration, order-model-matcher
-- Wave 2: amazon-export-adapter, llm-categorizer-rules, target-walmart-sync-receipts
-- Wave 3: probe-view-grocery-baseline, split-builder-review-screen
+- Wave 0: #63 0063-storage-settings-foundation
+- Wave 1: #64 0064-order-model-matcher, #67 0067-category-configuration
+- Wave 2: #65 0065-amazon-export-adapter, #66 0066-llm-categorizer-rules, #69 0069-target-walmart-sync-receipts
+- Wave 3: #68 0068-split-builder-review-screen, #70 0070-probe-view-grocery-baseline
 
 ## Held Child 9: Return Route to Quicken
 
