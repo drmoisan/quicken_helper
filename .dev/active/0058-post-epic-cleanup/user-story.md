@@ -50,7 +50,7 @@ The GUI modernization epic (issue 44) removed the Tk interface and left a set of
 - [x] Digit-only date text is written unchanged to QIF output, and CSV Tag and Labels columns hold the transaction's tag.
 - [x] A pipeline step with an unknown role is rejected when it is created.
 - [x] Each QIF follow-up and review follow-up is delivered with a test or recorded in the spec as dropped or deferred with a reason.
-- [ ] The `CI` workflow passes `Workflow lint` with every action reference pinned to a commit SHA, and the dependency-review job is present or recorded as deferred according to the recorded dependency-graph check (checked after the pull-request CI run).
+- [x] The `CI` workflow passes `Workflow lint` with every action reference pinned to a commit SHA, and the dependency-review job is present or recorded as deferred according to the recorded dependency-graph check (checked after the pull-request CI run).
 - [x] Coverage stays at or above 85% line and 75% branch for every new or modified production file, with no production file excluded from measurement.
 
 ## Non-Goals

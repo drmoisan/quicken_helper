@@ -171,8 +171,8 @@ Criteria marked **[CI]** depend on the pull-request CI run and are checked off o
 - [x] AC16. The `Enforce Python coverage thresholds` step in `.github/workflows/ci.yml` reads only the `## Coverage Thresholds` section of `CLAUDE.md` and fails with a message when that heading is missing (file check); `CLAUDE.md` is unchanged in the branch diff.
 - [x] AC17. In job `static-checks` of `.github/workflows/ci.yml`, `Verify poetry.lock is in sync` appears after `Cache virtualenv` and before `Install dependencies` (file check).
 - [x] AC18. The result of `gh api repos/<owner>/quicken_helper/dependency-graph/sbom --jq .sbom.SPDXID` is recorded under `.dev/active/0058-post-epic-cleanup/evidence/other/` before the workflow change; when it returns a document, a `dependency-review` job matching B6 is present in `ci.yml` and in the `needs:` lists of `full-run-marker` and `ci-required-gate`, and `docs/developer-tooling.md` lists it; when it does not, no such job is present and the item is recorded as deferred with the check output.
-- [ ] AC19. **[CI]** Every `uses:` reference in `.github/workflows/` is pinned to a 40-character commit SHA, and the `Workflow lint` check passes on the pull-request run.
-- [ ] AC20. **[CI]** Every check of the `CI` workflow, including `CI Required Gate`, succeeds on the pull-request head; when the dependency-review job was added, its review step ran on the `pull_request` event and succeeded.
+- [x] AC19. **[CI]** Every `uses:` reference in `.github/workflows/` is pinned to a 40-character commit SHA, and the `Workflow lint` check passes on the pull-request run.
+- [x] AC20. **[CI]** Every check of the `CI` workflow, including `CI Required Gate`, succeeds on the pull-request head; when the dependency-review job was added, its review step ran on the `pull_request` event and succeeded.
 
 ### Quality gates
 
@@ -181,7 +181,7 @@ Criteria marked **[CI]** depend on the pull-request CI run and are checked off o
 - [x] AC23. New and changed tests are deterministic: they create no temporary files, perform no real waits or sleeps, and make no network calls (review check of the test diff).
 - [x] AC24. Every Python test file basename under `tests/` is unique (Glob check of `tests/**/test_*.py`).
 - [x] AC25. The local toolchain passes in one clean pass: `poetry run black --check .`, `poetry run ruff check --no-fix`, `poetry run pyright` with 0 errors, the Python test suite, and the TypeScript stages `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run lint:arch`, and the Jest suite.
-- [ ] AC26. **[CI]** The `quality-checks7 / Code Quality & Tests (3.13)` job, including `Enforce Python coverage thresholds`, succeeds on the pull-request run.
+- [x] AC26. **[CI]** The `quality-checks7 / Code Quality & Tests (3.13)` job, including `Enforce Python coverage thresholds`, succeeds on the pull-request run.
 
 ## Definition of Done
 
