@@ -64,8 +64,8 @@ The early draft in `issue.md` is narrowed. The full table with reasons is in `##
 - [x] Existing matching behavior and existing tests are unchanged, per spec AC-13 and AC-21, and match, unmatch, and re-match keep all session views consistent, per spec AC-14.
 - [x] `CategoryMatchSession` keeps the mapping only in the registry, and the `mapping` setter rejects a many-to-one dictionary, per spec AC-17 and AC-18.
 - [x] `CategoryMatchSession.auto_match` evicts a conflicting existing entry, demonstrated by a test that failed before the change, per spec AC-19; the item-assignment test rewrites are the only edits to existing tests, per spec AC-20.
-- [ ] Per-file and repository coverage, changed-line coverage, Black, Ruff, Pyright, file-size limits, prohibited-edit and suppression checks pass, per spec AC-22, AC-23, AC-24, AC-25, and AC-26.
-- [ ] Workflow `CI` is green on the pull request head, per spec AC-27 (CI-dependent; checked off by the orchestrator at S9).
+- [x] Per-file and repository coverage, changed-line coverage, Black, Ruff, Pyright, file-size limits, prohibited-edit and suppression checks pass, per spec AC-22, AC-23, AC-24, AC-25, and AC-26.
+- [x] Workflow `CI` is green on the pull request head, per spec AC-27 (CI-dependent; checked off by the orchestrator at S9).
 
 ## Non-Goals
 
