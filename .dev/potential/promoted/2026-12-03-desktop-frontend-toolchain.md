@@ -1,10 +1,13 @@
-# desktop-frontend-toolchain (Potential Feature)
+# desktop-frontend-toolchain (Issue #45)
 
 - Date captured: 2026-12-03
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0045-desktop-frontend-toolchain/ (Issue #45)
 - Epic: gui-modernization (`.dev/epics/gui-modernization/epic.md`), wave 0, complexity C3
 
+- Issue: #45
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/45
+- Last Updated: 2026-12-03
 ## Problem / Why
 
 The repository has no TypeScript workspace, toolchain, or CI job, so the React front end and the Electron shell have nowhere to land and no quality gate.
