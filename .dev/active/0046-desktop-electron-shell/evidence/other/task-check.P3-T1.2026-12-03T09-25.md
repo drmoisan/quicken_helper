@@ -1,0 +1,6 @@
+# Task Check P3-T1
+
+Timestamp: 2026-12-03T09-25
+Command: npx prettier --check desktop/preload tests/desktop/preload; npx eslint desktop/preload tests/desktop/preload; npx tsc --noEmit; npm run lint:arch; sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest tests/desktop/preload
+EXIT_CODE: 0
+Output Summary: Changed files: created `desktop/preload/create-bridge.ts`, `desktop/preload/index.ts`, `tests/desktop/preload/create-bridge.test.ts`, `tests/desktop/preload/index.test.ts`. Selection rule: mirrored tests of the created production files. Prettier exit 0, ESLint exit 0, tsc exit 0, dependency-cruiser exit 0 (31 modules, 62 dependencies; the preload layer imports only preload, shared, and Electron, and only `index.ts` holds a value import of Electron), Jest 2 suites, 16 tests passed, 0 failed, including `exposes exactly the six members`, `invoke returns the CHANNEL_INVOKE outcome unchanged`, the `getStatus`, `openFile`, and `saveFile` resolve and reject tests, `onNotification passes only the CHANNEL_NOTIFICATION payload`, `onStatus passes only the CHANNEL_STATUS payload`, `unsubscribe removes the same wrapper`, and `exposes quickenHelper once`. Coverage of the selection: `create-bridge.ts` and `index.ts` 100% lines and branches. Deviation recorded in `evidence/other/deviation-preload-guards.2026-12-03T09-25.md`.

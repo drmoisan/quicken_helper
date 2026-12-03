@@ -1,0 +1,161 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+/**
+ * Read one coverage threshold from the text of CLAUDE.md.
+ *
+ * It accepts the same lines as the pattern ^- {metric} coverage >= (\d+(?:\.\d+)?)% of the
+ * CI step "Enforce Python coverage thresholds", so both gates read the same lines of
+ * "## Coverage Thresholds". The figure is captured as digits and dots and then validated,
+ * which keeps every regular expression free of nested quantifiers.
+ *
+ * @param {string} text The full text of CLAUDE.md.
+ * @param {string} metric The metric name as written in CLAUDE.md ("Line" or "Branch").
+ * @param {RegExp} pattern The multiline pattern of the metric's line.
+ * @returns {number} The threshold percentage.
+ * @throws {Error} When CLAUDE.md has no valid threshold line for the metric.
+ */
+function readThreshold(text, metric, pattern) {
+  const match = pattern.exec(text);
+  const figure = match === null ? "" : (match[1] ?? "");
+  const value = Number(figure);
+  // A valid figure is digits with at most one inner dot: Number rejects a second dot,
+  // and the start and end checks reject a leading or trailing dot.
+  const valid =
+    figure !== "" &&
+    Number.isFinite(value) &&
+    !figure.startsWith(".") &&
+    !figure.endsWith(".");
+  if (!valid) {
+    throw new Error(
+      `CLAUDE.md "## Coverage Thresholds" has no "- ${metric} coverage >= NN%" line.`,
+    );
+  }
+  return value;
+}
+
+// The thresholds live only in CLAUDE.md beside this file; no figure is repeated here.
+const claudeText = fs.readFileSync(path.join(__dirname, "CLAUDE.md"), "utf8");
+const lineThreshold = readThreshold(
+  claudeText,
+  "Line",
+  /^- Line coverage >= ([\d.]+)%/m,
+);
+const branchThreshold = readThreshold(
+  claudeText,
+  "Branch",
+  /^- Branch coverage >= ([\d.]+)%/m,
+);
+
+// Production files of the Electron shell (issue 46; sidecar-command.ts from issue 50), each held to both thresholds by an
+// explicit entry. The type-only modules desktop/main/ports.ts and
+// desktop/shared/ipc/bridge-api.ts have no executable code and no coverage entry.
+const shellProductionFiles = [
+  "desktop/main/console-logger.ts",
+  "desktop/main/dialog-adapter.ts",
+  "desktop/main/index.ts",
+  "desktop/main/ipc-handlers.ts",
+  "desktop/main/json-rpc-client.ts",
+  "desktop/main/lifecycle-status.ts",
+  "desktop/main/ndjson-framer.ts",
+  "desktop/main/notification-forwarder.ts",
+  "desktop/main/python-command.ts",
+  "desktop/main/sidecar-command.ts",
+  "desktop/main/sidecar-lifecycle.ts",
+  "desktop/main/system-clock.ts",
+  "desktop/main/system-timers.ts",
+  "desktop/main/window-options.ts",
+  "desktop/preload/create-bridge.ts",
+  "desktop/preload/index.ts",
+  "desktop/renderer/app.tsx",
+  "desktop/renderer/api/quicken-helper-client.ts",
+  "desktop/renderer/api/sidecar-status-store.ts",
+  "desktop/renderer/components/sidecar-status-banner.tsx",
+  "desktop/shared/ipc/channels.ts",
+  "desktop/shared/protocol/json-rpc.ts",
+  "desktop/shared/protocol/v1-methods.ts",
+];
+
+// Production files of the Convert view (issue 48), each held to both thresholds by an
+// explicit entry. The type-only module desktop/renderer/convert/convertApi.ts has no
+// executable code and no coverage entry.
+const convertViewProductionFiles = [
+  "desktop/renderer/convert/ConvertForm.tsx",
+  "desktop/renderer/convert/ConvertView.tsx",
+  "desktop/renderer/convert/ConvertViewHost.tsx",
+  "desktop/renderer/convert/LogPane.tsx",
+  "desktop/renderer/convert/ProgressPanel.tsx",
+  "desktop/renderer/convert/convertApiAdapter.ts",
+  "desktop/renderer/convert/convertErrors.ts",
+  "desktop/renderer/convert/convertParams.ts",
+  "desktop/renderer/convert/convertState.ts",
+  "desktop/renderer/convert/convertTypes.ts",
+];
+
+// Production files of the Merge views (issue 49), each held to both thresholds by an
+// explicit entry.
+const mergeProductionFiles = [
+  "desktop/renderer/merge/categoryMatchReducer.ts",
+  "desktop/renderer/merge/CategoryMatchView.tsx",
+  "desktop/renderer/merge/errorMessages.ts",
+  "desktop/renderer/merge/IndexedRowTable.tsx",
+  "desktop/renderer/merge/mergeApi.ts",
+  "desktop/renderer/merge/MergeView.tsx",
+  "desktop/renderer/merge/rowFormat.ts",
+  "desktop/renderer/merge/TaskStatusBar.tsx",
+  "desktop/renderer/merge/transactionMatchReducer.ts",
+  "desktop/renderer/merge/TransactionMatchView.tsx",
+  "desktop/renderer/merge/useSidecarTask.ts",
+];
+
+const perFileThresholds = Object.fromEntries(
+  [
+    ...shellProductionFiles,
+    ...convertViewProductionFiles,
+    ...mergeProductionFiles,
+  ].map((file) => [
+    `./${file}`,
+    { lines: lineThreshold, branches: branchThreshold },
+  ]),
+);
+
+/** @type {import("jest").Config} */
+module.exports = {
+  // desktop is a root so that coverage also reports production files no test imports;
+  // testMatch still selects test files only.
+  roots: ["<rootDir>/desktop", "<rootDir>/tests/desktop"],
+  testMatch: ["**/*.test.ts", "**/*.test.tsx"],
+  // Renderer tests opt into jsdom with a "@jest-environment jsdom" docblock.
+  testEnvironment: "node",
+  transform: {
+    // tsconfig.json uses Bundler resolution for Vite; Jest needs CommonJS output.
+    "^.+\\.tsx?$": [
+      "ts-jest",
+      {
+        tsconfig: {
+          module: "CommonJS",
+          moduleResolution: "Node10",
+          isolatedModules: true,
+          jsx: "react-jsx",
+          esModuleInterop: true,
+          strict: true,
+          target: "ES2022",
+        },
+      },
+    ],
+  },
+  collectCoverageFrom: ["desktop/**/*.{ts,tsx}", "!desktop/**/*.d.ts"],
+  coverageDirectory: "artifacts/typescript/coverage",
+  coverageReporters: ["text", "json-summary", "lcov"],
+  // A glob key applies to each matched file, so every production file is held to both
+  // thresholds; the explicit per-file entries name each file of the Electron shell.
+  coverageThreshold: {
+    "./desktop/**/*.{ts,tsx}": {
+      lines: lineThreshold,
+      branches: branchThreshold,
+    },
+    ...perFileThresholds,
+  },
+};

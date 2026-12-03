@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/match.transactions.unpair.schema.json",
+  "title": "match.transactions.unpair method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "bank_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excel_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [],
+      "anyOf": [
+        {
+          "required": [
+            "bank_index"
+          ]
+        },
+        {
+          "required": [
+            "excel_index"
+          ]
+        }
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "pairs": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.schema.json#/$defs/pair"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pairs"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "match.transactions.unpair"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

@@ -234,3 +234,58 @@ def test_get_security_max_and_map_security_attributes() -> None:
     assert target.security == QSecurity(
         quantity=Decimal("4"), transfer_amount=Decimal("8")
     )
+
+
+def test_map_group_to_excel_txn_sets_txn_id_single_row() -> None:
+    """A single-row group maps its ``gid`` to ``txn_id`` (no-splits builder)."""
+    # Arrange
+    row = make_row(txn_id="G-17")
+    group = ExcelTxnGroup(
+        gid="G-17", date=TXN_DATE, total_amount=Decimal("-10"), rows=(row,)
+    )
+
+    # Act
+    txn = map_group_to_excel_txn(group)
+
+    # Assert
+    assert txn.splits_exist() is False, "a single-row group must not build splits"
+    assert txn.txn_id == "G-17"
+
+
+def test_map_group_to_excel_txn_sets_txn_id_split_rows() -> None:
+    """A multi-row group maps its ``gid`` to ``txn_id`` (with-splits builder)."""
+    # Arrange
+    rows = (
+        make_row(txn_id="G-42", amount=Decimal("-6")),
+        make_row(txn_id="G-42", category="Home", amount=Decimal("-4")),
+    )
+    group = ExcelTxnGroup(
+        gid="G-42", date=TXN_DATE, total_amount=Decimal("-10"), rows=rows
+    )
+
+    # Act
+    txn = map_group_to_excel_txn(group)
+
+    # Assert
+    assert len(txn.splits) == 2, "a two-row group must build two splits"
+    assert txn.txn_id == "G-42"
+
+
+def test_excel_transactions_differing_only_in_txn_id_are_equal_and_hash_equal() -> None:
+    """``txn_id`` takes no part in equality or hashing (``compare=False``)."""
+    # Arrange
+    first = ExcelTransaction(
+        date=TXN_DATE, payee="Store", splits=[], rationale="r", txn_id="A"
+    )
+    second = ExcelTransaction(
+        date=TXN_DATE, payee="Store", splits=[], rationale="r", txn_id="B"
+    )
+
+    # Act
+    equal = first == second
+    hashes = (hash(first), hash(second))
+
+    # Assert
+    assert first.txn_id != second.txn_id
+    assert equal is True, "transactions differing only in txn_id must compare equal"
+    assert hashes[0] == hashes[1]

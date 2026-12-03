@@ -14,11 +14,11 @@ from pathlib import Path
 from typing import Any, Protocol, TypeGuard, cast
 
 from quicken_helper.data_model.interfaces import IToDict, ITransaction
-from quicken_helper.gui_viewers.csv_profiles import (
+from quicken_helper.legacy.qif_writer import write_qif as legacy_write_qif
+from quicken_helper.utilities.csv_profiles import (
     write_csv_quicken_mac,
     write_csv_quicken_windows,
 )
-from quicken_helper.legacy.qif_writer import write_qif as legacy_write_qif
 
 log = logging.getLogger(__name__)
 

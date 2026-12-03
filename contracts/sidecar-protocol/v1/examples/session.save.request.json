@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 12,
+  "method": "session.save",
+  "params": {
+    "target": "merged_qif",
+    "output_path": "data/merged.qif",
+    "only_matched": true
+  }
+}

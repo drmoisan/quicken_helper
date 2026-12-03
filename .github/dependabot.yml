@@ -35,3 +35,15 @@ updates:
     directory: "/"
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
+
+  # TypeScript 7 and ESLint 10 break the peer ranges of ts-jest, typescript-eslint, and the
+  # ESLint plugins, so their major updates are ignored; minor and patch updates still flow.
+  - package-ecosystem: npm
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
