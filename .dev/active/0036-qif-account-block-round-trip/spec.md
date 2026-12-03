@@ -205,7 +205,7 @@ Regression risk:
 - [x] AC-14: The change adds no dependency (`pyproject.toml` dependency tables and `poetry.lock` unchanged), no coverage exclusion or `omit` entry, no `# pragma: no cover`, no `# noqa`, no `# type: ignore`, and no test that creates a file. Verification: diff review and a Grep of the changed files, recorded in `evidence/other/`.
 - [x] AC-15: Each modified production file has at least 85% line and 75% branch coverage, the repository totals are at or above 85% line and 75% branch, and no changed line loses coverage relative to the `Phase 0 baseline`. Verification: per-file and total figures from the final QA coverage JSON in `evidence/qa-gates/`, compared with `evidence/baseline/`.
 - [x] AC-16: `poetry run black --check .`, `poetry run ruff check --no-fix`, and `poetry run pyright` (0 errors) are clean, and the full test suite passes, in one pass of the final QA loop. Each modified production file has no more than 800 logical lines. Verification: final QA results in `evidence/qa-gates/`.
-- [ ] AC-17: Workflow `CI` is green on the pull request head, including `CI Required Gate`. This criterion is CI-dependent and is verified and checked off by the orchestrator after the CI green gate. Verification: CI run result for the head SHA recorded in `evidence/other/`.
+- [x] AC-17: Workflow `CI` is green on the pull request head, including `CI Required Gate`. This criterion is CI-dependent and is verified and checked off by the orchestrator after the CI green gate. Verification: CI run result for the head SHA recorded in `evidence/other/`.
 
 ## Declined Items and Follow-ups
 
