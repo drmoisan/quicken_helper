@@ -5,7 +5,7 @@
 - **Owner:** repository owner
 - **Last Updated:** 2026-12-03
 - **Status:** Draft
-- **Version:** 0.2
+- **Version:** 0.3
 - **Branch:** `feature/privacy-guard-60` (base `main`)
 - **Research:** `.dev/active/0060-privacy-guard/research/2026-12-03T14-40-privacy-guard-research.md` (its recommended scope is authoritative for this spec)
 
@@ -39,7 +39,7 @@ This document names no personal value. Sensitive values are referred to by kind,
   - `--mode staged`: added lines of the staged diff and the staged path names.
   - `--mode range --base <sha> --head <sha>`: added lines of `base...head`, and the author email, committer email, and message of each commit in `base..head`.
   - `--mode tree`: every line and path of every tracked file.
-- Content rules apply to added lines (staged, range) and to every line (tree). PRV002, PRV006, PRV007, and PRV011 also apply to commit messages in range mode. Path rules apply to path names in every mode.
+- Content rules apply to added lines (staged, range) and to every line (tree). PRV002, PRV006, PRV007, and PRV011 also apply to commit messages in range mode. Path rules (PRV008, PRV009) apply to path names in every mode: the staged path names in staged mode, the paths of the range's changes in range mode, and every tracked path in tree mode.
 - A blob with a NUL byte in its first 8192 bytes is skipped for content rules; path rules still apply.
 - Rules (IDs fixed for the plan and tests):
 
@@ -55,13 +55,13 @@ This document names no personal value. Sensitive values are referred to by kind,
 | PRV008 | forbidden generated file | path rule: `.coverage`, `.coverage.*`, `*.log`, `.env`, `.env.*`, `settings.local.json`, `*.sqlite`, `*.db`. |
 | PRV009 | financial data file | path rule: `.qif`, `.qfx`, `.ofx`, `.qdx`, `.qbo`, `.csv`, `.xls`, `.xlsx`, `.xlsm` (case-insensitive) outside `tests/fixtures/synthetic/`. |
 | PRV010 | author line | path under `.dev/`, a line that starts with the author field marker whose value is not exactly `repository owner`. |
-| PRV011 | owner pattern | each owner pattern as a case-insensitive literal (`re.escape`); a match whose span lies wholly inside an occurrence of a committed public token on the same line is suppressed. The public tokens are the owner's GitHub handle in its `github.com/<handle>/` and `<handle>/quicken_helper` forms, the npm scope in `.mcp.json` line 5, and the extension identifier in the `repo_root` path form of the push-down records. |
+| PRV011 | owner pattern | each owner pattern as a case-insensitive literal (`re.escape`); a match whose span lies wholly inside one occurrence of a committed public token on the same line is suppressed. The public tokens are held in the committed allow-list of `scripts/privacy/rules.py` and are configuration, not owner patterns: the owner's public GitHub handle, matched as a whole token wherever it appears (not preceded or followed by a letter, digit, underscore, or hyphen; a following slash, dot, space, line end, or other punctuation is allowed), which covers its `github.com/<handle>/` and `<handle>/quicken_helper` forms, the handle followed by another repository name, the bare handle at line end, and the handle followed by a dot; the npm scope in `.mcp.json` line 5; and the extension identifier in the `repo_root` path form of the push-down records. A match that only partly overlaps a token occurrence, or that lies inside the handle embedded in a longer identifier, is not suppressed. |
 | PRV012 | commit identity | range mode only: an author or committer email that is not an address at `users.noreply.github.com` and not `noreply@github.com`. |
 
 ### B3 — Output and exit codes
 
 - One line per finding: `<path>:<line>:<column>: <RULE_ID> <rule-name> [masked, <n> chars]`. Commit findings: `commit <sha12>: <RULE_ID> <rule-name> (author|committer|message) [masked, <n> chars]`. Path findings report the path and line `0`. No part of a matched value is printed.
-- A summary line with counts per rule, the number of baselined hits, and either `owner patterns: <n> loaded from <environment|local file>` or `owner patterns: not supplied; generic rules only`. The not-supplied form is also written to stderr as a warning and is not a failure.
+- A summary line with one count field per rule (`PRV001=<n>` to `PRV012=<n>`, counting unbaselined findings), the number of baselined hits (`baselined=<k>`), the number of stale baseline entries (`stale=<s>`), and either `owner patterns: <n> loaded from <environment|local file>` or `owner patterns: not supplied; generic rules only`. The not-supplied form is also written to stderr as a warning and is not a failure.
 - Exit `0`: no unbaselined finding and no stale baseline entry. Exit `1`: at least one unbaselined finding or stale baseline entry. Exit `2`: usage or environment error (unknown mode, missing `--base` or `--head` in range mode, `git` not found, a failing git command, an unreadable or invalid baseline, a baseline entry whose path is not a key of `.push-down-manifest.json`, a baseline entry for PRV011 or PRV012).
 
 ### B4 — Owner-specific deny patterns
@@ -74,7 +74,7 @@ This document names no personal value. Sensitive values are referred to by kind,
 ### B5 — Baseline
 
 - `config/privacy-baseline.json` holds `schema_version` and `entries`. Each entry holds `path`, `line`, `rule`, `line_sha256` (lowercase hex SHA-256 of the line text without its terminator), and `action` (`fix in the source repository of the push-down`). No entry holds a matched value.
-- Matching is on `(path, rule, line_sha256)`; `line` is informative.
+- Matching is on `(path, rule, line_sha256)`; `line` is informative, so an entry whose `line` differs from the finding's line still suppresses the finding when path, rule, and line hash match.
 - An entry that matches no finding is stale and is reported; this includes an entry whose line hash no longer matches the line.
 - An entry whose `path` is not a key of `.push-down-manifest.json` is an error. PRV011 and PRV012 findings are never baselined.
 - Initial entries, each PRV001: `.claude/settings.json` line 80, `.claude/skills/cleanup-merged-worktrees/SKILL.md` lines 524 and 534.
@@ -127,7 +127,7 @@ This document names no personal value. Sensitive values are referred to by kind,
 | D4 | The local source is the git-ignored file `/.privacy-deny-patterns`. | Keeps the patterns out of every commit; the anchored ignore line is asserted by a unit test and proven by `git check-ignore` in CI. |
 | D5 | An absent secret is reported and is not a failure. | The issue requires generic-rule operation without the patterns; secrets are absent on fork and Dependabot pull requests. Creating the secret is an owner-side settings step (follow-up F1). |
 | D6 | Owner patterns are case-insensitive literals, not regular expressions. | Removes regex-denial-of-service risk; no need for regex syntax is stated. |
-| D7 | Public-token suppression for PRV011 is span-based, not line-based. | The surname is a substring of the public handle and scope; a line holding an allowed token and a separate owner match must still fail. |
+| D7 | Public-token suppression for PRV011 is span-based, not line-based, and the public handle is an allowed whole token wherever it appears. | The surname is a substring of the public handle and scope; a line holding an allowed token and a separate owner match must still fail. The handle is public by nature and occurs in many contexts, including push-down managed files that cannot be edited or baselined, so it is matched as a whole token rather than in fixed forms. Settled by the orchestrator after preflight. |
 | D8 | Output reports rule, location, and match length only. | Actions does not mask partial values, and the logs are public. |
 | D9 | The baseline accepts only push-down manifest paths, matches on a whole-line hash, reports stale entries, and refuses PRV011 and PRV012. | Push-down files cannot be edited here; these limits keep the baseline from becoming a general escape route. The hash discloses nothing new because the values are already public in those files. |
 | D10 | Range mode covers `base..head` of the pull request only. | Limits the identity check to the pull request's own commits and leaves the existing history on `main` outside the check; history rewriting is out of scope. |
@@ -192,14 +192,14 @@ Each rule criterion names its positive, negative, and boundary tests in `tests/s
 - [ ] AC5. PRV001: `test_prv001_flags_user_profile_paths` (drive, MSYS, macOS, and Linux forms with a synthetic name), `test_prv001_ignores_placeholders_and_regex_text` (each allowed name, `<user>`, `$USER`, `%USERNAME%`, and a pattern followed by `|`, backtick, or `[`), and `test_prv001_boundaries` (double separators, mixed case, one finding for a line with two paths) pass.
 - [ ] AC6. PRV002: `test_prv002_flags_email_outside_allow_list`, `test_prv002_allows_listed_addresses` (each allow-list form, and the lock-file maintainer address in `package-lock.json`), and `test_prv002_boundaries` (the lock-file maintainer address in any other path is flagged; an address whose domain ends with an allowed domain name without a dot boundary, such as `notexample.com`, is flagged) pass.
 - [ ] AC7. PRV003: `test_prv003_flags_luhn_valid_card_numbers` (plain, space-separated, hyphen-separated, computed check digit), `test_prv003_ignores_invalid_numbers` (Luhn-invalid, first digit outside 2 to 6, preceded by `.`), and `test_prv003_boundaries` (12 and 20 digits not flagged, 13 and 19 digits flagged, adjacent letter or digit not flagged) pass.
-- [ ] AC8. PRV004: `test_prv004_flags_valid_routing_numbers` (computed check digit), `test_prv004_ignores_invalid_routing_numbers` (checksum off by one digit, prefix outside the allowed ranges, inside a hex string), and `test_prv004_boundaries` (8 and 10 digits not flagged, prefix range edges) pass.
+- [ ] AC8. PRV004: `test_prv004_flags_valid_routing_numbers` (computed check digit), `test_prv004_ignores_invalid_routing_numbers` (checksum off by one digit, prefix outside the allowed ranges, inside a hex string), and `test_prv004_boundaries` (8 and 10 digits not flagged, prefix range edges, including both ends `00` and `12` of the first range) pass.
 - [ ] AC9. PRV005: `test_prv005_flags_ssn_form`, `test_prv005_ignores_excluded_ranges` (area 000, 666, 900 to 999, group 00, serial 0000), and `test_prv005_boundaries` (area 899 flagged, adjacent digits not flagged) pass.
 - [ ] AC10. PRV006: `test_prv006_flags_session_link`, `test_prv006_ignores_prefix_without_identifier` (prose and regex text), and `test_prv006_boundaries` (identifier of one character flagged; link in a commit message flagged) pass.
 - [ ] AC11. PRV007: `test_prv007_flags_secret_forms` (each listed prefix and a private-key header, assembled at run time), `test_prv007_ignores_near_misses` (prefix with a too-short body, the rule source text), and `test_prv007_boundaries` (minimum body length flagged, one less not flagged) pass.
 - [ ] AC12. PRV008: `test_prv008_flags_forbidden_generated_files`, `test_prv008_ignores_similar_names` (`docs/coverage.md`, `.envrc`, `logbook.md`, `settings.json`), and `test_prv008_boundaries` (nested paths and `.coverage.<suffix>`) pass.
 - [ ] AC13. PRV009: `test_prv009_flags_financial_files_outside_fixtures`, `test_prv009_allows_synthetic_fixture_folder`, and `test_prv009_boundaries` (upper-case extensions flagged; a path that only resembles the fixture folder flagged) pass.
 - [ ] AC14. PRV010: `test_prv010_flags_author_line_under_dev`, `test_prv010_ignores_repository_owner_and_other_paths` (the exact allowed value; the same line outside `.dev/`), and `test_prv010_boundaries` (trailing whitespace, a different case of the allowed value, the marker not at line start) pass.
-- [ ] AC15. PRV011: `test_prv011_flags_owner_pattern_case_insensitive`, `test_prv011_suppresses_match_inside_public_token`, and `test_prv011_boundaries` (a line that holds an allowed public token and a separate owner match is flagged; regex metacharacters in a pattern are matched literally) pass, using synthetic patterns only.
+- [ ] AC15. PRV011: `test_prv011_flags_owner_pattern_case_insensitive` (an owner pattern outside the handle is flagged), `test_prv011_suppresses_match_inside_public_token` (suppressed inside the handle followed by another repository name, the bare handle at line end, the handle followed by a dot, the `github.com/<handle>/` and `<handle>/quicken_helper` forms, the scope form, and the extension-identifier form), and `test_prv011_boundaries` (a match that only partly overlaps the handle is flagged; the handle embedded in a longer identifier is flagged; a line that holds an allowed public token and a separate owner match is flagged; regex metacharacters in a pattern are matched literally) pass, using synthetic patterns and a synthetic handle only.
 - [ ] AC16. PRV012: `test_prv012_flags_non_noreply_identity` (author only, committer only), `test_prv012_allows_noreply_identities`, and `test_prv012_boundaries` (upper-case noreply domain, a lookalike domain flagged) pass.
 - [ ] AC17. `test_binary_blob_skips_content_rules` passes: a blob with a NUL byte in its first 8192 bytes yields no content finding while path rules still apply, and a NUL byte after that offset does not skip it.
 
@@ -208,7 +208,7 @@ Each rule criterion names its positive, negative, and boundary tests in `tests/s
 - [ ] AC18. `test_report_masks_matched_values` in `tests/scripts/privacy/test_privacy_cli.py` passes: for a finding of each content rule, no rendered line contains the sample value or any 4-character substring of it, and each line has the form stated in B3.
 - [ ] AC19. Tests in `tests/scripts/privacy/test_privacy_cli.py` show that `main` returns `0` with no unbaselined finding and no stale entry, `1` with an unbaselined finding, `1` with a stale entry, and `2` for each error listed in B3.
 - [ ] AC20. Tests in `tests/scripts/privacy/test_privacy_cli.py` show owner-pattern loading from the environment only, from the local file only, from both (environment first), and from neither, where the summary and stderr carry the not-supplied line and the exit code is unaffected; blank and `#` lines are ignored.
-- [ ] AC21. Tests in `tests/scripts/privacy/test_privacy_cli.py` with a fake `RepositoryReader` show that staged mode scans only added lines and staged paths, tree mode scans every tracked line and path, and range mode scans added lines, commit messages, and commit identities.
+- [ ] AC21. Tests in `tests/scripts/privacy/test_privacy_cli.py` with a fake `RepositoryReader` show that staged mode scans only added lines and staged paths, tree mode scans every tracked line and path, and range mode scans added lines, the paths of the range's changes (a path finding is asserted), commit messages, and commit identities.
 - [ ] AC22. Tests in `tests/scripts/privacy/test_privacy_sources.py` with a fake `runner` assert the exact git argument lists stated in the API section, including `<base>..<head>` for the commit log and `<base>...<head>` for the diff, so that range mode reads only the pull request's own commits, and parse NUL-separated and record-separated output.
 - [ ] AC23. A range-mode test in `tests/scripts/privacy/test_privacy_cli.py` returns `1` for a commit whose author email is not a noreply address and for a commit whose committer email is not a noreply address, and returns `0` when both are noreply addresses.
 - [ ] AC24. Tests in `tests/scripts/privacy/test_privacy_sources.py` cover the default runner with `subprocess.run` and `shutil.which` monkeypatched: success, a non-zero git exit, and `which` returning `None`; the CLI maps the last two to exit `2`. No real git process runs.
@@ -217,12 +217,12 @@ Each rule criterion names its positive, negative, and boundary tests in `tests/s
 ### Baseline
 
 - [ ] AC26. `config/privacy-baseline.json` has `schema_version` `1` and one PRV001 entry each for `.claude/settings.json` line 80 and `.claude/skills/cleanup-merged-worktrees/SKILL.md` lines 524 and 534, each with `path`, `line`, `rule`, `line_sha256`, and `action`, and no entry holds any part of a matched value (file check).
-- [ ] AC27. Tests in `tests/scripts/privacy/test_privacy_baseline.py` show that a matching entry suppresses its finding; that an entry whose line hash no longer matches the line is reported as stale and the finding is reported as unbaselined; that an entry matching no finding is reported as stale; and that a non-manifest path, malformed JSON, a missing field, and a PRV011 or PRV012 entry each raise the error that the CLI maps to exit `2`.
+- [ ] AC27. Tests in `tests/scripts/privacy/test_privacy_baseline.py` show that a matching entry suppresses its finding, also when the entry's `line` differs from the finding's line; that an entry whose line hash no longer matches the line is reported as stale and the finding is reported as unbaselined; that an entry matching no finding is reported as stale; and that a non-manifest path, malformed JSON, a missing field, and a PRV011 or PRV012 entry each raise the error that the CLI maps to exit `2`.
 
 ### Owner patterns and local file
 
 - [ ] AC28. `.gitignore` contains the anchored line `/.privacy-deny-patterns`, asserted by `test_gitignore_ignores_local_pattern_file` in `tests/scripts/privacy/test_privacy_cli.py`, which reads the committed `.gitignore` text and runs no git; `.gitignore` also contains `/.claude/settings.local.json`.
-- [ ] AC29. No committed file contains an owner pattern: a local tree-mode run with `.privacy-deny-patterns` supplied reports `owner patterns: <n> loaded from local file` and no PRV011 finding, recorded under `.dev/active/0060-privacy-guard/evidence/qa-gates/` with counts only and no pattern text; and no committed file, test, or document of this feature contains pattern text.
+- [ ] AC29. No committed file contains an owner pattern: a local tree-mode run with `.privacy-deny-patterns` supplied reports `owner patterns: <n> loaded from local file` and no PRV011 finding without any edit to the files that hold the public handle, recorded under `.dev/active/0060-privacy-guard/evidence/qa-gates/` with counts only and no pattern text; and no committed file, test, or document of this feature contains pattern text.
 
 ### Full-tree scan
 
@@ -252,6 +252,7 @@ Each rule criterion names its positive, negative, and boundary tests in `tests/s
 - [ ] AC44. Every Python test file basename under `tests/` is unique (Glob check of `tests/**/test_*.py`).
 - [ ] AC45. The local toolchain passes in one clean pass: `poetry run black --check .`, `poetry run ruff check --no-fix`, `poetry run pyright` with 0 errors, the Python test suite, and the TypeScript stages `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run lint:arch`, and the Jest suite.
 - [ ] AC46. **[CI]** The `quality-checks7 / Code Quality & Tests (3.13)` job, including `Enforce Python coverage thresholds` with `scripts` in the measured source, succeeds on the pull-request run.
+- [ ] AC47. `test_summary_reports_rule_counts_baselined_and_stale` in `tests/scripts/privacy/test_privacy_cli.py` passes: for known findings, baselined hits, and stale entries, the rendered summary holds the exact `PRV001=<n>` to `PRV012=<n>` fields, `baselined=<k>`, and `stale=<s>` stated in B3.
 
 ## Definition of Done
 
