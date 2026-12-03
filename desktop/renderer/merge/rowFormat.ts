@@ -207,7 +207,8 @@ export function autoMatchStatusLine(result: TaskResult): string {
 /**
  * Status line of `session.save`: the written path and transaction count, followed by
  * ` Skipped N transfer transactions (left unchanged).` when `transfers_skipped` is a
- * number greater than 0; a value of 0, `null`, a non-number, or an absent key adds nothing.
+ * number greater than 1, or ` Skipped 1 transfer transaction (left unchanged).` when it
+ * is 1; a value of 0, `null`, a non-number, or an absent key adds nothing.
  */
 export function saveStatusLine(result: TaskResult): string {
   const path = typeof result.output_path === "string" ? result.output_path : "";
@@ -217,9 +218,11 @@ export function saveStatusLine(result: TaskResult): string {
     typeof written === "number"
       ? `Wrote ${path} (${String(written)} transactions).`
       : `Wrote ${path}.`;
-  return typeof skipped === "number" && skipped > 0
-    ? `${base} Skipped ${String(skipped)} transfer transactions (left unchanged).`
-    : base;
+  if (typeof skipped !== "number" || skipped <= 0) {
+    return base;
+  }
+  const noun = skipped === 1 ? "transfer transaction" : "transfer transactions";
+  return `${base} Skipped ${String(skipped)} ${noun} (left unchanged).`;
 }
 
 /** Summary line of `match.categories.run`; totals are unmatched plus paired counts. */

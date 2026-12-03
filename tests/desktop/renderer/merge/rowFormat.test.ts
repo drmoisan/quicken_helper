@@ -317,7 +317,7 @@ describe("rowFormat", () => {
     [
       "1",
       1,
-      "Wrote out/a.qif (7 transactions). Skipped 1 transfer transactions (left unchanged).",
+      "Wrote out/a.qif (7 transactions). Skipped 1 transfer transaction (left unchanged).",
     ],
     ["0", 0, "Wrote out/a.qif (7 transactions)."],
     ["absent", undefined, "Wrote out/a.qif (7 transactions)."],

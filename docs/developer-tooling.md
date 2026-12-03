@@ -50,7 +50,7 @@ Logging: importing the package no longer configures logging, so the tests and th
 - **Purpose**: Measure and report how much of the codebase is exercised by tests.
 - **Primary command**: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest --cov --cov-branch --cov-report=term-missing`
   - Reports: `artifacts/python/lcov.info` and `artifacts/python/coverage.json` (set by the pytest `addopts` setting in `pyproject.toml`); CI also writes `coverage.xml`.
-  - Measurement source and branch mode come from `[tool.coverage.run]` in `pyproject.toml`; every module under `quicken_helper/` is measured.
+  - Measurement source and branch mode come from `[tool.coverage.run]` in `pyproject.toml`; every module under `quicken_helper/` and `scripts/` is measured.
   - Thresholds: stated in `## Coverage Thresholds` of [CLAUDE.md](../CLAUDE.md) and enforced in CI by the step `Enforce Python coverage thresholds`.
   - HTML report (optional): `poetry run coverage html` after a coverage run (open `htmlcov/index.html`).
 - **When to use**: When validating how well new or refactored code is covered by tests.
@@ -74,18 +74,50 @@ The desktop front end under `desktop/` and its tests under `tests/desktop/` use 
 ## Pre-commit Hooks
 
 - **Purpose**: Automatically run checks on changed files before every commit.
-- **Configuration**: `.pre-commit-config.yaml` (Black, Ruff, Pyright, plus custom grep hooks).
+- **Configuration**: `.pre-commit-config.yaml` (Black, Ruff, Pyright, custom grep hooks, and the `privacy-scan` hook).
 - **Setup (once per machine)**: `poetry run pre-commit install`
 - **Manual run** (optional): `poetry run pre-commit run --all-files`
 - **Behavior**:
   - Reject commits that contain `DELETE_ME` or `REMOVE_BEFORE_MERGE` markers in Python code.
   - Format, lint, and type-check Python files according to project configuration.
+  - Run the privacy scanner on the staged changes (`privacy-scan`, `--mode staged`); the hook is active after `poetry run pre-commit install`.
+
+## Privacy Scan
+
+The privacy scanner `scripts/privacy/check_private_data.py` uses the Python standard library only. It reports personal and financial data before it reaches the public repository, and it never prints a matched value: each finding line shows the path, line, column, rule, and the length of the masked value.
+
+| Rule | Name | Reports |
+|---|---|---|
+| `PRV001` | `user-profile-path` | Absolute user-profile paths with a user name (Windows, MSYS, WSL, macOS, Linux forms). |
+| `PRV002` | `email-address` | E-mail addresses outside the allow-list (documentation domains, GitHub noreply, the vendor address of `package-lock.json`). |
+| `PRV003` | `card-number` | Luhn-valid 13 to 19 digit numbers with a card prefix. |
+| `PRV004` | `routing-number` | 9-digit numbers with an assigned prefix and a valid ABA checksum. |
+| `PRV005` | `ssn-form` | Assignable `ddd-dd-dddd` forms. |
+| `PRV006` | `session-link` | Session links that carry an identifier. |
+| `PRV007` | `secret` | Token prefixes, access-key IDs, API keys, and private-key headers. |
+| `PRV008` | `forbidden-generated-file` | Tracked coverage data, logs, env files, local settings, and databases. |
+| `PRV009` | `financial-data-file` | Tracked QIF, QFX, OFX, QDX, QBO, CSV, and Excel files outside `tests/fixtures/synthetic/`. |
+| `PRV010` | `author-line` | `- Author:` lines under `.dev/` whose value is not `repository owner`. |
+| `PRV011` | `owner-pattern` | Owner-specific literals (case-insensitive); the public handle is allowed as a whole token. |
+| `PRV012` | `commit-identity` | Commit author or committer e-mails that are not GitHub noreply addresses. |
+
+- **Modes**:
+  - `--mode staged` scans the added lines and paths of the staged diff (the pre-commit hook).
+  - `--mode range --base <base> --head <head>` scans the added lines and paths of `<base>...<head>`, and the messages and identities of the commits in `<base>..<head>` (CI on pull requests).
+  - `--mode tree` scans every tracked file as stored in the index (CI on every event).
+- **Exit codes**: `0` no unbaselined finding and no stale baseline entry; `1` at least one unbaselined finding or stale entry; `2` usage or environment error (unknown mode, missing `--base` or `--head`, git missing or failing, an unreadable or invalid baseline).
+- **Owner patterns**: one literal per line; blank lines and `#` lines are ignored. The environment variable `PRIVACY_DENY_PATTERNS` is read first; the local file `.privacy-deny-patterns` at the repository root is read only when the variable yields no pattern. The local file is ignored by `.gitignore` and is never committed. The summary reports only the number of patterns and their source.
+- **Secret setup**: the owner creates the repository secret with `gh secret set PRIVACY_DENY_PATTERNS`, entering the value at the prompt or redirecting it from the local file (`gh secret set PRIVACY_DENY_PATTERNS < .privacy-deny-patterns`), so that no value appears in a command line or log.
+- **Absent secret**: when the secret is not available (including fork and Dependabot pull requests), the scan runs the generic rules, prints `owner patterns: not supplied; generic rules only` (also on stderr as a warning), and does not fail for that reason.
+- **Baseline**: `config/privacy-baseline.json` lists accepted findings in files maintained by the harness push-down. An entry names `path`, `line`, `rule`, the SHA-256 of the whole line, and the action `fix in the source repository of the push-down`; it holds no matched value. Entry paths must be keys of `.push-down-manifest.json`, matching uses the path, rule, and line hash (the line number is informative), in tree mode an entry that matches no finding is stale and fails the scan (staged and range modes see changed lines only and do not report stale entries), a `PRV011` entry is accepted only for a push-down manifest path and is judged for staleness only when owner patterns are loaded, and `PRV012` findings are never baselined.
+- **Push-down records**: a new push-down record under `artifacts/claude-customizations/` is committed only after its `destination_root` and `repo_root` values are replaced with placeholders such as `<destination-root>` and `<extension-resources-root>`.
+- **Local run**: `poetry run python -m scripts.privacy.check_private_data --mode tree`.
 
 ## Continuous Integration and Dependabot
 
 ### CI jobs
 
-The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces seven checks:
+The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces eight checks:
 
 | Check | Runner | Purpose |
 |---|---|---|
@@ -94,7 +126,8 @@ The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull
 | `quality-checks7 / Code Quality & Tests (3.13)` | Windows | Runs pytest with coverage and the step `Enforce Python coverage thresholds`, which reads the thresholds from `## Coverage Thresholds` of [CLAUDE.md](../CLAUDE.md). |
 | `desktop / TypeScript toolchain` | Windows | Job `typescript-checks`: runs `npm ci`, Prettier (`format:check`), ESLint (`lint`), `tsc` (`typecheck`), dependency-cruiser (`lint:arch`), a step that requires the boundary-violation fixture to be rejected by `renderer-no-node-builtins`, Jest with coverage (`test:unit:coverage`, thresholds from [CLAUDE.md](../CLAUDE.md)), and the renderer build (`build:renderer`), then uploads `artifacts/typescript/coverage`. |
 | `Desktop packaging smoke` | Windows | Job `desktop-package-smoke`: installs the `main` and `packaging` Poetry groups and the npm dependencies, runs `npm run package`, sends a `system.handshake` and a `system.shutdown` request to the frozen sidecar and requires `protocol_version` `1.0` and exit code 0, and requires `win-unpacked/resources/sidecar/quicken-helper-sidecar.exe` in the unpacked build. |
-| `CI full run` | Linux | Runs after the five jobs above, including `typescript-checks` and `desktop-package-smoke`, succeed and marks the run as complete. |
+| `Privacy scan` | Linux | Job `privacy-scan`: runs the standard-library privacy scanner in range mode over the pull request's own commits on pull requests and in tree mode on every event, with owner patterns from the secret `PRIVACY_DENY_PATTERNS` and the baseline `config/privacy-baseline.json`. |
+| `CI full run` | Linux | Runs after the six jobs above, including `typescript-checks` and `desktop-package-smoke`, succeed and marks the run as complete. |
 | `CI Required Gate` | Linux | Always runs and fails unless every other job succeeded. |
 
 A superseded pull-request run is cancelled. Push and dispatch runs are not cancelled while in progress; a pending run is replaced by a newer run in the same group. Every job has a timeout. The workflow `Dev Container CI` (`.github/workflows/devcontainer-ci.yml`) builds and starts the dev container when `.devcontainer/` changes, or on manual dispatch, and checks the Poetry installation inside it.

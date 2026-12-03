@@ -1,7 +1,7 @@
 # convert-tab-empty-input-path-guard (Issue #28)
 
 - Date captured: 2026-12-02
-- Author: Dan Moisan
+- Author: repository owner
 - Status: Promoted -> .dev/active/0028-convert-tab-empty-input-path-guard/ (Issue #28)
 
 - Issue: #28

@@ -326,9 +326,44 @@ jobs:
           fi
           echo "Found ${packaged}."
 
+  privacy-scan:
+    name: Privacy scan
+    # Scans for personal and financial data with the standard-library scanner under
+    # scripts/privacy/. Owner patterns come only from the repository secret, passed
+    # through env:; when the secret is absent the generic rules still run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Require the local pattern file to be ignored
+        run: git check-ignore -q .privacy-deny-patterns
+
+      - name: Scan the pull request's commits
+        if: github.event_name == 'pull_request'
+        env:
+          PRIVACY_DENY_PATTERNS: ${{ secrets.PRIVACY_DENY_PATTERNS }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python -m scripts.privacy.check_private_data --mode range --base "${BASE_SHA}" --head "${HEAD_SHA}"
+
+      - name: Scan the full tree
+        env:
+          PRIVACY_DENY_PATTERNS: ${{ secrets.PRIVACY_DENY_PATTERNS }}
+        run: python -m scripts.privacy.check_private_data --mode tree
+
   full-run-marker:
     name: CI full run
-    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, privacy-scan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -338,7 +373,7 @@ jobs:
   ci-required-gate:
     name: CI Required Gate
     if: always()
-    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, full-run-marker]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, privacy-scan, full-run-marker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

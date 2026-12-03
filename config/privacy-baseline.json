@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "path": ".claude/settings.json",
+      "line": 80,
+      "rule": "PRV001",
+      "line_sha256": "fd122774fbb76c2998e275f57da0ac1a1412e60d4b5a0f74568c21b1bdd90e80",
+      "action": "fix in the source repository of the push-down"
+    },
+    {
+      "path": ".claude/settings.json",
+      "line": 80,
+      "rule": "PRV011",
+      "line_sha256": "fd122774fbb76c2998e275f57da0ac1a1412e60d4b5a0f74568c21b1bdd90e80",
+      "action": "fix in the source repository of the push-down"
+    },
+    {
+      "path": ".claude/skills/cleanup-merged-worktrees/SKILL.md",
+      "line": 524,
+      "rule": "PRV001",
+      "line_sha256": "d8bbff4180f205f0d315e5a7d8523ec84d6463c91046d21dbb2ee654c6c19991",
+      "action": "fix in the source repository of the push-down"
+    },
+    {
+      "path": ".claude/skills/cleanup-merged-worktrees/SKILL.md",
+      "line": 524,
+      "rule": "PRV011",
+      "line_sha256": "d8bbff4180f205f0d315e5a7d8523ec84d6463c91046d21dbb2ee654c6c19991",
+      "action": "fix in the source repository of the push-down"
+    },
+    {
+      "path": ".claude/skills/cleanup-merged-worktrees/SKILL.md",
+      "line": 534,
+      "rule": "PRV001",
+      "line_sha256": "336c5a5016b293682908499572a0cd2c808d27ccc0d6c30443a948039471206f",
+      "action": "fix in the source repository of the push-down"
+    },
+    {
+      "path": ".claude/skills/cleanup-merged-worktrees/SKILL.md",
+      "line": 534,
+      "rule": "PRV011",
+      "line_sha256": "336c5a5016b293682908499572a0cd2c808d27ccc0d6c30443a948039471206f",
+      "action": "fix in the source repository of the push-down"
+    }
+  ]
+}

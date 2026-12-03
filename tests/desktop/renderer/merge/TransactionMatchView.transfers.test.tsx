@@ -62,7 +62,7 @@ describe("TransactionMatchView skipped transfers", () => {
 
     // Assert
     expect(statusLines()).toEqual([
-      "Wrote out/merged.qif (3 transactions). Skipped 1 transfer transactions (left unchanged).",
+      "Wrote out/merged.qif (3 transactions). Skipped 1 transfer transaction (left unchanged).",
     ]);
   });
 

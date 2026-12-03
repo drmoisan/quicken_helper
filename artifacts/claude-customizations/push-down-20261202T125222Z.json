@@ -1,6 +1,6 @@
 {
   "created_count": 3,
-  "destination_root": "c:/Users/DanMoisan/repos/quicken_helper",
+  "destination_root": "<destination-root>",
   "files": [
     {
       "action": "unchanged",
@@ -5582,7 +5582,7 @@
   "finished_at": "2026-12-02T12:52:22.295Z",
   "overwritten_count": 694,
   "placeholder_rewrite_count": 0,
-  "repo_root": "c:/Users/DanMoisan/.vscode-insiders/extensions/danmoisan.drm-copilot-2.0.2/resources/claude-customizations",
+  "repo_root": "<extension-resources-root>",
   "rewritten_reference_count": 0,
   "started_at": "2026-12-02T12:52:22.199Z",
   "unmatched_references": []
