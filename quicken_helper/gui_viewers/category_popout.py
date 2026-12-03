@@ -6,12 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
-try:
-    # Keep import local to the module for easy monkeypatching in tests
-    from quicken_helper.controllers import match_excel as mex
-except Exception:  # pragma: no cover
-    mex = None  # will raise at runtime if used without being available
-
+# Imported as a module alias so tests can replace ``mex`` through ``monkeypatch``.
+from quicken_helper.controllers import match_excel as mex
 from quicken_helper.controllers.match_session import MatchSession
 
 
@@ -66,9 +62,6 @@ def compute_category_sets(
       - mex.extract_qif_categories(transactions)
       - mex.extract_excel_categories(xlsx_path)
     """
-    if mex is None:
-        raise RuntimeError("merge_excel module not available")
-
     matched_txns = mex.build_matched_only_txns(session)
     dict_txns: Sequence[dict[str, Any]] = [
         _coerce_txn_dict(txn) for txn in matched_txns

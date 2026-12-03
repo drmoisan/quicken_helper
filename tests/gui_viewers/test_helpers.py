@@ -2,8 +2,8 @@
 
 Covers date parsing and range filtering, the local and module payee filters, the
 multi-query combiner, text-widget updates, display formatting, and best-effort byte
-decoding. No Tk widget is created; ``set_text`` receives recording stubs. No test
-asserts how many times a filter is called (known defect F8).
+decoding. No Tk widget is created; ``set_text`` receives recording stubs. A
+call-counting stub asserts that the writer filter runs once per query.
 """
 
 from __future__ import annotations
@@ -171,6 +171,57 @@ def test_apply_multi_payee_filters_local_fallback(
 
     # Assert
     assert payees(result) == ["Coffee Shop", "Tea Shop"]
+
+
+class CountingPayeeFilter:
+    """Stand-in for the writer module that counts ``filter_by_payee`` calls.
+
+    Attributes:
+        calls: The query of each ``filter_by_payee`` call, in call order.
+    """
+
+    def __init__(self) -> None:
+        """Start with no recorded calls."""
+        self.calls: list[str] = []
+
+    def filter_by_payee(
+        self,
+        txns: list[dict[str, Any]],
+        query: str,
+        mode: str = "contains",
+        case_sensitive: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Record the call and return the transactions whose payee contains ``query``.
+
+        Args:
+            txns: Transactions to filter.
+            query: Case-insensitive substring to match.
+            mode: Matching mode; recorded only by the call count.
+            case_sensitive: Case flag; recorded only by the call count.
+
+        Returns:
+            list[dict[str, Any]]: The matching transactions, in input order.
+        """
+        self.calls.append(query)
+        # Select the transactions whose payee contains the query, ignoring case.
+        return [t for t in txns if query.lower() in str(t["payee"]).lower()]
+
+
+def test_apply_multi_payee_filters_calls_filter_once_per_query(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The writer filter is called once per query, and results keep input order."""
+    # Arrange
+    counter = CountingPayeeFilter()
+    monkeypatch.setattr(helpers, "mod", counter)
+    txns = list(PAYEE_TXNS)
+
+    # Act
+    result = helpers.apply_multi_payee_filters(txns, ["coffee", "tea"], combine="any")
+
+    # Assert
+    assert counter.calls == ["coffee", "tea"]
+    assert payees(result) == ["Coffee Shop", "coffee house", "Tea Shop"]
 
 
 class RecordingText:

@@ -2,8 +2,8 @@
 
 The CSV profile writers are replaced on the ``io_service`` module through
 ``monkeypatch`` with recording stubs, so no file is written. Transaction rows use
-the default account only, and no assertion covers a serialized ``splits`` value
-(known defect F2).
+the default account and no splits; the full ``QTransaction.to_dict`` record
+contract is asserted in ``tests/data_model/q_wrapper/test_qif_transaction_to_dict.py``.
 """
 
 from __future__ import annotations

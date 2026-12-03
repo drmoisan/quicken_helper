@@ -1,0 +1,117 @@
+{
+  "source": "SCRATCH/issue-34-cov-final.json (final-qc-pytest.2026-12-03T00-18.md)",
+  "thresholds": {
+    "line_percent": 85,
+    "branch_percent": 75
+  },
+  "totals": {
+    "covered_lines": 4005,
+    "num_statements": 4250,
+    "percent_covered": 93.51419331656486,
+    "percent_covered_display": "94",
+    "missing_lines": 245,
+    "excluded_lines": 244,
+    "num_branches": 1316,
+    "num_partial_branches": 64,
+    "covered_branches": 1200,
+    "missing_branches": 116
+  },
+  "files": {
+    "quicken_helper/controllers/match_excel.py": {
+      "covered_lines": 155,
+      "num_statements": 157,
+      "percent_covered": 98.12206572769954,
+      "percent_covered_display": "98",
+      "missing_lines": 2,
+      "excluded_lines": 0,
+      "num_branches": 56,
+      "num_partial_branches": 2,
+      "covered_branches": 54,
+      "missing_branches": 2
+    },
+    "quicken_helper/data_model/excel/excel_transaction.py": {
+      "covered_lines": 90,
+      "num_statements": 90,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 6,
+      "num_branches": 38,
+      "num_partial_branches": 0,
+      "covered_branches": 38,
+      "missing_branches": 0
+    },
+    "quicken_helper/data_model/q_wrapper/q_account.py": {
+      "covered_lines": 45,
+      "num_statements": 45,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 5,
+      "num_branches": 12,
+      "num_partial_branches": 0,
+      "covered_branches": 12,
+      "missing_branches": 0
+    },
+    "quicken_helper/data_model/q_wrapper/q_transaction.py": {
+      "covered_lines": 115,
+      "num_statements": 115,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 5,
+      "num_branches": 56,
+      "num_partial_branches": 0,
+      "covered_branches": 56,
+      "missing_branches": 0
+    },
+    "quicken_helper/data_model/qif_parsers_emitters/qif_file_parser_emitter.py": {
+      "covered_lines": 264,
+      "num_statements": 269,
+      "percent_covered": 96.06299212598425,
+      "percent_covered_display": "96",
+      "missing_lines": 5,
+      "excluded_lines": 2,
+      "num_branches": 112,
+      "num_partial_branches": 10,
+      "covered_branches": 102,
+      "missing_branches": 10
+    },
+    "quicken_helper/gui_viewers/category_popout.py": {
+      "covered_lines": 43,
+      "num_statements": 43,
+      "percent_covered": 98.24561403508773,
+      "percent_covered_display": "98",
+      "missing_lines": 0,
+      "excluded_lines": 0,
+      "num_branches": 14,
+      "num_partial_branches": 1,
+      "covered_branches": 13,
+      "missing_branches": 1
+    },
+    "quicken_helper/gui_viewers/helpers.py": {
+      "covered_lines": 172,
+      "num_statements": 172,
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "missing_lines": 0,
+      "excluded_lines": 7,
+      "num_branches": 78,
+      "num_partial_branches": 0,
+      "covered_branches": 78,
+      "missing_branches": 0
+    },
+    "quicken_helper/utilities/core_util.py": {
+      "covered_lines": 137,
+      "num_statements": 139,
+      "percent_covered": 98.08612440191388,
+      "percent_covered_display": "98",
+      "missing_lines": 2,
+      "excluded_lines": 48,
+      "num_branches": 70,
+      "num_partial_branches": 2,
+      "covered_branches": 68,
+      "missing_branches": 2
+    }
+  }
+}

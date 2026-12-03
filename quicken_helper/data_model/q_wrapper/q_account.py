@@ -63,7 +63,27 @@ class QAccount:
         )
 
     def to_dict(self) -> dict[str, RecursiveDictStr]:
-        raise NotImplementedError("QAccount.to_dict is not implemented yet")
+        """Return the account as a dictionary of text values.
+
+        ``name``, ``type``, and ``description`` are always present; ``limit``,
+        ``balance_amount``, and ``balance_date`` (ISO text) appear only when they
+        differ from their defaults.
+
+        Returns:
+            dict[str, RecursiveDictStr]: The serialized account.
+        """
+        d: dict[str, RecursiveDictStr] = {
+            "name": self.name,
+            "type": self.type,
+            "description": self.description,
+        }
+        if self.limit != Decimal(0):
+            d["limit"] = str(self.limit)
+        if self.balance_amount != Decimal(0):
+            d["balance_amount"] = str(self.balance_amount)
+        if self.balance_date != _MISSING_DATE:
+            d["balance_date"] = self.balance_date.isoformat()
+        return d
 
 
 if TYPE_CHECKING:

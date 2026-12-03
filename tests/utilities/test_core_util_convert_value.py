@@ -3,8 +3,9 @@
 Covers union unwrapping, dataclass and enum conversion failures, ``Annotated`` and
 string-alias normalization, protocol conversion through the module-level
 ``protocol_implementation`` registry (mutated only through ``monkeypatch``), the
-direct-construction fallback, and the ``from_dict`` guards. No test calls
-``from_dict`` with a dataclass target and a non-mapping source (known defect F6).
+direct-construction fallback, and the ``from_dict`` guards, which raise
+``TypeError`` naming the source type of a non-mapping source or the first
+non-string key of a mapping source.
 """
 
 from __future__ import annotations
@@ -275,3 +276,24 @@ def test_from_dict_rejects_non_string_keys() -> None:
     # Act / Assert
     with pytest.raises(TypeError, match="string-keyed mapping for QSplit"):
         from_dict(QSplit, {1: "Food"})
+
+
+def test_from_dict_rejects_non_mapping_source() -> None:
+    """A dataclass target with a list source raises ``TypeError`` naming ``list``."""
+    # Act / Assert
+    with pytest.raises(TypeError, match="string-keyed mapping") as excinfo:
+        from_dict(QSplit, ["Food"])
+    assert "list" in str(excinfo.value)
+
+
+def test_from_dict_names_first_non_string_key() -> None:
+    """The error names the first non-string key, not the first key of the mapping."""
+    # Arrange
+    source: dict[object, str] = {"category": "Food", 7: "x"}
+
+    # Act / Assert
+    with pytest.raises(TypeError, match="string-keyed mapping") as excinfo:
+        from_dict(QSplit, source)
+    message = str(excinfo.value)
+    assert "7" in message
+    assert "'category'" not in message

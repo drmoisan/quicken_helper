@@ -2,9 +2,8 @@
 
 Covers ``ExcelTransaction.__hash__``, ``map_group_to_excel_txn`` for empty,
 single-row, and multi-row groups, the row aggregation helpers, and the security
-attribute mapping. ``extract_string_field_from_rows`` is asserted only with one
-distinct value, because the join order for several values depends on the string
-hash seed (known defect F5).
+attribute mapping. ``extract_string_field_from_rows`` is asserted with one distinct
+value and with several, which are joined in first-seen row order.
 """
 
 from __future__ import annotations
@@ -164,6 +163,23 @@ def test_extract_string_field_from_rows_single_distinct_value() -> None:
     # Assert
     assert payee == "Store"
     assert blank == ""
+
+
+def test_extract_string_field_from_rows_keeps_first_seen_order() -> None:
+    """Distinct values are joined in the order of their first row."""
+    # Arrange
+    rows = [
+        make_row(payee="Zeta"),
+        make_row(payee="Alpha"),
+        make_row(payee="Mid"),
+        make_row(payee="Alpha"),
+    ]
+
+    # Act
+    payee = extract_string_field_from_rows(rows, "payee")
+
+    # Assert
+    assert payee == "Zeta | Alpha | Mid"
 
 
 def test_build_transaction_with_splits_maps_memo_and_rationale() -> None:
