@@ -1,10 +1,15 @@
-# desktop-electron-shell (Potential Feature)
+# desktop-electron-shell (Issue #46)
 
 - Date captured: 2026-12-03
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0046-desktop-electron-shell/ (Issue #46)
 - Epic: gui-modernization (`.dev/epics/gui-modernization/epic.md`), wave 1, complexity C3
 - Depends on: desktop-python-sidecar (protocol v1), desktop-frontend-toolchain (workspace and CI)
+
+- Issue: #46
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/46
+- Last Updated: 2026-12-03
+- Work Mode: full-feature
 
 ## Problem / Why
 
