@@ -263,19 +263,19 @@ Modified upstream files: the shell's renderer root component (MD19) and, when MD
 
 ## Acceptance Criteria
 
-- [ ] A regression component test renders `TransactionMatchView` with a fake API client returning two unmatched bank rows with identical display fields at indices 0 and 1 and one Excel row; selecting the second bank row sends `bank_index: 1` in the `match.transactions.pair` request, in the `match.transactions.unpair` request after the pair is reported, and in the reason request.
-- [ ] View and hook sources under `desktop/renderer/merge/` contain no `window.` reference, no `indexOf` or `findIndex` call over row objects, and no import from `electron` or a Node built-in, verified by a source-scan test and by dependency-cruiser.
-- [ ] Component tests with the fake API client cover load (both tasks in order, status text with parse statistics, skip of Excel load after a QIF load failure) and auto-match (request sent, list refreshed, count text shown).
-- [ ] Component tests cover list rendering (unmatched rows derived from `pairs[]`, Tk sort order with `index` tiebreak), manual pair, manual unpair of the selected pair, and the reason display.
-- [ ] Component tests cover the category view: tab enablement after a pair exists, run with summary line, list rendering, pair, and unpair by index.
-- [ ] Component tests cover save of the QIF (all items and matched only, with `overwrite: true` and the dialog-chosen path) and save of the normalized workbook, and cover a cancelled save dialog sending no request.
-- [ ] Component and hook tests cover progress (determinate and indeterminate), cancel (`task.cancel` with the active `task_id` and the "Cancelled." status), notification buffering before the `{ task_id }` response, and disabled actions while a task runs or the sidecar status is not `ready`.
-- [ ] Unit tests of `describeError` cover every D4 code and the unknown-code branch, and component tests exercise each handled D4 code path through a view at least once, including -32007 busy.
-- [ ] `## Parity Table` of this spec maps every Tk Merge tab and category pop-out control and behavior of the research inventory to a view element, with each intentional difference recorded.
-- [ ] Every new or modified TypeScript production file meets 85% line and 75% branch coverage per file as stated in `CLAUDE.md`, with no production file excluded from measurement.
-- [ ] dependency-cruiser reports no boundary violation, and the TypeScript toolchain (format, lint, type check, dependency-cruiser, Jest) passes in one clean pass.
-- [ ] `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, `scaling.py`, and the tests under `tests/gui_viewers/` are unchanged on the branch, and the Python suite passes.
-- [ ] `MergeView` is wired into the shell's renderer root component through `MergeApiProvider`, and a component test renders the root with a fake client and shows the Merge view.
+- [x] A regression component test renders `TransactionMatchView` with a fake API client returning two unmatched bank rows with identical display fields at indices 0 and 1 and one Excel row; selecting the second bank row sends `bank_index: 1` in the `match.transactions.pair` request, in the `match.transactions.unpair` request after the pair is reported, and in the reason request.
+- [x] View and hook sources under `desktop/renderer/merge/` contain no `window.` reference, no `indexOf` or `findIndex` call over row objects, and no import from `electron` or a Node built-in, verified by a source-scan test and by dependency-cruiser.
+- [x] Component tests with the fake API client cover load (both tasks in order, status text with parse statistics, skip of Excel load after a QIF load failure) and auto-match (request sent, list refreshed, count text shown).
+- [x] Component tests cover list rendering (unmatched rows derived from `pairs[]`, Tk sort order with `index` tiebreak), manual pair, manual unpair of the selected pair, and the reason display.
+- [x] Component tests cover the category view: tab enablement after a pair exists, run with summary line, list rendering, pair, and unpair by index.
+- [x] Component tests cover save of the QIF (all items and matched only, with `overwrite: true` and the dialog-chosen path) and save of the normalized workbook, and cover a cancelled save dialog sending no request.
+- [x] Component and hook tests cover progress (determinate and indeterminate), cancel (`task.cancel` with the active `task_id` and the "Cancelled." status), notification buffering before the `{ task_id }` response, and disabled actions while a task runs or the sidecar status is not `ready`.
+- [x] Unit tests of `describeError` cover every D4 code and the unknown-code branch, and component tests exercise each handled D4 code path through a view at least once, including -32007 busy.
+- [x] `## Parity Table` of this spec maps every Tk Merge tab and category pop-out control and behavior of the research inventory to a view element, with each intentional difference recorded.
+- [x] Every new or modified TypeScript production file meets 85% line and 75% branch coverage per file as stated in `CLAUDE.md`, with no production file excluded from measurement.
+- [x] dependency-cruiser reports no boundary violation, and the TypeScript toolchain (format, lint, type check, dependency-cruiser, Jest) passes in one clean pass.
+- [x] `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, `scaling.py`, and the tests under `tests/gui_viewers/` are unchanged on the branch, and the Python suite passes.
+- [x] `MergeView` is wired into the shell's renderer root component through `MergeApiProvider`, and a component test renders the root with a fake client and shows the Merge view.
 
 ## Definition of Done
 

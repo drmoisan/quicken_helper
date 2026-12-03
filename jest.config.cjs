@@ -77,8 +77,24 @@ const shellProductionFiles = [
   "desktop/shared/protocol/v1-methods.ts",
 ];
 
+// Production files of the Merge views (issue 49), each held to both thresholds by an
+// explicit entry.
+const mergeProductionFiles = [
+  "desktop/renderer/merge/categoryMatchReducer.ts",
+  "desktop/renderer/merge/CategoryMatchView.tsx",
+  "desktop/renderer/merge/errorMessages.ts",
+  "desktop/renderer/merge/IndexedRowTable.tsx",
+  "desktop/renderer/merge/mergeApi.ts",
+  "desktop/renderer/merge/MergeView.tsx",
+  "desktop/renderer/merge/rowFormat.ts",
+  "desktop/renderer/merge/TaskStatusBar.tsx",
+  "desktop/renderer/merge/transactionMatchReducer.ts",
+  "desktop/renderer/merge/TransactionMatchView.tsx",
+  "desktop/renderer/merge/useSidecarTask.ts",
+];
+
 const perFileThresholds = Object.fromEntries(
-  shellProductionFiles.map((file) => [
+  [...shellProductionFiles, ...mergeProductionFiles].map((file) => [
     `./${file}`,
     { lines: lineThreshold, branches: branchThreshold },
   ]),
