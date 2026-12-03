@@ -1,9 +1,12 @@
-# phase-12-cross-reference-registry (Potential)
+# phase-12-cross-reference-registry (Issue #38)
 
 - Date captured: 2026-12-02
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0038-phase-12-cross-reference-registry/ (Issue #38)
 
+- Issue: #38
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/38
+- Last Updated: 2026-12-03
 ## Problem / Why
 
 The remediation roadmap `docs/code-remediation-phase-5-12.md` (archived by issue #22 as `docs/archive/code-remediation-phase-5-12.archive.md`) completed Phases 5 to 11 and left Phase 12.1, "Cross-reference registry", not started. Matched QIF and Excel records are currently paired inside the matching sessions (`quicken_helper/controllers/match_session.py`, `category_match_session.py`), with no shared registry that other workflows can query for the link between a Quicken transaction, its Excel row, and its category mapping.
