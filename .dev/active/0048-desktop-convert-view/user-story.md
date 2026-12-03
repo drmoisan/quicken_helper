@@ -31,16 +31,16 @@ The Tk Convert tab (`quicken_helper/gui_viewers/convert_tab.py`) is the only int
 
 ## Acceptance Criteria
 
-- [ ] The view offers every Tk Convert tab control and behavior or documents an intentional difference with its reason in the parity table of `spec.md`.
-- [ ] The empty-input guard shows exactly `Please select a valid input QIF file.` and `Please choose an output file.` for empty or whitespace-only paths, and the same messages when the sidecar rejects the input or output path.
-- [ ] Changing the output format derives the output extension by the Tk rules, and input Browse does not change the output path.
-- [ ] A running conversion shows progress and a Cancel button; a cancel that arrives during the final write resolves to the reported success.
-- [ ] Success shows an inline status with the written path, and each handled error code shows its documented message while the form values are preserved.
-- [ ] An existing output file prompts for overwrite confirmation, and a decline returns to the form with no message.
-- [ ] jsdom component tests with a fake API client cover selection (including a cancelled dialog), option changes, start, progress, cancel, success, and each handled error code.
-- [ ] The view imports nothing from `electron` or Node, and the `dependency-cruiser` boundary check passes.
-- [ ] Each new or modified TypeScript production file meets 85% line and 75% branch coverage, and tests use no real waits, temporary files, or network.
-- [ ] The Tk interface files and their tests are unchanged and pass.
+- [x] The view offers every Tk Convert tab control and behavior or documents an intentional difference with its reason in the parity table of `spec.md`.
+- [x] The empty-input guard shows exactly `Please select a valid input QIF file.` and `Please choose an output file.` for empty or whitespace-only paths, and the same messages when the sidecar rejects the input or output path.
+- [x] Changing the output format derives the output extension by the Tk rules, and input Browse does not change the output path.
+- [x] A running conversion shows progress and a Cancel button; a cancel that arrives during the final write resolves to the reported success.
+- [x] Success shows an inline status with the written path, and each handled error code shows its documented message while the form values are preserved.
+- [x] An existing output file prompts for overwrite confirmation, and a decline returns to the form with no message.
+- [x] jsdom component tests with a fake API client cover selection (including a cancelled dialog), option changes, start, progress, cancel, success, and each handled error code.
+- [x] The view imports nothing from `electron` or Node, and the `dependency-cruiser` boundary check passes.
+- [x] Each new or modified TypeScript production file meets 85% line and 75% branch coverage, and tests use no real waits, temporary files, or network.
+- [x] The Tk interface files and their tests are unchanged and pass.
 
 ## Non-Goals
 

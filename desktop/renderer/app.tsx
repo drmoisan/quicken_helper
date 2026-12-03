@@ -9,6 +9,7 @@ import {
   type SidecarStatusStore,
 } from "./api/sidecar-status-store";
 import { SidecarStatusBanner } from "./components/sidecar-status-banner";
+import { ConvertViewHost } from "./convert/ConvertViewHost";
 
 /** Properties of the application root component. */
 export interface AppProps {
@@ -52,6 +53,7 @@ export function App({ title, statusStore }: AppProps): JSX.Element {
     <main>
       <h1>{title}</h1>
       {store === null ? null : <SidecarStatusBanner store={store} />}
+      <ConvertViewHost />
     </main>
   );
 }
