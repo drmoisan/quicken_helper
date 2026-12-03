@@ -1,0 +1,19 @@
+Timestamp: 2026-12-03T18-29
+Plan: .dev/active/0066-llm-categorizer-rules/plan.2026-12-03T12-08.md
+
+## Fixes
+
+Each fix edits task text or plan preamble only. No task was added, removed, or reordered. The plan keeps 30 tasks and 184 physical lines.
+
+1. `## Execution Terms`, [P3-T2], `## Acceptance Traceability`, `## Test Plan`, `## Open Questions / Notes` | path correction, assertions kept | `tests/` has no `__init__.py` and pytest uses its default import mode, so two test files with one base name fail collection. `tests/controllers/test_pipeline.py` exists, so `tests/categorization/test_pipeline.py` could not be collected in the full run of [P6-T2]. The plan now names the file `tests/categorization/test_categorization_pipeline.py` in every place and states a base-name rule: any other new Python test or support module whose base name is listed by `git ls-files tests` on the integration branch at [P0-T1] takes the `categorization_` infix, and the reconciliation artifact lists each such name. The child-3 plan names `tests/orders/test_repository.py` and `tests/orders/matching/test_service.py`, which the rule covers. The tests and assertions are unchanged. The spec criteria still name `test_pipeline.py`; the note in `## Open Questions / Notes` records the difference.
+2. `## Stop Conditions` | internal inconsistency, intent unambiguous | The registration-point stop condition could be read to stop [P1-T3], which adds keys to the merged `categorization` settings section and sets this spec's defaults. The child-1 spec assigns the default refinement to a downstream child. The condition now states that the additive keys and the default and validation refinements of [P1-T3] are not such a change.
+3. [P1-T3] | ambiguity, intent unambiguous | The child-1 spec holds `categorization.confidence_threshold` as a decimal; this spec's table lists a number. The task stated that the merged key name governs and did not state the representation. It now states that a merged key keeps its merged representation, so the threshold stays in the merged decimal form with the value 0.7. The default, the range, and the comparison rule are unchanged.
+4. [P5-T1] | validator-blind class (existing tests outside the file set), disposition kept | [P5-T2] states that `updates the banner on a status change` and the other bridge-present app tests are unchanged. Those tests select the banner with an unnamed `getByRole("status")`, which fails when a second element has that role. The task now states that no component under `desktop/renderer/categorize/` renders an element with role `status`.
+5. [P5-T2] | validator-blind class (suppression token), assertion kept | A source scan that reads files through computed paths fails the ESLint rule for non-literal file names, and [P6-T5] allows no suppression token. The task now states that `categorizeSourceScan.test.ts` reads each file through a literal repository-relative path and checks its list against a literal directory listing, as `tests/desktop/renderer/merge/mergeSourceScan.test.ts` does.
+6. `## Pre-Mortem`, `Coverage` bullet | validator-blind class (coverage comparison) | `--compare phase0` fails on a drop of a repository total as well as on a per-file drop. The bullet now states that new files are tested to at least the Phase 0 totals of their suite, not only to the per-file thresholds.
+
+## Validation
+
+- Plan validator (`validate_orchestration_artifacts`, artifact type `plan`) before the fixes: ok. After the fixes: ok.
+- `scripts/dev_tools/validate_orchestration_artifacts.py` does not exist in this repository; rules G11 to G13 were checked by reading the plan (no line-number citation, no commit identifier, `## Size Justification` present and its figures of 30 tasks and 184 lines still correct).
+- Each fix was read against the tonality rule and the plan's own rules; none adds a host path, a user name, or a personal value.
