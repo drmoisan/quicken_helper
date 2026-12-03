@@ -1,9 +1,14 @@
-# desktop-python-sidecar (Potential Feature)
+# desktop-python-sidecar (Issue #47)
 
 - Date captured: 2026-12-03
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0047-desktop-python-sidecar/ (Issue #47)
 - Epic: gui-modernization (`.dev/epics/gui-modernization/epic.md`), wave 0, complexity C3
+
+- Issue: #47
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/47
+- Last Updated: 2026-12-03
+- Work Mode: full-feature
 
 ## Problem / Why
 
