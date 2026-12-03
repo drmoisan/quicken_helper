@@ -173,8 +173,8 @@ Evidence paths are relative to `.dev/active/0038-phase-12-cross-reference-regist
 - [x] AC-23: Repository totals in the final QA coverage run are at least 85% line and at least 75% branch, and no executable line added or modified in any production file changed on the branch appears in `missing_lines` of `coverage.json`. Verification: totals and the changed-line check recorded in `evidence/qa-gates/`.
 - [x] AC-24: `poetry run black --check .`, `poetry run ruff check --no-fix`, and `poetry run pyright` (strict, 0 errors) each exit 0 in a single clean toolchain pass on the final tree. Verification: command outputs recorded in `evidence/qa-gates/`.
 - [x] AC-25: Every file added or modified on the branch is at most 800 logical lines, `config/file-size-baseline.json` is unchanged, and the branch diff adds no `# noqa`, `# type: ignore`, `# pyright:`, `# pragma: no cover`, coverage `omit` or `exclude` entry, dependency, `tmp_path`, `tmp_path_factory`, or `tempfile` use. Verification: line counts and a Grep of the added diff lines recorded in `evidence/qa-gates/`.
-- [ ] AC-26: The branch diff changes no file listed under "Files that are not edited" in `## Constraints & Risks`; the pull request body states the `mapping` property change and the `auto_match` behavior change. Verification: `git diff --name-status <base>...HEAD` recorded in `evidence/qa-gates/`, and review of the pull request body.
-- [ ] AC-27: Workflow `CI` reports `success` for `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` on the pull request head SHA. CI-dependent: checked off by the orchestrator at S9 after the CI green gate records `success` for the final head SHA. Verification: CI run identifier, head SHA, and conclusion recorded in `evidence/qa-gates/`.
+- [x] AC-26: The branch diff changes no file listed under "Files that are not edited" in `## Constraints & Risks`; the pull request body states the `mapping` property change and the `auto_match` behavior change. Verification: `git diff --name-status <base>...HEAD` recorded in `evidence/qa-gates/`, and review of the pull request body.
+- [x] AC-27: Workflow `CI` reports `success` for `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate` on the pull request head SHA. CI-dependent: checked off by the orchestrator at S9 after the CI green gate records `success` for the final head SHA. Verification: CI run identifier, head SHA, and conclusion recorded in `evidence/qa-gates/`.
 
 ## Follow-ups (recorded by the orchestrator; not fixed here)
 
@@ -186,6 +186,6 @@ Evidence paths are relative to `.dev/active/0038-phase-12-cross-reference-regist
 
 ## Definition of Done
 
-- [ ] Every acceptance criterion AC-1 to AC-27 is checked off with its recorded verification.
-- [ ] Toolchain pass completed (format, lint, type check, test) in a single clean pass.
-- [ ] Follow-ups recorded by the orchestrator.
+- [x] Every acceptance criterion AC-1 to AC-27 is checked off with its recorded verification.
+- [x] Toolchain pass completed (format, lint, type check, test) in a single clean pass.
+- [x] Follow-ups recorded by the orchestrator.
