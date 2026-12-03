@@ -43,21 +43,21 @@ The remediation roadmap `docs/code-remediation-phase-5-12.md` (archived by issue
 
 ### Sidecar developer
 
-- [ ] I can implement `ProgressReporter` and use `NULL_PROGRESS`, `CancellationToken`, `check_cancelled`, and `OperationCancelledError` from `quicken_helper/utilities/progress.py`, with the contract in spec `### Progress reporter contract` and `### Cancellation token contract` (spec AC-1, AC-2).
-- [ ] I can submit an operation through `TaskRunner` and receive `succeeded`, `failed` (with the original exception object), or `cancelled` outcomes, including cancellation before start and during a run (spec AC-3, AC-4, AC-5, AC-6).
-- [ ] I can read an outcome without blocking and register a done callback that runs once, whether the task is pending or already done, and I can supply my own token (spec AC-7, AC-8, AC-9).
-- [ ] I can create a thread-pool runner through `create_thread_pool_runner` and shut it down (spec AC-10).
-- [ ] I can pass a reporter and a token to `DataSession.load_qif`, `DataSession.load_excel`, and `MatchSession.auto_match`, and receive `start`, one `advance` per item, and one `finish` on every exit path (spec AC-11, AC-12, AC-14, AC-15, AC-16).
-- [ ] The docstrings tell me which thread calls my reporter and my callback, and that a session must be owned by one in-flight task (spec AC-20).
+- [x] I can implement `ProgressReporter` and use `NULL_PROGRESS`, `CancellationToken`, `check_cancelled`, and `OperationCancelledError` from `quicken_helper/utilities/progress.py`, with the contract in spec `### Progress reporter contract` and `### Cancellation token contract` (spec AC-1, AC-2).
+- [x] I can submit an operation through `TaskRunner` and receive `succeeded`, `failed` (with the original exception object), or `cancelled` outcomes, including cancellation before start and during a run (spec AC-3, AC-4, AC-5, AC-6).
+- [x] I can read an outcome without blocking and register a done callback that runs once, whether the task is pending or already done, and I can supply my own token (spec AC-7, AC-8, AC-9).
+- [x] I can create a thread-pool runner through `create_thread_pool_runner` and shut it down (spec AC-10).
+- [x] I can pass a reporter and a token to `DataSession.load_qif`, `DataSession.load_excel`, and `MatchSession.auto_match`, and receive `start`, one `advance` per item, and one `finish` on every exit path (spec AC-11, AC-12, AC-14, AC-15, AC-16).
+- [x] The docstrings tell me which thread calls my reporter and my callback, and that a session must be owned by one in-flight task (spec AC-20).
 
 ### Controllers maintainer
 
-- [ ] Callers that omit the new parameters get unchanged results, and existing tests pass with only the named stub signature updates (spec AC-19).
-- [ ] Cancellation leaves `DataSession` fields and the `MatchSession` registry unchanged, and cancellation is not converted into a parse error or logged as a load failure, with regression tests recorded as failing before the change (spec AC-13, AC-14, AC-15, AC-17).
-- [ ] A reporter that raises does not corrupt session state and is not silently swallowed by the hooks (spec AC-18).
-- [ ] Tests are deterministic, create no temporary files, and no module starts a thread or creates an executor at import (spec AC-21, AC-22).
-- [ ] The change touches no Tk file, workflow, or dependency manifest, and adds no suppression or coverage exclusion (spec AC-23).
-- [ ] Each new or modified production file meets 85% line and 75% branch coverage, repository totals meet the thresholds in `CLAUDE.md`, the toolchain passes, and file sizes stay within the limits stated in spec AC-27 (spec AC-24, AC-25, AC-26, AC-27).
+- [x] Callers that omit the new parameters get unchanged results, and existing tests pass with only the named stub signature updates (spec AC-19).
+- [x] Cancellation leaves `DataSession` fields and the `MatchSession` registry unchanged, and cancellation is not converted into a parse error or logged as a load failure, with regression tests recorded as failing before the change (spec AC-13, AC-14, AC-15, AC-17).
+- [x] A reporter that raises does not corrupt session state and is not silently swallowed by the hooks (spec AC-18).
+- [x] Tests are deterministic, create no temporary files, and no module starts a thread or creates an executor at import (spec AC-21, AC-22).
+- [x] The change touches no Tk file, workflow, or dependency manifest, and adds no suppression or coverage exclusion (spec AC-23).
+- [x] Each new or modified production file meets 85% line and 75% branch coverage, repository totals meet the thresholds in `CLAUDE.md`, the toolchain passes, and file sizes stay within the limits stated in spec AC-27 (spec AC-24, AC-25, AC-26, AC-27).
 - [ ] The pull request body states that the Tk interface is unchanged and still blocks, and workflow `CI` is green on the pull request head (spec AC-28, AC-29).
 
 ## Non-Goals

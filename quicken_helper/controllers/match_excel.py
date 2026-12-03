@@ -35,6 +35,13 @@ from quicken_helper.data_model.interfaces import ISplit, ITransaction
 # from match_session import MatchSession
 from quicken_helper.utilities import to_date, to_decimal
 from quicken_helper.utilities.excel_io import read_excel_df
+from quicken_helper.utilities.progress import (
+    NULL_PROGRESS,
+    CancellationToken,
+    OperationCancelledError,
+    ProgressReporter,
+    check_cancelled,
+)
 
 log = logging.getLogger(__name__)
 
@@ -146,7 +153,12 @@ def run_excel_qif_merge(
     return session.pairs, session.unmatched_bank, session.unmatched_excel
 
 
-def load_excel_rows(path: Path) -> list[ExcelRow]:
+def load_excel_rows(
+    path: Path,
+    *,
+    progress: ProgressReporter = NULL_PROGRESS,
+    cancellation: CancellationToken | None = None,
+) -> list[ExcelRow]:
     """Load and validate an Excel categorization sheet.
 
     Parameters
@@ -154,6 +166,14 @@ def load_excel_rows(path: Path) -> list[ExcelRow]:
     path : Path
         File path to the Excel workbook. Expected columns:
         ['TxnID', 'Date', 'Amount', 'Item', 'Canonical MECE Category', 'Categorization Rationale'].
+    progress : ProgressReporter, optional
+        Receives ``start`` with the data row count after the columns are
+        validated, one ``advance`` per converted row, and ``finish`` exactly once
+        on every exit path after ``start``. Defaults to the no-op ``NULL_PROGRESS``.
+    cancellation : CancellationToken | None, optional
+        Checked before the workbook read, after the read returns (before
+        ``start``), and before each data row. The read itself is not
+        interruptible. ``None`` disables cancellation.
 
     Returns
     -------
@@ -165,15 +185,22 @@ def load_excel_rows(path: Path) -> list[ExcelRow]:
     ------
     ValueError
         If any required column is missing.
+    OperationCancelledError
+        If ``cancellation`` is set at a check point; it is re-raised without
+        being logged as a load failure.
 
     Notes
     -----
     - Trims string fields; preserves the original row index for deterministic ordering.
     - Requires pandas (and an Excel engine such as openpyxl).
+    - Every other exception, including one raised by ``progress``, is logged
+      through ``log.exception`` and re-raised.
     """
     log.info("Loading Excel file: %s", path)
     try:
+        check_cancelled(cancellation)
         df = read_excel_df(path, sheet_name=0)
+        check_cancelled(cancellation)
         needed = [
             "TxnID",
             "Date",
@@ -182,35 +209,50 @@ def load_excel_rows(path: Path) -> list[ExcelRow]:
             "Canonical MECE Category",
             "Categorization Rationale",
         ]
+        # Collect the required columns that the sheet lacks, in required order.
         missing = [c for c in needed if c not in df.columns]
         if missing:
             log.error("Excel is missing required columns: %s", missing)
             raise ValueError(f"Excel is missing columns: {missing}")
 
         rows: list[ExcelRow] = []
-        for pos, (_, r) in enumerate(df.iterrows()):
-            d = r["Date"]
-            if isinstance(d, datetime):
-                dval = d.date()
-            elif isinstance(d, date):
-                dval = d
-            else:
-                dval = to_date(str(d))
+        progress.start(len(df), label="Loading Excel rows")
+        try:
+            # Convert each data row in sheet order; check for cancellation before
+            # the row and report it as processed afterwards.
+            for pos, (_, r) in enumerate(df.iterrows()):
+                check_cancelled(cancellation)
+                d = r["Date"]
+                # Accept datetime and date cells as-is (datetime first, because it
+                # is a date subclass); parse any other cell value from its text.
+                if isinstance(d, datetime):
+                    dval = d.date()
+                elif isinstance(d, date):
+                    dval = d
+                else:
+                    dval = to_date(str(d))
 
-            rows.append(
-                ExcelRow(
-                    idx=pos,  # 'pos' is an int from enumerate
-                    txn_id=str(r["TxnID"]).strip(),
-                    date=dval,
-                    amount=to_decimal(r["Amount"]),
-                    memo=str(r["Item"] or "").strip(),
-                    category=str(r["Canonical MECE Category"] or "").strip(),
-                    rationale=str(r["Categorization Rationale"] or "").strip(),
+                rows.append(
+                    ExcelRow(
+                        idx=pos,  # 'pos' is an int from enumerate
+                        txn_id=str(r["TxnID"]).strip(),
+                        date=dval,
+                        amount=to_decimal(r["Amount"]),
+                        memo=str(r["Item"] or "").strip(),
+                        category=str(r["Canonical MECE Category"] or "").strip(),
+                        rationale=str(r["Categorization Rationale"] or "").strip(),
+                    )
                 )
-            )
+                progress.advance(1)
+        finally:
+            progress.finish()
 
         log.debug("Loaded %d rows from Excel", len(rows))
         return rows
+    # A cancellation is a caller request, not a load failure, so it propagates
+    # without being logged; it must be matched before the broad handler.
+    except OperationCancelledError:
+        raise
     except Exception:
         log.exception("Failed to load Excel file: %s", path)
         raise
