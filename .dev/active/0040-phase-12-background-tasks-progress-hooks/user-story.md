@@ -58,7 +58,7 @@ The remediation roadmap `docs/code-remediation-phase-5-12.md` (archived by issue
 - [x] Tests are deterministic, create no temporary files, and no module starts a thread or creates an executor at import (spec AC-21, AC-22).
 - [x] The change touches no Tk file, workflow, or dependency manifest, and adds no suppression or coverage exclusion (spec AC-23).
 - [x] Each new or modified production file meets 85% line and 75% branch coverage, repository totals meet the thresholds in `CLAUDE.md`, the toolchain passes, and file sizes stay within the limits stated in spec AC-27 (spec AC-24, AC-25, AC-26, AC-27).
-- [ ] The pull request body states that the Tk interface is unchanged and still blocks, and workflow `CI` is green on the pull request head (spec AC-28, AC-29).
+- [x] The pull request body states that the Tk interface is unchanged and still blocks, and workflow `CI` is green on the pull request head (spec AC-28, AC-29).
 
 ## Non-Goals
 
