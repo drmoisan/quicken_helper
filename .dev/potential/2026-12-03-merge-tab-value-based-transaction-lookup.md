@@ -2,7 +2,7 @@
 
 - Date captured: 2026-12-03
 - Author: repository owner
-- Status: Draft
+- Status: Declined (superseded by desktop-merge-views and epic decision D9; closed by issue #50)
 - Source: `.dev/active/0038-phase-12-cross-reference-registry/evidence/other/follow-ups.2026-12-03T02-34.md` and the research file in the same feature folder
 
 ## Problem / Why
@@ -32,6 +32,18 @@ Findings from code reading during issue #38; none was reproduced by a run.
 - `quicken_helper/gui_viewers/merge_tab.py` is listed in `config/file-size-baseline.json` and may not grow; `tests/gui_viewers/test_merge_tab.py` is also listed.
 - The Tk interface is planned for replacement. The index-based accessors added to `MatchSession` by issue #38 (`excel_index_for`, `bank_index_for`, `pair_indices`, `pairing_snapshot`) give the replacement interface a path that avoids value lookups, so the Tk fix may be declined in favor of the replacement.
 
+## Resolution
+
+Issue #50 removed `quicken_helper/gui_viewers/`, including the merge tab. Each finding is resolved as follows:
+
+| Finding | Resolution |
+|---|---|
+| Value-based `list.index` selection | Superseded: the desktop Merge views (desktop-merge-views) select rows by index through the `MatchSession` index accessors, not by value lookup. |
+| `TxnID` dropped from Excel transactions | Superseded: the sidecar child carries the Excel group identifier `TxnID` on each Excel transaction in its match payloads. |
+| Pairings lost on reload | Non-goal: under epic decision D9, pairing persistence across a reload is out of scope. |
+| QIF parser transaction order not verified | Addressed by the sidecar: the session holds the parsed transactions for its lifetime and the views address them by index, so the views do not depend on a re-parse returning the same order. |
+| `CategoryMatchSession` without a production consumer | Addressed by the sidecar: the `match.categories.*` methods use `CategoryMatchSession`. |
+
 ## Next Step
 
-- [ ] Promote to GitHub issue (bug report template), or decline when the Tk interface is retired
+- [x] Promote to GitHub issue (bug report template), or decline when the Tk interface is retired — declined by issue #50 (superseded by desktop-merge-views and epic decision D9)

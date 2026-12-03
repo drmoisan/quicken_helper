@@ -1,0 +1,48 @@
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "result": {
+    "bank": [
+      {
+        "index": 0,
+        "date": "2024-01-10",
+        "amount": "-30.00",
+        "payee": "Grocer Mart",
+        "memo": "",
+        "category": "Food",
+        "account": "Checking",
+        "checknum": "",
+        "cleared": "*",
+        "splits": [],
+        "split_count": 0,
+        "paired_index": null,
+        "nonmatch_reason": "No Excel row with amount -30.00"
+      }
+    ],
+    "excel": [
+      {
+        "index": 0,
+        "date": null,
+        "amount": "-30.00",
+        "payee": "Grocer Mart",
+        "memo": "",
+        "category": "Food",
+        "account": "",
+        "checknum": "",
+        "cleared": "N",
+        "splits": [
+          {
+            "category": "Food",
+            "memo": "groceries",
+            "amount": "-30.00"
+          }
+        ],
+        "split_count": 1,
+        "paired_index": null,
+        "txn_id": "G-0001",
+        "rationale": "weekly groceries"
+      }
+    ],
+    "pairs": []
+  }
+}

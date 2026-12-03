@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/session.load_excel.schema.json",
+  "title": "session.load_excel method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ]
+    },
+    "result": {
+      "$ref": "../common.schema.json#/$defs/task_ref"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "session.load_excel"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "finished_result": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transaction_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "row_count",
+        "group_count",
+        "transaction_count"
+      ]
+    },
+    "finished": {
+      "allOf": [
+        {
+          "$ref": "../notifications/task.finished.schema.json"
+        }
+      ],
+      "properties": {
+        "params": {
+          "properties": {
+            "outcome": {
+              "const": "succeeded"
+            },
+            "result": {
+              "$ref": "#/$defs/finished_result"
+            }
+          }
+        }
+      }
+    }
+  }
+}

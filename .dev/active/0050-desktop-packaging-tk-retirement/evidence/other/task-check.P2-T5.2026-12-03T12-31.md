@@ -1,0 +1,17 @@
+# Task Check [P2-T5]
+
+Timestamp: 2026-12-03T12-31
+Command: sh SCRATCH/issue-50-p2t5-check.sh (the [P2-T5] acceptance searches: `git grep -n -E "gui_viewers|tkinter" -- .github CLAUDE.md docs/README.md docs/developer-tooling.md`; `git grep -n -w -E "Tk|Tkinter" -- docs/README.md docs/developer-tooling.md`; literal searches of `docs/README.md`; section-scoped searches of `docs/developer-tooling.md`, `CLAUDE.md`, and the potential entry; `git diff --name-status BASE -- docs/archive` with `git status --porcelain -- docs/archive`; root `README.md` existence)
+EXIT_CODE: 0
+Output Summary: No `gui_viewers`/`tkinter` match; no whole-word `Tk`/`Tkinter` match. `docs/README.md` contains `quicken_helper.legacy.qdx_probe`, `--qdx`, "intended difference", `npm ci`, `QUICKEN_HELPER_PYTHON`, `npm run package`, `quicken_helper/utilities/csv_profiles.py`. `docs/developer-tooling.md`: `QUICKEN_HELPER_LOG_DIR` in the logging paragraph, `quicken_helper.sidecar` in `## Profiling – VizTracer`, "Desktop packaging smoke" under `### CI jobs`. `CLAUDE.md`: "sidecar" and "desktop/" under `## Architecture`, "poetry install --with packaging" and "npm run package" under `## Toolchain`, "Desktop packaging smoke" under `## Trunk and CI`. Potential entry: the exact `Status: Declined (...)` line, `## Resolution` rows naming `TxnID` and `CategoryMatchSession`, one `- [x]` and no `- [ ]` under `## Next Step`. `docs/archive` unchanged; no root `README.md`.
+
+## Changed Files
+
+- `docs/README.md`: introduction and status, `## Key Features`, `## Repository Layout (high level)`, `## Installation` (Node.js and `npm ci`), `### Launch the GUI` replaced by `### Development Setup and Launch` (`poetry install`, `npm ci`, `npm run desktop:start`, `QUICKEN_HELPER_PYTHON` resolution order, log location including the packaged `QUICKEN_HELPER_LOG_DIR` default), new `### Packaging Build` and `### QDX Probe` (Probe tab recorded as an intended difference; CLI `python -m quicken_helper.legacy.qdx_probe --qdx <file> [--data_model <qif>] [--out <path>]`, arguments confirmed against `qdx_probe.py`), `## Testing` (Jest command; headless Tk note replaced), `## Design Notes`, `## CSV Profiles` path, `## Roadmap (abridged)`, `## Troubleshooting`, acknowledgement wording.
+- `docs/developer-tooling.md`: logging paragraph (sidecar entry point; packaged log directory), CI table (seven checks; new `Desktop packaging smoke` row; `CI full run` row), VizTracer example `poetry run viztracer -m quicken_helper.sidecar` (the VizTracer form of `python -m quicken_helper.sidecar`; the earlier example `viztracer python -m ...` is not a valid VizTracer invocation).
+- `CLAUDE.md`: `## Architecture` drops the `gui_viewers` bullet and adds `sidecar` (the `desktop/` layer list was already present upstream); `## Toolchain` adds the packaging build paragraph; `## Trunk and CI` lists seven checks and describes `Desktop packaging smoke` and the extended `needs`.
+- `.dev/potential/2026-12-03-merge-tab-value-based-transaction-lookup.md`: DPK-13 status, `## Resolution` table, Next Step box checked with the decline noted. Each resolution row was checked against the code: `handlers_match.py` uses `excel_index_for`, `bank_index_for`, `pair_indices`; `payloads.py` serializes `txn_id`; `context.py` builds `CategoryMatchSession`; `desktop/renderer/merge/IndexedRowTable.tsx` selects by index.
+
+## Selection
+
+Rule (Markdown only): no tests. `CLAUDE.md` `## Coverage Thresholds` lines are unchanged, so the CI threshold step and `jest.config.cjs` parsing are unaffected.

@@ -102,7 +102,7 @@ jobs:
 
   quality-checks:
     name: quality-checks7 / Code Quality & Tests (3.13)
-    # The application targets Windows (Tk desktop interface, winreg, Windows
+    # The application and its packaged desktop build target Windows (Windows
     # path semantics), so the test job runs on a Windows runner.
     runs-on: windows-latest
     timeout-minutes: 20
@@ -183,9 +183,143 @@ jobs:
             artifacts/python/lcov.info
           if-no-files-found: warn
 
+  typescript-checks:
+    name: desktop / TypeScript toolchain
+    # The desktop front end targets Windows, like the Python test job.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Type check (tsc)
+        run: npm run typecheck
+
+      - name: Architecture boundaries (dependency-cruiser)
+        run: npm run lint:arch
+
+      - name: Reject the boundary-violation fixture
+        # The committed renderer fixture imports node:fs, so dependency-cruiser must exit
+        # non-zero and name renderer-no-node-builtins. errexit is suspended around the
+        # expected failure, and the success path ends with an explicit exit 0.
+        run: |
+          set +e
+          output="$(npm run arch:violation-fixture 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          if [ "$status" -eq 0 ]; then
+            echo "::error::arch:violation-fixture exited 0; the renderer fixture importing node:fs was not rejected."
+            exit 1
+          fi
+          if ! printf '%s\n' "$output" | grep -q "renderer-no-node-builtins"; then
+            echo "::error::arch:violation-fixture output does not name renderer-no-node-builtins."
+            exit 1
+          fi
+          echo "The boundary-violation fixture was rejected by renderer-no-node-builtins (exit status $status)."
+          exit 0
+
+      - name: Test (Jest with coverage)
+        run: npm run test:unit:coverage
+
+      - name: Build renderer (Vite)
+        run: npm run build:renderer
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: typescript-coverage
+          path: artifacts/typescript/coverage
+          if-no-files-found: warn
+
+  desktop-package-smoke:
+    name: Desktop packaging smoke
+    # Builds the frozen sidecar and the unpacked Windows desktop directory, then
+    # checks that the frozen sidecar answers a handshake (spec DPK-12).
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry
+        run: python -m pip install "poetry==${POETRY_VERSION}"
+
+      - name: Install Python dependencies
+        run: poetry install --only main,packaging --no-interaction
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build the desktop package
+        run: npm run package
+
+      - name: Handshake with the frozen sidecar
+        shell: pwsh
+        run: |
+          $exe = "artifacts/desktop-build/sidecar/quicken-helper-sidecar/quicken-helper-sidecar.exe"
+          # The two requests are the system.handshake and system.shutdown examples of
+          # contracts/sidecar-protocol/v1/examples/, one JSON-RPC message per line.
+          $handshake = Get-Content -Raw "contracts/sidecar-protocol/v1/examples/system.handshake.request.json" | ConvertFrom-Json | ConvertTo-Json -Compress -Depth 10
+          $shutdown = Get-Content -Raw "contracts/sidecar-protocol/v1/examples/system.shutdown.request.json" | ConvertFrom-Json | ConvertTo-Json -Compress -Depth 10
+          $output = @($handshake, $shutdown) | & $exe
+          $exitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Output $_ }
+          if ($exitCode -ne 0) {
+            Write-Output "::error::The frozen sidecar exited with code $exitCode."
+            exit 1
+          }
+          $versions = @($output | ForEach-Object { ($_ | ConvertFrom-Json).result.protocol_version })
+          if ($versions -contains "1.0") {
+            Write-Output "The frozen sidecar answered system.handshake with protocol_version 1.0 and exited 0."
+            exit 0
+          }
+          Write-Output "::error::No response carried protocol_version 1.0."
+          exit 1
+
+      - name: Require the packaged sidecar executable
+        run: |
+          packaged="artifacts/desktop-build/electron/win-unpacked/resources/sidecar/quicken-helper-sidecar.exe"
+          if [ ! -f "${packaged}" ]; then
+            echo "::error::${packaged} is missing from the unpacked desktop build."
+            exit 1
+          fi
+          echo "Found ${packaged}."
+
   full-run-marker:
     name: CI full run
-    needs: [workflow-lint, static-checks, quality-checks]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -195,7 +329,7 @@ jobs:
   ci-required-gate:
     name: CI Required Gate
     if: always()
-    needs: [workflow-lint, static-checks, quality-checks, full-run-marker]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, full-run-marker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

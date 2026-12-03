@@ -6,7 +6,7 @@ Claude-specific standing instructions for this repository. `AGENTS.md`, imported
 
 ## Coverage Thresholds
 
-These thresholds govern every Python coverage gate in this repository, including the CI step `Enforce Python coverage thresholds`.
+These thresholds govern every Python coverage gate in this repository, including the CI step `Enforce Python coverage thresholds`, and the TypeScript Jest gate, where `jest.config.cjs` reads the same two lines and applies them to each production file under `desktop/`.
 
 - Line coverage >= 85%
 - Branch coverage >= 75%
@@ -25,7 +25,7 @@ Read these files in order before changing code or tests:
 6. `.claude/rules/powershell.md`
 7. `.claude/rules/tonality.md`
 
-When TypeScript files are added to the repository, `.claude/rules/typescript.md` and `.claude/rules/typescript-suppressions.md` also apply. No TypeScript source file exists at present.
+For TypeScript code under `desktop/` and its tests under `tests/desktop/`, `.claude/rules/typescript.md` and `.claude/rules/typescript-suppressions.md` also apply.
 
 ## Architecture
 
@@ -37,11 +37,20 @@ The application package is `quicken_helper/`:
   - `q_wrapper` — the Quicken (QIF) domain objects.
   - `qif_parsers_emitters` — QIF parsing and emitting.
   - `excel` — the Excel-side domain objects.
-- `gui_viewers` — the Tk user interface.
-- `legacy` — earlier conversion utilities that are still in use.
+- `legacy` — earlier conversion utilities that are still in use, including the QDX probe CLI.
+- `sidecar` — the JSON-RPC 2.0 process that the desktop shell starts (`python -m quicken_helper.sidecar`); protocol under `contracts/sidecar-protocol/v1/`.
 - `utilities` — conversion, I/O, and logging helpers.
 
 Tests are mirrored under `tests/` with the same package structure.
+
+The desktop front end is TypeScript under `desktop/`, in the layers of epic decision D6, with tests mirrored under `tests/desktop/`:
+
+- `desktop/shared` — protocol types and pure helpers; imports no other layer and no Node or Electron module.
+- `desktop/main` — the Electron main process; never imports the renderer.
+- `desktop/preload` — the context bridge; imports only preload, shared, and Electron modules.
+- `desktop/renderer` — the React application built with Vite; imports only renderer and shared modules and no Node module.
+
+`.dependency-cruiser.cjs` enforces these layer rules.
 
 ## Toolchain
 
@@ -56,16 +65,32 @@ Coverage runs write `artifacts/python/lcov.info` and `artifacts/python/coverage.
 
 In an agent worktree, run Poetry commands as `env -u VIRTUAL_ENV poetry ...`, as the execution-environment skill states.
 
+The TypeScript toolchain runs from the root npm package (Node 22, `package.json`, `package-lock.json`) in this order, with the same restart rule:
+
+1. Install: `npm ci`.
+2. Format: `npm run format:check` (use `npm run format` to apply formatting).
+3. Lint: `npm run lint`.
+4. Type check: `npm run typecheck`.
+5. Architecture boundaries: `npm run lint:arch`.
+6. Test: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest --coverage`, which runs `node run-jest.cjs` (CI runs `npm run test:unit:coverage`).
+7. Build: `npm run build:renderer`.
+
+Jest coverage runs write `artifacts/typescript/coverage` (`coverage-summary.json`, `lcov.info`).
+
+The Windows packaging build is `poetry install --with packaging`, then `npm run package`, which runs `build:desktop`, `package:sidecar` (PyInstaller, into `artifacts/desktop-build/sidecar/`), and `package:desktop` (electron-builder with `electron-builder.yml`, into `artifacts/desktop-build/electron/win-unpacked/`). It is not a toolchain stage; CI runs it in `Desktop packaging smoke`.
+
 ## Trunk and CI
 
 - `main` is the trunk. Pull requests target `main`.
-- Workflow `CI` (`.github/workflows/ci.yml`) produces the checks `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `CI full run`, and `CI Required Gate`.
+- Workflow `CI` (`.github/workflows/ci.yml`) produces seven checks: `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `desktop / TypeScript toolchain`, `Desktop packaging smoke`, `CI full run`, and `CI Required Gate`.
   - `Workflow lint` runs actionlint, the commit-SHA pin check for every action reference, and the schema check of `.github/dependabot.yml`.
   - `quality-checks7 / Python 3.13 static` runs on a Linux runner: `poetry check --lock`, Black, Ruff, and Pyright.
   - `quality-checks7 / Code Quality & Tests (3.13)` runs on a Windows runner, because the application targets Windows: pytest with coverage and the coverage threshold step. Pyright is pinned to the Windows platform in `pyproject.toml` so that the Linux static job reports the same results.
-  - `CI full run` requires the three jobs above; `CI Required Gate` fails unless every other job succeeds.
-- The test job contains the step `Enforce Python coverage thresholds`. The step reads `## Coverage Thresholds` of this file and requires the exact forms `- Line coverage >= NN%` and `- Branch coverage >= NN%` at the start of a line; a missing line, or a total of `artifacts/python/coverage.json` below its threshold, fails the step. The workflow holds no other copy of the thresholds.
-- `.github/dependabot.yml` groups every ecosystem in one weekly pull request into `main`. It takes effect only when the file is on the default branch; `docs/developer-tooling.md` describes the activation step and the limits.
+  - `desktop / TypeScript toolchain` (job `typescript-checks`) runs on a Windows runner: `npm ci`, `format:check`, `lint`, `typecheck`, `lint:arch`, a step that requires the committed boundary-violation fixture to be rejected by `renderer-no-node-builtins`, `test:unit:coverage`, `build:renderer`, and the upload of `artifacts/typescript/coverage`.
+  - `Desktop packaging smoke` (job `desktop-package-smoke`) runs on a Windows runner: `poetry install --only main,packaging`, `npm ci`, `npm run package`, a handshake with the frozen sidecar that requires `protocol_version` `1.0` and exit code 0, and a check that the unpacked build contains `resources/sidecar/quicken-helper-sidecar.exe`.
+  - `CI full run` requires the five jobs above (including `typescript-checks` and `desktop-package-smoke`); `CI Required Gate` fails unless every other job, including `typescript-checks` and `desktop-package-smoke`, succeeds.
+- The test job contains the step `Enforce Python coverage thresholds`. The step reads `## Coverage Thresholds` of this file and requires the exact forms `- Line coverage >= NN%` and `- Branch coverage >= NN%` at the start of a line; a missing line, or a total of `artifacts/python/coverage.json` below its threshold, fails the step. `jest.config.cjs` reads the same threshold lines, fails when either is missing, and applies them to each file under `desktop/`. Neither the workflow nor the Jest configuration holds another copy of the thresholds.
+- `.github/dependabot.yml` groups every ecosystem, including `npm`, in one weekly pull request into `main`; semver-major updates of `typescript` and `eslint` are ignored. It takes effect only when the file is on the default branch; `docs/developer-tooling.md` describes the activation step and the limits.
 
 ## Repository Hygiene
 

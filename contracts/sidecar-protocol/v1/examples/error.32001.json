@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "error": {
+    "code": -32001,
+    "message": "protocol_version_mismatch",
+    "data": {
+      "supported_versions": [
+        "1.0"
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "quicken-helper-desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Desktop front end for Quicken Helper.",
+  "main": "dist/desktop/main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "format": "prettier --write desktop tests/desktop eslint.config.mjs jest.config.cjs run-jest.cjs .dependency-cruiser.cjs vite.config.ts vite.desktop.config.ts package.json tsconfig.json .prettierrc.json",
+    "format:check": "prettier --check desktop tests/desktop eslint.config.mjs jest.config.cjs run-jest.cjs .dependency-cruiser.cjs vite.config.ts vite.desktop.config.ts package.json tsconfig.json .prettierrc.json",
+    "lint": "eslint desktop tests/desktop eslint.config.mjs jest.config.cjs run-jest.cjs .dependency-cruiser.cjs vite.config.ts vite.desktop.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint:arch": "depcruise --config .dependency-cruiser.cjs desktop",
+    "arch:violation-fixture": "depcruise --config .dependency-cruiser.cjs --output-type err tests/desktop/architecture/fixtures/boundary-violation",
+    "test:unit": "node run-jest.cjs",
+    "test:unit:coverage": "node run-jest.cjs --coverage",
+    "build:renderer": "vite build",
+    "build:desktop": "npm run build:renderer && vite build -c vite.desktop.config.ts --mode main && vite build -c vite.desktop.config.ts --mode preload",
+    "desktop:start": "npm run build:desktop && electron .",
+    "package:sidecar": "poetry run pyinstaller --onedir --console --noconfirm --clean --name quicken-helper-sidecar --distpath artifacts/desktop-build/sidecar --workpath artifacts/desktop-build/pyinstaller-work --specpath artifacts/desktop-build/pyinstaller-spec --hidden-import openpyxl quicken_helper/sidecar/__main__.py",
+    "package:desktop": "electron-builder --win dir --publish never",
+    "package": "npm run build:desktop && npm run package:sidecar && npm run package:desktop"
+  },
+  "dependencies": {
+    "react": "^19.3",
+    "react-dom": "^19.3"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10",
+    "@testing-library/jest-dom": "^8",
+    "@testing-library/react": "^16.3",
+    "@types/jest": "^30",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3",
+    "ajv": "^8.20.0",
+    "dependency-cruiser": "^18.9",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.39",
+    "eslint-plugin-import": "^2.32",
+    "eslint-plugin-office-addins": "^5.0",
+    "eslint-plugin-promise": "^7.3",
+    "eslint-plugin-react": "^7.37",
+    "eslint-plugin-react-hooks": "^7.1",
+    "eslint-plugin-security": "^4.2",
+    "jest": "^30.5",
+    "jest-environment-jsdom": "^30.5",
+    "prettier": "^3.10",
+    "ts-jest": "^29.4.15",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.74",
+    "vite": "^8.4"
+  }
+}

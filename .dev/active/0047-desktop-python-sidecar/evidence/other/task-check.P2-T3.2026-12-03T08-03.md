@@ -1,0 +1,11 @@
+Timestamp: 2026-12-03T08-03
+Command: sh SCRATCH/issue-47-taskcheck.sh quicken_helper.sidecar.handlers_match,quicken_helper.sidecar.payloads "quicken_helper/sidecar/handlers_match.py quicken_helper/sidecar/payloads.py tests/sidecar/test_sidecar_payloads.py tests/sidecar/test_sidecar_handlers_match.py" tests/sidecar/test_sidecar_framing.py tests/sidecar/test_sidecar_payloads.py tests/sidecar/test_sidecar_tasks.py tests/sidecar/test_sidecar_context.py tests/sidecar/test_sidecar_handlers_session.py tests/sidecar/test_sidecar_handlers_match.py tests/test_import_side_effects.py
+EXIT_CODE: 0
+Output Summary:
+- Changed files: quicken_helper/sidecar/handlers_match.py (new); tests/sidecar/test_sidecar_handlers_match.py (new); quicken_helper/sidecar/payloads.py (`read_index_pair` now returns `tuple[int, int]` so the pair handlers receive non-optional indices; `IndexPair` remains for `match.transactions.unpair`); tests/sidecar/test_sidecar_payloads.py (the one expectation of that reader updated).
+- Selection rule: files under tests/ matching the sidecar token `quicken_helper.sidecar`, plus the created test file, plus tests/test_import_side_effects.py.
+- Black check exit 0; Ruff --no-fix exit 0; Pyright exit 0 (0 errors).
+- Pytest selection: 188 passed, 0 failed; exit 0. Named tests present: per-method success shapes; test_missing_state_returns_32002 (8 methods); test_pair_by_index_selects_row_among_equal_values; test_out_of_range_index_returns_32602 (four pair and unpair methods); test_list_include_reasons_adds_nonmatch_reason_to_unpaired_bank_rows; test_categories_pair_rejection_returns_32602; test_unpair_unpaired_row_returns_current_pairs (transactions and categories); test_categories_run_cancelled_before_auto_match; test_categories_run_cancelled_after_auto_match.
+- Informational coverage: quicken_helper/sidecar/handlers_match.py 88/88 statements, 8/8 branches; quicken_helper/sidecar/payloads.py 178/178 statements, 40/40 branches; no missing line.
+- First run of this check reported five Pyright findings in the new test file (an untyped lambda passed to monkeypatch, and a union-typed handler indexed as a dict); fixed in the test file, and the run above is the clean re-run.
+- AC checked: spec "Transaction and category payloads carry a zero-based index ..." (S13); user story "Transaction and category rows carry a zero-based index ..." (U8).

@@ -14,6 +14,7 @@ viztracer = "^1.0.4"
 pytest-cov = "^7.0.0"
 pytest-xdist = "^3.8.0"
 hypothesis = "^6.170.27"
+jsonschema = "^4.26.0"
 
 [tool.poetry.group.lint.dependencies]
 black = "25.1.0"
@@ -21,9 +22,16 @@ ruff = "0.12.12"
 pyright = "^1.1.396"
 
 
+[tool.poetry.group.packaging]
+optional = true
+
+[tool.poetry.group.packaging.dependencies]
+pyinstaller = {version = "^6.22.3", python = ">=3.12,<3.16"}
+
 [tool.poetry.dependencies]
 pandas = "^2.3.2"
 pyparsing = "^3.1.2"
+openpyxl = "^3.1.5"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -42,7 +50,7 @@ relative_files = true
 line-length = 88
 target-version = ["py312"]
 skip-string-normalization = false
-extend-exclude = '^/(\.claude|\.agents|\.codex|artifacts)/'
+extend-exclude = '^/(\.claude|\.agents|\.codex|artifacts|node_modules)/'
 
 [tool.ruff]
 line-length = 88
@@ -82,11 +90,6 @@ ignore = [
     "UP007",  # Tests for Union syntax conversion
     "UP045",  # Tests for Optional syntax conversion
 ]
-"quicken_helper/gui_viewers/probe_tab.py" = [
-    "S603",  # subprocess-without-shell-equals-true (intentional for opening folders)
-    "S606",  # start-process-with-no-shell (intentional for opening folders)
-    "S607",  # start-process-with-partial-path (intentional for opening folders)
-]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
@@ -97,8 +100,8 @@ force-single-line = false
 typeCheckingMode = "strict"
 reportMissingTypeArgument = "none"
 pythonVersion = "3.12"
-# The application targets Windows (winreg and windll in gui_viewers/scaling.py);
-# pin the analysis platform so Pyright reports the same results on every host,
+# The application and its packaged desktop build target Windows; pin the
+# analysis platform so Pyright reports the same results on every host,
 # including the Linux static-check CI job and the dev container.
 pythonPlatform = "Windows"
 venvPath = "."
@@ -114,5 +117,6 @@ exclude = [
   ".agents",
   ".codex",
   "artifacts",
-  ".dev"
+  ".dev",
+  "node_modules"
 ]

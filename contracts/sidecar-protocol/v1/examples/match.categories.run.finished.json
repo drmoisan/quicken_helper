@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "pair_count": 1,
+      "unmatched_qif_count": 1,
+      "unmatched_excel_count": 0
+    }
+  }
+}

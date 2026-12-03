@@ -1,0 +1,6 @@
+# Task Check P2-T2
+
+Timestamp: 2026-12-03T09-10
+Command: npx prettier --check desktop/main tests/desktop/main tests/desktop/support; npx eslint (same paths); npx tsc --noEmit; sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest tests/desktop/main/sidecar-lifecycle tests/desktop/main/lifecycle-status --coverage --collectCoverageFrom=desktop/main/sidecar-lifecycle.ts --collectCoverageFrom=desktop/main/lifecycle-status.ts --coverageReporters=text
+EXIT_CODE: 0
+Output Summary: Changed files: created `desktop/main/sidecar-lifecycle.ts`, `desktop/main/lifecycle-status.ts` (file-size contingency), `tests/desktop/support/lifecycle-harness.ts`, `tests/desktop/main/sidecar-lifecycle.handshake.test.ts`, `.health.test.ts`, `.restart.test.ts`, `.shutdown.test.ts`, `tests/desktop/main/lifecycle-status.test.ts`; edited `desktop/main/ports.ts` (command-resolution types). Selection rule: mirrored tests of the changed production files (no other test imports them). Prettier exit 0, ESLint exit 0, tsc exit 0. Jest 5 suites, 51 tests passed, 0 failed; every test named in [P2-T2] passes. Informational coverage of this selection: `sidecar-lifecycle.ts` lines 100%, branches 96.92%; `lifecycle-status.ts` 100%/100%. Test file sizes: handshake 365, health 195, restart 226, shutdown 231 lines (all below 500).

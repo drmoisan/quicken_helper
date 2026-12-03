@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 10,
+  "method": "session.load_excel",
+  "params": {
+    "path": "data/budget.xlsx"
+  }
+}

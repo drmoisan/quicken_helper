@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "match.transactions.list",
+  "params": {
+    "include_reasons": true
+  }
+}

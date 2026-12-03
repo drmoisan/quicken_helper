@@ -1,7 +1,6 @@
 """Default conversion pipeline: load, filter by date, filter by payee, write.
 
-This module expresses the conversion sequence of ``ConvertTab.run_conversion``
-as a ``Pipeline[ConversionContext]`` built from ``quicken_helper.controllers.pipeline``.
+This module expresses the conversion sequence as a ``Pipeline[ConversionContext]`` built from ``quicken_helper.controllers.pipeline``.
 A ``ConversionRequest`` carries the options; a ``ConversionContext`` carries the
 request, the records, and the parse statistics from step to step.
 
@@ -12,11 +11,9 @@ Responsibilities and boundaries:
 - I/O occurs only in the injected loader and writer. The defaults are
   ``load_conversion_transactions`` and ``write_conversion_output``, which read
   and write through the existing loader and writer modules.
-- The pipeline has no production caller until the sidecar exists; tests are its
-  only callers.
-- ``ConvertTab.run_conversion`` keeps a duplicate of the conversion sequence
-  until the Tk interface is retired. The differential test of the two paths
-  detects a divergence.
+- The sidecar ``convert.run`` method is the production caller.
+- The date and payee filters live in
+  ``quicken_helper.controllers.transaction_filters``.
 
 Collaborating modules are imported as modules and their functions are looked
 up at call time, so a test replaces a function on its source module.
@@ -32,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-from quicken_helper.controllers import io_service, qif_loader
+from quicken_helper.controllers import io_service, qif_loader, transaction_filters
 from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.controllers.pipeline import (
     Pipeline,
@@ -40,7 +37,6 @@ from quicken_helper.controllers.pipeline import (
     build_pipeline,
 )
 from quicken_helper.data_model.interfaces import ITransaction
-from quicken_helper.gui_viewers import helpers
 from quicken_helper.legacy import qfx_to_txns, qif_writer
 from quicken_helper.utilities.progress import (
     NULL_PROGRESS,
@@ -257,7 +253,7 @@ def filter_date_range_step(
 ) -> ConversionContext:
     """Keep the records within the request's date bounds.
 
-    Calls ``helpers.filter_date_range`` with the bounds as stored; empty bounds
+    Calls ``transaction_filters.filter_date_range`` with the bounds as stored; empty bounds
     keep every record. Pure: the input context and records are not changed.
 
     Args:
@@ -268,7 +264,7 @@ def filter_date_range_step(
         A new context whose ``transactions`` is the filtered tuple.
     """
     request = context.request
-    result = helpers.filter_date_range(
+    result = transaction_filters.filter_date_range(
         list(context.transactions), request.date_from, request.date_to
     )
     return dataclasses.replace(context, transactions=tuple(result))
@@ -279,7 +275,7 @@ def filter_payees_step(
 ) -> ConversionContext:
     """Keep the records whose payee matches the request's payee queries.
 
-    Calls ``helpers.apply_multi_payee_filters`` with the request's match mode,
+    Calls ``transaction_filters.apply_multi_payee_filters`` with the request's match mode,
     case setting, and combine mode; no queries keep every record. Pure: the
     input context and records are not changed.
 
@@ -291,7 +287,7 @@ def filter_payees_step(
         A new context whose ``transactions`` is the filtered tuple.
     """
     request = context.request
-    result = helpers.apply_multi_payee_filters(
+    result = transaction_filters.apply_multi_payee_filters(
         list(context.transactions),
         list(request.payee_queries),
         mode=request.payee_match_mode,

@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-2",
+    "outcome": "failed",
+    "error": {
+      "code": -32003,
+      "message": "io_error",
+      "data": {
+        "detail": "[Errno 2] No such file or directory"
+      }
+    }
+  }
+}
