@@ -186,6 +186,14 @@ a decision without updating this narrative in the same change.
   Additions are additive: no existing method changes, `protocol_version` stays `1.0`, and the
   handshake `methods` list grows. Long-running work uses `TaskRunner` with progress and
   cancellation as today.
+- **E14 Desktop views.** Child 3 adds an Orders view under `desktop/renderer/orders/` that lists
+  orders and their match status and holds a source registry (`desktop/renderer/orders/sources.ts`)
+  of source panels. Child 4 registers the Amazon export import panel and child 7 registers the
+  Target, Walmart, and receipt panels, each in its own component files plus one registry entry.
+  Child 6 adds the review view under `desktop/renderer/review/`, child 2 a categories and family
+  profile settings panel under `desktop/renderer/settings/`, child 5 the learned-rules list and
+  cost display, and child 8 the Probe view and the grocery report. Each view follows the existing
+  renderer, preload, and layer rules of `CLAUDE.md` (D6 and D7 of the gui-modernization epic).
 - **E13 Dependencies.** New runtime dependencies expected: `sqlalchemy`, `psycopg`, `keyring`
   (child 1), `anthropic` (child 5), and a PDF text extractor (child 7). Each child states its new
   dependencies and reasons in its pull request body.
