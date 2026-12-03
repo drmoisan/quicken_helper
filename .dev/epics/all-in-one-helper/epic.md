@@ -2,6 +2,8 @@
 epic: all-in-one-helper
 integration_branch: epic/all-in-one-helper-integration
 created_at: 2026-12-03T18:00:00Z
+fast_mode: true
+child_ci: integration_only
 intent:
   epic_type: business
   business_outcome_hypothesis: Itemized retailer orders matched to Quicken transactions and categorized against the owner's category definition produce correct category and tag splits with little manual work, so multi-category merchant purchases no longer sit in one category.
@@ -197,6 +199,15 @@ a decision without updating this narrative in the same change.
 - **E13 Dependencies.** New runtime dependencies expected: `sqlalchemy`, `psycopg`, `keyring`
   (child 1), `anthropic` (child 5), and a PDF text extractor (child 7). Each child states its new
   dependencies and reasons in its pull request body.
+
+## Fast Mode
+
+The owner directed on 2026-12-03 that this epic be planned in fast mode ("Please plan this epic
+in fast mode"). The manifest records `fast_mode: true` and `child_ci: integration_only`: children
+open no pull request, run no per-child CI, merge directly into the integration branch on local
+final-QC evidence and a concurrent review, and every child acceptance criterion that depends on
+CI is pending integration CI. The integration pull request into `main` still requires a green
+`CI` run. Children prepared before the directive arrived were revised for fast mode before fan-in.
 
 ## Decomposition and Rationale
 
