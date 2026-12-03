@@ -4,8 +4,7 @@ The same inline QIF text and the same request run once through the sidecar
 dispatcher (production ``SidecarServices`` defaults, inline task runner) and
 once through ``run_conversion_pipeline`` directly; the written texts must be
 equal. A negative control alters the date range of the sidecar request and
-expects different text. I/O seams, as in
-``tests/gui_viewers/test_convert_tab_pipeline_parity.py``:
+expects different text. I/O seams:
 ``qif_loader.open_for_read`` serves the QIF text and
 ``qif_writer._open_for_write`` stores each written stream in memory under
 ``str(path)``; ``SidecarServices.path_exists`` is a fake.

@@ -14,7 +14,9 @@ import { createConsoleLogger } from "./console-logger";
 import { createFileDialogs } from "./dialog-adapter";
 import { registerIpcHandlers } from "./ipc-handlers";
 import { createNotificationForwarder } from "./notification-forwarder";
-import { resolveSidecarCommand } from "./python-command";
+import type { SidecarCommandResolution } from "./ports";
+import { resolveInterpreter } from "./python-command";
+import { resolveSidecarCommand } from "./sidecar-command";
 import { SidecarLifecycle } from "./sidecar-lifecycle";
 import { systemClock } from "./system-clock";
 import { systemTimers } from "./system-timers";
@@ -33,6 +35,41 @@ const indexUrl = pathToFileURL(indexPath).href;
 const logger = createConsoleLogger({ clock: systemClock });
 let lifecycle: SidecarLifecycle | undefined;
 let quitting = false;
+// Environment of the last resolved sidecar command; the spawner passes it to the child.
+let sidecarEnv: Record<string, string> = {};
+
+/**
+ * Resolve the sidecar command for this launch (spec DPK-8, DPK-9): the frozen sidecar
+ * under the resources folder when packaged, otherwise the development interpreter. The
+ * child runs hidden, from the resources folder when packaged (the application path is
+ * an archive there) and from the application root in development.
+ */
+function resolveLaunchCommand(): SidecarCommandResolution {
+  const resolved = resolveSidecarCommand({
+    isPackaged: app.isPackaged,
+    resourcesPath: process.resourcesPath,
+    logDirectory: app.getPath("logs"),
+    env: process.env,
+    defaultPython: resolveInterpreter({
+      env: process.env,
+      platform: process.platform,
+      appRoot,
+      isPackaged: app.isPackaged,
+      fileExists: existsSync,
+    }),
+  });
+  sidecarEnv = resolved.env;
+  return {
+    ok: true,
+    command: resolved.command,
+    args: resolved.args,
+    options: {
+      cwd: app.isPackaged ? process.resourcesPath : appRoot,
+      windowsHide: true,
+      shell: false,
+    },
+  };
+}
 
 /** Create the main window and start the sidecar once Electron is ready. */
 function onReady(): void {
@@ -42,15 +79,9 @@ function onReady(): void {
   webContents.setWindowOpenHandler(denyWindowOpen);
   const forwarder = createNotificationForwarder(webContents);
   const sidecar = new SidecarLifecycle({
-    resolveCommand: () =>
-      resolveSidecarCommand({
-        env: process.env,
-        platform: process.platform,
-        appRoot,
-        isPackaged: app.isPackaged,
-        fileExists: existsSync,
-      }),
-    spawn: (command, args, options) => spawn(command, [...args], options),
+    resolveCommand: resolveLaunchCommand,
+    spawn: (command, args, options) =>
+      spawn(command, [...args], { ...options, env: sidecarEnv }),
     timers: systemTimers,
     logger,
     onStatus: forwarder.forwardStatus,

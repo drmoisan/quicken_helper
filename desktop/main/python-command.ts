@@ -47,8 +47,11 @@ export function resolveSidecarCommand(
   };
 }
 
-/** Choose the override, the in-project interpreter, or `python`, in that order. */
-function resolveInterpreter(input: ResolveSidecarCommandInput): string {
+/**
+ * Choose the override, the in-project interpreter, or `python`, in that order. Exported
+ * so the main entry can pass it as the development default of `sidecar-command.ts`.
+ */
+export function resolveInterpreter(input: ResolveSidecarCommandInput): string {
   const override = input.env.QUICKEN_HELPER_PYTHON?.trim() ?? "";
   if (override !== "") {
     return override;

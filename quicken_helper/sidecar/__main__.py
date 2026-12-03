@@ -9,7 +9,11 @@ one ``Dispatcher`` and runs the read loop (spec ``### Lifecycle``, SD14, SD16):
   stream (SD15).
 - The ``quicken_helper.sidecar`` package logger gets one standard-error
   handler at INFO, or at the level named by ``QUICKEN_HELPER_SIDECAR_LOG_LEVEL``;
-  an invalid value falls back to INFO with a WARNING record. No file is used.
+  an invalid value falls back to INFO with a WARNING record. This handler uses
+  no file.
+- ``configure_logging`` runs before the first request is served, so the
+  application log file is written under ``QUICKEN_HELPER_LOG_DIR`` when it is
+  set (the packaged shell sets it to its logs directory).
 - The loop ends at end of input or after ``system.shutdown``. Then the running
   task is cancelled, the runner is shut down (waiting for its worker, whose
   done callback writes ``task.finished``), the stream is flushed, and ``main``
@@ -37,6 +41,7 @@ from quicken_helper.sidecar.framing import (
     MessageWriter,
 )
 from quicken_helper.sidecar.tasks import TaskManager
+from quicken_helper.utilities.config_logging import configure_logging
 
 log = logging.getLogger(__name__)
 
@@ -100,7 +105,9 @@ def main(
 
     Side effects:
         Redirects ``sys.stdout`` to ``sys.stderr`` and adds a standard-error
-        handler to the package logger until ``main`` returns.
+        handler to the package logger until ``main`` returns. Calls
+        ``configure_logging`` before serving, which configures the root logger
+        and its log file once per process.
     """
     source = stdin if stdin is not None else sys.stdin.buffer
     sink = stdout if stdout is not None else sys.stdout.buffer
@@ -116,6 +123,9 @@ def main(
     package_logger.setLevel(level if level is not None else logging.INFO)
     sys.stdout = sys.stderr
     try:
+        # Application logging (the rotating log file under QUICKEN_HELPER_LOG_DIR
+        # or the default directory) is configured once, before any request is served.
+        configure_logging()
         if level is None:
             log.warning("Invalid %s value %r; using INFO", LOG_LEVEL_ENV, raw_level)
         task_runner = runner if runner is not None else create_thread_pool_runner()
