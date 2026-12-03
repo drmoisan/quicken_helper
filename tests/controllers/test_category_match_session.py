@@ -133,7 +133,7 @@ def test_manual_unmatch_returns_true_when_present_false_when_absent() -> None:
     otherwise False (idempotent on repeated calls).
     """
     s = CategoryMatchSession(["A"], ["a"])
-    s.mapping["a"] = "A"
+    s.mapping = {"a": "A"}
     assert s.manual_unmatch("a") is True
     assert s.manual_unmatch("a") is False  # already removed
 
@@ -145,7 +145,7 @@ def test_unmatched_returns_items_not_in_mapping():
     """unmatched: returns the remaining QIF and Excel category names that have
     not yet been mapped, preserving input order."""
     s = CategoryMatchSession(qif_cats=["A", "B"], excel_cats=["x", "y"])
-    s.mapping["x"] = "A"
+    s.mapping = {"x": "A"}
     uq, ue = s.unmatched()
     assert uq == ["B"]
     assert ue == ["y"]
@@ -314,3 +314,156 @@ def test_apply_to_excel_maps_missing_and_numeric_cells(
         "2",
         "Groceries",
     ]
+
+
+# ------------------- registry-backed mapping and auto_match -------------------
+
+
+def fake_autopairs(pairs: list[tuple[str, str, float]]) -> object:
+    """Build a ``fuzzy_autopairs`` stand-in that returns ``pairs`` unchanged.
+
+    Args:
+        pairs: ``(qif_name, excel_name, score)`` tuples to return, in order.
+
+    Returns:
+        object: A callable with the ``fuzzy_autopairs`` signature.
+    """
+
+    def fake(
+        qif_cats: list[str], excel_cats: list[str], threshold: float
+    ) -> tuple[list[tuple[str, str, float]], list[str], list[str]]:
+        """Return the scripted pairs and no unmatched names."""
+        return list(pairs), [], []
+
+    return fake
+
+
+def test_auto_match_evicts_entry_with_same_qif_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """auto_match removes an existing entry that maps another Excel name to the same QIF name."""
+    # Arrange
+    monkeypatch.setattr(cms, "fuzzy_autopairs", fake_autopairs([("Q", "E2", 0.9)]))
+    s = CategoryMatchSession(["Q"], ["E1", "E2"])
+    s.mapping = {"E1": "Q"}
+
+    # Act
+    s.auto_match()
+
+    # Assert
+    assert s.mapping == {"E2": "Q"}
+
+
+def test_auto_match_applies_pairs_in_returned_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """auto_match links pairs in returned order, so a later pair for the same QIF name wins."""
+    # Arrange
+    monkeypatch.setattr(
+        cms,
+        "fuzzy_autopairs",
+        fake_autopairs([("Q", "E1", 0.9), ("Q", "E2", 0.9)]),
+    )
+    s = CategoryMatchSession(["Q"], ["E1", "E2"])
+
+    # Act
+    s.auto_match()
+
+    # Assert
+    assert s.mapping == {"E2": "Q"}
+
+
+def test_auto_match_keeps_unrelated_entries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Control: auto_match does not clear entries whose names the returned pairs do not touch."""
+    # Arrange
+    monkeypatch.setattr(cms, "fuzzy_autopairs", fake_autopairs([("Q", "E2", 0.9)]))
+    s = CategoryMatchSession(["Q", "Q3"], ["E2", "E3"])
+    s.mapping = {"E3": "Q3"}
+
+    # Act
+    s.auto_match()
+
+    # Assert
+    assert s.mapping == {"E3": "Q3", "E2": "Q"}
+
+
+def test_mapping_getter_preserves_link_order() -> None:
+    """Control: the mapping lists entries in the order they were linked."""
+    # Arrange
+    s = CategoryMatchSession(qif_cats=["A", "B"], excel_cats=["a", "b"])
+
+    # Act
+    s.manual_match("b", "B")
+    s.manual_match("a", "A")
+
+    # Assert
+    assert list(s.mapping.items()) == [("b", "B"), ("a", "A")]
+
+
+def test_mapping_getter_returns_isolated_copy() -> None:
+    """Item assignment into the returned mapping does not change the next read."""
+    # Arrange
+    s = CategoryMatchSession(qif_cats=["A", "B"], excel_cats=["a", "b"])
+    s.mapping = {"a": "A"}
+    returned = s.mapping
+
+    # Act
+    returned["b"] = "B"
+
+    # Assert
+    assert s.mapping == {"a": "A"}
+
+
+def test_mapping_setter_rejects_many_to_one() -> None:
+    """Assigning a mapping with two keys for one value raises and keeps the old mapping."""
+    # Arrange
+    s = CategoryMatchSession(qif_cats=["A"], excel_cats=["a", "x", "y"])
+    s.mapping = {"a": "A"}
+
+    # Act / Assert
+    with pytest.raises(ValueError, match="'A'"):
+        s.mapping = {"x": "A", "y": "A"}
+    assert s.mapping == {"a": "A"}
+
+
+def test_mapping_setter_replaces_whole_mapping() -> None:
+    """Control: a second one-to-one assignment replaces the first entirely."""
+    # Arrange
+    s = CategoryMatchSession(qif_cats=["A", "B"], excel_cats=["a", "b"])
+    s.mapping = {"a": "A"}
+
+    # Act
+    s.mapping = {"b": "B"}
+
+    # Assert
+    assert s.mapping == {"b": "B"}
+
+
+def test_apply_to_excel_leaves_unmapped_empty_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control: a missing cell maps through the empty key to itself when that key is unmapped."""
+    # Arrange
+    cells: list[object] = [None, "Food"]
+    df = pd.DataFrame({"Canonical MECE Category": pd.Series(cells, dtype=object)})
+
+    def fake_read_excel_df(path: Path) -> pd.DataFrame:
+        """Return the in-memory frame instead of reading a workbook."""
+        return df
+
+    monkeypatch.setattr(cms, "read_excel_df", fake_read_excel_df)
+    captured: dict[str, object] = {}
+
+    def fake_to_excel(self: pd.DataFrame, out_path: Path, index: bool = False) -> None:
+        """Capture the mapped column values."""
+        captured["values"] = list(self["Canonical MECE Category"])
+
+    monkeypatch.setattr(pd.DataFrame, "to_excel", fake_to_excel, raising=False)
+    s = CategoryMatchSession(qif_cats=["Groceries"], excel_cats=["Food"])
+    s.mapping = {"Food": "Groceries"}
+
+    # Act
+    s.apply_to_excel(Path("cats.xlsx"))
+
+    # Assert
+    assert captured["values"] == ["", "Groceries"]

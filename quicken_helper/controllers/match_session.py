@@ -7,7 +7,9 @@ Key points:
 • Both sides are coerced to the ITransaction protocol at construction via core_util.convert_value.
 • Matching uses quicken_helper.matching.txn_compare.compare_txn (amount gate, date proximity, payee sim).
 • Provides greedy one-to-one auto-match, manual match/unmatch, and "why not matched?" explanations.
-• Keeps state in a simple, deterministic form to support GUI/exports.
+• Keeps pairing state only in a CrossReferenceRegistry[int, int] that maps a bank index
+  (position in bank_txns) to an Excel index (position in excel_txns); every view is
+  derived from it on demand.
 
 Public surface (stable):
     class MatchSession:
@@ -24,6 +26,12 @@ Public surface (stable):
         @property def unmatched_bank(self) -> list[ITransaction]
         @property def unmatched_excel(self) -> list[ITransaction]
 
+        # Read-only, plain-data accessors (index based, JSON ready):
+        def excel_index_for(self, bank_index: int) -> int | None
+        def bank_index_for(self, excel_index: int) -> int | None
+        def pair_indices(self) -> list[tuple[int, int]]
+        def pairing_snapshot(self) -> list[dict[str, int]]
+
 Migration notes:
 • If upstream code previously passed excel_groups, adapt them to ITransaction before constructing
   this class (e.g., using an ExcelTransaction adapter). Alternatively, pass the raw objects and rely
@@ -36,6 +44,7 @@ import logging
 from collections.abc import Iterable
 from typing import (
     Any,
+    Literal,
     TypeGuard,
     cast,
 )
@@ -45,6 +54,7 @@ from quicken_helper.utilities.core_util import (
     convert_value as _core_convert_value,
 )
 
+from .cross_reference_registry import CrossReferenceRegistry
 from .transaction_compare import MatchScore, compare_txn
 
 log = logging.getLogger(__name__)
@@ -180,11 +190,9 @@ class MatchSession:
             len(self._excel_txns),
         )
 
-        # Greedy assignment state (index pairs). Keep simple for GUI wiring.
-        self._pairs_ix: dict[int, int] = {}  # bank_index -> excel_index
-
-        # Cache of last auto-match call (convenience, non-authoritative)
-        self._auto_pairs_cache: list[tuple[ITransaction, ITransaction]] = []
+        # The only pairing state: bank index (left) to Excel index (right). List
+        # positions are used because value-equal transactions are legal.
+        self._links: CrossReferenceRegistry[int, int] = CrossReferenceRegistry()
 
         # Default threshold for acceptance
         self._min_score_default: int = int(min_score_default)
@@ -201,21 +209,91 @@ class MatchSession:
 
     @property
     def pairs(self) -> list[tuple[ITransaction, ITransaction]]:
-        """Return current pairs in bank index order."""
-        out: list[tuple[ITransaction, ITransaction]] = []
-        for bi, ei in sorted(self._pairs_ix.items()):
-            out.append((self._bank_txns[bi], self._excel_txns[ei]))
-        return out
+        """Return current pairs in bank index order.
+
+        Returns:
+            list[tuple[ITransaction, ITransaction]]: A new list of
+            ``(bank_txn, excel_txn)`` tuples derived from the registry.
+        """
+        # Materialize each index pair as its two transactions, in bank order.
+        return [
+            (self._bank_txns[bi], self._excel_txns[ei])
+            for bi, ei in self.pair_indices()
+        ]
 
     @property
     def unmatched_bank(self) -> list[ITransaction]:
-        matched_bank = set(self._pairs_ix.keys())
-        return [t for i, t in enumerate(self._bank_txns) if i not in matched_bank]
+        """Return the bank transactions that hold no pair, in list order.
+
+        Returns:
+            list[ITransaction]: A new list of unpaired bank transactions.
+        """
+        # Keep each bank transaction whose index is not linked in the registry.
+        return [t for i, t in enumerate(self._bank_txns) if not self._links.has_left(i)]
 
     @property
     def unmatched_excel(self) -> list[ITransaction]:
-        matched_excel = set(self._pairs_ix.values())
-        return [t for j, t in enumerate(self._excel_txns) if j not in matched_excel]
+        """Return the Excel transactions that hold no pair, in list order.
+
+        Returns:
+            list[ITransaction]: A new list of unpaired Excel transactions.
+        """
+        # Keep each Excel transaction whose index is not linked in the registry.
+        return [
+            t for j, t in enumerate(self._excel_txns) if not self._links.has_right(j)
+        ]
+
+    # --- plain-data accessors ---
+
+    def excel_index_for(self, bank_index: int) -> int | None:
+        """Return the Excel index paired with ``bank_index``.
+
+        Args:
+            bank_index: Position in ``bank_txns``.
+
+        Returns:
+            int | None: The paired Excel index, or ``None`` when unpaired.
+
+        Raises:
+            IndexError: When ``bank_index`` is outside ``range(len(bank_txns))``.
+        """
+        self._assert_index(bank_index, side="bank")
+        return self._links.right_of(bank_index)
+
+    def bank_index_for(self, excel_index: int) -> int | None:
+        """Return the bank index paired with ``excel_index``.
+
+        Args:
+            excel_index: Position in ``excel_txns``.
+
+        Returns:
+            int | None: The paired bank index, or ``None`` when unpaired.
+
+        Raises:
+            IndexError: When ``excel_index`` is outside ``range(len(excel_txns))``.
+        """
+        self._assert_index(excel_index, side="excel")
+        return self._links.left_of(excel_index)
+
+    def pair_indices(self) -> list[tuple[int, int]]:
+        """Return the current pairs as index tuples sorted by bank index.
+
+        Returns:
+            list[tuple[int, int]]: A new list of ``(bank_index, excel_index)``
+            tuples; mutating it does not change the session.
+        """
+        return sorted(self._links.snapshot())
+
+    def pairing_snapshot(self) -> list[dict[str, int]]:
+        """Return the current pairs as JSON-ready dictionaries sorted by bank index.
+
+        Returns:
+            list[dict[str, int]]: A new list of dictionaries with exactly the keys
+            ``"bank_index"`` and ``"excel_index"``; mutating it does not change the
+            session.
+        """
+        # Convert each index pair to the plain-data form used by a sidecar API.
+        return [{"bank_index": bi, "excel_index": ei} for bi, ei in self.pair_indices()]
 
     # --- matching ---
 
@@ -229,33 +307,35 @@ class MatchSession:
         we pick the highest score, breaking ties by (closest date, highest payee similarity).
 
         Side effects:
-            • Updates self._pairs_ix to reflect the greedy assignment (resets prior pairs).
-            • Updates self._auto_pairs_cache to the materialized (txn, txn) pairs.
+            • Clears the pairing registry (manual pairs are discarded), then links each
+              accepted (bank index, Excel index) pair in it.
 
         Args:
             min_score: Optional threshold to accept a pair. Defaults to self._min_score_default.
 
         Returns:
-            List of accepted (bank_txn, excel_txn) pairs in bank index order.
+            A new list of accepted (bank_txn, excel_txn) pairs in bank index order,
+            equal to ``pairs`` after the call.
         """
         threshold: int = (
             self._min_score_default if min_score is None else int(min_score)
         )
         log.info("Starting auto_match with threshold=%d", threshold)
 
-        self._pairs_ix.clear()
-        self._auto_pairs_cache.clear()
+        self._links.clear()
 
         # Pre-index excel candidates by amount for quick filtering
         by_amount: dict[str, list[int]] = {}  # str(amount) -> list of excel indices
         for j, et in enumerate(self._excel_txns):
             by_amount.setdefault(str(et.amount), []).append(j)
 
-        used_excel: set[int] = set()
-
+        # Walk bank transactions in order and greedily link each to its best
+        # equal-amount Excel candidate that is not already linked.
         for bi, bt in enumerate(self._bank_txns):
             candidates_ix = [
-                j for j in by_amount.get(str(bt.amount), []) if j not in used_excel
+                j
+                for j in by_amount.get(str(bt.amount), [])
+                if not self._links.has_right(j)
             ]
             if not candidates_ix:
                 continue
@@ -272,16 +352,10 @@ class MatchSession:
             if best_ms.score < threshold:
                 continue
 
-            self._pairs_ix[bi] = best_j
-            used_excel.add(best_j)
+            self._links.link(bi, best_j)
 
-        # Materialize cache
-        for bi in sorted(self._pairs_ix.keys()):
-            ei = self._pairs_ix[bi]
-            self._auto_pairs_cache.append((self._bank_txns[bi], self._excel_txns[ei]))
-
-        log.info("Auto-match complete: %d pairs matched", len(self._auto_pairs_cache))
-        return list(self._auto_pairs_cache)
+        log.info("Auto-match complete: %d pairs matched", len(self._links))
+        return self.pairs
 
     # --- manual operations ---
 
@@ -294,13 +368,8 @@ class MatchSession:
         self._assert_index(bank_index, side="bank")
         self._assert_index(excel_index, side="excel")
 
-        # Unhook any bank -> * pair using this excel index
-        for bi, ei in list(self._pairs_ix.items()):
-            if ei == excel_index and bi != bank_index:
-                del self._pairs_ix[bi]
-
-        # Overwrite any existing pair for this bank index
-        self._pairs_ix[bank_index] = excel_index
+        # The registry evicts any pair holding either index before linking.
+        self._links.link(bank_index, excel_index)
 
     def manual_unmatch(
         self, bank_index: int | None = None, excel_index: int | None = None
@@ -317,15 +386,15 @@ class MatchSession:
         log.debug(
             "Manual unmatch: bank_index=%s, excel_index=%s", bank_index, excel_index
         )
+        # Each supplied index is validated and unlinked independently, so both are
+        # honored when both are given and neither given is a no-op.
         if bank_index is not None:
             self._assert_index(bank_index, side="bank")
-            self._pairs_ix.pop(bank_index, None)
+            self._links.unlink_left(bank_index)
 
         if excel_index is not None:
             self._assert_index(excel_index, side="excel")
-            for bi, ei in list(self._pairs_ix.items()):
-                if ei == excel_index:
-                    del self._pairs_ix[bi]
+            self._links.unlink_right(excel_index)
 
     # --- explanations ---
 
@@ -345,10 +414,10 @@ class MatchSession:
         self._assert_index(bank_index, side="bank")
         bt = self._bank_txns[bank_index]
 
-        matched_excel = set(self._pairs_ix.values())
         candidates: list[tuple[MatchScore, int]] = []
+        # Score every Excel transaction that is not already paired.
         for j, et in enumerate(self._excel_txns):
-            if j in matched_excel:
+            if self._links.has_right(j):
                 continue
             ms = compare_txn(bt, et)
             candidates.append((ms, j))
@@ -375,12 +444,21 @@ class MatchSession:
 
     # --- safety ---
 
-    def _assert_index(self, idx: int, *, side: str) -> None:
-        if side == "bank":
-            if not (0 <= idx < len(self._bank_txns)):
-                raise IndexError(f"bank_index out of range: {idx}")
-        elif side == "excel":
-            if not (0 <= idx < len(self._excel_txns)):
-                raise IndexError(f"excel_index out of range: {idx}")
-        else:
-            raise ValueError(f"Unknown side: {side}")
+    def _assert_index(self, idx: int, *, side: Literal["bank", "excel"]) -> None:
+        """Validate that ``idx`` is a position in the list named by ``side``.
+
+        Args:
+            idx: Index to validate.
+            side: ``"bank"`` for ``bank_txns`` or ``"excel"`` for ``excel_txns``;
+                it also selects the message prefix.
+
+        Returns:
+            None.
+
+        Raises:
+            IndexError: ``<side>_index out of range: <idx>`` when ``idx`` is outside
+                ``range(len(<list>))``.
+        """
+        size = len(self._bank_txns) if side == "bank" else len(self._excel_txns)
+        if not (0 <= idx < size):
+            raise IndexError(f"{side}_index out of range: {idx}")
