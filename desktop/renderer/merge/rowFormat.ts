@@ -204,13 +204,22 @@ export function autoMatchStatusLine(result: TaskResult): string {
   return `Matched pairs: ${String(countOf(result.pair_count))} | Unmatched QIF: ${String(countOf(result.unmatched_bank_count))} | Unmatched Excel: ${String(countOf(result.unmatched_excel_count))}`;
 }
 
-/** Status line of `session.save`: the written path and transaction count. */
+/**
+ * Status line of `session.save`: the written path and transaction count, followed by
+ * ` Skipped N transfer transactions (left unchanged).` when `transfers_skipped` is a
+ * number greater than 0; a value of 0, `null`, a non-number, or an absent key adds nothing.
+ */
 export function saveStatusLine(result: TaskResult): string {
   const path = typeof result.output_path === "string" ? result.output_path : "";
   const written = result.transactions_written;
-  return typeof written === "number"
-    ? `Wrote ${path} (${String(written)} transactions).`
-    : `Wrote ${path}.`;
+  const skipped = result.transfers_skipped;
+  const base =
+    typeof written === "number"
+      ? `Wrote ${path} (${String(written)} transactions).`
+      : `Wrote ${path}.`;
+  return typeof skipped === "number" && skipped > 0
+    ? `${base} Skipped ${String(skipped)} transfer transactions (left unchanged).`
+    : base;
 }
 
 /** Summary line of `match.categories.run`; totals are unmatched plus paired counts. */

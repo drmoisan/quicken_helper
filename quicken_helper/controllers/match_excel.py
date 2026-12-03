@@ -27,6 +27,7 @@ from typing import Any, cast
 from quicken_helper.controllers.match_helpers import flatten_qif_txns
 from quicken_helper.controllers.match_session import MatchSession
 from quicken_helper.controllers.qif_loader import load_transactions_protocol
+from quicken_helper.controllers.transfer_guard import holds_transfer
 from quicken_helper.data_model.excel import map_group_to_excel_txn
 from quicken_helper.data_model.excel.excel_row import ExcelRow
 from quicken_helper.data_model.excel.excel_txn_group import ExcelTxnGroup
@@ -521,10 +522,15 @@ def apply_excel_splits(
     *,
     clear_top_category: bool = True,
     clone_splits: bool = False,
-) -> None:
+) -> int:
     """
     Overwrite each matched bank transaction's splits with the splits from its matched
     Excel transaction. Optionally clear the bank txn's top-level category.
+
+    A bank transaction that holds a QIF transfer (its category or any split line
+    names an account in square brackets, such as ``[Savings]``) is skipped and
+    left entirely unchanged, because replacing its splits would turn the
+    transfer into an ordinary expense and orphan its other half in Quicken.
 
     Args:
         session: Current matching session (pairs contain (bank, excel) ITransactions).
@@ -534,14 +540,29 @@ def apply_excel_splits(
                     (defensive copy). When False, reuses the split objects from
                     the Excel side but assigns a new list.
 
+    Returns:
+        int: The number of pairs skipped because the bank transaction holds a
+        transfer. Pairs whose Excel side has no splits are never changed and
+        are not counted.
+
     Notes:
         - Does not mutate the Excel transactions.
         - Does not change pairing; only the bank side's splits (and optionally category).
+        - Skipped transfer transactions stay matched.
     """
+    skipped_transfers = 0
+    # Apply the Excel splits to every matched pair, skipping pairs that the
+    # Excel side cannot change and bank transactions that hold a transfer.
     for bank_txn, excel_txn in session.pairs:
         # Get the Excel-side splits; skip if none provided.
         excel_splits: Sequence[ISplit] | None = getattr(excel_txn, "splits", None)  # type: ignore[attr-defined]
         if not excel_splits:
+            continue
+
+        # A transfer is left unchanged and counted; this check follows the
+        # no-splits check so that only pairs apply would have changed are counted.
+        if holds_transfer(bank_txn):
+            skipped_transfers += 1
             continue
 
         # Assign splits on the bank side (new list for safety).
@@ -551,3 +572,5 @@ def apply_excel_splits(
 
         if clear_top_category:
             bank_txn.category = ""
+
+    return skipped_transfers

@@ -274,6 +274,7 @@ def test_save_merged_qif_writes_through_services(only_matched: bool) -> None:
         "target": "merged_qif",
         "output_path": "m.qif",
         "transactions_written": len(expected_rows),
+        "transfers_skipped": 0,
     }
 
 
@@ -302,6 +303,7 @@ def test_save_normalized_excel_writes_through_services() -> None:
         "target": "normalized_excel",
         "output_path": "n.xlsx",
         "transactions_written": None,
+        "transfers_skipped": None,
     }
 
 

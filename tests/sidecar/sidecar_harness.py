@@ -411,17 +411,24 @@ class SaveRecorder:
         matched: The list returned by ``build_matched_only_txns``.
     """
 
-    def __init__(self, matched: list[ITransaction]) -> None:
-        """Create a recorder whose matched-only list is ``matched``."""
+    def __init__(self, matched: list[ITransaction], *, skipped: int = 0) -> None:
+        """Create a recorder whose matched-only list is ``matched``.
+
+        Args:
+            matched: The list returned by ``build_matched_only_txns``.
+            skipped: The skipped-transfer count returned by ``apply_excel_splits``.
+        """
         self.calls: list[tuple[str, tuple[object, ...]]] = []
         self.matched = matched
+        self.skipped = skipped
 
     def services(self, *, exists: bool = False) -> SidecarServices:
         """Return services whose save callables record here; ``exists`` is the path check."""
 
-        def apply_splits(session: MatchSession) -> None:
-            """Record the split application."""
+        def apply_splits(session: MatchSession) -> int:
+            """Record the split application and return the configured skipped count."""
             self.calls.append(("apply_excel_splits", (session,)))
+            return self.skipped
 
         def matched_only(session: MatchSession) -> list[ITransaction]:
             """Record the selection and return the matched rows."""

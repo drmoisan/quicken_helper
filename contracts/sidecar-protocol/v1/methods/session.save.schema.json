@@ -76,13 +76,21 @@
             "null"
           ],
           "minimum": 0
+        },
+        "transfers_skipped": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
         }
       },
       "additionalProperties": false,
       "required": [
         "target",
         "output_path",
-        "transactions_written"
+        "transactions_written",
+        "transfers_skipped"
       ]
     },
     "finished": {

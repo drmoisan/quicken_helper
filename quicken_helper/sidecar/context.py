@@ -108,9 +108,19 @@ def default_extract_excel_categories(path: Path) -> list[str]:
     return match_excel.extract_excel_categories(path)
 
 
-def default_apply_excel_splits(session: MatchSession) -> None:
-    """Copy matched Excel splits onto bank transactions, as the Tk merge save does (SD20)."""
-    match_excel.apply_excel_splits(session, clear_top_category=True)
+def default_apply_excel_splits(session: MatchSession) -> int:
+    """Copy matched Excel splits onto bank transactions, as the Tk merge save does (SD20).
+
+    Bank transactions that hold a transfer are left unchanged by the controller.
+
+    Args:
+        session: The match session whose pairs receive the Excel splits.
+
+    Returns:
+        int: The number of pairs skipped because the bank transaction holds a
+        transfer, as returned by ``match_excel.apply_excel_splits``.
+    """
+    return match_excel.apply_excel_splits(session, clear_top_category=True)
 
 
 def default_build_matched_only_txns(session: MatchSession) -> list[ITransaction]:
@@ -157,7 +167,8 @@ class SidecarServices:
         run_conversion: ``(request, progress, token)`` conversion run.
         extract_qif_categories: QIF category names from SD13 records.
         extract_excel_categories: Excel category names from a workbook path.
-        apply_excel_splits: Copies matched Excel splits onto bank rows.
+        apply_excel_splits: Copies matched Excel splits onto bank rows and
+            returns the number of transfer pairs it skipped.
         build_matched_only_txns: Matched bank transactions of a session.
         write_qif: Writes transactions to a QIF path.
         path_exists: Existence check of an output path.
@@ -182,7 +193,7 @@ class SidecarServices:
     extract_excel_categories: Callable[[Path], list[str]] = (
         default_extract_excel_categories
     )
-    apply_excel_splits: Callable[[MatchSession], None] = default_apply_excel_splits
+    apply_excel_splits: Callable[[MatchSession], int] = default_apply_excel_splits
     build_matched_only_txns: Callable[[MatchSession], list[ITransaction]] = (
         default_build_matched_only_txns
     )
