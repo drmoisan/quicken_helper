@@ -77,6 +77,22 @@ const shellProductionFiles = [
   "desktop/shared/protocol/v1-methods.ts",
 ];
 
+// Production files of the Convert view (issue 48), each held to both thresholds by an
+// explicit entry. The type-only module desktop/renderer/convert/convertApi.ts has no
+// executable code and no coverage entry.
+const convertViewProductionFiles = [
+  "desktop/renderer/convert/ConvertForm.tsx",
+  "desktop/renderer/convert/ConvertView.tsx",
+  "desktop/renderer/convert/ConvertViewHost.tsx",
+  "desktop/renderer/convert/LogPane.tsx",
+  "desktop/renderer/convert/ProgressPanel.tsx",
+  "desktop/renderer/convert/convertApiAdapter.ts",
+  "desktop/renderer/convert/convertErrors.ts",
+  "desktop/renderer/convert/convertParams.ts",
+  "desktop/renderer/convert/convertState.ts",
+  "desktop/renderer/convert/convertTypes.ts",
+];
+
 // Production files of the Merge views (issue 49), each held to both thresholds by an
 // explicit entry.
 const mergeProductionFiles = [
@@ -94,7 +110,11 @@ const mergeProductionFiles = [
 ];
 
 const perFileThresholds = Object.fromEntries(
-  [...shellProductionFiles, ...mergeProductionFiles].map((file) => [
+  [
+    ...shellProductionFiles,
+    ...convertViewProductionFiles,
+    ...mergeProductionFiles,
+  ].map((file) => [
     `./${file}`,
     { lines: lineThreshold, branches: branchThreshold },
   ]),

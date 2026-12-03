@@ -155,22 +155,22 @@ Unknown or unexpected codes use the generic failure presentation and never throw
 
 ## Acceptance Criteria
 
-- [ ] jsdom component tests with a fake API client cover file selection (including a cancelled dialog), option changes, start, progress, cancel, success, and each error code the view handles, including the overwrite confirm and decline paths and the `starting` and `fatal` statuses.
-- [ ] The parity table in this spec is present and complete: every Tk Convert tab control and behavior in the research inventory has a row marked `same` or `intentional difference`, and every intentional difference states its reason.
-- [ ] The empty-input guard reproduces the exact messages `Please select a valid input QIF file.` for an empty or whitespace-only input path and `Please choose an output file.` for an empty or whitespace-only output path, with the input checked before the output.
-- [ ] A sidecar `-32602` rejection with `data.field` of `input_path` or `output_path` shows the same exact messages, and a missing or directory input path reported by the sidecar maps to `Please select a valid input QIF file.`.
-- [ ] `deriveOutputPath` matches the Tk `_update_output_extension` rules in table-driven tests: blank output with and without input, replace for `.csv` and `.qif` in any letter case, append for no extension, no change for any other extension, `/` and `\` separators, and dotted directory names.
-- [ ] `parsePayeeFilters` matches `ConvertTab._parse_payee_filters` for empty text, commas, newlines, mixed separators, and whitespace-only entries.
-- [ ] With output format `QIF`, the CSV profile and explode-splits controls are disabled and the params still validate against the schema.
-- [ ] The reducer tests cover every transition, including early-notification buffering, the stale `task_id` rule, and a cancel request followed by `succeeded` resolving to `succeeded`.
-- [ ] `describeError` returns the user-facing strings in `## Error Code Mapping` as exact literals for every row of that table, and unknown codes use the generic failure presentation without throwing.
-- [ ] The overwrite flow re-sends `convert.run` with `overwrite: true` after confirmation, returns to idle with no message on decline, and sends `overwrite: true` directly when the output path came from the save dialog.
-- [ ] `convert.run` params built by the view validate against the sidecar `convert.run` request schema under `contracts/sidecar-protocol/v1/`, and the option constants equal the schema enums.
-- [ ] The view and its modules import nothing from `electron` or Node, and the `dependency-cruiser` boundary check passes.
-- [ ] `ConvertView` is mounted in the renderer application entry, and a test renders the entry with a fake client.
-- [ ] Each new or modified TypeScript production file meets 85% line and 75% branch coverage, with no file excluded from measurement.
-- [ ] Tests are deterministic: Jest fake timers wherever time is involved, no temporary files, no real waits, and no network.
-- [ ] The Tk interface files `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` are not edited, and the existing Python tests pass.
+- [x] jsdom component tests with a fake API client cover file selection (including a cancelled dialog), option changes, start, progress, cancel, success, and each error code the view handles, including the overwrite confirm and decline paths and the `starting` and `fatal` statuses.
+- [x] The parity table in this spec is present and complete: every Tk Convert tab control and behavior in the research inventory has a row marked `same` or `intentional difference`, and every intentional difference states its reason.
+- [x] The empty-input guard reproduces the exact messages `Please select a valid input QIF file.` for an empty or whitespace-only input path and `Please choose an output file.` for an empty or whitespace-only output path, with the input checked before the output.
+- [x] A sidecar `-32602` rejection with `data.field` of `input_path` or `output_path` shows the same exact messages, and a missing or directory input path reported by the sidecar maps to `Please select a valid input QIF file.`.
+- [x] `deriveOutputPath` matches the Tk `_update_output_extension` rules in table-driven tests: blank output with and without input, replace for `.csv` and `.qif` in any letter case, append for no extension, no change for any other extension, `/` and `\` separators, and dotted directory names.
+- [x] `parsePayeeFilters` matches `ConvertTab._parse_payee_filters` for empty text, commas, newlines, mixed separators, and whitespace-only entries.
+- [x] With output format `QIF`, the CSV profile and explode-splits controls are disabled and the params still validate against the schema.
+- [x] The reducer tests cover every transition, including early-notification buffering, the stale `task_id` rule, and a cancel request followed by `succeeded` resolving to `succeeded`.
+- [x] `describeError` returns the user-facing strings in `## Error Code Mapping` as exact literals for every row of that table, and unknown codes use the generic failure presentation without throwing.
+- [x] The overwrite flow re-sends `convert.run` with `overwrite: true` after confirmation, returns to idle with no message on decline, and sends `overwrite: true` directly when the output path came from the save dialog.
+- [x] `convert.run` params built by the view validate against the sidecar `convert.run` request schema under `contracts/sidecar-protocol/v1/`, and the option constants equal the schema enums.
+- [x] The view and its modules import nothing from `electron` or Node, and the `dependency-cruiser` boundary check passes.
+- [x] `ConvertView` is mounted in the renderer application entry, and a test renders the entry with a fake client.
+- [x] Each new or modified TypeScript production file meets 85% line and 75% branch coverage, with no file excluded from measurement.
+- [x] Tests are deterministic: Jest fake timers wherever time is involved, no temporary files, no real waits, and no network.
+- [x] The Tk interface files `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` are not edited, and the existing Python tests pass.
 
 ## Constraints & Risks
 
