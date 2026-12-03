@@ -486,6 +486,50 @@ def write_qif(
 #         legacy_write(current_account, current_type, fp, r)
 
 
+def _qif_date_text(value: Any) -> str:
+    """Return the QIF date text for a legacy record's ``date`` value.
+
+    The value is parsed with ``to_date(value, False)``, which accepts ISO text,
+    ``MM/DD/YYYY``, Quicken ``M/D'YY``, and ``date`` objects. A parsed date is
+    written as ``MM/DD/YYYY``, the form Quicken imports; text that cannot be
+    parsed is written unchanged so that no input is lost.
+
+    Args:
+        value: The record's ``date`` value (text or ``date``); typed ``Any``
+            because legacy records are ``dict[str, Any]``.
+
+    Returns:
+        str: ``MM/DD/YYYY`` text, or ``str(value)`` when the value cannot be parsed.
+    """
+    parsed = to_date(value, False)
+    # to_date returns the default_date() sentinel for unparseable input; keep
+    # the original text in that case instead of writing the sentinel date.
+    if parsed == default_date():
+        return str(value)
+    return parsed.strftime("%m/%d/%Y")
+
+
+def _category_tag_text(category: Any, tag: Any) -> str:
+    """Return the value of an ``L`` or ``S`` line from a category and a tag.
+
+    Args:
+        category: Category text; ``None`` or empty means no category.
+        tag: Tag text; ``None`` or empty means no tag.
+
+    Returns:
+        str: ``<cat>/<tag>`` when the tag is non-empty (``/<tag>`` without a
+        category), ``<cat>`` when only the category is non-empty, and an empty
+        string when both are empty, in which case no line is written.
+    """
+    category_text = str(category or "")
+    tag_text = str(tag or "")
+    # QIF carries a tag after a "/" on the category line, so the tag decides
+    # the form; without a tag the category is written alone.
+    if tag_text:
+        return f"{category_text}/{tag_text}"
+    return category_text
+
+
 def legacy_write(
     current_account: str | None,
     current_type: str | None,
@@ -516,7 +560,7 @@ def legacy_write(
     # 3) Transaction body
     d = r.get("date", "")
     if d:
-        fp.write(f"D{d}\n")
+        fp.write(f"D{_qif_date_text(d)}\n")
     amt = r.get("amount", "")
     if amt != "":
         fp.write(f"T{amt}\n")
@@ -526,9 +570,9 @@ def legacy_write(
     memo = r.get("memo", "")
     if memo:
         _emit_multiline_field(fp, "M", str(memo))  # one M per logical line
-    cat = r.get("category", "")
-    if cat:
-        fp.write(f"L{cat}\n")
+    category_line = _category_tag_text(r.get("category", ""), r.get("tag", ""))
+    if category_line:
+        fp.write(f"L{category_line}\n")
 
     # Optional scalar fields
     checknum = r.get("checknum", "")
@@ -571,9 +615,9 @@ def legacy_write(
     # 4) Splits
     splits: list[dict[str, Any]] = r.get("splits", [])
     for s in splits:
-        sc = s.get("category", "")
-        if sc:
-            fp.write(f"S{sc}\n")
+        split_line = _category_tag_text(s.get("category", ""), s.get("tag", ""))
+        if split_line:
+            fp.write(f"S{split_line}\n")
         sm = s.get("memo", "")
         if sm:
             fp.write(f"E{sm}\n")
