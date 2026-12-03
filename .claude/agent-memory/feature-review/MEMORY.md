@@ -1,0 +1,2 @@
+- [Review validator format](project_review_validator_format.md) — exact heading, per-language line, and numeric new-code coverage forms the MCP validator requires
+- [Legacy modified-file findings](project_legacy_modified_file_findings.md) — legacy modules trigger coverage/size findings when modified; thresholds 85/75; utils.py deleted in #34; scaling/convert_tab/app still below
