@@ -215,14 +215,63 @@ class QifFileParserEmitter(GenericParserEmitter[IQuickenFile]):
             if keep_empty or (i + 1 < j)
         ]
 
-    def _is_account_list(self, lines: list[str], start: int) -> bool:
-        """Heuristic to determine if lines starting at `start` is an account list.
-        Look ahead to see if it's an account list or transaction.
+    def _is_transaction_type_header(self, line: str) -> bool:
+        """Return True when ``line`` is a transaction-type header such as ``!Type:Bank``.
+
+        The test is case-insensitive and ignores surrounding whitespace: the
+        normalized line must map to ``"Transaction"`` in ``_SECTION_NORMALIZE``
+        (``!type:bank``, ``cash``, ``ccard``, ``invst``, ``oth a``, ``oth l``).
+
+        Args:
+            line: One raw QIF line.
+
+        Returns:
+            bool: True for a transaction-type header; False for any other line,
+            including non-transaction headers such as ``!Type:Cat``.
         """
-        # The logic here is that an account list starts with !Account, but
-        # contains more than one entry. If the 4th line after start begins with
-        # !Type:, then it's likely a transaction section, not an account list.
-        return not (start + 4 < len(lines) and lines[start + 4].startswith("!Type:"))
+        return self._SECTION_NORMALIZE.get(line.strip().lower()) == "Transaction"
+
+    def _is_account_list(self, lines: list[str], start: int) -> bool:
+        """Return True when the ``!Account`` header at ``start`` opens an account list.
+
+        A single account block is the ``!Account`` header, one record of any
+        number of field lines (``N``, ``D``, ``T``, ``L``, ``/``, ``$``), the
+        ``^`` terminator, and a transaction-type header on the next line; such a
+        block belongs to the transaction section. Every other shape is an
+        account list.
+
+        The method scans from ``start + 1`` to the first line whose stripped
+        text is ``^``. It returns False when the line after that ``^`` exists
+        and is a transaction-type header, and True otherwise. It also returns
+        True when a line starting with ``!`` or the end of input comes before
+        any ``^``.
+
+        Args:
+            lines: All lines of the QIF text.
+            start: Index of the ``!Account`` header line.
+
+        Returns:
+            bool: True for an account list; False for a single account block
+            that precedes a transaction register.
+        """
+        # Walk the first record after the header until its "^" terminator, so the
+        # decision does not depend on how many field lines the record holds.
+        for index in range(start + 1, len(lines)):
+            stripped = lines[index].strip()
+            # The record ends at "^": the block is a single account block only
+            # when a transaction-type header follows directly; a further record,
+            # a non-transaction header, or the end of input means an account list.
+            if stripped == "^":
+                next_index = index + 1
+                return not (
+                    next_index < len(lines)
+                    and self._is_transaction_type_header(lines[next_index])
+                )
+            # A header before any "^" means the record is unterminated; keep the
+            # account-list classification, as for short input.
+            if stripped.startswith("!"):
+                return True
+        return True
 
     def _get_header_indices(self, lines: list[str]) -> list[int]:
         """Return the indices of lines that start with '!'."""

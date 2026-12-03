@@ -70,14 +70,14 @@ def make_txn(
     [
         ({}, True),
         ({"txn_date": date(1900, 1, 1)}, False),
-        ({"amount": Decimal(0)}, False),
-        ({"category": ""}, False),
+        ({"amount": Decimal(0)}, True),
+        ({"category": ""}, True),
     ],
 )
 def test_is_valid_reports_required_fields(
     overrides: dict[str, object], expected: bool
 ) -> None:
-    """``is_valid`` requires a real date, a non-zero amount, and a category."""
+    """``is_valid`` requires only a real date; amount and category are data, not validity."""
     # Arrange
     base = make_txn()
     field_names = {"txn_date": "date", "amount": "amount", "category": "category"}
@@ -261,10 +261,10 @@ def test_to_dict_with_default_account_serializes_fields() -> None:
 
 
 def test_to_dict_rejects_invalid_transaction() -> None:
-    """``to_dict`` raises ``ValueError`` for a transaction without a category."""
+    """``to_dict`` raises ``ValueError`` for a transaction with the sentinel date 1900-01-01."""
     # Arrange
-    txn = make_txn(category="")
+    txn = make_txn(txn_date=date(1900, 1, 1))
 
     # Act / Assert
-    with pytest.raises(ValueError, match="Invalid Transaction"):
+    with pytest.raises(ValueError, match="Must have a date"):
         txn.to_dict()

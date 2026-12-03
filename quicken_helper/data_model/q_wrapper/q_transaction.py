@@ -74,20 +74,14 @@ class QTransaction:
     def is_valid(self) -> bool:
         """Return True when the transaction carries the fields required for output.
 
-        A transaction needs a real date and a non-zero amount. It also needs a
-        category unless it holds splits, which then carry the categories.
+        The date is the only required field: a transaction is valid when its
+        date is not the 1900-01-01 sentinel. A zero amount and a blank category
+        are data, not validity, so such transactions are valid.
 
         Returns:
-            bool: True when the required fields are present.
+            bool: True when the date is set.
         """
-        # A blank top-level category is accepted when splits exist, because the
-        # merge flow (apply_excel_splits with clear_top_category=True) clears the
-        # category of every transaction that receives splits.
-        return (
-            self.date != _MISSING_DATE
-            and self.amount != Decimal(0)
-            and (self.category != "" or self.splits_exist())
-        )
+        return self.date != _MISSING_DATE
 
     def security_exists(self) -> bool:
         return self.security is not _MISSING_SECURITY
@@ -272,11 +266,12 @@ class QTransaction:
             dict[str, RecursiveDictStr]: The flat record.
 
         Raises:
-            ValueError: If ``is_valid()`` is False.
+            ValueError: If ``is_valid()`` is False, that is, when the date is the
+                1900-01-01 sentinel.
         """
         if not self.is_valid():
             raise ValueError(
-                "Invalid Transaction. Must have values for at least date, category, and amount to return a dictionary"
+                "Invalid Transaction. Must have a date to return a dictionary"
             )
         d: dict[str, RecursiveDictStr] = {
             "date": self.date.isoformat(),

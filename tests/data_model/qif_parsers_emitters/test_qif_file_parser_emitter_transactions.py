@@ -1,8 +1,9 @@
 """Unit tests for transaction parsing of QifFileParserEmitter through parse().
 
 Each test builds an in-memory QIF string with the account header form
-``!Account / N<name> / T<type> / ^ / !Type:<type>`` and parses it; no file is
-read or written.
+``!Account / N<name> / T<type> / ^ / !Type:<type>`` and parses it; one test
+also parses the text that ``QTransaction.emit_qif`` emits. No file is read or
+written.
 """
 
 from __future__ import annotations
@@ -120,24 +121,24 @@ def test_parse_investment_transaction_accepts_security_fields() -> None:
 
 
 def test_investment_security_survives_emit_and_reparse() -> None:
-    """A parsed security is emitted with the transaction and parsed back unchanged.
+    """A parsed transaction emitted with its account block parses back unchanged.
 
-    The emitted transaction lines are re-parsed under the same account header as
-    the input. The account block written by ``emit_qif(with_account=True)``
-    carries a ``D`` line that the parser's account-list heuristic does not accept
-    (recorded as a deviation for issue #34, outside F3).
+    The transaction is emitted with ``emit_qif(with_account=True,
+    with_type=True)``, so the output carries its own ``!Account`` block (with
+    the ``D`` line that ``QAccount.qif_entry`` writes) and ``!Type:`` header,
+    and the re-parse must yield one transaction equal to the first.
     """
     # Arrange
-    header = _header("Brokerage", "Invst")
-    text = header + "D01/02/2024\nT-30\nYACME\nI10\nQ3\nO1\n^\n"
+    text = _header("Brokerage", "Invst") + "D01/02/2024\nT-30\nYACME\nI10\nQ3\nO1\n^\n"
     first = _parse_transactions(text)[0]
-    emitted = header + first.emit_qif() + "\n"
+    emitted = first.emit_qif(with_account=True, with_type=True) + "\n"
 
     # Act
     reparsed = _parse_transactions(emitted)
 
     # Assert
     assert len(reparsed) == 1, "the emitted transaction must parse again"
+    assert reparsed[0] == first, "the re-parsed transaction must equal the first"
     expected = QSecurity(
         name="ACME",
         price=Decimal("10"),
