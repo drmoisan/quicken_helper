@@ -122,5 +122,4 @@ The default branch of the repository is `master`, so the closing keyword does no
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
-https://claude.ai/code/session_011KVLXFZHdC4zGsTfypjJFh
 

@@ -483,7 +483,7 @@ git diff --stat 9168b6d15f647ae19904dc9e2b4b0d12f832f307..HEAD
 git diff --name-status 9168b6d..HEAD
 git diff 9168b6d..HEAD -- desktop tests/desktop | grep -nE '^\+.*(setTimeout|setInterval|Date\.now|Math\.random|useFakeTimers|tmpdir|mkdtemp|writeFile)'
 grep -rn 'eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck|: any|require(' desktop tests/desktop
-git diff 9168b6d..HEAD -- . ':!package-lock.json' | grep -niE '^\+.*(moisan|users[/\\]|[a-z]:[/\\])'
+git diff 9168b6d..HEAD -- . ':!package-lock.json' | grep -niE '^\+.*(<owner-pattern>|users[/\\]|[a-z]:[/\\])'
 python -I <scratch>/cov.py artifacts/typescript/coverage/coverage-summary.json
 cat dist/renderer/index.html   # script src="/assets/index-<hash>.js"
 gh pr list --head feature/desktop-electron-shell-46 --state all
