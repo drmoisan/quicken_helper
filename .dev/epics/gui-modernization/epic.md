@@ -8,30 +8,30 @@ intent:
   leading_indicators: [Sidecar protocol v1 contract tests pass on both the Python and TypeScript sides, Convert view output is identical to the conversion pipeline output for the same inputs, Merge views select value-equal transactions by position]
   nfrs: [Line coverage >= 85% and branch coverage >= 75% per new or modified production file in Python and TypeScript, No network port is opened by the sidecar, CI stays green on Windows]
 features:
-  - issue_num: 0
-    feature_folder: desktop-python-sidecar
+  - issue_num: 45
+    feature_folder: 0045-desktop-frontend-toolchain
     depends_on: []
-  - issue_num: 0
-    feature_folder: desktop-frontend-toolchain
+  - issue_num: 46
+    feature_folder: 0046-desktop-electron-shell
+    depends_on: [45, 47]
+  - issue_num: 47
+    feature_folder: 0047-desktop-python-sidecar
     depends_on: []
-  - issue_num: 0
-    feature_folder: desktop-electron-shell
-    depends_on: [desktop-python-sidecar, desktop-frontend-toolchain]
-  - issue_num: 0
-    feature_folder: desktop-convert-view
-    depends_on: [desktop-python-sidecar, desktop-electron-shell]
-  - issue_num: 0
-    feature_folder: desktop-merge-views
-    depends_on: [desktop-python-sidecar, desktop-electron-shell]
-  - issue_num: 0
-    feature_folder: desktop-packaging-tk-retirement
-    depends_on: [desktop-python-sidecar, desktop-convert-view, desktop-merge-views]
+  - issue_num: 48
+    feature_folder: 0048-desktop-convert-view
+    depends_on: [46, 47]
+  - issue_num: 49
+    feature_folder: 0049-desktop-merge-views
+    depends_on: [46, 47]
+  - issue_num: 50
+    feature_folder: 0050-desktop-packaging-tk-retirement
+    depends_on: [47, 48, 49]
 ---
 
 # Epic: GUI Modernization (gui-modernization)
 
-`issue_num: 0` values are placeholders that are back-filled from each child's promotion receipt
-during preparation fan-in. `depends_on` values are `feature_folder` hints until back-fill.
+Epic issue: #44. Child issues: #45 toolchain, #46 Electron shell, #47 sidecar, #48 Convert view,
+#49 Merge views, #50 packaging and Tk retirement. Feature folders live under `.dev/active/`.
 
 ## Goal
 
@@ -159,16 +159,31 @@ Each decision was resolved by the planner under the owner's instruction for auto
   entries for the deleted files, replaces the Tk application entry point with the desktop entry
   point, and updates `docs/`.
 
+## Execution Instructions
+
+- **#48 Convert view logging (coordinator decision, 2026-12-03).** The #48 spec states both that
+  generic error codes are logged and that the view adds no logging. The view adds no logging:
+  every error code, including the generic codes, is surfaced to the user in the view and is not
+  logged. The executor of #48 applies this reading and adds no logging code or logging test.
+- **#50 preparation (coordinator ratification, 2026-12-03).** The #50 plan cleared preflight in a
+  third round under a self-classified directive `OD-1`, which quoted the planner prompt rather
+  than the owner. This is recorded as a process deviation; the coordinator ratified the plan as
+  prepared on the basis of the owner instruction that directed the same extra planner revision
+  for #46 and #49.
+- **Planner-authored potential entries.** The epic planner authored each child's potential entry,
+  so child checkpoints carry no `new_potential_entry` receipt; this is accepted at the planner
+  level and is not a defect of the child runs.
+
 ## Decomposition and Rationale
 
-| # | feature_folder | depends_on | wave | complexity | rationale |
-|---|---|---|---|---|---|
-| 1 | desktop-python-sidecar | none | 0 | C3 | Introduces the cross-module protocol contract and task concurrency over `TaskRunner`. |
-| 2 | desktop-frontend-toolchain | none | 0 | C3 | New language ecosystem, CI required-gate change, and Dependabot change. |
-| 3 | desktop-electron-shell | 1, 2 | 1 | C3 | Process lifecycle and ordering invariants; consumes the protocol and the toolchain. |
-| 4 | desktop-convert-view | 1, 3 | 2 | C2 | One view over an established contract and the shell bridge. |
-| 5 | desktop-merge-views | 1, 3 | 2 | C3 | Two stateful views, index-based selection replacing the value-based Tk defect. |
-| 6 | desktop-packaging-tk-retirement | 1, 4, 5 | 3 | C3 | Cross-cutting deletion, relocation, packaging, and entry-point change. |
+| # | issue | feature_folder | depends_on | wave | complexity | rationale |
+|---|---|---|---|---|---|---|
+| 1 | #47 | 0047-desktop-python-sidecar | none | 0 | C3 | Introduces the cross-module protocol contract and task concurrency over `TaskRunner`. |
+| 2 | #45 | 0045-desktop-frontend-toolchain | none | 0 | C3 | New language ecosystem, CI required-gate change, and Dependabot change. |
+| 3 | #46 | 0046-desktop-electron-shell | 1, 2 | 1 | C3 | Process lifecycle and ordering invariants; consumes the protocol and the toolchain. |
+| 4 | #48 | 0048-desktop-convert-view | 1, 3 | 2 | C2 | One view over an established contract and the shell bridge. |
+| 5 | #49 | 0049-desktop-merge-views | 1, 3 | 2 | C3 | Two stateful views, index-based selection replacing the value-based Tk defect. |
+| 6 | #50 | 0050-desktop-packaging-tk-retirement | 1, 4, 5 | 3 | C3 | Cross-cutting deletion, relocation, packaging, and entry-point change. |
 
 Edges are contract edges only: the shell consumes the protocol (1) and the workspace (2); each
 view consumes the protocol methods (1) and the preload bridge (3); retirement requires both views
@@ -177,7 +192,7 @@ so wave 0 runs them in parallel, and the two views run in parallel in wave 2.
 
 ## Planned Waves
 
-- Wave 0: desktop-python-sidecar, desktop-frontend-toolchain
-- Wave 1: desktop-electron-shell
-- Wave 2: desktop-convert-view, desktop-merge-views
-- Wave 3: desktop-packaging-tk-retirement
+- Wave 0: #45 0045-desktop-frontend-toolchain, #47 0047-desktop-python-sidecar
+- Wave 1: #46 0046-desktop-electron-shell
+- Wave 2: #48 0048-desktop-convert-view, #49 0049-desktop-merge-views
+- Wave 3: #50 0050-desktop-packaging-tk-retirement
