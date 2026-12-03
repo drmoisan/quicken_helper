@@ -13,9 +13,7 @@ from __future__ import annotations
 import types
 from collections.abc import (
     Callable,
-    Iterable as ABCIterable,
     Mapping,
-    Mapping as ABCMapping,
 )
 from dataclasses import fields, is_dataclass
 from decimal import Decimal
@@ -256,34 +254,6 @@ def _normalize_type(t: object) -> object:
     raise TypeError(f"Cannot normalize to a runtime type: {t!r}")
 
 
-def _coerce_mapping_like(value: object, ctx: str) -> Mapping[object, object]:
-    """
-    Accept a Mapping[K, V] or an iterable of (K, V) pairs and return a typed Mapping[object, object].
-    Raises a clear TypeError otherwise. `ctx` is used to improve the error message.
-    """
-    if isinstance(value, ABCMapping):
-        # Keys/values are unknown at this point; expose as Mapping[object, object]
-        return cast("Mapping[object, object]", value)
-
-    if isinstance(value, ABCIterable):
-        # Pylance wants an Iterable[tuple[object, object]], so we cast and validate via dict().
-        value_iter: ABCIterable[object] = cast("ABCIterable[object]", value)
-        try:
-            pairs_iter: ABCIterable[tuple[object, object]] = cast(
-                "ABCIterable[tuple[object, object]]", value_iter
-            )
-            tmp = dict(pairs_iter)  # may raise if not (k, v) pairs
-            return cast("Mapping[object, object]", tmp)
-        except Exception as e:
-            raise TypeError(
-                f"Expected mapping or iterable of (key, value) pairs for {ctx}; got {type(value_iter).__name__}"
-            ) from e
-
-    raise TypeError(
-        f"Expected mapping or iterable of (key, value) pairs for {ctx}; got {type(value).__name__}"
-    )
-
-
 @overload
 def convert_value(target_type: type[E], value: E) -> E: ...
 @overload
@@ -344,27 +314,13 @@ def convert_value(target_type: object, value: object) -> Any:
         if target_type in SCALAR_CONVERTERS:
             return SCALAR_CONVERTERS[target_type](value)
 
-    # 3) Parameterized collections
+    # 3) Parameterized collections (dict[K, V] included: COLLECTION_CONVERTERS
+    #    registers a dict converter, so every target whose origin is dict ends here)
     if isinstance(origin, type) and origin in COLLECTION_CONVERTERS:
         args = get_args(target_type)
         return COLLECTION_CONVERTERS[origin](args, value, convert_value)
 
-    # 4) dict[K, V]
-    if origin is dict:
-        args = get_args(target_type)
-        if len(args) != 2:
-            raise TypeError(
-                f"dict[K, V] requires two type arguments; got {args!r} for {target_type!r}"
-            )
-        key_t, val_t = args
-
-        pairs_map = _coerce_mapping_like(value, ctx=str(target_type))
-        return {
-            convert_value(key_t, k): convert_value(val_t, v)
-            for k, v in pairs_map.items()
-        }
-
-    # 5) Fallback: direct construction
+    # 4) Fallback: direct construction
     if is_class:
         try:
             return target_type(value)
@@ -386,6 +342,28 @@ def _is_mapping_of_str_any(m: object) -> TypeGuard[Mapping[str, Any]]:
         return False
     nm: Mapping[object, Any] = cast("Mapping[object, Any]", m)
     return all(isinstance(k, str) for k in nm.keys())
+
+
+def _string_keyed_mapping_error(class_type: type[Any], src: object) -> str:
+    """Build the ``TypeError`` message for a source that is not string-keyed.
+
+    Args:
+        class_type: The dataclass that ``from_dict`` was asked to build.
+        src: The rejected source value.
+
+    Returns:
+        str: A message that starts with ``from_dict expects string-keyed mapping
+        for <class>`` and names the source type for a non-mapping source, or the
+        first non-string key for a mapping source.
+    """
+    prefix = f"from_dict expects string-keyed mapping for {class_type.__name__}"
+    # A mapping is rejected for its first non-string key; any other value is
+    # rejected for its type, because it has no keys to report.
+    if isinstance(src, Mapping):
+        keys = cast("Mapping[object, Any]", src).keys()
+        first_bad = next(key for key in keys if not isinstance(key, str))
+        return f"{prefix} (got non-string key {first_bad!r})"
+    return f"{prefix} (got {type(src).__name__})"
 
 
 # Overloads give precise types to callers.
@@ -412,10 +390,7 @@ def from_dict(target_type: object, src: Any, /) -> Any:
 
     # Tell the Type Checker that src is a Mapping[str, Any]
     if not _is_mapping_of_str_any(src):
-        raise TypeError(
-            f"from_dict expects string-keyed mapping for {class_type.__name__} "
-            f"(got keys like {next(iter(src.keys()), None)!r})"
-        )
+        raise TypeError(_string_keyed_mapping_error(class_type, src))
 
     # Now we know 'cls' is a Python class that is a dataclass.
     type_hints = get_type_hints(class_type)

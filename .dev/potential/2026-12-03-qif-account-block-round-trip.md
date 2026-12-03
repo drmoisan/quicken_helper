@@ -1,0 +1,36 @@
+# qif-account-block-round-trip (Potential Bug)
+
+- Date captured: 2026-12-03
+- Author: repository owner
+- Status: Draft
+- Source: `.dev/active/0034-data-model-defects-found-by-coverage-research/evidence/other/deviation.F3-round-trip.2026-12-03T00-02.md` and `evidence/other/follow-ups.2026-12-03T00-22.md` in the same folder
+
+## Problem / Why
+
+Text emitted by `QTransaction.emit_qif(with_account=True, with_type=True)` is not read back by `QifFileParserEmitter.parse`: the parse returns no transaction. `QAccount.qif_entry(with_header=True)` writes a `D<description>` line in the account block even when the description is empty. `QifFileParserEmitter._is_account_list` treats a `!Account` header as the start of a transaction section only when the line four positions after it starts with `!Type:`; with the `D` line, `!Type:` is five positions after `!Account`, so the block is classified as an account list and its transactions are skipped. Observed by a probe run during issue #34 (recorded in the deviation file above).
+
+Related observations recorded during issue #34, not confirmed as defects:
+
+- `to_dict` writes `date` as ISO text and the legacy writer prints it verbatim (`D2025-01-02`); Quicken readers typically expect `m/d'yy`.
+- `QTransaction.is_valid` rejects a transaction with amount zero, so one zero-amount parsed transaction fails a whole Convert run.
+- A `$` line inside `!Type:Invst` is read as `transfer_amount`.
+
+## Expected Behavior
+
+- A file emitted with an account block and a type header parses back into the same transactions.
+- Each related observation is either confirmed with a failing test and fixed, or declined with a reason.
+
+## Acceptance Criteria (early draft)
+
+- [ ] A regression test parses, emits with `with_account=True, with_type=True`, and re-parses a transaction; it fails before the fix and passes after it.
+- [ ] Account blocks with optional lines (`D`, `L`, `/`, `$`) before `^` are classified correctly, and real account lists are still classified as account lists.
+- [ ] Changed files meet the coverage thresholds stated in `CLAUDE.md`.
+
+## Constraints & Risks
+
+- The section heuristic also serves files exported by Quicken; a change must keep those parsing as before.
+
+## Next Step
+
+- [ ] Promote to GitHub issue (bug report template)
+- [ ] Create the active bug folder from the template

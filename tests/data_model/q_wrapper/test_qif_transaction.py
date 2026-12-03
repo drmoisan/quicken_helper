@@ -153,9 +153,8 @@ def test_emit_qif_includes_headers_when_requested_and_emits_core_fields_and_spli
     # Check number
     assert "N1001" in text
 
-    # Cleared status: current code calls ClearedStatus.emit_qif() incorrectly
-    # (as a class method), so don’t assert on the exact "C..." line here.
-    # The test remains independent of that known quirk.
+    # Cleared status: a cleared transaction writes the status value on the C line.
+    assert "C*" in text.split("\n")
 
     # Splits: each split emits S / E / $ lines
     assert "SGroceries:Veg" in text

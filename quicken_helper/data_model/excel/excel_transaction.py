@@ -188,16 +188,22 @@ def build_transaction_no_splits(
 
 
 def extract_string_field_from_rows(rows: Sequence[ExcelRow], field_name: str) -> str:
-    """Extract unique non-empty values of a specified field from a list of ExcelRow objects."""
-    values = set(
-        [
-            val
-            for r in rows
-            if (val := getattr(r, field_name, "").strip()) and isinstance(val, str)
-        ]
-    )
+    """Join the distinct non-empty values of one text field across rows.
 
-    return str.join(" | ", values) if values and len(values) >= 1 else ""
+    Args:
+        rows: Rows of one Excel transaction group, in row order.
+        field_name: Name of the ``ExcelRow`` text field to read.
+
+    Returns:
+        str: The distinct stripped non-empty values joined with ``" | "`` in
+        first-seen row order, or ``""`` when no row has a value.
+    """
+    # Collect each stripped non-empty value once, keyed in first-seen row order;
+    # a dict keeps insertion order, so the result does not depend on hashing.
+    values = dict.fromkeys(
+        val for r in rows if (val := getattr(r, field_name, "").strip())
+    )
+    return " | ".join(values)
 
 
 def extract_decimal_max_from_rows(rows: Sequence[ExcelRow], field_name: str) -> Decimal:

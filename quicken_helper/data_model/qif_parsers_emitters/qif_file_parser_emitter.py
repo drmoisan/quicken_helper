@@ -12,6 +12,7 @@ from quicken_helper.data_model.q_wrapper import (
     QAccount,
     QCategory,
     QifHeader,
+    QSecurity,
     QSplit,
     QTag,
     QTransaction,
@@ -139,7 +140,7 @@ class QifFileParserEmitter(GenericParserEmitter[IQuickenFile]):
             "L": "category",
         },
         "SecurityTransaction": {
-            "Y": "security_name",  # security name (for invst)
+            "Y": "name",  # security name (for invst)
             "I": "price",  # price per share (for invst)
             "Q": "quantity",  # number of shares (for invst)
             "O": "commission",  # commission (for invst)
@@ -532,7 +533,7 @@ class QifFileParserEmitter(GenericParserEmitter[IQuickenFile]):
                 ) from e
         if is_security_transaction and security_data:
             try:
-                rec["_security"] = from_dict(QTag, security_data)
+                rec["security"] = from_dict(QSecurity, security_data)
             except Exception as e:
                 log.exception(
                     f"Error constructing ISecurity from data {security_data}\nException: {e}"

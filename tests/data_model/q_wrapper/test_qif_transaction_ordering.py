@@ -3,10 +3,12 @@
 These tests cover the validity checks, the ``__eq__``/``__hash__`` contract, the
 ``__lt__`` tie-break chain, the security block of ``emit_qif``, and ``to_dict``.
 
-Every transaction is built with explicit ``splits`` so that no test depends on the
-shared ``_MISSING_SPLITS`` sentinel (known defect F1), and ``to_dict`` is exercised
-with the default account only; the serialized ``splits`` value is never asserted
-(known defect F2).
+Transactions are built with explicit ``splits``; a transaction built without
+``splits`` holds its own empty list through the per-instance default factory.
+``to_dict`` is exercised here with the default account and returns the flat legacy
+record (header code without ``!Type:``, ``checknum``, cleared value, and security
+name and values as text); the full record contract, including a named account and
+``splits`` as a list of mappings, is asserted in ``test_qif_transaction_to_dict.py``.
 """
 
 from __future__ import annotations
@@ -47,7 +49,8 @@ def make_txn(
         splits: Explicit split list; ``None`` means an explicit empty list.
 
     Returns:
-        QTransaction: A transaction that never uses the split sentinel.
+        QTransaction: A transaction whose split list is passed explicitly rather
+        than taken from the per-instance default.
     """
     explicit_splits: list[ISplit] = [] if splits is None else splits
     return QTransaction(
@@ -90,15 +93,15 @@ def test_is_valid_reports_required_fields(
 
 
 def test_splits_exist_distinguishes_explicit_splits() -> None:
-    """``splits_exist`` is False for the sentinel and an empty list, True otherwise."""
+    """``splits_exist`` is False for the per-instance default and an empty list, True otherwise."""
     # Arrange
-    sentinel_txn = QTransaction()
+    default_txn = QTransaction()
     empty_txn = make_txn(splits=[])
     split_txn = make_txn(splits=[QSplit(category="Food", amount=Decimal("-5"))])
 
     # Act
     results = (
-        sentinel_txn.splits_exist(),
+        default_txn.splits_exist(),
         empty_txn.splits_exist(),
         split_txn.splits_exist(),
     )
@@ -245,13 +248,15 @@ def test_to_dict_with_default_account_serializes_fields() -> None:
     assert result["date"] == "2025-03-04"
     assert result["amount"] == "-20.00"
     assert result["category"] == "Food"
-    assert result["type"] == {"code": "!Type:Bank", "description": "", "type": ""}
-    assert result["action_chk"] == "101"
-    assert result["cleared"] == {"type": "ClearedStatus", "value": "*"}
+    assert result["type"] == "Bank"
+    assert result["checknum"] == "101"
+    assert "action_chk" not in result
+    assert result["cleared"] == "*"
     assert result["payee"] == "Grocer"
     assert result["memo"] == "weekly"
     assert result["tag"] == "trip"
-    assert result["security"] == {"name": "ACME", "price": "2"}
+    assert result["security"] == "ACME"
+    assert result["price"] == "2"
     assert "account" not in result
 
 

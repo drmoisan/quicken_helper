@@ -3,13 +3,12 @@
 The workbook reader ``read_excel_df`` and the QIF loader
 ``load_transactions_protocol`` are replaced on the ``match_excel`` module through
 ``monkeypatch``, so the workflows run on an in-memory ``pandas.DataFrame`` and an
-in-memory transaction list. ``emit_qif_transactions`` is exercised with stub
-objects only, never with ``QTransaction`` (known defect F4).
+in-memory transaction list. The unused stream emitter was removed from the module,
+and a test asserts that it is absent.
 """
 
 from __future__ import annotations
 
-import io
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -21,13 +20,14 @@ import pytest
 from quicken_helper.controllers import match_excel
 from quicken_helper.controllers.match_session import MatchSession
 from quicken_helper.data_model.excel.excel_row import ExcelRow
+from quicken_helper.data_model.excel.excel_transaction import (
+    build_transaction_no_splits,
+)
 from quicken_helper.data_model.excel.excel_txn_group import ExcelTxnGroup
 from quicken_helper.data_model.interfaces import ISplit
 from quicken_helper.data_model.q_wrapper import QSplit, QTransaction
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from quicken_helper.data_model.interfaces import ITransaction
 
 TXN_DATE = date(2025, 1, 5)
@@ -262,62 +262,30 @@ def test_apply_excel_splits_assigns_splits_and_clears_category(
     assert bank_b.category == "Keep"
 
 
-class OutEmitter:
-    """Stub whose ``emit_qif`` writes a marker to the given stream."""
-
-    def emit_qif(self, out: io.StringIO) -> None:
-        """Write a marker line.
-
-        Args:
-            out: Destination stream.
-        """
-        out.write("emitted\n")
-
-
-class TextEmitter:
-    """Stub exposing only ``to_qif``, returning configured text."""
-
-    def __init__(self, text: str) -> None:
-        """Store the text returned by ``to_qif``.
-
-        Args:
-            text: QIF text to return.
-        """
-        self.text = text
-
-    def to_qif(self) -> str:
-        """Return the configured text.
-
-        Returns:
-            str: The stored text.
-        """
-        return self.text
-
-
-class SilentObject:
-    """Stub with no supported emitter."""
-
-
-def test_emit_qif_transactions_dispatch() -> None:
-    """Each stub is written through its emitter, and ``to_qif`` text gains a trailing newline."""
+def test_apply_excel_splits_keeps_category_for_excel_without_splits() -> None:
+    """A single-row Excel match carries no splits, so the bank category is kept."""
     # Arrange
-    out = io.StringIO()
-    stubs: list[object] = [OutEmitter(), TextEmitter("A"), TextEmitter("B\n")]
+    row = ExcelRow("G1", TXN_DATE, Decimal("-4"), "Food")
+    group = ExcelTxnGroup(
+        gid="G1", date=TXN_DATE, total_amount=Decimal("-4"), rows=(row,)
+    )
+    excel_txn = build_transaction_no_splits(group, row)
+    bank = make_bank_txn("-4", category="Food")
+    session = MatchSession([bank], [excel_txn])
+    session.manual_match(0, 0)
 
     # Act
-    match_excel.emit_qif_transactions(cast("Sequence[ITransaction]", stubs), out)
+    match_excel.apply_excel_splits(session, clear_top_category=True)
 
     # Assert
-    assert out.getvalue() == "emitted\nA\nB\n"
+    assert bank.category == "Food"
+    assert bank.splits_exist() is False
 
 
-def test_emit_qif_transactions_rejects_object_without_emitter() -> None:
-    """An object with neither emitter raises ``TypeError`` naming its type."""
-    # Arrange
-    out = io.StringIO()
-    stubs: list[object] = [SilentObject()]
+def test_emit_qif_transactions_is_removed() -> None:
+    """The unused stream emitter is no longer part of ``match_excel``."""
+    # Act
+    present = hasattr(match_excel, "emit_qif_transactions")
 
-    # Act / Assert
-    with pytest.raises(TypeError, match="SilentObject lacks a supported QIF emitter"):
-        match_excel.emit_qif_transactions(cast("Sequence[ITransaction]", stubs), out)
-    assert out.getvalue() == ""
+    # Assert
+    assert present is False

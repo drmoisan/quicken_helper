@@ -3,7 +3,7 @@
 ``emit_section`` tolerates several emitter shapes through a best-effort helper. The
 stub classes below each present one shape, so every test drives the helper through
 the public ``emit_section`` entry point. ``to_dict`` is exercised with stub items
-only; ``QAccount.to_dict`` raises ``NotImplementedError`` by design.
+only; the serialization of each value object is asserted in its own test module.
 """
 
 from __future__ import annotations
