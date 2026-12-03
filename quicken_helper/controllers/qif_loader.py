@@ -23,6 +23,12 @@ from quicken_helper.data_model.qif_parsers_emitters.qif_file_parser_emitter impo
 
 # Re-use your established transaction parser (handles splits etc.)
 from quicken_helper.utilities.core_util import open_for_read
+from quicken_helper.utilities.progress import (
+    NULL_PROGRESS,
+    CancellationToken,
+    OperationCancelledError,
+    ProgressReporter,
+)
 
 
 @dataclass
@@ -36,18 +42,39 @@ class UnifiedQifProtocol:
 # --------------------------
 # Unified, robust QIF loader
 # --------------------------
-def parse_qif_unified_protocol(path: Path, encoding: str = "utf-8") -> IQuickenFile:
+def parse_qif_unified_protocol(
+    path: Path,
+    encoding: str = "utf-8",
+    *,
+    progress: ProgressReporter = NULL_PROGRESS,
+    cancellation: CancellationToken | None = None,
+) -> IQuickenFile:
     """
     Unified QIF loader.
     - Transactions: delegated to parse_qif (your current canonical parser).
     - Lists (Accounts, Categories, Memorized, Securities, Class/Business, Payees): parsed here,
       tolerant to format variants; unknown sections are preserved in other_sections.
+
+    Args:
+        path: Path to the QIF file.
+        encoding: Text encoding (default UTF-8).
+        progress: Reporter passed to the parser; it receives ``start`` with the
+            transaction entry count, one ``advance`` per entry, and ``finish``.
+        cancellation: Token passed to the parser and checked before each
+            transaction entry; ``None`` disables cancellation. The file read
+            itself is not interruptible.
+
+    Returns:
+        IQuickenFile: The parsed file.
+
+    Raises:
+        OperationCancelledError: When ``cancellation`` is set at a check point.
     """
     with open_for_read(
         path=path, binary=False, encoding=encoding, errors="replace"
     ) as f:
         text = f.read()
-    parser = QifFileParserEmitter()
+    parser = QifFileParserEmitter(progress=progress, cancellation=cancellation)
     quicken_file = parser.parse(text)
     return quicken_file
 
@@ -66,7 +93,11 @@ def load_transactions_protocol(
 
 
 def load_transactions_with_stats(
-    path: Path, encoding: str = "utf-8"
+    path: Path,
+    encoding: str = "utf-8",
+    *,
+    progress: ProgressReporter = NULL_PROGRESS,
+    cancellation: CancellationToken | None = None,
 ) -> tuple[list[ITransaction], ParseStats]:
     """
     Load transactions and return parse statistics.
@@ -78,6 +109,15 @@ def load_transactions_with_stats(
     Args:
         path: Path to QIF file
         encoding: Text encoding (default UTF-8)
+        progress: Reporter forwarded to ``parse_qif_unified_protocol``.
+        cancellation: Token forwarded to ``parse_qif_unified_protocol``;
+            ``None`` disables cancellation.
+
+    Raises:
+        OperationCancelledError: Re-raised when the parse observes a cancelled
+            token; it is not converted into a ``ParseStats`` error. Every other
+            exception, including one raised by ``progress``, is converted into
+            a ``ParseStats`` error with an empty transaction list.
 
     Returns:
         Tuple of (transactions, stats) where:
@@ -101,12 +141,18 @@ def load_transactions_with_stats(
             stats.lines_read = len(text.splitlines())
 
         # Parse the file using the same method as load_transactions_protocol
-        quicken_file = parse_qif_unified_protocol(path, encoding=encoding)
+        quicken_file = parse_qif_unified_protocol(
+            path, encoding=encoding, progress=progress, cancellation=cancellation
+        )
         transactions = quicken_file.transactions
 
         # Update stats
         stats.transactions_parsed = len(transactions)
 
+    # A cancellation is a caller request, not a parse failure, so it propagates;
+    # it must be matched before the broad handler that records parse errors.
+    except OperationCancelledError:
+        raise
     except Exception as e:
         stats.add_error(f"Parse error: {e}")
         transactions = []
