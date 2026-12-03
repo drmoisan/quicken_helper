@@ -1,0 +1,6 @@
+# Task Check P2-T1
+
+Timestamp: 2026-12-03T09-04
+Command: npx prettier --check desktop/main desktop/shared tests/desktop/main tests/desktop/support tests/desktop/shared; npx eslint (same paths); npx tsc --noEmit; sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest tests/desktop/main tests/desktop/shared tests/desktop/contracts
+EXIT_CODE: 0
+Output Summary: Changed files: created `desktop/main/ports.ts`, `desktop/main/ndjson-framer.ts`, `desktop/main/json-rpc-client.ts`, `tests/desktop/support/fake-scheduler.ts`, `fake-child-process.ts`, `fake-ipc-main.ts`, `fake-ipc-renderer.ts`, `tests/desktop/main/ndjson-framer.test.ts`, `json-rpc-client.test.ts`; edited `desktop/shared/protocol/v1-methods.ts` (`ERROR_MESSAGES`) and its mirrored test. Selection rule: mirrored tests of changed production files plus tests importing `v1-methods` (`tests/desktop/shared/ipc/channels.test.ts` via channels, `tests/desktop/contracts/protocol-v1.contract.test.ts`). Prettier exit 0, ESLint exit 0 (0 warnings, after fixing one `promise/always-return` error and one object-injection warning), tsc exit 0, Jest 7 suites, 40 tests passed, 0 failed, including `assigns increasing integer request ids`, `times out at timeoutMs and not before`, and `passes a sidecar error response through unchanged`.

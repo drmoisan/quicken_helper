@@ -1,0 +1,6 @@
+# Task Check P2-T3
+
+Timestamp: 2026-12-03T09-12
+Command: npx prettier --check desktop/main tests/desktop/main desktop/renderer/index.html; npx eslint desktop/main tests/desktop/main; npx tsc --noEmit; sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest tests/desktop/main/python-command tests/desktop/main/window-options tests/desktop/renderer
+EXIT_CODE: 0
+Output Summary: Changed files: created `desktop/main/python-command.ts`, `desktop/main/window-options.ts`, `tests/desktop/main/python-command.test.ts`, `tests/desktop/main/window-options.test.ts`; edited `desktop/renderer/index.html` (CSP meta tag). Selection rule: mirrored tests of the created files; for `index.html`, the tests recorded in UPSTREAM as reading it (none) plus the existing renderer tests as a regression check. Prettier exit 0, ESLint exit 0 (0 warnings after removing one object-injection access and adding one `-- <reason>` suppression for the committed `index.html` read), tsc exit 0, Jest 5 suites, 19 tests passed, 0 failed, including `buildContentSecurityPolicy returns the spec CSP string`, `index.html CSP meta equals buildContentSecurityPolicy`, and `returns the sidecar arguments and spawn options`.

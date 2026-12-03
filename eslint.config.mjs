@@ -7,9 +7,12 @@ import reactHooks from "eslint-plugin-react-hooks";
 import security from "eslint-plugin-security";
 import tseslint from "typescript-eslint";
 
-// Files that may call the banned time and randomness APIs directly (a future system-clock
-// adapter, for example). The list is empty: no production or test file is exempt today.
-const determinismInfrastructureAllowlist = [];
+// Files that may call the banned time and randomness APIs directly: the two one-line
+// adapters behind the injected Timers and Clock ports. No other file is exempt.
+const determinismInfrastructureAllowlist = [
+  "desktop/main/system-timers.ts",
+  "desktop/main/system-clock.ts",
+];
 
 // Each selector reports one banned API: Date.now, Math.random, and bare or member calls of
 // setTimeout and setInterval. Time and randomness flow through injected interfaces instead.

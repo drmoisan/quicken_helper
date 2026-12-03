@@ -1,0 +1,277 @@
+/**
+ * Hand-written TypeScript types of the sidecar protocol v1 (epic decision D2). The contract
+ * tests under tests/desktop/contracts pin these types to contracts/sidecar-protocol/v1.
+ */
+
+/** The protocol version the shell sends in `system.handshake`. */
+export const PROTOCOL_VERSION = "1.0";
+
+/** D4 error codes of the sidecar protocol. */
+export const ErrorCode = {
+  parseError: -32700,
+  invalidRequest: -32600,
+  methodNotFound: -32601,
+  invalidParams: -32602,
+  internalError: -32603,
+  protocolVersionMismatch: -32001,
+  invalidState: -32002,
+  ioError: -32003,
+  inputParseError: -32004,
+  taskNotFound: -32005,
+  taskCancelled: -32006,
+  busy: -32007,
+} as const;
+
+/** One of the D4 error codes. */
+export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
+
+/** The fixed `message` of each D4 error code, as errors.schema.json requires. */
+export const ERROR_MESSAGES: ReadonlyMap<ErrorCodeValue, string> = new Map<
+  ErrorCodeValue,
+  string
+>([
+  [ErrorCode.parseError, "parse error"],
+  [ErrorCode.invalidRequest, "invalid request"],
+  [ErrorCode.methodNotFound, "method not found"],
+  [ErrorCode.invalidParams, "invalid params"],
+  [ErrorCode.internalError, "internal error"],
+  [ErrorCode.protocolVersionMismatch, "protocol_version_mismatch"],
+  [ErrorCode.invalidState, "invalid_state"],
+  [ErrorCode.ioError, "io_error"],
+  [ErrorCode.inputParseError, "input_parse_error"],
+  [ErrorCode.taskNotFound, "task_not_found"],
+  [ErrorCode.taskCancelled, "task_cancelled"],
+  [ErrorCode.busy, "busy"],
+]);
+
+/** Parameters of a method that takes no arguments. */
+export type EmptyParams = Record<string, never>;
+
+/** Result of a long-running method: the identifier of the started task. */
+export interface TaskRef {
+  readonly task_id: string;
+}
+
+/** One split line of a transaction. */
+export interface Split {
+  readonly category: string;
+  readonly memo: string;
+  readonly amount: string;
+}
+
+/** The cleared flag of a QIF transaction. */
+export type ClearedFlag = "*" | "N" | "R" | "?";
+
+/** A transaction row shared by the QIF and Excel sides. */
+export interface Transaction {
+  readonly index: number;
+  readonly date: string | null;
+  readonly amount: string;
+  readonly payee: string;
+  readonly memo: string;
+  readonly category: string;
+  readonly account: string;
+  readonly checknum: string;
+  readonly cleared: ClearedFlag;
+  readonly splits: readonly Split[];
+  readonly split_count: number;
+  readonly paired_index: number | null;
+}
+
+/** A bank (QIF) transaction row, with an optional reason it did not match. */
+export interface BankTransaction extends Transaction {
+  readonly nonmatch_reason?: string;
+}
+
+/** An Excel transaction row. */
+export interface ExcelTransaction extends Transaction {
+  readonly txn_id: string;
+  readonly rationale: string;
+}
+
+/** A bank-to-Excel transaction pair. */
+export interface TransactionPair {
+  readonly bank_index: number;
+  readonly excel_index: number;
+}
+
+/** A category row. */
+export interface CategoryRow {
+  readonly index: number;
+  readonly name: string;
+  readonly paired_index: number | null;
+}
+
+/** An Excel-to-QIF category pair. */
+export interface CategoryPair {
+  readonly excel_index: number;
+  readonly qif_index: number;
+}
+
+/** Parameters of `convert.run`. */
+export interface ConvertRunParams {
+  readonly input_path: string;
+  readonly output_path: string;
+  readonly output_format?: "csv" | "qif";
+  readonly csv_profile?: "default" | "quicken-windows" | "quicken-mac";
+  readonly explode_splits?: boolean;
+  readonly date_from?: string;
+  readonly date_to?: string;
+  readonly payee_queries?: readonly string[];
+  readonly payee_match_mode?:
+    "contains" | "exact" | "startswith" | "endswith" | "glob" | "regex";
+  readonly payee_case_sensitive?: boolean;
+  readonly payee_combine?: "any" | "all";
+  readonly encoding?: string;
+  readonly overwrite?: boolean;
+}
+
+/** Every v1 method name mapped to its parameter and result types (D3). */
+export interface MethodMap {
+  "convert.run": { params: ConvertRunParams; result: TaskRef };
+  "match.categories.list": {
+    params: EmptyParams;
+    result: {
+      readonly qif: readonly CategoryRow[];
+      readonly excel: readonly CategoryRow[];
+      readonly pairs: readonly CategoryPair[];
+    };
+  };
+  "match.categories.pair": {
+    params: { readonly excel_index: number; readonly qif_index: number };
+    result: { readonly pairs: readonly CategoryPair[] };
+  };
+  "match.categories.run": {
+    params: { readonly threshold?: number };
+    result: TaskRef;
+  };
+  "match.categories.unpair": {
+    params: { readonly excel_index: number };
+    result: { readonly pairs: readonly CategoryPair[] };
+  };
+  "match.transactions.list": {
+    params: { readonly include_reasons?: boolean };
+    result: {
+      readonly bank: readonly BankTransaction[];
+      readonly excel: readonly ExcelTransaction[];
+      readonly pairs: readonly TransactionPair[];
+    };
+  };
+  "match.transactions.pair": {
+    params: { readonly bank_index: number; readonly excel_index: number };
+    result: { readonly pairs: readonly TransactionPair[] };
+  };
+  "match.transactions.run": {
+    params: { readonly min_score?: number };
+    result: TaskRef;
+  };
+  "match.transactions.unpair": {
+    params: { readonly bank_index?: number; readonly excel_index?: number };
+    result: { readonly pairs: readonly TransactionPair[] };
+  };
+  "session.load_excel": { params: { readonly path: string }; result: TaskRef };
+  "session.load_qif": {
+    params: { readonly path: string; readonly encoding?: string };
+    result: TaskRef;
+  };
+  "session.save": {
+    params: {
+      readonly target: "merged_qif" | "normalized_excel";
+      readonly output_path: string;
+      readonly only_matched?: boolean;
+      readonly overwrite?: boolean;
+    };
+    result: TaskRef;
+  };
+  "system.handshake": {
+    params: {
+      readonly protocol_version: string;
+      readonly client_name?: string;
+    };
+    result: {
+      readonly protocol_version: string;
+      readonly sidecar_version: string;
+      readonly methods: readonly string[];
+    };
+  };
+  "system.ping": { params: EmptyParams; result: { readonly status: "ok" } };
+  "system.shutdown": {
+    params: EmptyParams;
+    result: { readonly status: "shutting_down" };
+  };
+  "task.cancel": {
+    params: { readonly task_id: string };
+    result: { readonly task_id: string; readonly cancel_requested: true };
+  };
+}
+
+/** A v1 method name. */
+export type MethodName = keyof MethodMap;
+
+// A record keyed by every method name: the compiler rejects it when a MethodMap key is
+// missing or an unknown key is present, so METHOD_NAMES always equals the MethodMap keys.
+const methodNameRecord: Readonly<Record<MethodName, true>> = {
+  "convert.run": true,
+  "match.categories.list": true,
+  "match.categories.pair": true,
+  "match.categories.run": true,
+  "match.categories.unpair": true,
+  "match.transactions.list": true,
+  "match.transactions.pair": true,
+  "match.transactions.run": true,
+  "match.transactions.unpair": true,
+  "session.load_excel": true,
+  "session.load_qif": true,
+  "session.save": true,
+  "system.handshake": true,
+  "system.ping": true,
+  "system.shutdown": true,
+  "task.cancel": true,
+};
+
+/**
+ * Return true when `name` is a v1 method name.
+ *
+ * @param name The candidate name.
+ * @returns Whether the name is a key of MethodMap.
+ */
+export function isMethodName(name: string): name is MethodName {
+  return Object.hasOwn(methodNameRecord, name);
+}
+
+/** Every v1 method name, in MethodMap order. */
+export const METHOD_NAMES: readonly MethodName[] =
+  Object.keys(methodNameRecord).filter(isMethodName);
+
+/** The error object carried by a failed `task.finished` notification. */
+export interface TaskError {
+  readonly code: number;
+  readonly message: string;
+  readonly data?: unknown;
+}
+
+/** Parameters of `task.finished`: a result on success, an error otherwise. */
+export type TaskFinishedParams =
+  | {
+      readonly task_id: string;
+      readonly outcome: "succeeded";
+      readonly result: Readonly<Record<string, unknown>>;
+    }
+  | {
+      readonly task_id: string;
+      readonly outcome: "failed" | "cancelled";
+      readonly error: TaskError;
+    };
+
+/** Every v1 notification name mapped to its parameter type. */
+export interface NotificationMap {
+  "task.progress": {
+    readonly task_id: string;
+    readonly fraction: number | null;
+    readonly message: string;
+  };
+  "task.finished": TaskFinishedParams;
+}
+
+/** A v1 notification name. */
+export type NotificationName = keyof NotificationMap;
