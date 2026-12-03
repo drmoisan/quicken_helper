@@ -1,11 +1,14 @@
-# desktop-packaging-tk-retirement (Potential Feature)
+# desktop-packaging-tk-retirement (Issue #50)
 
 - Date captured: 2026-12-03
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0050-desktop-packaging-tk-retirement/ (Issue #50)
 - Epic: gui-modernization (`.dev/epics/gui-modernization/epic.md`), wave 3, complexity C3
 - Depends on: desktop-python-sidecar, desktop-convert-view, desktop-merge-views
 
+- Issue: #50
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/50
+- Last Updated: 2026-12-03
 ## Problem / Why
 
 Once the Convert and Merge views reach parity, the Tk interface is redundant, and the desktop application has no packaged build that bundles the sidecar.
