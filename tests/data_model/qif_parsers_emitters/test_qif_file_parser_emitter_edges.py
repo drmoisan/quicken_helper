@@ -3,8 +3,9 @@
 Covers empty input, a malformed ``!Account`` group, an account entry that cannot be
 converted, an account group with an empty transaction body, and an account list
 section. The module logger ``log`` is replaced with a recording stub through
-``monkeypatch`` so that logging calls can be asserted. No test asserts investment
-security fields after parsing (known defect F3).
+``monkeypatch`` so that logging calls can be asserted. Investment security fields
+are asserted in ``test_qif_file_parser_emitter_transactions.py``, where the parser
+stores them on ``QTransaction.security`` as a ``QSecurity``.
 """
 
 from __future__ import annotations

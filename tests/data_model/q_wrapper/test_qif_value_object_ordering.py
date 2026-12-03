@@ -2,12 +2,14 @@
 
 Covers ``QSplit``, ``QTag``, ``QAccount``, ``QCategory``, and ``QifHeader``: the
 result of comparing with a foreign type, each ``__lt__`` branch, hash stability for
-equal objects, and ``to_dict``. ``QAccount.to_dict`` raises ``NotImplementedError``
-by design, and that designed behavior is asserted.
+equal objects, and ``to_dict``. ``QAccount.to_dict`` returns the account name,
+type, and description, plus the limit, balance amount, and balance date when they
+differ from their defaults.
 """
 
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 from typing import Protocol
 
@@ -197,11 +199,40 @@ def test_tag_emit_qif_with_and_without_header(with_header: bool, expected: str) 
     assert result == expected
 
 
-def test_qaccount_to_dict_raises_not_implemented() -> None:
-    """``QAccount.to_dict`` raises ``NotImplementedError`` by design."""
-    # Arrange
-    account = QAccount(name="Checking")
+@pytest.mark.parametrize(
+    ("account", "expected"),
+    [
+        (
+            QAccount(name="Checking", type="Bank"),
+            {"name": "Checking", "type": "Bank", "description": ""},
+        ),
+        (
+            QAccount(
+                name="Card",
+                type="CCard",
+                description="Visa",
+                limit=Decimal("5000"),
+                balance_amount=Decimal("-12.5"),
+                balance_date=date(2025, 1, 2),
+            ),
+            {
+                "name": "Card",
+                "type": "CCard",
+                "description": "Visa",
+                "limit": "5000",
+                "balance_amount": "-12.5",
+                "balance_date": "2025-01-02",
+            },
+        ),
+    ],
+    ids=["defaults-omitted", "all-fields"],
+)
+def test_qaccount_to_dict_serializes_fields(
+    account: QAccount, expected: dict[str, str]
+) -> None:
+    """``QAccount.to_dict`` always writes name, type, and description, and the rest when non-default."""
+    # Act
+    result = account.to_dict()
 
-    # Act / Assert
-    with pytest.raises(NotImplementedError, match="not implemented"):
-        account.to_dict()
+    # Assert
+    assert result == expected

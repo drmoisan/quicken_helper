@@ -1,0 +1,41 @@
+{
+  "issue-num": "34",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2026-12-02T23:08:26Z",
+      "ended_at": "2026-12-02T23:23:53Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-02T23:23:53Z",
+      "ended_at": "2026-12-02T23:41:31Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2026-12-02T23:41:31Z",
+      "ended_at": "2026-12-03T00:25:41Z"
+    },
+    {
+      "stage": "S6_pre_review_commit",
+      "attempt": 1,
+      "started_at": "2026-12-03T00:25:41Z",
+      "ended_at": "2026-12-03T00:26:35Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2026-12-03T00:26:35Z",
+      "ended_at": "2026-12-03T00:39:49Z"
+    },
+    {
+      "stage": "S9_ci_gate",
+      "attempt": 1,
+      "started_at": "2026-12-03T00:39:49Z",
+      "ended_at": null
+    }
+  ]
+}

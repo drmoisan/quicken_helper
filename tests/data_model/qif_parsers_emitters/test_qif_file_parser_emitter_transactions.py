@@ -14,7 +14,7 @@ from typing import cast
 import pytest
 
 from quicken_helper.data_model.interfaces import EnumClearedStatus, ITransaction
-from quicken_helper.data_model.q_wrapper import QSplit, QTransaction
+from quicken_helper.data_model.q_wrapper import QSecurity, QSplit, QTransaction
 from quicken_helper.data_model.qif_parsers_emitters.qif_file_parser_emitter import (
     QifFileParserEmitter,
 )
@@ -110,9 +110,53 @@ def test_parse_investment_transaction_accepts_security_fields() -> None:
     assert txn.amount == Decimal("-30")
     assert txn.type.code == "!Type:Invst"
     assert txn.account.name == "Brokerage"
-    # Characterization: the parsed security fields are stored under a key that
-    # is not a QTransaction field, so the security keeps its default value.
-    assert txn.security == QTransaction().security
+    assert txn.security == QSecurity(
+        name="ACME",
+        price=Decimal("10"),
+        quantity=Decimal("3"),
+        commission=Decimal("1"),
+    )
+    assert txn.security_exists() is True
+
+
+def test_investment_security_survives_emit_and_reparse() -> None:
+    """A parsed security is emitted with the transaction and parsed back unchanged.
+
+    The emitted transaction lines are re-parsed under the same account header as
+    the input. The account block written by ``emit_qif(with_account=True)``
+    carries a ``D`` line that the parser's account-list heuristic does not accept
+    (recorded as a deviation for issue #34, outside F3).
+    """
+    # Arrange
+    header = _header("Brokerage", "Invst")
+    text = header + "D01/02/2024\nT-30\nYACME\nI10\nQ3\nO1\n^\n"
+    first = _parse_transactions(text)[0]
+    emitted = header + first.emit_qif() + "\n"
+
+    # Act
+    reparsed = _parse_transactions(emitted)
+
+    # Assert
+    assert len(reparsed) == 1, "the emitted transaction must parse again"
+    expected = QSecurity(
+        name="ACME",
+        price=Decimal("10"),
+        quantity=Decimal("3"),
+        commission=Decimal("1"),
+    )
+    assert reparsed[0].security == expected
+    assert reparsed[0].security == first.security
+    assert reparsed[0].security_exists() is True
+
+
+def test_parse_malformed_security_value_raises() -> None:
+    """A non-numeric security price reaches the ISecurity construction error branch."""
+    # Arrange
+    text = _header("Brokerage", "Invst") + "D01/02/2024\nT-30\nYACME\nIabc\n^\n"
+
+    # Act / Assert
+    with pytest.raises(ValueError, match="Error constructing ISecurity"):
+        _parse_transactions(text)
 
 
 def test_parse_transaction_rejects_unknown_field_code() -> None:

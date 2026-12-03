@@ -4,7 +4,7 @@ from _decimal import Decimal
 from dataclasses import dataclass, field
 from datetime import date
 from functools import total_ordering
-from typing import TYPE_CHECKING, Any, Final, overload
+from typing import TYPE_CHECKING, Final
 
 from quicken_helper.data_model.interfaces import (
     EnumClearedStatus,
@@ -22,7 +22,6 @@ from quicken_helper.data_model.interfaces import (
 from . import qif_codes as emit_q
 from .q_account import QAccount
 from .q_security import QSecurity
-from .q_split import QSplit
 from .qif_header import QifHeader
 
 # sentinels for "not set"
@@ -30,8 +29,19 @@ _MISSING_SECURITY: Final[ISecurity] = QSecurity(
     "", Decimal(0), Decimal(0), Decimal(0), Decimal(0)
 )
 _MISSING_DATE: Final[date] = date(1900, 1, 1)
-_MISSING_SPLITS: Final[list[ISplit]] = [QSplit(category="", amount=Decimal(0))]
 _MISSING_CLEARED: Final[EnumClearedStatus] = EnumClearedStatus.UNKNOWN
+
+
+def _empty_splits() -> list[ISplit]:
+    """Return a new empty split list for one transaction.
+
+    The ``splits`` field uses this factory so that every instance owns its own
+    list; no instance shares a list object with another.
+
+    Returns:
+        list[ISplit]: A new, empty list.
+    """
+    return []
 
 
 @total_ordering
@@ -58,21 +68,37 @@ class QTransaction:
 
     # region Optional Fields With Sentinel Pattern
 
-    splits: list[ISplit] = field(default_factory=lambda: _MISSING_SPLITS)
+    splits: list[ISplit] = field(default_factory=_empty_splits)
     security: ISecurity = field(default_factory=lambda: _MISSING_SECURITY)
 
     def is_valid(self) -> bool:
+        """Return True when the transaction carries the fields required for output.
+
+        A transaction needs a real date and a non-zero amount. It also needs a
+        category unless it holds splits, which then carry the categories.
+
+        Returns:
+            bool: True when the required fields are present.
+        """
+        # A blank top-level category is accepted when splits exist, because the
+        # merge flow (apply_excel_splits with clear_top_category=True) clears the
+        # category of every transaction that receives splits.
         return (
             self.date != _MISSING_DATE
             and self.amount != Decimal(0)
-            and self.category != ""
+            and (self.category != "" or self.splits_exist())
         )
 
     def security_exists(self) -> bool:
         return self.security is not _MISSING_SECURITY
 
     def splits_exist(self) -> bool:
-        return self.splits is not _MISSING_SPLITS and bool(self.splits)
+        """Return True when the transaction holds at least one split.
+
+        Returns:
+            bool: False for the default and for an explicit empty list.
+        """
+        return bool(self.splits)
 
     # endregion Optional Fields With Sentinel Pattern
 
@@ -149,7 +175,7 @@ class QTransaction:
     def emit_category(self) -> str:
         """Return the QIF Category line for this transaction."""
         code = emit_q.category().code
-        category = "--Split--" if self.splits else (self.category or "")
+        category = "--Split--" if self.splits_exist() else (self.category or "")
         tag = (self.tag or "").strip()
 
         parts = [category]
@@ -203,7 +229,7 @@ class QTransaction:
                 f"{emit_q.amount_transaction1().code}{self.amount}",
                 f"{emit_q.amount_transaction2().code}{self.amount}",
                 (
-                    f"{emit_q.cleared_status().code}{self.cleared}"
+                    f"{emit_q.cleared_status().code}{self.cleared.value}"
                     if self.cleared != EnumClearedStatus.NOT_CLEARED
                     and self.cleared != EnumClearedStatus.UNKNOWN
                     else ""
@@ -216,15 +242,37 @@ class QTransaction:
         )
 
         lines = [p for p in parts if p]  # drop empties
-        lines.extend(split.emit_qif() for split in self.splits or ())
+        # A split block is written only when the transaction holds splits.
+        if self.splits_exist():
+            lines.extend(split.emit_qif() for split in self.splits)
         lines.append("^")
         return "\n".join(lines)
 
     # endregion Parser/Emitter
 
     def to_dict(self) -> dict[str, RecursiveDictStr]:
-        """
-        Convert the QifTxn instance to a dictionary representation.
+        """Return the flat legacy record of this transaction.
+
+        The record is the shape that the legacy QIF and CSV writers, the Convert
+        tab, and the category popout read. Keys whose value is at its default are
+        omitted. Every value is text, except ``splits``, which is a list of split
+        mappings.
+
+        Keys:
+            ``date`` (ISO text), ``amount``, and ``category`` always; ``payee``,
+            ``memo``, ``tag``, and ``checknum`` (from ``action_chk``) when
+            non-empty; ``account`` (account name) when the account is not the
+            default; ``type`` (header code without ``!Type:``) when the header is
+            set; ``cleared`` (``*`` or ``R``) for cleared and reconciled
+            transactions; ``security``, ``price``, ``quantity``, ``commission``,
+            and ``transfer_amount`` when a security exists and the value is set;
+            ``splits`` when splits exist.
+
+        Returns:
+            dict[str, RecursiveDictStr]: The flat record.
+
+        Raises:
+            ValueError: If ``is_valid()`` is False.
         """
         if not self.is_valid():
             raise ValueError(
@@ -235,31 +283,53 @@ class QTransaction:
             "amount": str(self.amount),
             "category": self.category,
         }
-
-        @overload
-        def _addif(key: str, value: IToDict, default_value: IToDict) -> None: ...
-        @overload
-        def _addif(key: str, value: Any, default_value: Any) -> None: ...
-
-        def _addif(key: str, value: Any, default_value: Any) -> None:
-            if value != default_value:
-                if isinstance(value, IToDict):
-                    d[key] = value.to_dict()
-                else:
-                    d[key] = str(value)
-
-        _addif("account", self.account, QAccount())
-        _addif("type", self.type, QifHeader(code=""))
-        _addif("action_chk", self.action_chk, "")
-        _addif("cleared", self.cleared, _MISSING_CLEARED)
-        _addif("payee", self.payee, "")
-        _addif("memo", self.memo, "")
-        _addif("category", self.category, "")
-        _addif("tag", self.tag, "")
-        _addif("splits", self.splits, _MISSING_SPLITS)
-        _addif("security", self.security, _MISSING_SECURITY)
-
+        # Copy each optional text field only when it is non-empty; the record key
+        # differs from the attribute for the check number, which consumers read as
+        # "checknum".
+        for key, value in (
+            ("payee", self.payee),
+            ("memo", self.memo),
+            ("tag", self.tag),
+            ("checknum", self.action_chk),
+        ):
+            if value:
+                d[key] = value
+        if self.account != QAccount():
+            d["account"] = self.account.name
+        if self.type != QifHeader(code=""):
+            d["type"] = self.type.code.removeprefix("!Type:")
+        # Only cleared and reconciled transactions carry a status value; the
+        # writers print any non-empty value on the C line.
+        if self.cleared in (EnumClearedStatus.CLEARED, EnumClearedStatus.RECONCILED):
+            d["cleared"] = self.cleared.value
+        if self.security_exists():
+            d.update(self._security_fields())
+        if self.splits_exist():
+            # Serialize each split as its own mapping for the writers' split loop.
+            d["splits"] = [split.to_dict() for split in self.splits]
         return d
+
+    def _security_fields(self) -> dict[str, RecursiveDictStr]:
+        """Return the security name and its non-zero values as text.
+
+        Returns:
+            dict[str, RecursiveDictStr]: ``security`` when the name is non-empty,
+            and ``price``, ``quantity``, ``commission``, ``transfer_amount`` when
+            each is non-zero.
+        """
+        fields: dict[str, RecursiveDictStr] = {}
+        if self.security.name:
+            fields["security"] = self.security.name
+        # Copy each numeric security value that is set, keyed by the legacy record name.
+        for key, value in (
+            ("price", self.security.price),
+            ("quantity", self.security.quantity),
+            ("commission", self.security.commission),
+            ("transfer_amount", self.security.transfer_amount),
+        ):
+            if value != 0:
+                fields[key] = str(value)
+        return fields
 
 
 if TYPE_CHECKING:

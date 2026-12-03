@@ -151,16 +151,27 @@ def apply_multi_payee_filters(
         return list(txns)
 
     def run_filter(tlist: Sequence[TxnDict], q: str) -> list[TxnDict]:
+        """Filter transactions by one payee query.
+
+        Args:
+            tlist: Transactions to filter.
+            q: The payee query.
+
+        Returns:
+            list[TxnDict]: The transactions of ``tlist`` that match ``q``, in
+            ``tlist`` order.
+        """
         tlist_materialized = list(tlist)
+        # Prefer the legacy writer's filter when it exists; otherwise use the
+        # local implementation with the same matching options.
         if hasattr(mod, "filter_by_payee"):
-            return [
-                t
-                for t in tlist_materialized
-                if t
-                in mod.filter_by_payee(
-                    tlist_materialized, q, mode=mode, case_sensitive=case_sensitive
-                )
-            ]
+            # Call the legacy filter once per query and keep its result.
+            matched = mod.filter_by_payee(
+                tlist_materialized, q, mode=mode, case_sensitive=case_sensitive
+            )
+            # Keep the input order: select each input transaction found in the
+            # stored match result.
+            return [t for t in tlist_materialized if t in matched]
         return local_filter_by_payee(
             tlist_materialized, q, mode=mode, case_sensitive=case_sensitive
         )
