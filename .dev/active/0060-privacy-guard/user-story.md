@@ -49,18 +49,18 @@ The repository is public. The owner's rule is that no personal data is ever comm
 
 ## Acceptance Criteria
 
-- [ ] No repository-owned tracked file contains a personal name in an author line, a session link, a surname inside a pattern, or an absolute host path; the files listed in spec B1 are fixed.
-- [ ] The scanner reports each violation with file, line, column (or commit and field), and rule, and never prints any part of the matched value.
-- [ ] The scanner exits `0` on a clean scan, `1` on a finding or stale baseline entry, and `2` on a usage or environment error.
-- [ ] Each scanner rule PRV001 to PRV012 has passing positive, negative, and boundary tests built from synthetic samples assembled at run time.
-- [ ] Owner patterns are read only from the `PRIVACY_DENY_PATTERNS` environment variable (filled from the repository secret in CI) or the git-ignored `.privacy-deny-patterns` file; no committed file contains them; an absent value is reported and does not fail the scan.
-- [ ] Push-down managed hits are listed in `config/privacy-baseline.json` with path, line, rule, and line hash only; a stale entry, including one whose line hash no longer matches, is reported.
-- [ ] The full-tree scan passes on the branch head.
-- [ ] Commit-range mode checks only the pull request's own commits and fails on a non-noreply author or committer email and on a session link in a commit message.
-- [ ] The `Privacy scan` job runs on pull requests and on `main`, is pinned and passes `Workflow lint`, and is required by `CI full run` and `CI Required Gate`; `CLAUDE.md` and `docs/developer-tooling.md` state the updated check count. **[CI]** for the run results.
-- [ ] The local hook runs through `.pre-commit-config.yaml` after the documented `pre-commit install`; nothing installs it automatically.
-- [ ] The issue 58 carry-over notes are delivered: the `[ ]` transfer-guard case, the singular skipped-transfer status line, and the integer-returning recorder test.
-- [ ] Every new or modified production file meets 85% line and 75% branch coverage with `scripts/` measured and no production file excluded; tests are deterministic and use no temporary files, real git, or network.
+- [x] No repository-owned tracked file contains a personal name in an author line, a session link, a surname inside a pattern, or an absolute host path; the files listed in spec B1 are fixed.
+- [x] The scanner reports each violation with file, line, column (or commit and field), and rule, and never prints any part of the matched value.
+- [x] The scanner exits `0` on a clean scan, `1` on a finding or stale baseline entry, and `2` on a usage or environment error.
+- [x] Each scanner rule PRV001 to PRV012 has passing positive, negative, and boundary tests built from synthetic samples assembled at run time.
+- [x] Owner patterns are read only from the `PRIVACY_DENY_PATTERNS` environment variable (filled from the repository secret in CI) or the git-ignored `.privacy-deny-patterns` file; no committed file contains them; an absent value is reported and does not fail the scan.
+- [x] Push-down managed hits are listed in `config/privacy-baseline.json` with path, line, rule, and line hash only; a stale entry, including one whose line hash no longer matches, is reported.
+- [x] The full-tree scan passes on the branch head.
+- [x] Commit-range mode checks only the pull request's own commits and fails on a non-noreply author or committer email and on a session link in a commit message.
+- [x] The `Privacy scan` job runs on pull requests and on `main`, is pinned and passes `Workflow lint`, and is required by `CI full run` and `CI Required Gate`; `CLAUDE.md` and `docs/developer-tooling.md` state the updated check count. **[CI]** for the run results.
+- [x] The local hook runs through `.pre-commit-config.yaml` after the documented `pre-commit install`; nothing installs it automatically.
+- [x] The issue 58 carry-over notes are delivered: the `[ ]` transfer-guard case, the singular skipped-transfer status line, and the integer-returning recorder test.
+- [x] Every new or modified production file meets 85% line and 75% branch coverage with `scripts/` measured and no production file excluded; tests are deterministic and use no temporary files, real git, or network.
 
 ## Non-Goals
 
