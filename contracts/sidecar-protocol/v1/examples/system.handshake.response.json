@@ -1,0 +1,26 @@
+{
+  "jsonrpc": "2.0",
+  "id": 13,
+  "result": {
+    "protocol_version": "1.0",
+    "sidecar_version": "0.1.0",
+    "methods": [
+      "convert.run",
+      "match.categories.list",
+      "match.categories.pair",
+      "match.categories.run",
+      "match.categories.unpair",
+      "match.transactions.list",
+      "match.transactions.pair",
+      "match.transactions.run",
+      "match.transactions.unpair",
+      "session.load_excel",
+      "session.load_qif",
+      "session.save",
+      "system.handshake",
+      "system.ping",
+      "system.shutdown",
+      "task.cancel"
+    ]
+  }
+}

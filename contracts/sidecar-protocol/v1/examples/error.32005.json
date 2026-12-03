@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "error": {
+    "code": -32005,
+    "message": "task_not_found",
+    "data": {
+      "task_id": "task-9"
+    }
+  }
+}

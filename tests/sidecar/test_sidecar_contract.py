@@ -1,0 +1,394 @@
+"""Contract tests of the sidecar protocol v1 against ``contracts/sidecar-protocol/v1/``.
+
+The schemas are read from the repository into a ``referencing.Registry`` and
+validated with ``jsonschema`` (a development dependency only). The tests
+check that every example file validates against the schema its name selects,
+that the contract tree is complete for the D3 surface and the D4 codes, and
+that every message the dispatcher writes for all 16 methods and both
+notifications validates. Services are in-memory fakes and tasks run inline.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Protocol, cast
+
+import pytest
+from jsonschema import Draft202012Validator, ValidationError
+from referencing import Registry
+from sidecar_harness import (
+    CONTRACT_ROOT,
+    D3_METHODS,
+    QueuedExecutor,
+    RecordingWriter,
+    excel_loader,
+    input_stream,
+    load_schema_registry,
+    read_json,
+)
+
+from quicken_helper.controllers.conversion_pipeline import ConversionContext
+from quicken_helper.controllers.data_session import DataSession
+from quicken_helper.controllers.io_service import ParseStats
+from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
+from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.data_model.q_wrapper import QTransaction
+from quicken_helper.sidecar.context import HandlerContext, SidecarServices, SidecarState
+from quicken_helper.sidecar.dispatcher import Dispatcher
+from quicken_helper.sidecar.framing import (
+    ERROR_NAMES,
+    JsonObject,
+    MessageReader,
+    MessageWriter,
+)
+from quicken_helper.sidecar.tasks import TaskManager
+from quicken_helper.utilities.progress import (
+    CancellationToken,
+    ProgressReporter,
+    check_cancelled,
+)
+
+BASE_URI = "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/"
+EXAMPLES = sorted((CONTRACT_ROOT / "examples").glob("*.json"))
+LONG_RUNNING = (
+    "convert.run",
+    "match.categories.run",
+    "match.transactions.run",
+    "session.load_excel",
+    "session.load_qif",
+    "session.save",
+)
+NOTIFICATIONS = ("task.finished", "task.progress")
+
+
+class SchemaValidator(Protocol):
+    """Typed view of the ``jsonschema`` validator method used here."""
+
+    def iter_errors(self, instance: object) -> Iterator[ValidationError]:
+        """Yield every validation error of ``instance``."""
+        ...
+
+
+@pytest.fixture(scope="module")
+def registry() -> Registry[Any]:
+    """Return the registry of every v1 schema, read once per module."""
+    return load_schema_registry()
+
+
+def schema_errors(registry: Registry[Any], uri: str, instance: object) -> list[str]:
+    """Return the messages of every error of ``instance`` against the schema at ``uri``."""
+    validator = cast(
+        "SchemaValidator", Draft202012Validator({"$ref": uri}, registry=registry)
+    )
+    # Collect each error with the path of the failing value for a clear report.
+    return [
+        f"{list(error.absolute_path)}: {error.message}"
+        for error in validator.iter_errors(instance)
+    ]
+
+
+def example_schema_uri(name: str) -> str:
+    """Return the schema URI that the example file ``name`` is validated against.
+
+    Rule: ``error.<code>`` -> the error response envelope;
+    ``task.progress.notification`` and ``task.finished.<outcome>`` -> the
+    notification schema; ``<method>.<kind>`` -> ``$defs/<kind>`` of the
+    method schema, where ``kind`` is ``request``, ``response``, or
+    ``finished``.
+    """
+    stem = name.removesuffix(".json")
+    # Route by the file name prefix; the method form is the remaining case.
+    if stem.startswith("error."):
+        return BASE_URI + "envelope.schema.json#/$defs/error_response"
+    if stem == "task.progress.notification":
+        return BASE_URI + "notifications/task.progress.schema.json"
+    if stem.startswith("task.finished."):
+        return BASE_URI + "notifications/task.finished.schema.json"
+    method, kind = stem.rsplit(".", 1)
+    return f"{BASE_URI}methods/{method}.schema.json#/$defs/{kind}"
+
+
+@pytest.mark.parametrize("path", EXAMPLES, ids=[p.name for p in EXAMPLES])
+def test_every_example_validates(registry: Registry[Any], path: Path) -> None:
+    """Each example file validates against the schema selected by its name."""
+    # Arrange
+    instance = read_json(path)
+
+    # Act
+    errors = schema_errors(registry, example_schema_uri(path.name), instance)
+
+    # Assert
+    assert errors == []
+
+
+def test_contract_completeness() -> None:
+    """Every D3 method and notification has its schema and examples; every D4 code an example."""
+    # Arrange
+    names = {path.name for path in EXAMPLES}
+    expected: set[str] = set()
+    # Each method needs a schema, a request and a response example, and for a
+    # long-running method a finished example and a finished_result definition.
+    for method in D3_METHODS:
+        method_schema = read_json(CONTRACT_ROOT / "methods" / f"{method}.schema.json")
+        defs = set(method_schema["$defs"])
+        assert {"params", "result", "request", "response"} <= defs, method
+        assert ("finished_result" in defs) == (method in LONG_RUNNING), method
+        expected |= {f"{method}.request.json", f"{method}.response.json"}
+        if method in LONG_RUNNING:
+            expected.add(f"{method}.finished.json")
+    # Each notification needs a schema; each D4 code needs an error example.
+    for notification in NOTIFICATIONS:
+        assert (
+            CONTRACT_ROOT / "notifications" / f"{notification}.schema.json"
+        ).is_file()
+    expected.add("task.progress.notification.json")
+    expected |= {
+        f"task.finished.{o}.json" for o in ("succeeded", "failed", "cancelled")
+    }
+    expected |= {f"error.{-code}.json" for code in ERROR_NAMES}
+
+    # Act
+    missing = expected - names
+    unexpected = names - expected
+
+    # Assert
+    assert missing == set()
+    assert unexpected == set()
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 21
+
+
+def committing_loader(
+    txns: list[ITransaction], stats: ParseStats, hook: Callable[[], None]
+) -> Callable[[DataSession, Path, str, ProgressReporter, CancellationToken], Any]:
+    """Return a fake ``load_qif``; for ``cancel.qif`` it runs ``hook`` and checks the token."""
+
+    def load(
+        session: DataSession,
+        path: Path,
+        encoding: str,
+        progress: ProgressReporter,
+        token: CancellationToken,
+    ) -> list[ITransaction]:
+        """Report progress and commit the fixed result, or cancel itself first."""
+        progress.start(2, label="Parsing")
+        # Only the cancel scenario sends task.cancel from inside the operation.
+        if path == Path("cancel.qif"):
+            hook()
+            check_cancelled(token)
+        progress.advance(2)
+        session.qif_path, session.qif_txns, session.qif_stats = path, txns, stats
+        return txns
+
+    return load
+
+
+def output_exists(path: Path) -> bool:
+    """Report ``exists`` as present; raise an unexpected error for ``boom``."""
+    if path == Path("boom"):
+        raise RuntimeError("unexpected")
+    return path == Path("exists")
+
+
+class Session:
+    """A dispatcher over fakes that records the method of each request id.
+
+    Attributes:
+        dispatcher: The dispatcher under test.
+        sink: The recording sink of every written message.
+        methods: Request id to method name.
+    """
+
+    def __init__(self, executor: InlineExecutor | QueuedExecutor | None = None) -> None:
+        """Wire a dispatcher to fake services and an inline (or given) executor."""
+        stats = ParseStats(lines_read=6, transactions_parsed=2)
+        bank: list[ITransaction] = [
+            QTransaction(
+                date=date(2024, 1, 2),
+                amount=Decimal("-5"),
+                payee="Cafe",
+                category="Food",
+            ),
+            QTransaction(
+                date=date(2024, 1, 3),
+                amount=Decimal("-9"),
+                payee="Shop",
+                category="Home",
+            ),
+        ]
+        failed = ParseStats(lines_read=1)
+        failed.add_error("Parse error: empty")
+
+        def load_qif(*args: Any) -> list[ITransaction]:
+            """Fail ``bad.qif`` with a parse error; load the bank rows otherwise."""
+            failing = args[1] == Path("bad.qif")
+            loader = committing_loader(
+                [] if failing else bank,
+                failed if failing else stats,
+                self.cancel_first_task,
+            )
+            return loader(*args)
+
+        services = SidecarServices(
+            load_qif=load_qif,
+            load_excel=excel_loader,
+            run_conversion=lambda request, progress, token: ConversionContext(
+                request, ({"payee": "Cafe"},), stats
+            ),
+            extract_qif_categories=lambda records: ["Food", "Home"],
+            extract_excel_categories=lambda path: ["Food", "Travel"],
+            apply_excel_splits=lambda session: None,
+            build_matched_only_txns=lambda session: session.bank_txns[:1],
+            write_qif=lambda rows, path: None,
+            path_exists=output_exists,
+            apply_categories_to_excel=lambda session, src, out: out,
+        )
+        self.sink = RecordingWriter()
+        writer = MessageWriter(self.sink)
+        runner = TaskRunner(executor if executor is not None else InlineExecutor())
+        context = HandlerContext(SidecarState(), services, TaskManager(runner, writer))
+        self.dispatcher = Dispatcher(context, writer)
+        self.methods: dict[int, str] = {}
+        self.next_id = 1
+
+    def send(self, method: str, params: JsonObject | None = None) -> None:
+        """Dispatch ``method`` with a new id and remember the id's method."""
+        request: JsonObject = {"jsonrpc": "2.0", "id": self.next_id, "method": method}
+        if params is not None:
+            request["params"] = params
+        self.methods[self.next_id] = method
+        self.next_id += 1
+        self.dispatcher.dispatch_value(request)
+
+    def cancel_first_task(self) -> None:
+        """Send ``task.cancel`` for the running task from inside its operation."""
+        task_ids = [
+            m["result"]["task_id"]
+            for m in self.sink.messages
+            if "task_id" in m.get("result", {})
+            and "cancel_requested" not in m["result"]
+        ]
+        self.send("task.cancel", {"task_id": task_ids[-1]})
+
+
+def drive_all_methods(session: Session) -> None:
+    """Send each of the 16 D3 methods at least once, in an order that succeeds."""
+    session.send("system.handshake", {"protocol_version": "1.0"})
+    session.send("system.ping")
+    session.send("session.load_qif", {"path": "cancel.qif"})
+    session.send("session.load_qif", {"path": "a.qif"})
+    session.send("session.load_excel", {"path": "b.xlsx"})
+    session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
+    session.send("match.transactions.run", {"min_score": 40})
+    session.send("match.transactions.unpair", {"bank_index": 1})
+    session.send("match.transactions.list", {"include_reasons": True})
+    session.send("match.transactions.pair", {"bank_index": 1, "excel_index": 1})
+    session.send("match.categories.run", {"threshold": 0.84})
+    session.send("match.categories.list", {})
+    session.send("match.categories.pair", {"excel_index": 1, "qif_index": 1})
+    session.send("match.categories.unpair", {"excel_index": 1})
+    session.send("session.save", {"target": "merged_qif", "output_path": "m.qif"})
+    session.send(
+        "session.save", {"target": "normalized_excel", "output_path": "n.xlsx"}
+    )
+    session.send("system.shutdown")
+
+
+def message_schema_uri(
+    session: Session, message: JsonObject, tasks: dict[str, str]
+) -> str:
+    """Return the schema URI of one written message.
+
+    Responses use their method's ``response`` definition, error responses the
+    error envelope, ``task.progress`` its notification schema, and
+    ``task.finished`` the ``finished`` definition of the method that started
+    the task when it succeeded, otherwise the notification schema.
+    """
+    # Route by the message shape: error, success response, or notification.
+    if "error" in message:
+        return BASE_URI + "envelope.schema.json#/$defs/error_response"
+    if "result" in message:
+        method = session.methods[message["id"]]
+        return f"{BASE_URI}methods/{method}.schema.json#/$defs/response"
+    params = message["params"]
+    if message["method"] == "task.finished" and params["outcome"] == "succeeded":
+        return (
+            f"{BASE_URI}methods/{tasks[params['task_id']]}.schema.json#/$defs/finished"
+        )
+    return f"{BASE_URI}notifications/{message['method']}.schema.json"
+
+
+def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
+    """Every response and notification written for all 16 methods validates."""
+    # Arrange
+    session = Session()
+
+    # Act
+    drive_all_methods(session)
+
+    # Assert
+    tasks: dict[str, str] = {}
+    answered: set[str] = set()
+    failures: list[str] = []
+    notifications: set[str] = set()
+    # Validate each message in write order; a task's start is seen before its finish.
+    for message in session.sink.messages:
+        if "result" in message:
+            method = session.methods[message["id"]]
+            answered.add(method)
+            if method in LONG_RUNNING:
+                tasks[message["result"]["task_id"]] = method
+        if "method" in message:
+            notifications.add(message["method"])
+        uri = message_schema_uri(session, message, tasks)
+        failures += [f"{uri}: {e}" for e in schema_errors(registry, uri, message)]
+    assert failures == []
+    assert answered == set(D3_METHODS)
+    assert notifications == set(NOTIFICATIONS)
+
+
+def test_each_d4_error_response_validates(registry: Registry[Any]) -> None:
+    """One produced error per D4 code validates, as a response or a ``task.finished``."""
+    # Arrange
+    executor = QueuedExecutor()
+    session = Session(executor)
+    bad_line = MessageReader(input_stream(b"{")).read()
+    assert bad_line is not None
+
+    # Act
+    # Each step produces one D4 code, in the order of the D4 table.
+    session.dispatcher.handle(bad_line)
+    session.dispatcher.dispatch_value([])
+    session.send("system.pong")
+    session.send("system.ping", {"x": 1})
+    session.send("convert.run", {"input_path": "i", "output_path": "boom"})
+    session.send("system.handshake", {"protocol_version": "3.1"})
+    session.send("match.categories.list")
+    session.send("convert.run", {"input_path": "i", "output_path": "exists"})
+    session.send("session.load_qif", {"path": "bad.qif"})
+    executor.run_next()
+    session.send("task.cancel", {"task_id": "task-99"})
+    session.send("session.load_qif", {"path": "a.qif"})
+    session.send("system.ping")
+    session.send("match.transactions.list")
+    session.send("task.cancel", {"task_id": "task-2"})
+
+    # Assert
+    codes: set[int] = set()
+    failures: list[str] = []
+    # Validate every message that carries an error object, by its envelope.
+    for message in session.sink.messages:
+        error = message.get("error") or message.get("params", {}).get("error")
+        if error is None:
+            continue
+        codes.add(error["code"])
+        uri = (
+            BASE_URI + "envelope.schema.json#/$defs/error_response"
+            if "error" in message
+            else BASE_URI + "notifications/task.finished.schema.json"
+        )
+        failures += schema_errors(registry, uri, message)
+    assert failures == []
+    assert codes == set(ERROR_NAMES)

@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "match.categories.pair",
+  "params": {
+    "excel_index": 0,
+    "qif_index": 1
+  }
+}

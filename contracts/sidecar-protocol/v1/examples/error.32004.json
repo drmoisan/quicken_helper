@@ -1,0 +1,18 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "error": {
+    "code": -32004,
+    "message": "input_parse_error",
+    "data": {
+      "stats": {
+        "lines_read": 12,
+        "transactions_parsed": 0,
+        "transactions_skipped": 0,
+        "errors": [
+          "Parse error: no header"
+        ]
+      }
+    }
+  }
+}

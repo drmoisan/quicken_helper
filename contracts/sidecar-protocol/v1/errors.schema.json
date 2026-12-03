@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/errors.schema.json",
+  "title": "D4 error object of the sidecar protocol v1",
+  "$defs": {
+    "code": {
+      "type": "integer",
+      "enum": [
+        -32700,
+        -32600,
+        -32601,
+        -32602,
+        -32603,
+        -32001,
+        -32002,
+        -32003,
+        -32004,
+        -32005,
+        -32006,
+        -32007
+      ]
+    },
+    "error_object": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {}
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32700
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "parse error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32600
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "invalid request"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32601
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "method not found"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32602
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "invalid params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32603
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "internal error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32001
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "protocol_version_mismatch"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32002
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "invalid_state"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32003
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "io_error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32004
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "input_parse_error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32005
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "task_not_found"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32006
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "task_cancelled"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": -32007
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "const": "busy"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/error_object"
+}

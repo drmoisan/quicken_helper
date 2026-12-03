@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "convert.run",
+  "params": {
+    "input_path": "data/bank.qif",
+    "output_path": "data/bank.csv",
+    "output_format": "csv",
+    "csv_profile": "default",
+    "payee_queries": [
+      "Grocer"
+    ],
+    "overwrite": false
+  }
+}
