@@ -1,0 +1,12 @@
+# Task Check [P2-T4]
+
+Timestamp: 2026-12-03T05-29
+Command: sh SCRATCH/issue-42-taskcheck.sh quicken_helper.controllers.conversion_pipeline "tests/controllers/test_conversion_pipeline_properties.py" tests/controllers/test_conversion_pipeline.py tests/controllers/test_conversion_pipeline_run.py tests/controllers/test_conversion_pipeline_properties.py tests/test_import_side_effects.py; Grep counts of `@settings(derandomize=True, database=None, deadline=None)` and `@given(`; Grep for `storage_directory`, `HYPOTHESIS_STORAGE_DIRECTORY`, `register_profile`, `ExampleDatabase`
+EXIT_CODE: 0
+Output Summary: Black, Ruff `--no-fix`, Pyright ("0 errors, 0 warnings, 0 informations") exit 0; launcher pytest 56 passed, exit 0 (the four property tests pass); informational coverage of `conversion_pipeline.py` 100%; settings count 4 equals `@given(` count 4; storage Grep 0 matches; `git status --porcelain` after the run lists no `.hypothesis` path; file length 201 lines.
+
+- Changed files: `tests/controllers/test_conversion_pipeline_properties.py` (new; a Glob of `tests/**/test_conversion_pipeline_properties.py` before creation matched nothing).
+- Selection rule: Grep of `tests/` for the token `conversion_pipeline` (the three conversion test files), plus `tests/test_import_side_effects.py`.
+- First pass: Pyright reported 11 partially-unknown types from a lambda passed to `st.builds`; it was replaced by the typed helper `build_record(day: date, payee: str) -> Record`, and the second pass is clean. Tests passed in both passes.
+- Properties (each stated in its docstring): `test_property_request_validation_names_first_undocumented_field` (field values from the documented set or `st.text` over lowercase letters and `-`; success exactly when every value is documented, otherwise `ValueError` naming the first undocumented field in declaration order, with the `repr` of its value); `test_property_filter_step_equals_helper_and_keeps_input` (both filter steps: tuple equal to the `helpers` result, records by identity, input context and records equal a `copy.deepcopy` taken before the call); `test_property_filter_step_with_empty_options_keeps_records`; `test_property_filter_steps_commute` (both orders yield the same record objects in the same order).
+- Strategies: records from `st.dates` between 2024-01-01 and 2024-12-31 (ISO text) and payees from a fixed list; date bounds `""` or ISO dates; queries as tuples of alphanumeric tokens; every match mode, both case settings, both combine modes. No fixture, no patch, no file access.

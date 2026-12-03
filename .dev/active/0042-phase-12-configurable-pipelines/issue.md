@@ -1,8 +1,13 @@
-# phase-12-configurable-pipelines (Potential)
+# phase-12-configurable-pipelines (Issue #42)
 
 - Date captured: 2026-12-02
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0042-phase-12-configurable-pipelines/ (Issue #42)
+
+- Issue: #42
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/42
+- Last Updated: 2026-12-03
+- Work Mode: full-feature
 
 ## Problem / Why
 
