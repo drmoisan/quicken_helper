@@ -1,0 +1,41 @@
+# task-check.P2-T3
+
+Timestamp: 2026-12-03T15-42
+Command: sh SCRATCH/issue-60-taskcheck.sh (black --check, ruff check --no-fix, pyright on the task's Python files, or prettier --check, eslint, npm run typecheck for TypeScript; then the selection through run-test-suite.sh)
+EXIT_CODE: 0
+Output Summary: Changed files: scripts/privacy/rules.py, tests/scripts/privacy/test_privacy_rules.py
+Selection and rule: tests/scripts/privacy/test_privacy_rules.py (mirrored test of scripts/privacy/rules.py; no other reader under tests/)
+Stage exit codes: black=exit 0; ruff=exit 0; pyright=exit 0; pytest=exit 0;
+Result: Black: 4 files would be left unchanged; Ruff: All checks passed!; Pyright: 0 errors; pytest 125 passed, 0 failed; --cov=scripts.privacy.rules: 184 statements, 0 missing, 40 branches, 0 partial (100%). Size: test_privacy_rules.py 798 lines (at most 800: met); rules.py 713 lines (fewer than 500: NOT met). Task left unchecked.
+
+## Output (p2t3-black, last 2 lines, sanitized)
+
+```text
+All done! \u2728 \U0001f370 \u2728
+4 files would be left unchanged.
+```
+
+## Output (p2t3-ruff, last 1 lines, sanitized)
+
+```text
+All checks passed!
+```
+
+## Output (p2t3-pyright, last 3 lines, sanitized)
+
+```text
+0 errors, 0 warnings, 0 informations
+WARNING: there is a new pyright version available (v1.1.407 -> v1.1.414).
+Please install the new version or set PYRIGHT_PYTHON_FORCE_VERSION to `latest`
+```
+
+## Output (p2t3-pytest, last 6 lines, sanitized)
+
+```text
+scripts\privacy\rules.py     184      0     40      0   100%
+----------------------------------------------------------------------
+TOTAL                        184      0     40      0   100%
+Coverage JSON written to file artifacts/python/coverage.json
+Coverage LCOV written to file artifacts/python/lcov.info
+============================= 125 passed in 2.97s =============================
+```

@@ -26,3 +26,5 @@ __pycache__/
 /node_modules/
 /dist/
 /coverage/
+/.privacy-deny-patterns
+/.claude/settings.local.json

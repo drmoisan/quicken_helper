@@ -109,15 +109,6 @@ def case_extract_excel(
     return value, (Path("b.xlsx"), {})
 
 
-def case_apply_splits(
-    m: pytest.MonkeyPatch, calls: list[tuple[Any, ...]]
-) -> tuple[Any, Any]:
-    """``default_apply_excel_splits`` clears the top category, as the Tk save does."""
-    m.setattr(match_excel, "apply_excel_splits", recorder(calls, ["txn"]))
-    value = context.default_apply_excel_splits(MATCH)
-    return value, (MATCH, {"clear_top_category": True})
-
-
 def case_matched_only(
     m: pytest.MonkeyPatch, calls: list[tuple[Any, ...]]
 ) -> tuple[Any, Any]:
@@ -165,7 +156,6 @@ def case_apply_to_excel(
         case_run_conversion,
         case_extract_qif,
         case_extract_excel,
-        case_apply_splits,
         case_matched_only,
         case_write_qif,
         case_path_exists,
@@ -186,6 +176,22 @@ def test_default_services_forward_to_controllers(
     # Assert
     assert calls == [expected]
     assert value == ["txn"]
+
+
+def test_default_apply_excel_splits_returns_controller_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``default_apply_excel_splits`` clears the top category and returns the count."""
+    # Arrange
+    calls: list[tuple[Any, ...]] = []
+    monkeypatch.setattr(match_excel, "apply_excel_splits", recorder(calls, 3))
+
+    # Act
+    value = context.default_apply_excel_splits(MATCH)
+
+    # Assert
+    assert calls == [(MATCH, {"clear_top_category": True})]
+    assert value == 3
 
 
 def test_services_default_to_the_module_functions() -> None:

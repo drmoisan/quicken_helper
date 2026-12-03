@@ -50,6 +50,8 @@ def make_txn(category: str, split_categories: list[str]) -> QTransaction:
         ("[Savings]/Class", True),
         ("[a]", True),
         ("[]", False),
+        # A whitespace-only account name is not empty, so it is treated as a transfer.
+        ("[ ]", True),
         ("[Savings", False),
         ("Savings", False),
         ("Food:[x]", False),

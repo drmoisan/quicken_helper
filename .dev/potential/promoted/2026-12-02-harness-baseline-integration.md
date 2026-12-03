@@ -1,7 +1,7 @@
 # harness-baseline-integration (Issue #22)
 
 - Date captured: 2026-12-02
-- Author: Dan Moisan
+- Author: repository owner
 - Status: Promoted -> .dev/active/0022-harness-baseline-integration/ (Issue #22)
 
 - Issue: #22

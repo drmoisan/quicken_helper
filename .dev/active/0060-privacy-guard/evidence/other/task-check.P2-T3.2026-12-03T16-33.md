@@ -1,0 +1,6 @@
+# task-check.P2-T3
+
+Timestamp: 2026-12-03T16-33
+Command: sh SCRATCH/issue-60-taskcheck.sh (labels split, d2): poetry run black --check scripts/privacy tests/scripts/privacy; poetry run ruff check --no-fix (same paths); poetry run pyright (same paths); sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest tests/scripts/privacy --cov=scripts.privacy --cov-branch --cov-report=term-missing
+EXIT_CODE: 0
+Output Summary: Re-check of [P2-T3] after orchestrator Decision 1 (split of rules.py into rules.py and scan.py; see deviation.2026-12-03T16-23.md). Black exit 0 (11 files unchanged), Ruff exit 0 (All checks passed!), Pyright exit 0 (0 errors), pytest exit 0 (213 passed after the split; 222 passed after the Decision 2 tests). Coverage: rules.py 128 statements, 0 missed, 22 branches, 0 partial (100%); scan.py 60 statements, 0 missed, 18 branches, 0 partial (100%). Logical lines: rules.py 497, scan.py 251 (both below 500); test_privacy_rules.py 610, test_privacy_scan.py 230 (both at most 800). The tests of PRV011, PRV012, and the scan functions moved to test_privacy_scan.py with names and assertions unchanged (AC15 to AC17). Selection: tests/scripts/privacy (mirrored test files of rules.py and scan.py and every privacy test that names them).
