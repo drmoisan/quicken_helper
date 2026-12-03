@@ -50,20 +50,20 @@ The early draft in `issue.md` is narrowed. The full table with reasons is in `##
 
 ### Story 1 — sidecar API developer
 
-- [ ] The registry provides link, unlink, lookup in both directions, clear, `replace_all`, and a JSON-serializable `snapshot` with the semantics in spec AC-1, AC-2, AC-5, AC-6, AC-7, and AC-9.
-- [ ] `MatchSession.excel_index_for` and `MatchSession.bank_index_for` return the partner index or `None` and reject out-of-range indices with `IndexError`, per spec AC-15.
-- [ ] `MatchSession.pair_indices` and `MatchSession.pairing_snapshot` return new, bank-index-ordered plain data, and `pairing_snapshot` round-trips through JSON, per spec AC-16.
-- [ ] `CategoryMatchSession.mapping` returns an isolated `dict[str, str]` copy, per spec AC-17.
-- [ ] The registry module is pure in-memory logic with no file, network, GUI, or logging dependency, per spec AC-11.
+- [x] The registry provides link, unlink, lookup in both directions, clear, `replace_all`, and a JSON-serializable `snapshot` with the semantics in spec AC-1, AC-2, AC-5, AC-6, AC-7, and AC-9.
+- [x] `MatchSession.excel_index_for` and `MatchSession.bank_index_for` return the partner index or `None` and reject out-of-range indices with `IndexError`, per spec AC-15.
+- [x] `MatchSession.pair_indices` and `MatchSession.pairing_snapshot` return new, bank-index-ordered plain data, and `pairing_snapshot` round-trips through JSON, per spec AC-16.
+- [x] `CategoryMatchSession.mapping` returns an isolated `dict[str, str]` copy, per spec AC-17.
+- [x] The registry module is pure in-memory logic with no file, network, GUI, or logging dependency, per spec AC-11.
 
 ### Story 2 — matching-session maintainer
 
-- [ ] `link` enforces one-to-one by evicting prior partners on either side, rejects `None`, and `replace_all` rejects non-injective input with the store unchanged, per spec AC-3, AC-4, and AC-8.
-- [ ] Parametrized operation-sequence tests assert the registry invariant after every step, per spec AC-10.
-- [ ] `MatchSession` keeps pairings only in the registry, with `_pairs_ix`, `_auto_pairs_cache`, and the `used_excel` set removed, per spec AC-12.
-- [ ] Existing matching behavior and existing tests are unchanged, per spec AC-13 and AC-21, and match, unmatch, and re-match keep all session views consistent, per spec AC-14.
-- [ ] `CategoryMatchSession` keeps the mapping only in the registry, and the `mapping` setter rejects a many-to-one dictionary, per spec AC-17 and AC-18.
-- [ ] `CategoryMatchSession.auto_match` evicts a conflicting existing entry, demonstrated by a test that failed before the change, per spec AC-19; the item-assignment test rewrites are the only edits to existing tests, per spec AC-20.
+- [x] `link` enforces one-to-one by evicting prior partners on either side, rejects `None`, and `replace_all` rejects non-injective input with the store unchanged, per spec AC-3, AC-4, and AC-8.
+- [x] Parametrized operation-sequence tests assert the registry invariant after every step, per spec AC-10.
+- [x] `MatchSession` keeps pairings only in the registry, with `_pairs_ix`, `_auto_pairs_cache`, and the `used_excel` set removed, per spec AC-12.
+- [x] Existing matching behavior and existing tests are unchanged, per spec AC-13 and AC-21, and match, unmatch, and re-match keep all session views consistent, per spec AC-14.
+- [x] `CategoryMatchSession` keeps the mapping only in the registry, and the `mapping` setter rejects a many-to-one dictionary, per spec AC-17 and AC-18.
+- [x] `CategoryMatchSession.auto_match` evicts a conflicting existing entry, demonstrated by a test that failed before the change, per spec AC-19; the item-assignment test rewrites are the only edits to existing tests, per spec AC-20.
 - [ ] Per-file and repository coverage, changed-line coverage, Black, Ruff, Pyright, file-size limits, prohibited-edit and suppression checks pass, per spec AC-22, AC-23, AC-24, AC-25, and AC-26.
 - [ ] Workflow `CI` is green on the pull request head, per spec AC-27 (CI-dependent; checked off by the orchestrator at S9).
 
