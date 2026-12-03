@@ -1,9 +1,12 @@
-# phase-12-background-tasks-progress-hooks (Potential)
+# phase-12-background-tasks-progress-hooks (Issue #40)
 
 - Date captured: 2026-12-02
 - Author: repository owner
-- Status: Draft
+- Status: Promoted -> .dev/active/0040-phase-12-background-tasks-progress-hooks/ (Issue #40)
 
+- Issue: #40
+- Issue URL: https://github.com/drmoisan/quicken_helper/issues/40
+- Last Updated: 2026-12-03
 ## Problem / Why
 
 The remediation roadmap `docs/code-remediation-phase-5-12.md` (archived by issue #22 as `docs/archive/code-remediation-phase-5-12.archive.md`) left Phase 12.2, "Backgroundable tasks / progress hooks", not started. Loading, matching, and conversion run on the GUI thread, so large QIF or Excel files block the interface and give no progress feedback.
