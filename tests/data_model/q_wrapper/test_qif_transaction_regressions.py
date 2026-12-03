@@ -91,9 +91,9 @@ def test_emit_qif_writes_cleared_status_value(
     ("txn_date", "amount", "with_split", "expected"),
     [
         (date(2025, 1, 2), Decimal("-5"), True, True),
-        (date(2025, 1, 2), Decimal("-5"), False, False),
+        (date(2025, 1, 2), Decimal("-5"), False, True),
         (date(1900, 1, 1), Decimal("-5"), True, False),
-        (date(2025, 1, 2), Decimal("0"), True, False),
+        (date(2025, 1, 2), Decimal("0"), True, True),
     ],
     ids=[
         "blank-category-with-split",
@@ -105,7 +105,7 @@ def test_emit_qif_writes_cleared_status_value(
 def test_is_valid_accepts_blank_category_with_splits(
     txn_date: date, amount: Decimal, with_split: bool, expected: bool
 ) -> None:
-    """A blank category is valid with splits; no splits, no date, or zero amount stays invalid."""
+    """Only the date decides validity: a blank category or zero amount is valid, the sentinel date is not."""
     # Arrange
     splits: list[ISplit] = [QSplit("Food", amount)] if with_split else []
     txn = QTransaction(date=txn_date, amount=amount, category="", splits=splits)
@@ -115,3 +115,16 @@ def test_is_valid_accepts_blank_category_with_splits(
 
     # Assert
     assert result is expected
+
+
+def test_to_dict_accepts_uncategorized_zero_amount() -> None:
+    """``to_dict`` of a dated transaction with no category and a zero amount does not raise."""
+    # Arrange
+    txn = QTransaction(date=date(2025, 1, 2))
+
+    # Act
+    record = txn.to_dict()
+
+    # Assert
+    assert record["category"] == "", "the blank category must be written as is"
+    assert record["amount"] == "0", "the zero amount must be written as is"
