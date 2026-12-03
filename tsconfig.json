@@ -16,6 +16,11 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
   },
-  "include": ["desktop", "tests/desktop", "vite.config.ts"],
+  "include": [
+    "desktop",
+    "tests/desktop",
+    "vite.config.ts",
+    "vite.desktop.config.ts"
+  ],
   "exclude": ["tests/desktop/architecture/fixtures"]
 }

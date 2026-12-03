@@ -42,15 +42,15 @@ The React renderer needs a desktop host that starts and supervises the Python si
 
 ## Acceptance Criteria
 
-- [ ] On start, the status banner shows `starting` and then `ready` after a successful handshake, as shown by lifecycle and banner tests.
-- [ ] After repeated unexpected sidecar exits, the banner shows `restarting` and then `fatal` with reason `restart_limit_reached` once the D8 restart limit is reached.
-- [ ] A sidecar with an incompatible protocol major version produces `fatal` with reason `protocol_version_mismatch` and no restart attempt.
-- [ ] On quit, the shell sends `system.shutdown` and ends a sidecar that does not exit within the kill timeout.
-- [ ] The renderer sees only `window.quickenHelper`, with `invoke`, `onNotification`, `onStatus`, `getStatus`, `openFile`, and `saveFile`, and no Node or Electron object.
-- [ ] A renderer call to a method outside the allowlist returns an `InvokeOutcome` error with code -32601 instead of reaching the sidecar.
-- [ ] The typed renderer client fails fast with a clear error when `window.quickenHelper` is absent.
-- [ ] The renderer receives `task.progress` and `task.finished` notifications through `onNotification` and status changes through `onStatus`.
-- [ ] A canceled file dialog returns `null` to the renderer.
+- [x] On start, the status banner shows `starting` and then `ready` after a successful handshake, as shown by lifecycle and banner tests.
+- [x] After repeated unexpected sidecar exits, the banner shows `restarting` and then `fatal` with reason `restart_limit_reached` once the D8 restart limit is reached.
+- [x] A sidecar with an incompatible protocol major version produces `fatal` with reason `protocol_version_mismatch` and no restart attempt.
+- [x] On quit, the shell sends `system.shutdown` and ends a sidecar that does not exit within the kill timeout.
+- [x] The renderer sees only `window.quickenHelper`, with `invoke`, `onNotification`, `onStatus`, `getStatus`, `openFile`, and `saveFile`, and no Node or Electron object.
+- [x] A renderer call to a method outside the allowlist returns an `InvokeOutcome` error with code -32601 instead of reaching the sidecar.
+- [x] The typed renderer client fails fast with a clear error when `window.quickenHelper` is absent.
+- [x] The renderer receives `task.progress` and `task.finished` notifications through `onNotification` and status changes through `onStatus`.
+- [x] A canceled file dialog returns `null` to the renderer.
 
 ## Non-Goals
 

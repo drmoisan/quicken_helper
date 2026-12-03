@@ -5,4 +5,5 @@
 - [Launcher queue timeout](project_launcher_queue_timeout.md) — launcher exit 75 means another repo holds the suite lock; retry in a bounded loop
 - [QIF round-trip pitfalls](project_qif_round_trip_pitfalls.md) — `L--Split--` emission, account block needed to parse, KeyError vs AssertionError
 - [MSYS path to Python](project_msys_path_to_python.md) — `/c/...` inside a python/pytest argument writes under `C:\c\`; pass `C:/...` form
+- [Jest 100% compare baseline](project_jest_full_coverage_compare.md) — desktop Jest Phase 0 is 100/100, so new TS files must hit 100% to pass `--compare`; no heredocs in worktree Bash
 - [Commenting rule on touched code](project_commenting_rule_touched_code.md) — add docstrings/loop comments to edited legacy functions in the edit task, or self-review restarts final QA
