@@ -154,7 +154,7 @@ def test_write_qif_basic_bank_record_in_memory(memfs: object) -> None:
     assert "NChecking" in text
     assert "TBank" in text  # account type
     assert "!Type:Bank" in text  # transaction block header
-    assert "D2025-01-02" in text  # dates are written as strings directly
+    assert "D01/02/2025" in text  # dates are written as MM/DD/YYYY
     assert "T-12.34" in text
     assert "PCoffee Shop" in text
     # Memo lines are “M” prefixed per line
