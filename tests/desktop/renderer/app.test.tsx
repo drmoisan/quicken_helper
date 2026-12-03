@@ -49,6 +49,8 @@ describe("App", () => {
     expect(screen.getByRole("main")).toContainElement(merge);
     expect(screen.getByRole("tab", { name: "Transactions" })).toBeVisible();
     expect(screen.getByRole("tab", { name: "Categories" })).toBeDisabled();
-    expect(api.statusListeners.size).toBe(1);
+    // One listener is the status store that the banner and the Merge port share (MD19);
+    // the other belongs to the Convert view's adapter, which the root also renders.
+    expect(api.statusListeners.size).toBe(2);
   });
 });
