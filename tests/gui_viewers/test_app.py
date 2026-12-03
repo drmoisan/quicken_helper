@@ -252,8 +252,15 @@ def app_mod(monkeypatch: pytest.MonkeyPatch) -> types.ModuleType:
 # --------------------------
 
 
-def test_app_init_builds_tabs(app_mod: types.ModuleType) -> None:
-    """App builds the Notebook and instantiates Convert/Merge/Probe tabs (no shim checks)."""
+def test_app_init_builds_tabs(
+    app_mod: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """App builds the Notebook and instantiates Convert/Merge/Probe tabs (no shim checks).
+
+    The system font-scale probe is replaced with a stub returning ``1.0`` so the
+    test does not depend on the host display settings.
+    """
+    monkeypatch.setattr(app_mod, "detect_system_font_scale", lambda: 1.0)
     App = app_mod.App
     app = App(messagebox_api=None)
     assert hasattr(app, "nb"), "Notebook should be constructed"

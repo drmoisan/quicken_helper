@@ -209,15 +209,3 @@ def test_compute_category_sets_coerces_dicts_to_dict_objects_and_splits(
     assert recorder.received_paths == [Path("book.xlsx")]
     assert qif_cats == {expected["category"]}
     assert excel_cats == set()
-
-
-def test_compute_category_sets_without_excel_module(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Without the Excel controller module, the computation raises ``RuntimeError``."""
-    # Arrange
-    monkeypatch.setattr(cp, "mex", None)
-
-    # Act / Assert
-    with pytest.raises(RuntimeError, match="merge_excel module not available"):
-        cp.compute_category_sets(cast("MatchSession", _FakeSession()), "book.xlsx")

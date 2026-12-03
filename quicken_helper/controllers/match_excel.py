@@ -11,19 +11,18 @@ Primary responsibilities:
 • Extract and fuzzy-match category names across data sources.
 • Build a "matched-only" transaction list from MatchSession results.
 • Apply Excel splits to matched bank transactions.
-• Emit QIF transactions using protocol-based emitters.
 """
 
 # quicken_helper/controllers/match_excel.py
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import IO, Any, cast
+from typing import Any, cast
 
 from quicken_helper.controllers.match_helpers import flatten_qif_txns
 from quicken_helper.controllers.match_session import MatchSession
@@ -510,35 +509,3 @@ def apply_excel_splits(
 
         if clear_top_category:
             bank_txn.category = ""
-
-
-def emit_qif_transactions(txns: Sequence[ITransaction], out: IO[str]) -> None:
-    """
-    Write the provided transactions to QIF using each transaction's own emitter.
-
-    Supports either:
-      • emit_qif(out: IO[str]) -> None
-      • to_qif() -> str   (a trailing newline is added if missing)
-    """
-    for t in txns:
-        # Prefer an explicit emitter with the expected signature
-        em: object = getattr(
-            t, "emit_qif", None
-        )  # don't access t.emit_qif directly (keeps typing strict)
-        if callable(em):
-            cast("Callable[[IO[str]], None]", em)(out)
-            continue
-
-        # Fallback: string-producing emitter
-        to_qif_fn: object = getattr(t, "to_qif", None)
-        if callable(to_qif_fn):
-            s = cast("Callable[[], str]", to_qif_fn)()
-            out.write(s)
-            if not s.endswith("\n"):
-                out.write("\n")
-            continue
-
-        raise TypeError(
-            f"{type(t).__name__} lacks a supported QIF emitter "
-            "(expected emit_qif(out) or to_qif())."
-        )
