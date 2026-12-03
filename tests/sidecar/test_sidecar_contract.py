@@ -239,7 +239,7 @@ class Session:
             ),
             extract_qif_categories=lambda records: ["Food", "Home"],
             extract_excel_categories=lambda path: ["Food", "Travel"],
-            apply_excel_splits=lambda session: None,
+            apply_excel_splits=lambda session: 0,
             build_matched_only_txns=lambda session: session.bank_txns[:1],
             write_qif=lambda rows, path: None,
             path_exists=output_exists,

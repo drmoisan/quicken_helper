@@ -114,8 +114,8 @@ def case_apply_splits(
 ) -> tuple[Any, Any]:
     """``default_apply_excel_splits`` clears the top category, as the Tk save does."""
     m.setattr(match_excel, "apply_excel_splits", recorder(calls, ["txn"]))
-    context.default_apply_excel_splits(MATCH)
-    return ["txn"], (MATCH, {"clear_top_category": True})
+    value = context.default_apply_excel_splits(MATCH)
+    return value, (MATCH, {"clear_top_category": True})
 
 
 def case_matched_only(

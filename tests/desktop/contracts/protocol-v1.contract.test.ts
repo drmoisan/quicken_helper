@@ -373,4 +373,34 @@ describe("sidecar protocol v1 contract", () => {
     expect(allowlist).toEqual(expected);
     expect(allowlist).toHaveLength(METHOD_NAMES.length - 3);
   });
+
+  it("session.save finished_result types transfers_skipped", () => {
+    // Arrange
+    const ajv = createAjv();
+    const ref = `${baseUri}methods/session.save.schema.json#/$defs/finished_result`;
+    const withValue = (value: unknown) => ({
+      target: "merged_qif",
+      output_path: "m.qif",
+      transactions_written: 1,
+      transfers_skipped: value,
+    });
+
+    // Act
+    const valid = [0, null].map((value) =>
+      validationErrors(ajv, ref, withValue(value)),
+    );
+    const invalid = [-1, "1"].map((value) =>
+      validationErrors(ajv, ref, withValue(value)),
+    );
+    const missing = validationErrors(ajv, ref, {
+      target: "merged_qif",
+      output_path: "m.qif",
+      transactions_written: 1,
+    });
+
+    // Assert
+    expect(valid).toEqual(["", ""]);
+    expect(invalid.every((errors) => errors !== "")).toBe(true);
+    expect(missing).toContain("transfers_skipped");
+  });
 });

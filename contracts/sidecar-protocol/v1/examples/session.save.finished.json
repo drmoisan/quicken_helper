@@ -7,7 +7,8 @@
     "result": {
       "target": "merged_qif",
       "output_path": "data/merged.qif",
-      "transactions_written": 1
+      "transactions_written": 1,
+      "transfers_skipped": 0
     }
   }
 }

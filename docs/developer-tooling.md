@@ -97,7 +97,7 @@ The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull
 | `CI full run` | Linux | Runs after the five jobs above, including `typescript-checks` and `desktop-package-smoke`, succeed and marks the run as complete. |
 | `CI Required Gate` | Linux | Always runs and fails unless every other job succeeded. |
 
-A superseded pull-request run is cancelled; push and dispatch runs always complete. Every job has a timeout. The workflow `Dev Container CI` (`.github/workflows/devcontainer-ci.yml`) builds and starts the dev container when `.devcontainer/` changes, or on manual dispatch, and checks the Poetry installation inside it.
+A superseded pull-request run is cancelled. Push and dispatch runs are not cancelled while in progress; a pending run is replaced by a newer run in the same group. Every job has a timeout. The workflow `Dev Container CI` (`.github/workflows/devcontainer-ci.yml`) builds and starts the dev container when `.devcontainer/` changes, or on manual dispatch, and checks the Poetry installation inside it.
 
 ### Dependabot
 
