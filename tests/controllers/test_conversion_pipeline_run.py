@@ -18,9 +18,9 @@ from quicken_helper.controllers import (
     pipeline as pl,
     qif_loader,
     task_runner,
+    transaction_filters,
 )
 from quicken_helper.controllers.io_service import ParseStats
-from quicken_helper.gui_viewers import helpers
 from quicken_helper.legacy import qif_writer
 from quicken_helper.utilities.progress import CancellationToken, OperationCancelledError
 
@@ -196,7 +196,7 @@ def test_filter_date_range_step_matches_helper(options: dict[str, Any]) -> None:
     context = make_context(**options)
     before = copy.deepcopy(context)
     bounds = (options.get("date_from", ""), options.get("date_to", ""))
-    expected = helpers.filter_date_range(list(RECORDS), *bounds)
+    expected = transaction_filters.filter_date_range(list(RECORDS), *bounds)
     # Act
     result = cp.filter_date_range_step(context, None)
     # Assert
@@ -213,14 +213,14 @@ def test_filter_payees_step_matches_helper(options: dict[str, Any]) -> None:
     before = copy.deepcopy(context)
     request = context.request
     queries = list(request.payee_queries)
-    expected = helpers.apply_multi_payee_filters(
+    expected = transaction_filters.apply_multi_payee_filters(
         list(RECORDS),
         queries,
         mode=request.payee_match_mode,
         case_sensitive=request.payee_case_sensitive,
         combine=request.payee_combine,
     )
-    default = helpers.apply_multi_payee_filters(list(RECORDS), queries)
+    default = transaction_filters.apply_multi_payee_filters(list(RECORDS), queries)
     # Act
     result = cp.filter_payees_step(context, None)
     # Assert
@@ -250,8 +250,10 @@ def test_filter_steps_pass_request_options_unchanged(
 
         return record
 
-    monkeypatch.setattr(helpers, "filter_date_range", recorder("date"))
-    monkeypatch.setattr(helpers, "apply_multi_payee_filters", recorder("payee"))
+    monkeypatch.setattr(transaction_filters, "filter_date_range", recorder("date"))
+    monkeypatch.setattr(
+        transaction_filters, "apply_multi_payee_filters", recorder("payee")
+    )
     dates = (" 2025-01-05 ", " 2025-02-01 ")
     options: dict[str, Any] = {"payee_queries": ("Grocer", "Coffee")}
     options |= {"payee_combine": "all"}

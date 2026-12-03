@@ -1,0 +1,21 @@
+# Windows unpacked-directory build of the desktop shell (spec DPK-11).
+# `npm run package` builds the renderer, main, and preload bundles, freezes the
+# sidecar with PyInstaller, and then runs electron-builder with this file.
+appId: com.quickenhelper.desktop
+productName: Quicken Helper
+directories:
+  output: artifacts/desktop-build/electron
+# Only the compiled output of `npm run build:desktop`; package.json is added by
+# electron-builder itself.
+files:
+  - dist/desktop/**/*
+  - dist/renderer/**/*
+# The frozen sidecar folder is copied to resources/sidecar, where the main process
+# starts resources/sidecar/quicken-helper-sidecar.exe in packaged mode.
+extraResources:
+  - from: artifacts/desktop-build/sidecar/quicken-helper-sidecar
+    to: sidecar
+    filter:
+      - "**/*"
+win:
+  target: dir

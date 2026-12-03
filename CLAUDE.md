@@ -37,8 +37,8 @@ The application package is `quicken_helper/`:
   - `q_wrapper` — the Quicken (QIF) domain objects.
   - `qif_parsers_emitters` — QIF parsing and emitting.
   - `excel` — the Excel-side domain objects.
-- `gui_viewers` — the Tk user interface.
-- `legacy` — earlier conversion utilities that are still in use.
+- `legacy` — earlier conversion utilities that are still in use, including the QDX probe CLI.
+- `sidecar` — the JSON-RPC 2.0 process that the desktop shell starts (`python -m quicken_helper.sidecar`); protocol under `contracts/sidecar-protocol/v1/`.
 - `utilities` — conversion, I/O, and logging helpers.
 
 Tests are mirrored under `tests/` with the same package structure.
@@ -77,15 +77,18 @@ The TypeScript toolchain runs from the root npm package (Node 22, `package.json`
 
 Jest coverage runs write `artifacts/typescript/coverage` (`coverage-summary.json`, `lcov.info`).
 
+The Windows packaging build is `poetry install --with packaging`, then `npm run package`, which runs `build:desktop`, `package:sidecar` (PyInstaller, into `artifacts/desktop-build/sidecar/`), and `package:desktop` (electron-builder with `electron-builder.yml`, into `artifacts/desktop-build/electron/win-unpacked/`). It is not a toolchain stage; CI runs it in `Desktop packaging smoke`.
+
 ## Trunk and CI
 
 - `main` is the trunk. Pull requests target `main`.
-- Workflow `CI` (`.github/workflows/ci.yml`) produces six checks: `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `desktop / TypeScript toolchain`, `CI full run`, and `CI Required Gate`.
+- Workflow `CI` (`.github/workflows/ci.yml`) produces seven checks: `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `desktop / TypeScript toolchain`, `Desktop packaging smoke`, `CI full run`, and `CI Required Gate`.
   - `Workflow lint` runs actionlint, the commit-SHA pin check for every action reference, and the schema check of `.github/dependabot.yml`.
   - `quality-checks7 / Python 3.13 static` runs on a Linux runner: `poetry check --lock`, Black, Ruff, and Pyright.
   - `quality-checks7 / Code Quality & Tests (3.13)` runs on a Windows runner, because the application targets Windows: pytest with coverage and the coverage threshold step. Pyright is pinned to the Windows platform in `pyproject.toml` so that the Linux static job reports the same results.
   - `desktop / TypeScript toolchain` (job `typescript-checks`) runs on a Windows runner: `npm ci`, `format:check`, `lint`, `typecheck`, `lint:arch`, a step that requires the committed boundary-violation fixture to be rejected by `renderer-no-node-builtins`, `test:unit:coverage`, `build:renderer`, and the upload of `artifacts/typescript/coverage`.
-  - `CI full run` requires the four jobs above (including `typescript-checks`); `CI Required Gate` fails unless every other job, including `typescript-checks`, succeeds.
+  - `Desktop packaging smoke` (job `desktop-package-smoke`) runs on a Windows runner: `poetry install --only main,packaging`, `npm ci`, `npm run package`, a handshake with the frozen sidecar that requires `protocol_version` `1.0` and exit code 0, and a check that the unpacked build contains `resources/sidecar/quicken-helper-sidecar.exe`.
+  - `CI full run` requires the five jobs above (including `typescript-checks` and `desktop-package-smoke`); `CI Required Gate` fails unless every other job, including `typescript-checks` and `desktop-package-smoke`, succeeds.
 - The test job contains the step `Enforce Python coverage thresholds`. The step reads `## Coverage Thresholds` of this file and requires the exact forms `- Line coverage >= NN%` and `- Branch coverage >= NN%` at the start of a line; a missing line, or a total of `artifacts/python/coverage.json` below its threshold, fails the step. `jest.config.cjs` reads the same threshold lines, fails when either is missing, and applies them to each file under `desktop/`. Neither the workflow nor the Jest configuration holds another copy of the thresholds.
 - `.github/dependabot.yml` groups every ecosystem, including `npm`, in one weekly pull request into `main`; semver-major updates of `typescript` and `eslint` are ignored. It takes effect only when the file is on the default branch; `docs/developer-tooling.md` describes the activation step and the limits.
 
