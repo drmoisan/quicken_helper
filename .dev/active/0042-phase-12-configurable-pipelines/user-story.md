@@ -58,8 +58,8 @@ The QIF-to-CSV and QIF-to-QIF conversion flow exists only inside the Tk method `
 - [x] The code documents step purity, the location of I/O, the absence of a production caller, and the duplicated Tk sequence (spec AC-22).
 - [x] No existing production file, Tk file, runtime dependency, or CI workflow changes; the only change to `pyproject.toml` and `poetry.lock` is the `hypothesis` development dependency; the only change to `.gitignore` is the line `/.hypothesis/`; and no suppression or coverage exclusion is added (spec AC-25, AC-32).
 - [x] Each new production file meets 85% line and 75% branch coverage, repository totals meet the `CLAUDE.md` thresholds, and file sizes stay below the guidance tier (spec AC-26, AC-27, AC-29).
-- [ ] Black, Ruff, Pyright strict, and the full test suite pass in one clean pass, and workflow `CI` succeeds on the pull request head (spec AC-28, AC-31).
-- [ ] The pull request body states that the Tk interface is unchanged, that the pipeline has no production caller yet, and that `hypothesis` is a new development dependency (spec AC-30).
+- [x] Black, Ruff, Pyright strict, and the full test suite pass in one clean pass, and workflow `CI` succeeds on the pull request head (spec AC-28, AC-31).
+- [x] The pull request body states that the Tk interface is unchanged, that the pipeline has no production caller yet, and that `hypothesis` is a new development dependency (spec AC-30).
 
 ## Non-Goals
 
