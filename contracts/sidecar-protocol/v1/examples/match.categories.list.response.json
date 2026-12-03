@@ -1,0 +1,31 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "qif": [
+      {
+        "index": 0,
+        "name": "Auto",
+        "paired_index": null
+      },
+      {
+        "index": 1,
+        "name": "Food",
+        "paired_index": 0
+      }
+    ],
+    "excel": [
+      {
+        "index": 0,
+        "name": "Groceries",
+        "paired_index": 1
+      }
+    ],
+    "pairs": [
+      {
+        "excel_index": 0,
+        "qif_index": 1
+      }
+    ]
+  }
+}

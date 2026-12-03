@@ -1,0 +1,10 @@
+{
+  "issue-num": "47",
+  "stage_timing": [
+    { "stage": "S5_atomic_execution", "attempt": 1, "started_at": "2026-12-03T07:28:35Z", "ended_at": "2026-12-03T08:29:32Z" },
+    { "stage": "S6_pre_review_commit", "attempt": 1, "started_at": "2026-12-03T08:29:32Z", "ended_at": "2026-12-03T08:31:42Z" },
+    { "stage": "S8_create_pr", "attempt": 1, "started_at": "2026-12-03T08:31:42Z", "ended_at": "2026-12-03T08:36:00Z" },
+    { "stage": "S7_feature_review", "attempt": 1, "started_at": "2026-12-03T08:36:00Z", "ended_at": "2026-12-03T08:43:12Z" },
+    { "stage": "S9_ci_green", "attempt": 1, "started_at": "2026-12-03T08:36:00Z", "ended_at": null }
+  ]
+}

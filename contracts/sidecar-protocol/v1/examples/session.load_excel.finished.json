@@ -1,0 +1,14 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "path": "data/budget.xlsx",
+      "row_count": 3,
+      "group_count": 2,
+      "transaction_count": 2
+    }
+  }
+}

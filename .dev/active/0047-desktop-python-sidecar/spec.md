@@ -222,33 +222,33 @@ Shared payload types (`common.schema.json`):
 
 ## Acceptance Criteria
 
-- [ ] Each request method listed in epic decision D3 (`system.handshake`, `system.ping`, `system.shutdown`, `session.load_qif`, `session.load_excel`, `convert.run`, `match.transactions.run`, `match.transactions.list`, `match.transactions.pair`, `match.transactions.unpair`, `match.categories.run`, `match.categories.list`, `match.categories.pair`, `match.categories.unpair`, `session.save`, `task.cancel`) is implemented under its exact name, and `system.handshake` returns that list sorted in `methods`.
-- [ ] Each notification of epic decision D3 (`task.progress`, `task.finished`) is emitted with the params defined in this spec.
-- [ ] `contracts/sidecar-protocol/v1/` contains `envelope.schema.json`, `errors.schema.json`, `common.schema.json`, a `methods/<method>.schema.json` for each D3 request method, `notifications/task.progress.schema.json`, `notifications/task.finished.schema.json`, and an `examples/` directory, all in JSON Schema draft 2020-12.
-- [ ] Contract tests drive every D3 method and notification through the dispatcher with in-memory streams and validate each written response, error, and notification against its schema with `jsonschema`.
-- [ ] A contract test validates every file under `contracts/sidecar-protocol/v1/examples/` against its schema with `jsonschema`, and a completeness test fails when a D3 method or notification lacks a schema or example, or a D4 code lacks an error example.
-- [ ] A differential test runs `convert.run` through the dispatcher and `run_conversion_pipeline` directly on the same in-memory QIF input and request, and asserts identical written output text; a negative control with an altered request asserts different text.
-- [ ] Tests assert the per-task order response, then zero or more `task.progress`, then a single `task.finished` with no later message for that task, under `TaskRunner(InlineExecutor())`.
-- [ ] Tests assert `task.progress` `fraction` values for a known total and `null` for an unknown total, with emission on `start` and on integer-percentage change only.
-- [ ] Mid-run cancellation (a fake loader that sends `task.cancel` from inside the operation) and pre-start cancellation (a queued test executor) each finish with `outcome` `cancelled` and error code -32006, with no real waits.
-- [ ] Each D4 error code (-32700, -32600, -32601, -32602, -32603, -32001, -32002, -32003, -32004, -32005, -32006, -32007) is produced by at least one tested path, and each produced error object carries the D4 name as `message`.
-- [ ] A second long-running request, or a `match.*.list`, `pair`, or `unpair` request, while a task is registered returns -32007; `system.handshake`, `system.ping`, `system.shutdown`, and `task.cancel` are served during a task.
-- [ ] `system.handshake` with a different major version returns -32001; a matching major with a different minor is accepted; a malformed version string returns -32602.
-- [ ] Transaction and category payloads carry a zero-based `index`; `match.transactions.pair`/`unpair` and `match.categories.pair`/`unpair` accept indices only; an out-of-range index returns -32602; tests assert that pairing by index selects the row at that position when rows with equal values exist.
-- [ ] A successful load of either side drops the existing `MatchSession` and `CategoryMatchSession`, and a following `match.*.list` returns -32002.
-- [ ] `session.save` with `merged_qif` and with `normalized_excel` writes through the injected services, and an existing output path with `overwrite` `false` returns -32003 before any task starts.
-- [ ] `ExcelTransaction` has `txn_id: str = field(default="", compare=False)`; both builder paths of `map_group_to_excel_txn` set `txn_id` to `group.gid`; transactions differing only in `txn_id` compare equal and hash equal; Excel transaction payloads carry `txn_id`.
-- [ ] The existing tests in `tests/data_model/excel/test_excel_transaction.py`, `tests/controllers/test_data_session.py`, and `tests/gui_viewers/test_merge_tab.py` pass without modification of their existing test functions.
-- [ ] No module under `quicken_helper/sidecar/` imports `socket`, `http`, `asyncio` servers, or any network library, and a test asserts that a full in-memory session (handshake, load, shutdown) completes using only the injected streams.
-- [ ] Standard output carries protocol messages only: a test asserts that every written line parses as a JSON-RPC message, and that log output and a `print` during handling reach standard error.
-- [ ] `python -m quicken_helper.sidecar` is the entry point: `quicken_helper/sidecar/__main__.py` calls `main()` under the `__name__` guard, a `runpy.run_module` test of `quicken_helper.sidecar` with patched process streams runs the real `main` to a clean exit (SD25), and `main()` returns 0 after `system.shutdown` and after end of input.
-- [ ] `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` and their tests are unchanged on the branch (`git diff` against `main` lists none of them), and the tests under `tests/gui_viewers/` pass.
-- [ ] `jsonschema` is in the Poetry development group only, `poetry.lock` is updated, `poetry check --lock` passes, and no module under `quicken_helper/` imports `jsonschema`.
-- [ ] Every new or modified Python production file meets 85% line and 75% branch coverage, read per file from `artifacts/python/coverage.json`, and no production file is excluded from measurement.
-- [ ] `poetry run pyright` reports 0 errors in strict mode, and Black and Ruff pass with no new suppression comment.
-- [ ] `requires-python` stays `>=3.12`, and the package uses no language or standard-library feature newer than Python 3.12.
-- [ ] Every new test file is under `tests/sidecar/`, named `test_sidecar_<module>.py`, and has a basename unique across `tests/`.
-- [ ] No test creates a temporary file or directory, sleeps, waits on a real timer or event, opens a network connection, or starts a subprocess.
+- [x] Each request method listed in epic decision D3 (`system.handshake`, `system.ping`, `system.shutdown`, `session.load_qif`, `session.load_excel`, `convert.run`, `match.transactions.run`, `match.transactions.list`, `match.transactions.pair`, `match.transactions.unpair`, `match.categories.run`, `match.categories.list`, `match.categories.pair`, `match.categories.unpair`, `session.save`, `task.cancel`) is implemented under its exact name, and `system.handshake` returns that list sorted in `methods`.
+- [x] Each notification of epic decision D3 (`task.progress`, `task.finished`) is emitted with the params defined in this spec.
+- [x] `contracts/sidecar-protocol/v1/` contains `envelope.schema.json`, `errors.schema.json`, `common.schema.json`, a `methods/<method>.schema.json` for each D3 request method, `notifications/task.progress.schema.json`, `notifications/task.finished.schema.json`, and an `examples/` directory, all in JSON Schema draft 2020-12.
+- [x] Contract tests drive every D3 method and notification through the dispatcher with in-memory streams and validate each written response, error, and notification against its schema with `jsonschema`.
+- [x] A contract test validates every file under `contracts/sidecar-protocol/v1/examples/` against its schema with `jsonschema`, and a completeness test fails when a D3 method or notification lacks a schema or example, or a D4 code lacks an error example.
+- [x] A differential test runs `convert.run` through the dispatcher and `run_conversion_pipeline` directly on the same in-memory QIF input and request, and asserts identical written output text; a negative control with an altered request asserts different text.
+- [x] Tests assert the per-task order response, then zero or more `task.progress`, then a single `task.finished` with no later message for that task, under `TaskRunner(InlineExecutor())`.
+- [x] Tests assert `task.progress` `fraction` values for a known total and `null` for an unknown total, with emission on `start` and on integer-percentage change only.
+- [x] Mid-run cancellation (a fake loader that sends `task.cancel` from inside the operation) and pre-start cancellation (a queued test executor) each finish with `outcome` `cancelled` and error code -32006, with no real waits.
+- [x] Each D4 error code (-32700, -32600, -32601, -32602, -32603, -32001, -32002, -32003, -32004, -32005, -32006, -32007) is produced by at least one tested path, and each produced error object carries the D4 name as `message`.
+- [x] A second long-running request, or a `match.*.list`, `pair`, or `unpair` request, while a task is registered returns -32007; `system.handshake`, `system.ping`, `system.shutdown`, and `task.cancel` are served during a task.
+- [x] `system.handshake` with a different major version returns -32001; a matching major with a different minor is accepted; a malformed version string returns -32602.
+- [x] Transaction and category payloads carry a zero-based `index`; `match.transactions.pair`/`unpair` and `match.categories.pair`/`unpair` accept indices only; an out-of-range index returns -32602; tests assert that pairing by index selects the row at that position when rows with equal values exist.
+- [x] A successful load of either side drops the existing `MatchSession` and `CategoryMatchSession`, and a following `match.*.list` returns -32002.
+- [x] `session.save` with `merged_qif` and with `normalized_excel` writes through the injected services, and an existing output path with `overwrite` `false` returns -32003 before any task starts.
+- [x] `ExcelTransaction` has `txn_id: str = field(default="", compare=False)`; both builder paths of `map_group_to_excel_txn` set `txn_id` to `group.gid`; transactions differing only in `txn_id` compare equal and hash equal; Excel transaction payloads carry `txn_id`.
+- [x] The existing tests in `tests/data_model/excel/test_excel_transaction.py`, `tests/controllers/test_data_session.py`, and `tests/gui_viewers/test_merge_tab.py` pass without modification of their existing test functions.
+- [x] No module under `quicken_helper/sidecar/` imports `socket`, `http`, `asyncio` servers, or any network library, and a test asserts that a full in-memory session (handshake, load, shutdown) completes using only the injected streams.
+- [x] Standard output carries protocol messages only: a test asserts that every written line parses as a JSON-RPC message, and that log output and a `print` during handling reach standard error.
+- [x] `python -m quicken_helper.sidecar` is the entry point: `quicken_helper/sidecar/__main__.py` calls `main()` under the `__name__` guard, a `runpy.run_module` test of `quicken_helper.sidecar` with patched process streams runs the real `main` to a clean exit (SD25), and `main()` returns 0 after `system.shutdown` and after end of input.
+- [x] `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` and their tests are unchanged on the branch (`git diff` against `main` lists none of them), and the tests under `tests/gui_viewers/` pass.
+- [x] `jsonschema` is in the Poetry development group only, `poetry.lock` is updated, `poetry check --lock` passes, and no module under `quicken_helper/` imports `jsonschema`.
+- [x] Every new or modified Python production file meets 85% line and 75% branch coverage, read per file from `artifacts/python/coverage.json`, and no production file is excluded from measurement.
+- [x] `poetry run pyright` reports 0 errors in strict mode, and Black and Ruff pass with no new suppression comment.
+- [x] `requires-python` stays `>=3.12`, and the package uses no language or standard-library feature newer than Python 3.12.
+- [x] Every new test file is under `tests/sidecar/`, named `test_sidecar_<module>.py`, and has a basename unique across `tests/`.
+- [x] No test creates a temporary file or directory, sleeps, waits on a real timer or event, opens a network connection, or starts a subprocess.
 
 ## Traceability to Epic Decisions
 

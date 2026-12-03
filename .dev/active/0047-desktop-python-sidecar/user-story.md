@@ -40,18 +40,18 @@ The planned Electron and React interface needs a process boundary to the existin
 
 ## Acceptance Criteria
 
-- [ ] The shell developer can start the sidecar with `python -m quicken_helper.sidecar` and exchange newline-delimited JSON-RPC 2.0 messages over standard input and standard output, with no network port opened and with log output on standard error only.
-- [ ] `system.handshake` with `protocol_version` `"1.0"` returns `protocol_version`, `sidecar_version`, and the sorted list of D3 request methods; a different major version is refused with -32001.
-- [ ] Each D3 request method and notification has a JSON Schema and examples under `contracts/sidecar-protocol/v1/`, and Python contract tests validate the sidecar's messages and every example against those schemas with `jsonschema`.
-- [ ] Long-running methods return a `task_id` at once and end with a single `task.finished` notification after any `task.progress` notifications, verified by deterministic tests with no real waits.
-- [ ] `task.cancel` on a running or pending task ends it with `outcome` `cancelled` and code -32006, and an unknown task identifier returns -32005, verified by deterministic tests.
-- [ ] `convert.run` writes output identical to `run_conversion_pipeline` for the same inputs, verified by a differential test.
-- [ ] `convert.run` and `session.save` refuse an existing output path with -32003 unless `overwrite` is `true`.
-- [ ] Transaction and category rows carry a zero-based `index`, pairing and unpairing name rows by index only, and a test shows the correct row is paired when rows with equal values exist.
-- [ ] Excel transaction rows carry `txn_id` equal to the Excel group identifier of their source group.
-- [ ] Each D4 error code is produced by at least one tested path.
-- [ ] The Tk modules `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` and their tests are unchanged and pass.
-- [ ] New and changed Python files meet the per-file coverage thresholds stated in `CLAUDE.md` (85% line, 75% branch), Pyright strict reports 0 errors, and the Python 3.12 floor is unchanged.
+- [x] The shell developer can start the sidecar with `python -m quicken_helper.sidecar` and exchange newline-delimited JSON-RPC 2.0 messages over standard input and standard output, with no network port opened and with log output on standard error only.
+- [x] `system.handshake` with `protocol_version` `"1.0"` returns `protocol_version`, `sidecar_version`, and the sorted list of D3 request methods; a different major version is refused with -32001.
+- [x] Each D3 request method and notification has a JSON Schema and examples under `contracts/sidecar-protocol/v1/`, and Python contract tests validate the sidecar's messages and every example against those schemas with `jsonschema`.
+- [x] Long-running methods return a `task_id` at once and end with a single `task.finished` notification after any `task.progress` notifications, verified by deterministic tests with no real waits.
+- [x] `task.cancel` on a running or pending task ends it with `outcome` `cancelled` and code -32006, and an unknown task identifier returns -32005, verified by deterministic tests.
+- [x] `convert.run` writes output identical to `run_conversion_pipeline` for the same inputs, verified by a differential test.
+- [x] `convert.run` and `session.save` refuse an existing output path with -32003 unless `overwrite` is `true`.
+- [x] Transaction and category rows carry a zero-based `index`, pairing and unpairing name rows by index only, and a test shows the correct row is paired when rows with equal values exist.
+- [x] Excel transaction rows carry `txn_id` equal to the Excel group identifier of their source group.
+- [x] Each D4 error code is produced by at least one tested path.
+- [x] The Tk modules `quicken_helper/gui_viewers/merge_tab.py`, `convert_tab.py`, `app.py`, and `scaling.py` and their tests are unchanged and pass.
+- [x] New and changed Python files meet the per-file coverage thresholds stated in `CLAUDE.md` (85% line, 75% branch), Pyright strict reports 0 errors, and the Python 3.12 floor is unchanged.
 
 ## Non-Goals
 

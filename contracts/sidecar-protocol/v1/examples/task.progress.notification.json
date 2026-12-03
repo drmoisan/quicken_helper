@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.progress",
+  "params": {
+    "task_id": "task-1",
+    "fraction": 0.5,
+    "message": "Parsing"
+  }
+}
