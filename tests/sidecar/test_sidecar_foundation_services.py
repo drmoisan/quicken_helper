@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from sidecar_harness import make_handler_context
 from sqlalchemy import Engine
 
 from quicken_helper.credentials import keyring_store
@@ -15,6 +16,7 @@ from quicken_helper.credentials.store import retailer_password_key
 from quicken_helper.settings.model import PostgresSettings
 from quicken_helper.settings.store import InMemorySettingsFileSystem, SettingsSnapshot
 from quicken_helper.sidecar import foundation_services
+from quicken_helper.sidecar.context import SidecarServices
 from quicken_helper.sidecar.foundation_services import (
     FoundationServices,
     default_foundation,
@@ -24,6 +26,7 @@ from quicken_helper.sidecar.foundation_services import (
     storage_error_to_rpc,
 )
 from quicken_helper.sidecar.framing import INVALID_STATE
+from quicken_helper.sidecar.handlers_settings import handle_storage_status
 from quicken_helper.storage import engines as storage_engines
 from quicken_helper.storage.engines import create_memory_engine
 from quicken_helper.storage.errors import StorageUnavailableError
@@ -203,6 +206,54 @@ def test_storage_status_passes_refresh() -> None:
 
     # Assert
     assert harness.engines.calls == [DATA_DIR / "quicken_helper.sqlite3"] * 2
+
+
+INVALID_POSTGRES_DOCUMENT: dict[str, object] = {
+    "storage": {"engine": "postgres", "postgres": {"port": 70000}}
+}
+
+
+def test_storage_status_reports_invalid_settings_file_through_handler() -> None:
+    """``storage.status`` reports an invalid file without an engine or a write."""
+    # Arrange
+    harness = Harness(INVALID_POSTGRES_DOCUMENT)
+    original = harness.file_system.files[SETTINGS_PATH]
+    services = SidecarServices(
+        read_settings=harness.services.read_settings,
+        update_settings=harness.services.update_settings,
+        storage_status=harness.services.storage_status,
+    )
+    context, _ = make_handler_context(services)
+
+    # Act
+    result = handle_storage_status(context, {})
+
+    # Assert
+    assert result == {
+        "engine": "sqlite",
+        "state": "unavailable",
+        "detail": "settings file is invalid",
+        "schema_versions": [],
+        "credential_store": "available",
+    }
+    assert harness.engines.calls == []
+    assert harness.file_system.writes == []
+    assert harness.file_system.files[SETTINGS_PATH] == original
+
+
+def test_update_settings_after_invalid_file_invalidates_selector() -> None:
+    """A successful update over an invalid file resets the cached status."""
+    # Arrange
+    harness = Harness(INVALID_POSTGRES_DOCUMENT)
+    assert harness.services.storage_status(False).state == "unavailable"
+
+    # Act
+    harness.services.update_settings({"grocery": {"analysis_enabled": False}})
+
+    # Assert
+    assert harness.services.selector().cached_status().state == "not_initialized"
+    assert harness.services.storage_status(False).state == "ready"
+    assert harness.engines.calls == [DATA_DIR / "quicken_helper.sqlite3"]
 
 
 def test_storage_error_to_rpc_returns_invalid_state_storage() -> None:

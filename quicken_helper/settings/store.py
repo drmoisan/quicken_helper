@@ -242,17 +242,20 @@ class SettingsStore:
     """Loads, validates, and atomically updates the settings file.
 
     Usage: build once per process with the settings path and a file system;
-    call ``current()`` to read and ``update(changes)`` to apply a partial change
-    set. A missing file yields the defaults without a write; an invalid file
-    yields the defaults in memory with every error and is left unchanged until
-    the next successful update.
+    call ``current()`` to read, ``source()`` to learn where the current
+    settings came from, and ``update(changes)`` to apply a partial change set.
+    A missing file yields the defaults without a write; an invalid file yields
+    the defaults in memory with every error and is left unchanged until the
+    next successful update. While ``source()`` is ``"invalid_file"`` the
+    in-memory settings are defaults that the file does not hold, so callers
+    such as the storage selector must not act on them.
 
     Attributes:
         path: The settings file path.
     """
 
     def __init__(self, *, path: Path, file_system: SettingsFileSystem) -> None:
-        """Create a store; nothing is read until ``load`` or ``current``.
+        """Create a store; nothing is read until ``load``, ``current``, or ``source``.
 
         Args:
             path: The settings file path.
@@ -261,6 +264,7 @@ class SettingsStore:
         self.path = path
         self._file_system = file_system
         self._current: Settings | None = None
+        self._source: SettingsSource | None = None
 
     def load(self) -> SettingsSnapshot:
         """Read and validate the settings file.
@@ -276,6 +280,7 @@ class SettingsStore:
         else:
             snapshot = self._parse(self._file_system.read_text(self.path))
         self._current = snapshot.settings
+        self._source = snapshot.source
         LOGGER.info("Settings loaded; source=%s", snapshot.source)
         return snapshot
 
@@ -322,6 +327,22 @@ class SettingsStore:
             return self.load().settings
         return self._current
 
+    def source(self) -> SettingsSource:
+        """Return the source of the last load, loading on the first call.
+
+        The source is ``"file"`` after a successful ``update``; a rejected
+        change or a failed write leaves it unchanged.
+
+        Returns:
+            SettingsSource: ``"file"``, ``"defaults"``, or ``"invalid_file"``.
+
+        Raises:
+            SettingsIOError: When the first load cannot read the file.
+        """
+        if self._source is None:
+            return self.load().source
+        return self._source
+
     def update(self, changes: Mapping[str, object]) -> SettingsSnapshot:
         """Merge a partial change set, validate it, and write the file atomically.
 
@@ -341,4 +362,5 @@ class SettingsStore:
         self._file_system.make_dirs(self.path.parent)
         self._file_system.write_text_atomic(self.path, text)
         self._current = updated
+        self._source = "file"
         return SettingsSnapshot(updated, "file", ())

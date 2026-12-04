@@ -257,6 +257,75 @@ def test_update_failed_write_keeps_previous_file() -> None:
     assert store.current().grocery.analysis_enabled is True
 
 
+INVALID_TEXT = json.dumps({"storage": {"postgres": {"port": 0}}})
+
+
+@pytest.mark.parametrize(
+    ("files", "source"),
+    [
+        ({}, "defaults"),
+        ({SETTINGS_PATH: "{}"}, "file"),
+        ({SETTINGS_PATH: INVALID_TEXT}, "invalid_file"),
+    ],
+)
+def test_source_reports_source_of_last_load(
+    files: dict[Path, str], source: str
+) -> None:
+    """``source`` loads once on the first call and reports the load source."""
+    # Arrange
+    store, file_system = _store(files)
+
+    # Act
+    first = store.source()
+    second = store.source()
+
+    # Assert
+    assert first == second == source
+    assert file_system.reads == list(files)
+
+
+def test_source_is_file_after_successful_update() -> None:
+    """A successful update over an invalid file makes the source ``file``."""
+    # Arrange
+    store, file_system = _store({SETTINGS_PATH: INVALID_TEXT})
+    assert store.source() == "invalid_file"
+
+    # Act
+    store.update({"grocery": {"analysis_enabled": False}})
+
+    # Assert
+    assert store.source() == "file"
+    assert file_system.writes == [SETTINGS_PATH]
+
+
+def test_source_unchanged_after_failed_update() -> None:
+    """A failed write over an invalid file leaves the source ``invalid_file``."""
+    # Arrange
+    file_system = InMemorySettingsFileSystem(
+        files={SETTINGS_PATH: INVALID_TEXT}, fail_writes=True
+    )
+    store = SettingsStore(path=SETTINGS_PATH, file_system=file_system)
+
+    # Act / Assert
+    with pytest.raises(SettingsIOError, match="write"):
+        store.update({"grocery": {"analysis_enabled": False}})
+    assert store.source() == "invalid_file"
+    assert file_system.files[SETTINGS_PATH] == INVALID_TEXT
+
+
+def test_source_unreadable_file_raises_settings_io_error() -> None:
+    """A first ``source`` call on an unreadable file raises ``SettingsIOError``."""
+    # Arrange
+    file_system = InMemorySettingsFileSystem(
+        files={SETTINGS_PATH: "{}"}, fail_reads=True
+    )
+    store = SettingsStore(path=SETTINGS_PATH, file_system=file_system)
+
+    # Act / Assert
+    with pytest.raises(SettingsIOError, match="read"):
+        store.source()
+
+
 class _RecordingHandle:
     """A fake writable text handle that records writes, flushes, and closes."""
 
