@@ -1,0 +1,22 @@
+name: quicken-helper-postgres
+services:
+  postgres:
+    image: postgres:16
+    container_name: quicken-helper-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: quicken_helper
+      POSTGRES_DB: quicken_helper
+      POSTGRES_PASSWORD: ${QUICKEN_HELPER_DB_PASSWORD:?QUICKEN_HELPER_DB_PASSWORD is supplied by the helper from the credential vault}
+    ports:
+      - "127.0.0.1:${QUICKEN_HELPER_DB_PORT:-55432}:5432"
+    volumes:
+      - quicken-helper-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quicken_helper -d quicken_helper"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  quicken-helper-pgdata:
+    name: quicken-helper-pgdata

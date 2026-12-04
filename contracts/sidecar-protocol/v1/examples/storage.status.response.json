@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "engine": "postgres",
+    "state": "unavailable",
+    "detail": "connection refused at 127.0.0.1:55432",
+    "schema_versions": [],
+    "credential_store": "available"
+  }
+}

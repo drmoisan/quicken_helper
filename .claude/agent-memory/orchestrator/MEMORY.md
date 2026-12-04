@@ -1,1 +1,3 @@
+- [Owner pause directive](feedback_owner_pause_directive.md) — honor owner pause with user_requested_stop; stop hook keeps blocking; check elapsed time before assuming a stall
+- [Commit memory before final review](project_commit_memory_before_final_review.md) — concurrent review: agent-memory commits after PASS make the head stale
 - [Prepared epic child checkpoint](project_prepared_epic_child_checkpoint.md) — first checkpoint write of a prepared child needs lifecycle_ready, issue_adoption, and preparation-run receipts

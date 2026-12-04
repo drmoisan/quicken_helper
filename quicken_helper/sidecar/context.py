@@ -14,10 +14,10 @@ Nothing is constructed at import time.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from quicken_helper.controllers import conversion_pipeline, io_service, match_excel
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
@@ -29,9 +29,18 @@ from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
 from quicken_helper.data_model.excel import ExcelTransaction
 from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.sidecar.foundation_services import (
+    default_read_settings,
+    default_storage_status,
+    default_update_settings,
+)
 from quicken_helper.sidecar.framing import INVALID_STATE, JsonObject, RpcError
 from quicken_helper.sidecar.tasks import DeferredStart, TaskManager
 from quicken_helper.utilities.progress import CancellationToken, ProgressReporter
+
+if TYPE_CHECKING:
+    from quicken_helper.settings.store import SettingsSnapshot
+    from quicken_helper.storage.selection import StorageStatus
 
 
 def default_load_qif(
@@ -174,6 +183,13 @@ class SidecarServices:
         path_exists: Existence check of an output path.
         apply_categories_to_excel: ``(session, excel_path, output_path)``
             normalized workbook write.
+        read_settings: Reads and validates the settings file
+            (``settings.get``); the default builds the settings store lazily.
+        update_settings: Applies a partial settings change set
+            (``settings.update``); the default also applies the retailer
+            password policy and invalidates storage after a ``storage`` change.
+        storage_status: ``(refresh)`` storage status (``storage.status``); the
+            default builds the storage selector lazily.
     """
 
     load_qif: Callable[
@@ -202,6 +218,11 @@ class SidecarServices:
     apply_categories_to_excel: Callable[[CategoryMatchSession, Path, Path], Path] = (
         default_apply_categories_to_excel
     )
+    read_settings: Callable[[], SettingsSnapshot] = default_read_settings
+    update_settings: Callable[[Mapping[str, object]], SettingsSnapshot] = (
+        default_update_settings
+    )
+    storage_status: Callable[[bool], StorageStatus] = default_storage_status
 
 
 def _invalid_state(required: str) -> RpcError:

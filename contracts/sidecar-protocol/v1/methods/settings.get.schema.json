@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/settings.get.schema.json",
+  "title": "settings.get method",
+  "$defs": {
+    "params": {
+      "$ref": "../common.schema.json#/$defs/empty_params"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "$ref": "../common.schema.json#/$defs/settings"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "file",
+            "defaults",
+            "invalid_file"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.schema.json#/$defs/settings_error"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "settings",
+        "source",
+        "errors"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "settings.get"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

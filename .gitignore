@@ -28,3 +28,9 @@ __pycache__/
 /coverage/
 /.privacy-deny-patterns
 /.claude/settings.local.json
+*.sqlite3
+*.sqlite
+*.db
+/settings.json
+/.env
+/deploy/postgres/.env

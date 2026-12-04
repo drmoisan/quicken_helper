@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/settings.update.schema.json",
+  "title": "settings.update method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "changes": {
+          "$ref": "../common.schema.json#/$defs/settings_changes"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "changes"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "$ref": "../common.schema.json#/$defs/settings"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "settings"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "settings.update"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}
