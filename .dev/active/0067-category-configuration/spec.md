@@ -518,17 +518,17 @@ Family profile
 
 - [ ] AC-25: The profile file path is `<data_dir>/family-profile.json`; `FamilyProfileStore` reads and writes only through the injected `TextFileStore`, and a JSON round trip through the in-memory store returns an equal profile.
 - [ ] AC-26: An absent profile file loads as the empty profile with a valid result; an invalid file loads as the empty profile with its issues.
-- [ ] AC-27: Each profile code (`profile_malformed`, `schema_version_unsupported`, `too_many_children`, `label_invalid`, `label_duplicate`, `gender_invalid`, `birth_date_invalid`, `birth_date_in_future`, `too_many_celebration_dates`, `month_day_invalid`, `celebration_duplicate`) has a positive and a negative test asserting the code and its JSON path; limits are tested at 20 and 21 children and at 50 and 51 celebration dates.
-- [ ] AC-28: `label_invalid` accepts `child-1` and `child-999` and rejects `child-0`, `child-1000`, `Child-1`, and a non-label string; `month_day_invalid` accepts Feb 29 and rejects Feb 30 and month 13.
-- [ ] AC-29: `age_at` returns the age boundaries stated in Behavior §6 (birth 2016-03-14 and birth 2016-02-29 cases).
-- [ ] AC-30: `project_for_llm` returns children sorted by label, omits a child whose birth date is after the purchase date, and each `as_json()` has the key set exactly `{label, age, gender}` with no birth date or celebration date anywhere in the output.
+- [x] AC-27: Each profile code (`profile_malformed`, `schema_version_unsupported`, `too_many_children`, `label_invalid`, `label_duplicate`, `gender_invalid`, `birth_date_invalid`, `birth_date_in_future`, `too_many_celebration_dates`, `month_day_invalid`, `celebration_duplicate`) has a positive and a negative test asserting the code and its JSON path; limits are tested at 20 and 21 children and at 50 and 51 celebration dates.
+- [x] AC-28: `label_invalid` accepts `child-1` and `child-999` and rejects `child-0`, `child-1000`, `Child-1`, and a non-label string; `month_day_invalid` accepts Feb 29 and rejects Feb 30 and month 13.
+- [x] AC-29: `age_at` returns the age boundaries stated in Behavior §6 (birth 2016-03-14 and birth 2016-02-29 cases).
+- [x] AC-30: `project_for_llm` returns children sorted by label, omits a child whose birth date is after the purchase date, and each `as_json()` has the key set exactly `{label, age, gender}` with no birth date or celebration date anywhere in the output.
 
 Date-rule engine
 
-- [ ] AC-31: `evaluate_date_rules` returns the expected output for every row BM-1 to BM-50 of the boundary matrix, in one parametrized test with a case ID per row.
-- [ ] AC-32: Each decision-table row (T0, U1, C1, C2, C3, C4, C5, F, H1, H2, H3, H4) is the matched row of at least one boundary-matrix case.
-- [ ] AC-33: Hypothesis properties P1 to P9 pass, each decorated with `@settings(derandomize=True, database=None, deadline=None)`.
-- [ ] AC-34: `date_rules.py` performs no I/O and reads no clock; its only category names are the imported `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` constants.
+- [x] AC-31: `evaluate_date_rules` returns the expected output for every row BM-1 to BM-50 of the boundary matrix, in one parametrized test with a case ID per row.
+- [x] AC-32: Each decision-table row (T0, U1, C1, C2, C3, C4, C5, F, H1, H2, H3, H4) is the matched row of at least one boundary-matrix case.
+- [x] AC-33: Hypothesis properties P1 to P9 pass, each decorated with `@settings(derandomize=True, database=None, deadline=None)`.
+- [x] AC-34: `date_rules.py` performs no I/O and reads no clock; its only category names are the imported `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` constants.
 
 Sidecar methods
 
