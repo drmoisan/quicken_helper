@@ -44,11 +44,11 @@ Each stops execution and is recorded in `FEATURE/evidence/other/execution-stop.<
 
 ### Phase 0 — Baseline
 
-- [ ] [P0-T1] Capture static baselines, one artifact per step under `FEATURE/evidence/baseline/`: `black-baseline` (check over `.`), `ruff-baseline` (`--no-fix`), `pyright-baseline`, `ts-format-baseline` (`npm run format:check`), `ts-lint-baseline`, `ts-typecheck-baseline`, `ts-arch-baseline` (`npm run lint:arch`); and `out-of-scope-paths` (`git status --porcelain`, paths outside `FEATURE` only).
+- [x] [P0-T1] Capture static baselines, one artifact per step under `FEATURE/evidence/baseline/`: `black-baseline` (check over `.`), `ruff-baseline` (`--no-fix`), `pyright-baseline`, `ts-format-baseline` (`npm run format:check`), `ts-lint-baseline`, `ts-typecheck-baseline`, `ts-arch-baseline` (`npm run lint:arch`); and `out-of-scope-paths` (`git status --porcelain`, paths outside `FEATURE` only).
   - Acceptance: eight artifacts, each with command, exit code, and finding count; drift is recorded, not fixed.
-- [ ] [P0-T2] Create the `### Test Selections` scripts and the coverage helper, then run the pytest `Phase 0 baseline` through the launcher with `--cov=quicken_helper --cov-branch --cov-report=term-missing --cov-report=json:artifacts/python/coverage.json`, then `issue-67-coverage.py --save phase0`; record `FEATURE/evidence/baseline/pytest-coverage-baseline.<timestamp>.md`.
+- [x] [P0-T2] Create the `### Test Selections` scripts and the coverage helper, then run the pytest `Phase 0 baseline` through the launcher with `--cov=quicken_helper --cov-branch --cov-report=term-missing --cov-report=json:artifacts/python/coverage.json`, then `issue-67-coverage.py --save phase0`; record `FEATURE/evidence/baseline/pytest-coverage-baseline.<timestamp>.md`.
   - Acceptance: `Output Summary:` holds passed and failed counts, both totals, and the line and branch figures of `quicken_helper/sidecar/dispatcher.py` and `quicken_helper/sidecar/context.py`; it states that every `quicken_helper/categories/` module and the two new sidecar modules have no pre-change run.
-- [ ] [P0-T3] Run the Jest `Phase 0 baseline` through the launcher (`jest --coverage`), then `issue-67-coverage.py --save phase0-jest`; record `FEATURE/evidence/baseline/jest-coverage-baseline.<timestamp>.md`.
+- [x] [P0-T3] Run the Jest `Phase 0 baseline` through the launcher (`jest --coverage`), then `issue-67-coverage.py --save phase0-jest`; record `FEATURE/evidence/baseline/jest-coverage-baseline.<timestamp>.md`.
   - Acceptance: records suites and tests passed and failed, the totals, and the line and branch figures of `desktop/shared/protocol/v1-methods.ts` and `desktop/renderer/app.tsx`.
 
 ### Phase 1 — Definition Model, Parser, Validator, Hash (pure)
