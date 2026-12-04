@@ -101,7 +101,9 @@ a decision without updating this narrative in the same change.
 - **E2 Storage layer (child 1).** One storage interface with two engines: PostgreSQL 16 in a
   dedicated container started from a committed Compose file (`deploy/postgres/compose.yaml`, own
   named volume, bound to localhost only, generated password stored in the Windows credential
-  vault), and SQLite as the fallback when Postgres is not configured or not reachable. SQLAlchemy
+  vault), and SQLite when Postgres is not configured. A configured but unreachable Postgres puts
+  storage in the `unavailable` state without falling back to SQLite or prompting (child 1,
+  decision D1). SQLAlchemy
   2.x Core (no ORM) with the `psycopg` 3 driver; money columns are `NUMERIC` on Postgres and
   decimal text on SQLite, read back as `Decimal`. Schema changes are ordered, versioned
   migrations; each downstream child registers its own tables as new migrations and owns a

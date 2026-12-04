@@ -113,11 +113,26 @@ The privacy scanner `scripts/privacy/check_private_data.py` uses the Python stan
 - **Push-down records**: a new push-down record under `artifacts/claude-customizations/` is committed only after its `destination_root` and `repo_root` values are replaced with placeholders such as `<destination-root>` and `<extension-resources-root>`.
 - **Local run**: `poetry run python -m scripts.privacy.check_private_data --mode tree`.
 
+## Postgres Container
+
+SQLite in the per-user data directory is the default storage engine. A dedicated local Postgres 16 container is available as an alternative.
+
+- **Prerequisite**: Docker with the Compose plugin, and a running Docker engine.
+- **Start**: `poetry run python -m quicken_helper.storage.postgres_container up` starts the Compose project `quicken-helper-postgres` from `deploy/postgres/compose.yaml`: container `quicken-helper-postgres`, named volume `quicken-helper-pgdata`, image `postgres:16`, bound to `127.0.0.1:55432` only. It then writes the connection settings and `storage.engine = "postgres"` to the settings file.
+- **Status**: `poetry run python -m quicken_helper.storage.postgres_container status` reports whether the container is running, stopped, or absent.
+- **Password**: on first start, when neither a vaulted password nor the volume exists, the helper generates a random password and stores it in the Windows credential vault. The password is passed to Compose only in the child-process environment; it never appears in a command line, a file, a log record, or the settings file. When the volume exists but the vault entry does not, the helper stops with remediation text instead of creating a new password.
+- **Engine selection**: `storage.engine` selects `"sqlite"` or `"postgres"`. When Postgres is configured but not reachable, storage reports `unavailable`; the application does not fall back to SQLite and does not prompt.
+- **Identity**: the storage identity row is saved to `storage.database_id`. When a different or empty database is detected, storage reports `identity_mismatch`. To accept the new database, set `storage.database_id` to `null` (for example through the `settings.update` sidecar method); the next probe adopts the database identity.
+- **Errors**: a missing Docker executable, an unavailable engine, a container named `quicken-helper-postgres` that belongs to another Compose project, a missing vaulted password, and a Compose failure each exit with code 1 and a message that ends with a `Remediation:` clause. The helper never reuses or alters a container of another Compose project.
+- **Out of scope**: password rotation (`POSTGRES_PASSWORD` applies only when the volume is first initialized) and running the helper from the packaged desktop build.
+
+Commands use placeholders only; no example in this section holds a real password or host name.
+
 ## Continuous Integration and Dependabot
 
 ### CI jobs
 
-The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces eight checks:
+The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests into `main` and `epic/**`, and on manual dispatch. It produces nine checks:
 
 | Check | Runner | Purpose |
 |---|---|---|
@@ -127,7 +142,8 @@ The workflow `CI` (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull
 | `desktop / TypeScript toolchain` | Windows | Job `typescript-checks`: runs `npm ci`, Prettier (`format:check`), ESLint (`lint`), `tsc` (`typecheck`), dependency-cruiser (`lint:arch`), a step that requires the boundary-violation fixture to be rejected by `renderer-no-node-builtins`, Jest with coverage (`test:unit:coverage`, thresholds from [CLAUDE.md](../CLAUDE.md)), and the renderer build (`build:renderer`), then uploads `artifacts/typescript/coverage`. |
 | `Desktop packaging smoke` | Windows | Job `desktop-package-smoke`: installs the `main` and `packaging` Poetry groups and the npm dependencies, runs `npm run package`, sends a `system.handshake` and a `system.shutdown` request to the frozen sidecar and requires `protocol_version` `1.0` and exit code 0, and requires `win-unpacked/resources/sidecar/quicken-helper-sidecar.exe` in the unpacked build. |
 | `Privacy scan` | Linux | Job `privacy-scan`: runs the standard-library privacy scanner in range mode over the pull request's own commits on pull requests and in tree mode on every event, with owner patterns from the secret `PRIVACY_DENY_PATTERNS` and the baseline `config/privacy-baseline.json`. |
-| `CI full run` | Linux | Runs after the six jobs above, including `typescript-checks` and `desktop-package-smoke`, succeed and marks the run as complete. |
+| `Postgres integration (Linux)` | Linux | Job `postgres-integration`: starts a `postgres:16` service container with trust authentication, installs the `dev` Poetry group, and runs `pytest -m integration` over `tests/storage` with a password-free `QUICKEN_HELPER_TEST_POSTGRES_URL`; it measures no coverage. |
+| `CI full run` | Linux | Runs after the seven jobs above, including `typescript-checks` and `desktop-package-smoke`, succeed and marks the run as complete. |
 | `CI Required Gate` | Linux | Always runs and fails unless every other job succeeded. |
 
 A superseded pull-request run is cancelled. Push and dispatch runs are not cancelled while in progress; a pending run is replaced by a newer run in the same group. Every job has a timeout. The workflow `Dev Container CI` (`.github/workflows/devcontainer-ci.yml`) builds and starts the dev container when `.devcontainer/` changes, or on manual dispatch, and checks the Poetry installation inside it.
