@@ -1,0 +1,22 @@
+{
+  "jsonrpc": "2.0",
+  "id": 43,
+  "result": {
+    "versions": [
+      {
+        "content_hash": "61a9b94816c513f1fbb56e1fe18d800f01639099eec62d78d54c8486a47264f3",
+        "recorded_at": "2025-06-01T12:00:00+00:00",
+        "category_count": 82,
+        "group_count": 18,
+        "source": "working_copy"
+      },
+      {
+        "content_hash": "62ff41b346832c120a5658f3b8b1ba960c980ebc7d708f577574368bcd0a2ee8",
+        "recorded_at": "2025-05-20T08:30:00+00:00",
+        "category_count": 82,
+        "group_count": 18,
+        "source": "shipped_default"
+      }
+    ]
+  }
+}
