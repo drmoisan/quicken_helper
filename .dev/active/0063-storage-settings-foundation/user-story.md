@@ -54,12 +54,12 @@ The all-in-one helper epic (#62) needs persistent storage for orders, matches, c
 ## Acceptance Criteria
 
 - [x] US1: On a first start with no settings file, the application uses SQLite in the user data directory, reports storage `ready`, and asks the user nothing.
-- [x] US2: Every stored amount reads back as an exact `Decimal` equal to the value written, on SQLite and on Postgres, and a value that would need rounding or arrives as a binary float is rejected instead of stored.
+- [ ] US2: Every stored amount reads back as an exact `Decimal` equal to the value written, on SQLite and on Postgres, and a value that would need rounding or arrives as a binary float is rejected instead of stored.
 - [x] US3: When Postgres is configured but not reachable, storage reports `unavailable` with a non-secret detail, never writes to SQLite, and returns to `ready` after a refresh once the server is reachable.
 - [x] US4: A replaced or switched database is detected through the storage identity and reported as `identity_mismatch`, and the user accepts the new database by a settings change rather than a prompt.
 - [x] US5: Running the container helper starts a dedicated, localhost-bound Postgres 16 container with its own named volume and a vaulted generated password, never reuses or alters another Compose project's container, and reports missing prerequisites with remediation text and a non-zero exit code.
 - [x] US6: No password, API key, or other secret appears in a committed file, argv, log record, settings file, or sidecar response.
-- [x] US7: Settings live in the per-user data directory, are validated on load, provide every documented default including an order sync start date of 2025-01-01, and an invalid file is reported with its errors while the defaults are used and the file is left unchanged.
+- [ ] US7: Settings live in the per-user data directory, are validated on load, provide every documented default including an order sync start date of 2025-01-01, and an invalid file is reported with its errors while the defaults are used and the file is left unchanged.
 - [x] US8: Settings updates are partial, validated before writing, and atomic, so a failed write leaves the previous settings file intact.
 - [x] US9: Retailer passwords are stored only for a retailer the user has opted in, and turning the opt-in off removes the stored password.
 - [x] US10: The desktop application can read settings, update settings, and read storage status through the sidecar methods `settings.get`, `settings.update`, and `storage.status`, with schemas, examples, and contract tests on the Python and TypeScript sides, and no existing method changes.
