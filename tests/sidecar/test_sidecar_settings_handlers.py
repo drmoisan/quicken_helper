@@ -6,20 +6,36 @@ import json
 from collections.abc import Mapping
 from dataclasses import replace
 from datetime import date
+from typing import Protocol, cast
 
 import pytest
-from sidecar_harness import make_handler_context
+from jsonschema import Draft202012Validator
+from sidecar_harness import (
+    QueuedExecutor,
+    bank_rows,
+    load_schema_registry,
+    make_dispatch_harness,
+    make_handler_context,
+    qif_loader_returning,
+)
 
+from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.settings.model import DEFAULT_SETTINGS
 from quicken_helper.settings.store import SettingsIOError, SettingsSnapshot
 from quicken_helper.settings.validation import FieldError, SettingsValidationError
 from quicken_helper.sidecar.context import SidecarServices
-from quicken_helper.sidecar.framing import INVALID_PARAMS, IO_ERROR, RpcError
+from quicken_helper.sidecar.framing import (
+    INVALID_PARAMS,
+    IO_ERROR,
+    JsonObject,
+    RpcError,
+)
 from quicken_helper.sidecar.handlers_settings import (
     SETTINGS_HANDLERS,
     handle_settings_get,
     handle_settings_update,
     handle_storage_status,
+    serialize_settings,
 )
 from quicken_helper.storage.migrations import SchemaVersion
 from quicken_helper.storage.selection import StorageStatus
@@ -340,3 +356,77 @@ def test_results_and_errors_contain_no_secret() -> None:
         "settings.update",
         "storage.status",
     ]
+
+
+class SchemaValidator(Protocol):
+    """Typed view of the ``jsonschema`` validator method used here."""
+
+    def is_valid(self, instance: object) -> bool:
+        """Return whether ``instance`` validates."""
+        ...
+
+
+def test_settings_methods_busy_return_32007() -> None:
+    """While a task is registered the three settings methods return -32007."""
+    # Arrange
+    recorder = ServiceRecorder()
+    services = replace(
+        recorder.services(),
+        load_qif=qif_loader_returning(bank_rows()[:1], ParseStats()),
+    )
+    harness = make_dispatch_harness(services, QueuedExecutor())
+    harness.send("session.load_qif", {"path": "a.qif"}, request_id=100)
+    requests: list[tuple[str, JsonObject]] = [
+        ("settings.get", {}),
+        ("settings.update", {"changes": {}}),
+        ("storage.status", {"refresh": True}),
+    ]
+
+    # Act
+    # Send each settings method once, with distinct ids, and collect the answers.
+    answers = [
+        harness.send(method, params, request_id=i)
+        for i, (method, params) in enumerate(requests)
+    ]
+
+    # Assert
+    assert harness.context.tasks.is_busy
+    assert [a["error"]["code"] for a in answers] == [-32007] * len(requests)
+    assert recorder.calls == []
+
+
+def test_settings_schemas_enforce_closed_objects_and_partial_changes() -> None:
+    """``$defs/settings`` is closed at every level; ``$defs/settings_changes`` is partial."""
+    # Arrange
+    registry = load_schema_registry()
+    common = "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/common.schema.json"
+
+    def validator(name: str) -> SchemaValidator:
+        """Return a validator of ``common.schema.json#/$defs/<name>``."""
+        return cast(
+            "SchemaValidator",
+            Draft202012Validator(
+                {"$ref": f"{common}#/$defs/{name}"}, registry=registry
+            ),
+        )
+
+    settings = validator("settings")
+    changes = validator("settings_changes")
+    document = serialize_settings(DEFAULT_SETTINGS)
+    storage = cast("dict[str, object]", document["storage"])
+    unknown_top = {**document, "synthetic_extra": 1}
+    unknown_section = {**document, "storage": {**storage, "synthetic_extra": 1}}
+    bad_date = {**document, "orders": {"sync_start_date": "2025/01/01"}}
+
+    # Act
+    results = (
+        settings.is_valid(document),
+        settings.is_valid(unknown_top),
+        settings.is_valid(unknown_section),
+        settings.is_valid(bad_date),
+        changes.is_valid({"grocery": {"analysis_enabled": False}}),
+        changes.is_valid({"orders": {"sync_start_date": "01-01-2025"}}),
+    )
+
+    # Assert
+    assert results == (True, False, False, False, True, False)

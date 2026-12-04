@@ -11,6 +11,7 @@ import {
   type MethodName,
   type NotificationMap,
   type NotificationName,
+  type SettingsDocument,
 } from "../../../desktop/shared/protocol/v1-methods";
 
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
@@ -132,6 +133,31 @@ const transaction = {
   paired_index: null,
 } as const;
 
+const settingsDocument: SettingsDocument = {
+  schema_version: 1,
+  storage: {
+    engine: "sqlite",
+    sqlite_path: null,
+    postgres: {
+      host: "127.0.0.1",
+      port: 55432,
+      database: "quicken_helper",
+      user: "quicken_helper",
+      connect_timeout_seconds: 5,
+    },
+    database_id: null,
+  },
+  orders: { sync_start_date: "2025-01-01" },
+  retailers: {
+    amazon: { store_password: false },
+    target: { store_password: false },
+    walmart: { store_password: false },
+  },
+  categorization: { model: null, confidence_threshold: "0.80" },
+  splits: { mode: "per_category_tag" },
+  grocery: { analysis_enabled: true },
+};
+
 // One typed fixture per method: the compiler checks each against MethodMap, and the
 // tests below check each against the method schema.
 const methodFixtures: {
@@ -207,6 +233,29 @@ const methodFixtures: {
       overwrite: true,
     },
     result: { task_id: "task-6" },
+  },
+  "settings.get": {
+    params: {},
+    result: { settings: settingsDocument, source: "defaults", errors: [] },
+  },
+  "settings.update": {
+    params: {
+      changes: {
+        storage: { postgres: { port: 55433 } },
+        retailers: { amazon: { store_password: true } },
+      },
+    },
+    result: { settings: settingsDocument },
+  },
+  "storage.status": {
+    params: { refresh: false },
+    result: {
+      engine: "sqlite",
+      state: "ready",
+      detail: null,
+      schema_versions: [{ package: "quicken_helper.storage", version: 1 }],
+      credential_store: "available",
+    },
   },
   "system.handshake": {
     params: { protocol_version: "1.0", client_name: "quicken-helper-desktop" },

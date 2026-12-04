@@ -126,6 +126,105 @@ export interface ConvertRunParams {
   readonly overwrite?: boolean;
 }
 
+/** The storage engine named by the settings and the storage status. */
+export type StorageEngine = "sqlite" | "postgres";
+
+/** The per-retailer settings of one retailer. */
+export interface RetailerSettingsDocument {
+  readonly store_password: boolean;
+}
+
+/** The user settings document (`common.schema.json#/$defs/settings`). */
+export interface SettingsDocument {
+  readonly schema_version: 1;
+  readonly storage: {
+    readonly engine: StorageEngine;
+    readonly sqlite_path: string | null;
+    readonly postgres: {
+      readonly host: string;
+      readonly port: number;
+      readonly database: string;
+      readonly user: string;
+      readonly connect_timeout_seconds: number;
+    };
+    readonly database_id: string | null;
+  };
+  readonly orders: { readonly sync_start_date: string };
+  readonly retailers: {
+    readonly amazon: RetailerSettingsDocument;
+    readonly target: RetailerSettingsDocument;
+    readonly walmart: RetailerSettingsDocument;
+  };
+  readonly categorization: {
+    readonly model: string | null;
+    readonly confidence_threshold: string;
+  };
+  readonly splits: { readonly mode: "per_category_tag" | "per_item" };
+  readonly grocery: { readonly analysis_enabled: boolean };
+}
+
+/** A partial settings change set: every section and field is optional. */
+export interface SettingsChanges {
+  readonly schema_version?: 1;
+  readonly storage?: {
+    readonly engine?: StorageEngine;
+    readonly sqlite_path?: string | null;
+    readonly postgres?: Partial<SettingsDocument["storage"]["postgres"]>;
+    readonly database_id?: string | null;
+  };
+  readonly orders?: Partial<SettingsDocument["orders"]>;
+  readonly retailers?: {
+    readonly amazon?: Partial<RetailerSettingsDocument>;
+    readonly target?: Partial<RetailerSettingsDocument>;
+    readonly walmart?: Partial<RetailerSettingsDocument>;
+  };
+  readonly categorization?: Partial<SettingsDocument["categorization"]>;
+  readonly splits?: Partial<SettingsDocument["splits"]>;
+  readonly grocery?: Partial<SettingsDocument["grocery"]>;
+}
+
+/** Result of `settings.get`. */
+export interface SettingsGetResult {
+  readonly settings: SettingsDocument;
+  readonly source: "file" | "defaults" | "invalid_file";
+  readonly errors: readonly {
+    readonly field: string;
+    readonly reason: string;
+  }[];
+}
+
+/** Parameters of `settings.update`. */
+export interface SettingsUpdateParams {
+  readonly changes: SettingsChanges;
+}
+
+/** Result of `settings.update`. */
+export interface SettingsUpdateResult {
+  readonly settings: SettingsDocument;
+}
+
+/** Parameters of `storage.status`. */
+export interface StorageStatusParams {
+  readonly refresh?: boolean;
+}
+
+/** Result of `storage.status`. */
+export interface StorageStatusResult {
+  readonly engine: StorageEngine;
+  readonly state:
+    | "not_initialized"
+    | "ready"
+    | "unavailable"
+    | "schema_ahead"
+    | "identity_mismatch";
+  readonly detail: string | null;
+  readonly schema_versions: readonly {
+    readonly package: string;
+    readonly version: number;
+  }[];
+  readonly credential_store: "available" | "unavailable";
+}
+
 /** Every v1 method name mapped to its parameter and result types (D3). */
 export interface MethodMap {
   "convert.run": { params: ConvertRunParams; result: TaskRef };
@@ -183,6 +282,15 @@ export interface MethodMap {
     };
     result: TaskRef;
   };
+  "settings.get": { params: EmptyParams; result: SettingsGetResult };
+  "settings.update": {
+    params: SettingsUpdateParams;
+    result: SettingsUpdateResult;
+  };
+  "storage.status": {
+    params: StorageStatusParams;
+    result: StorageStatusResult;
+  };
   "system.handshake": {
     params: {
       readonly protocol_version: string;
@@ -223,6 +331,9 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "session.load_excel": true,
   "session.load_qif": true,
   "session.save": true,
+  "settings.get": true,
+  "settings.update": true,
+  "storage.status": true,
   "system.handshake": true,
   "system.ping": true,
   "system.shutdown": true,

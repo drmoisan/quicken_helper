@@ -1,0 +1,45 @@
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "result": {
+    "settings": {
+      "schema_version": 1,
+      "storage": {
+        "engine": "postgres",
+        "sqlite_path": null,
+        "postgres": {
+          "host": "127.0.0.1",
+          "port": 55432,
+          "database": "quicken_helper",
+          "user": "quicken_helper",
+          "connect_timeout_seconds": 5
+        },
+        "database_id": null
+      },
+      "orders": {
+        "sync_start_date": "2025-06-01"
+      },
+      "retailers": {
+        "amazon": {
+          "store_password": false
+        },
+        "target": {
+          "store_password": false
+        },
+        "walmart": {
+          "store_password": false
+        }
+      },
+      "categorization": {
+        "model": null,
+        "confidence_threshold": "0.80"
+      },
+      "splits": {
+        "mode": "per_category_tag"
+      },
+      "grocery": {
+        "analysis_enabled": true
+      }
+    }
+  }
+}
