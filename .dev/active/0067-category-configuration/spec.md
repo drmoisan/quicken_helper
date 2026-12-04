@@ -501,23 +501,23 @@ Content hash and version history
 
 - [x] AC-14: `compute_content_hash` returns 64 lowercase hex characters and is equal for LF, CRLF, and BOM variants, for changed indentation and attribute order, and for added comments or processing instructions.
 - [x] AC-15: `compute_content_hash` differs when one rule text changes, when one category name changes, and when two categories are reordered.
-- [ ] AC-16: `upgrade(connection)` creates `categories_definition_versions` with the stated columns on in-memory SQLite, and a second call succeeds without change; `CATEGORY_MIGRATIONS` holds the single identifier `categories_0001_definition_versions`.
-- [ ] AC-17: `CategoryVersionRepository.record` returns true on the first insert of a content hash and false on a repeat, leaving one row per hash; `list_versions` returns newest first and `latest` returns the newest record or `None`.
-- [ ] AC-18: A repository round trip returns every `VersionRecord` field unchanged; an equivalent Postgres test exists and is marked `@pytest.mark.integration`.
+- [x] AC-16: `upgrade(connection)` creates `categories_definition_versions` with the stated columns on in-memory SQLite, and a second call succeeds without change; `CATEGORY_MIGRATIONS` holds the single identifier `categories_0001_definition_versions`.
+- [x] AC-17: `CategoryVersionRepository.record` returns true on the first insert of a content hash and false on a repeat, leaving one row per hash; `list_versions` returns newest first and `latest` returns the newest record or `None`.
+- [x] AC-18: A repository round trip returns every `VersionRecord` field unchanged; an equivalent Postgres test exists and is marked `@pytest.mark.integration`.
 
 Working copy state machine
 
-- [ ] AC-19: First run (W1): with no working copy, construction writes the shipped default bytes to `<data_dir>/categories-definition.xml` and activates it with source `working_copy`.
-- [ ] AC-20: Valid reload (W2): an edited valid working copy becomes active, `accepted` is true, and its version is recorded once; reloading the same content again records nothing new.
-- [ ] AC-21: Invalid reload (W3): an invalid edit returns `accepted` false with its issues, the previously active definition and content hash stay active, and the working copy bytes are not rewritten.
-- [ ] AC-22: History fallback (W4): a fresh configuration whose working copy is invalid and whose history holds a version activates that version with source `history` and reports the issues.
-- [ ] AC-23: Shipped-default fallback (W5): a fresh configuration whose working copy is invalid and whose history is empty activates the shipped default with source `shipped_default` and records it.
-- [ ] AC-24: I/O failure (W6): an `OSError` from the file store raises `DefinitionIOError` and leaves the active definition unchanged.
+- [x] AC-19: First run (W1): with no working copy, construction writes the shipped default bytes to `<data_dir>/categories-definition.xml` and activates it with source `working_copy`.
+- [x] AC-20: Valid reload (W2): an edited valid working copy becomes active, `accepted` is true, and its version is recorded once; reloading the same content again records nothing new.
+- [x] AC-21: Invalid reload (W3): an invalid edit returns `accepted` false with its issues, the previously active definition and content hash stay active, and the working copy bytes are not rewritten.
+- [x] AC-22: History fallback (W4): a fresh configuration whose working copy is invalid and whose history holds a version activates that version with source `history` and reports the issues.
+- [x] AC-23: Shipped-default fallback (W5): a fresh configuration whose working copy is invalid and whose history is empty activates the shipped default with source `shipped_default` and records it.
+- [x] AC-24: I/O failure (W6): an `OSError` from the file store raises `DefinitionIOError` and leaves the active definition unchanged.
 
 Family profile
 
-- [ ] AC-25: The profile file path is `<data_dir>/family-profile.json`; `FamilyProfileStore` reads and writes only through the injected `TextFileStore`, and a JSON round trip through the in-memory store returns an equal profile.
-- [ ] AC-26: An absent profile file loads as the empty profile with a valid result; an invalid file loads as the empty profile with its issues.
+- [x] AC-25: The profile file path is `<data_dir>/family-profile.json`; `FamilyProfileStore` reads and writes only through the injected `TextFileStore`, and a JSON round trip through the in-memory store returns an equal profile.
+- [x] AC-26: An absent profile file loads as the empty profile with a valid result; an invalid file loads as the empty profile with its issues.
 - [x] AC-27: Each profile code (`profile_malformed`, `schema_version_unsupported`, `too_many_children`, `label_invalid`, `label_duplicate`, `gender_invalid`, `birth_date_invalid`, `birth_date_in_future`, `too_many_celebration_dates`, `month_day_invalid`, `celebration_duplicate`) has a positive and a negative test asserting the code and its JSON path; limits are tested at 20 and 21 children and at 50 and 51 celebration dates.
 - [x] AC-28: `label_invalid` accepts `child-1` and `child-999` and rejects `child-0`, `child-1000`, `Child-1`, and a non-label string; `month_day_invalid` accepts Feb 29 and rejects Feb 30 and month 13.
 - [x] AC-29: `age_at` returns the age boundaries stated in Behavior §6 (birth 2016-03-14 and birth 2016-02-29 cases).
@@ -537,7 +537,7 @@ Sidecar methods
 - [ ] AC-37: Every count-bearing test in the Sidecar Methods dispositions table is updated as listed, and the Python method list, the TypeScript `methodNameRecord`, and the method schema directory hold the same names.
 - [ ] AC-38: Handler tests show `categories.definition.reload` returns `accepted: false` with issues for invalid content without an RPC error, `categories.profile.set` returns -32602 with `data` naming the first failing path for an invalid profile, a `DefinitionIOError` maps to -32003, and every `categories.*` call returns -32007 while a task runs.
 - [ ] AC-39: A handshake and shutdown sequence constructs no `CategoryServices` (the injected factory is not called); the first `categories.*` call calls it once and later calls reuse the cached instance.
-- [ ] AC-40: `quicken_helper/categories/binding.py` is the only module under `quicken_helper/categories/` and `quicken_helper/sidecar/` that imports `quicken_helper.settings` or `quicken_helper.storage`, and `open_category_services` is covered by a test that injects fakes for the child-1 providers.
+- [x] AC-40: `quicken_helper/categories/binding.py` is the only module under `quicken_helper/categories/` and `quicken_helper/sidecar/` that imports `quicken_helper.settings` or `quicken_helper.storage`, and `open_category_services` is covered by a test that injects fakes for the child-1 providers.
 
 Renderer settings panel
 

@@ -135,7 +135,10 @@ class FamilyProfile:
 
 @dataclass(frozen=True, slots=True)
 class ProfileParseResult:
-    """The outcome of ``validate_profile``.
+    """The outcome of ``validate_profile`` or ``FamilyProfileStore.load``.
+
+    ``validate_profile`` returns ``None`` for an invalid document; the store's
+    ``load`` returns the empty profile together with the issues (spec §5).
 
     Attributes:
         profile: The profile, or ``None`` when validation failed.
@@ -146,9 +149,9 @@ class ProfileParseResult:
     validation: ValidationResult
 
     def __post_init__(self) -> None:
-        """Enforce that a profile is present exactly when validation passed."""
-        if (self.profile is None) == self.validation.valid:
-            raise ValueError("profile must be present exactly when validation is valid")
+        """Reject a valid result that carries no profile."""
+        if self.profile is None and self.validation.valid:
+            raise ValueError("profile must be present when validation is valid")
 
 
 def _is_int(value: object) -> bool:

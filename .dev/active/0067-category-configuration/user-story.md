@@ -34,30 +34,30 @@ Epic #62 (all-in-one-helper) categorizes retailer order items with an LLM agains
 
 US-1: shipped and working definition
 
-- [ ] The shipped default loads with 82 categories, 18 groups, and zero issues, and matches the epic input by content hash (spec AC-1, AC-2).
-- [ ] On first run the shipped default is copied to the working copy in the user data directory and becomes active with source `working_copy` (spec AC-19).
+- [x] The shipped default loads with 82 categories, 18 groups, and zero issues, and matches the epic input by content hash (spec AC-1, AC-2).
+- [x] On first run the shipped default is copied to the working copy in the user data directory and becomes active with source `working_copy` (spec AC-19).
 - [ ] The application builds the frozen sidecar with `--collect-data quicken_helper.categories` (spec AC-46).
 
 US-2: keep-last-valid editing
 
-- [ ] Every validation code has a positive and a negative test with a precise element path and reason (spec AC-3 to AC-11).
-- [ ] An invalid reload is rejected and the previous valid version stays active; a fresh start with an invalid working copy falls back to history, then to the shipped default (spec AC-21 to AC-23).
-- [ ] Each distinct valid definition is recorded once in the version history by content hash, and the hash ignores line endings, BOM, and formatting (spec AC-14 to AC-17, AC-20).
+- [x] Every validation code has a positive and a negative test with a precise element path and reason (spec AC-3 to AC-11).
+- [x] An invalid reload is rejected and the previous valid version stays active; a fresh start with an invalid working copy falls back to history, then to the shipped default (spec AC-21 to AC-23).
+- [x] Each distinct valid definition is recorded once in the version history by content hash, and the hash ignores line endings, BOM, and formatting (spec AC-14 to AC-17, AC-20).
 
 US-3: local family profile
 
-- [ ] The profile is stored only at `<data_dir>/family-profile.json` and every profile field is validated with a precise path (spec AC-25 to AC-28).
+- [x] The profile is stored only at `<data_dir>/family-profile.json` and every profile field is validated with a precise path (spec AC-25 to AC-28).
 - [ ] Tests use only `child-N` labels and invented dates, create no temporary files, and the privacy scanner stays green (spec AC-47, AC-48).
 
 US-4: date-rule engine
 
-- [ ] Every E5 boundary in the spec boundary matrix produces its stated output, and every decision-table row is exercised (spec AC-31, AC-32).
-- [ ] Hypothesis properties P1 to P9 pass with derandomized settings and no example database (spec AC-33).
-- [ ] The engine is pure, and its only category names are the two date-rule target constants (spec AC-13, AC-34).
+- [x] Every E5 boundary in the spec boundary matrix produces its stated output, and every decision-table row is exercised (spec AC-31, AC-32).
+- [x] Hypothesis properties P1 to P9 pass with derandomized settings and no example database (spec AC-33).
+- [x] The engine is pure, and its only category names are the two date-rule target constants (spec AC-13, AC-34).
 
 US-5: interfaces for the categorizer
 
-- [ ] `configuration.active.content_hash` identifies the definition version, and `project_for_llm` returns only label, age, and gender, omitting unborn children (spec AC-29, AC-30).
+- [x] `configuration.active.content_hash` identifies the definition version, and `project_for_llm` returns only label, age, and gender, omitting unborn children (spec AC-29, AC-30).
 - [ ] Child-1 dependencies are reached only through `quicken_helper/categories/binding.py`, and category services are built lazily on first use (spec AC-39, AC-40).
 
 US-6: settings panel
