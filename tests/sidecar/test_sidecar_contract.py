@@ -4,7 +4,7 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 16 methods and both
+that every message the dispatcher writes for all 19 methods and both
 notifications validates. Services are in-memory fakes and tasks run inline.
 """
 
@@ -36,6 +36,9 @@ from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.data_model.q_wrapper import QTransaction
+from quicken_helper.settings.model import DEFAULT_SETTINGS
+from quicken_helper.settings.store import SettingsSnapshot
+from quicken_helper.settings.validation import apply_changes
 from quicken_helper.sidecar.context import HandlerContext, SidecarServices, SidecarState
 from quicken_helper.sidecar.dispatcher import Dispatcher
 from quicken_helper.sidecar.framing import (
@@ -45,6 +48,8 @@ from quicken_helper.sidecar.framing import (
     MessageWriter,
 )
 from quicken_helper.sidecar.tasks import TaskManager
+from quicken_helper.storage.migrations import SchemaVersion
+from quicken_helper.storage.selection import StorageStatus
 from quicken_helper.utilities.progress import (
     CancellationToken,
     ProgressReporter,
@@ -157,7 +162,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 21
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 24
 
 
 def committing_loader(
@@ -244,6 +249,17 @@ class Session:
             write_qif=lambda rows, path: None,
             path_exists=output_exists,
             apply_categories_to_excel=lambda session, src, out: out,
+            read_settings=lambda: SettingsSnapshot(DEFAULT_SETTINGS, "defaults", ()),
+            update_settings=lambda changes: SettingsSnapshot(
+                apply_changes(DEFAULT_SETTINGS, changes), "file", ()
+            ),
+            storage_status=lambda refresh: StorageStatus(
+                "sqlite",
+                "ready",
+                None,
+                (SchemaVersion("quicken_helper.storage", 1),),
+                "available",
+            ),
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -274,9 +290,14 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 16 D3 methods at least once, in an order that succeeds."""
+    """Send each of the 19 methods at least once, in an order that succeeds."""
     session.send("system.handshake", {"protocol_version": "1.0"})
     session.send("system.ping")
+    session.send("settings.get")
+    session.send(
+        "settings.update", {"changes": {"grocery": {"analysis_enabled": False}}}
+    )
+    session.send("storage.status", {"refresh": True})
     session.send("session.load_qif", {"path": "cancel.qif"})
     session.send("session.load_qif", {"path": "a.qif"})
     session.send("session.load_excel", {"path": "b.xlsx"})
@@ -321,7 +342,7 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 16 methods validates."""
+    """Every response and notification written for all 19 methods validates."""
     # Arrange
     session = Session()
 

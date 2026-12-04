@@ -368,6 +368,407 @@
       "properties": {},
       "additionalProperties": false,
       "required": []
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/storage_engine"
+            },
+            "sqlite_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "postgres": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                },
+                "database": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "user": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "connect_timeout_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "host",
+                "port",
+                "database",
+                "user",
+                "connect_timeout_seconds"
+              ]
+            },
+            "database_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "sqlite_path",
+            "postgres",
+            "database_id"
+          ]
+        },
+        "orders": {
+          "type": "object",
+          "properties": {
+            "sync_start_date": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sync_start_date"
+          ]
+        },
+        "retailers": {
+          "type": "object",
+          "properties": {
+            "amazon": {
+              "$ref": "#/$defs/retailer_settings"
+            },
+            "target": {
+              "$ref": "#/$defs/retailer_settings"
+            },
+            "walmart": {
+              "$ref": "#/$defs/retailer_settings"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "amazon",
+            "target",
+            "walmart"
+          ]
+        },
+        "categorization": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "confidence_threshold": {
+              "$ref": "#/$defs/decimal"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "confidence_threshold"
+          ]
+        },
+        "splits": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "$ref": "#/$defs/splits_mode"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        },
+        "grocery": {
+          "type": "object",
+          "properties": {
+            "analysis_enabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "analysis_enabled"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "storage",
+        "orders",
+        "retailers",
+        "categorization",
+        "splits",
+        "grocery"
+      ]
+    },
+    "settings_changes": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/storage_engine"
+            },
+            "sqlite_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "postgres": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                },
+                "database": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "user": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "connect_timeout_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            },
+            "database_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "orders": {
+          "type": "object",
+          "properties": {
+            "sync_start_date": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "retailers": {
+          "type": "object",
+          "properties": {
+            "amazon": {
+              "$ref": "#/$defs/retailer_settings_changes"
+            },
+            "target": {
+              "$ref": "#/$defs/retailer_settings_changes"
+            },
+            "walmart": {
+              "$ref": "#/$defs/retailer_settings_changes"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "categorization": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "confidence_threshold": {
+              "$ref": "#/$defs/decimal"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "splits": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "$ref": "#/$defs/splits_mode"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "grocery": {
+          "type": "object",
+          "properties": {
+            "analysis_enabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "storage_engine": {
+      "type": "string",
+      "enum": [
+        "sqlite",
+        "postgres"
+      ]
+    },
+    "splits_mode": {
+      "type": "string",
+      "enum": [
+        "per_category_tag",
+        "per_item"
+      ]
+    },
+    "retailer_settings": {
+      "type": "object",
+      "properties": {
+        "store_password": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "store_password"
+      ]
+    },
+    "retailer_settings_changes": {
+      "type": "object",
+      "properties": {
+        "store_password": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "settings_error": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "reason"
+      ]
+    },
+    "storage_state": {
+      "type": "string",
+      "enum": [
+        "not_initialized",
+        "ready",
+        "unavailable",
+        "schema_ahead",
+        "identity_mismatch"
+      ]
+    },
+    "schema_version_entry": {
+      "type": "object",
+      "properties": {
+        "package": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "version"
+      ]
+    },
+    "storage_status": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "$ref": "#/$defs/storage_engine"
+        },
+        "state": {
+          "$ref": "#/$defs/storage_state"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/schema_version_entry"
+          }
+        },
+        "credential_store": {
+          "type": "string",
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "state",
+        "detail",
+        "schema_versions",
+        "credential_store"
+      ]
     }
   }
 }

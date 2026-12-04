@@ -13,6 +13,8 @@ Modules:
     context: injected services, session state, and the handler context.
     handlers_session: loads, conversion, and save.
     handlers_match: transaction and category matching.
+    handlers_settings: settings read and update, and storage status.
+    foundation_services: lazy settings, credential, and storage services.
     dispatcher: envelope validation, method table, and control methods.
     __main__: the process entry point and read loop.
 
