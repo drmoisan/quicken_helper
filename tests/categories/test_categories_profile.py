@@ -20,7 +20,7 @@ from quicken_helper.categories.profile import (
     project_for_llm,
     validate_profile,
 )
-from quicken_helper.categories.validator import ValidationResult
+from quicken_helper.categories.validator import ValidationIssue, ValidationResult
 
 TODAY = date(2025, 6, 1)
 CHILD = {"label": "child-1", "gender": "female", "birth_date": "2016-03-14"}
@@ -370,6 +370,10 @@ def test_model_invariants() -> None:
         ChildProfile("alpha", Gender.MALE, date(2016, 1, 1))
     with pytest.raises(ValueError, match="schema version"):
         FamilyProfile(schema_version=2, children=(), celebration_dates=())
-    with pytest.raises(ValueError, match="exactly when"):
+    with pytest.raises(ValueError, match="present when validation is valid"):
         ProfileParseResult(None, ValidationResult(()))
     assert FamilyProfile.empty() == FamilyProfile(1, (), ())
+    issue = ValidationIssue("profile_malformed", "", "not JSON")
+    with_issues = ProfileParseResult(FamilyProfile.empty(), ValidationResult((issue,)))
+    assert with_issues.profile == FamilyProfile.empty()
+    assert not with_issues.validation.valid
