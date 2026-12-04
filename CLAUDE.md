@@ -32,16 +32,19 @@ For TypeScript code under `desktop/` and its tests under `tests/desktop/`, `.cla
 The application package is `quicken_helper/`:
 
 - `controllers` — application workflows: loading, matching, and comparison sessions.
+- `credentials` — the credential store interface, the Windows credential vault adapter, and the retailer password policy.
 - `data_model` — the domain model, in four subpackages:
   - `interfaces` — protocols and enumerations.
   - `q_wrapper` — the Quicken (QIF) domain objects.
   - `qif_parsers_emitters` — QIF parsing and emitting.
   - `excel` — the Excel-side domain objects.
 - `legacy` — earlier conversion utilities that are still in use, including the QDX probe CLI.
+- `settings` — the per-user settings file: data-directory resolution, defaults, validation, and atomic updates.
 - `sidecar` — the JSON-RPC 2.0 process that the desktop shell starts (`python -m quicken_helper.sidecar`); protocol under `contracts/sidecar-protocol/v1/`.
+- `storage` — SQLAlchemy Core storage on SQLite or Postgres: exact-decimal money columns, per-package migrations, engine selection with a storage identity check, and the Postgres container helper.
 - `utilities` — conversion, I/O, and logging helpers.
 
-Tests are mirrored under `tests/` with the same package structure.
+Tests are mirrored under `tests/` with the same package structure. `deploy/postgres/` holds the Compose file of the dedicated Postgres container that `quicken_helper.storage.postgres_container` starts.
 
 The desktop front end is TypeScript under `desktop/`, in the layers of epic decision D6, with tests mirrored under `tests/desktop/`:
 
@@ -82,14 +85,15 @@ The Windows packaging build is `poetry install --with packaging`, then `npm run 
 ## Trunk and CI
 
 - `main` is the trunk. Pull requests target `main`.
-- Workflow `CI` (`.github/workflows/ci.yml`) produces eight checks: `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `desktop / TypeScript toolchain`, `Desktop packaging smoke`, `Privacy scan`, `CI full run`, and `CI Required Gate`.
+- Workflow `CI` (`.github/workflows/ci.yml`) produces nine checks: `Workflow lint`, `quality-checks7 / Python 3.13 static`, `quality-checks7 / Code Quality & Tests (3.13)`, `desktop / TypeScript toolchain`, `Desktop packaging smoke`, `Privacy scan`, `Postgres integration (Linux)`, `CI full run`, and `CI Required Gate`.
   - `Workflow lint` runs actionlint, the commit-SHA pin check for every action reference, and the schema check of `.github/dependabot.yml`.
   - `quality-checks7 / Python 3.13 static` runs on a Linux runner: `poetry check --lock`, Black, Ruff, and Pyright.
   - `quality-checks7 / Code Quality & Tests (3.13)` runs on a Windows runner, because the application targets Windows: pytest with coverage and the coverage threshold step. Pyright is pinned to the Windows platform in `pyproject.toml` so that the Linux static job reports the same results.
   - `desktop / TypeScript toolchain` (job `typescript-checks`) runs on a Windows runner: `npm ci`, `format:check`, `lint`, `typecheck`, `lint:arch`, a step that requires the committed boundary-violation fixture to be rejected by `renderer-no-node-builtins`, `test:unit:coverage`, `build:renderer`, and the upload of `artifacts/typescript/coverage`.
   - `Desktop packaging smoke` (job `desktop-package-smoke`) runs on a Windows runner: `poetry install --only main,packaging`, `npm ci`, `npm run package`, a handshake with the frozen sidecar that requires `protocol_version` `1.0` and exit code 0, and a check that the unpacked build contains `resources/sidecar/quicken-helper-sidecar.exe`.
   - `Privacy scan` (job `privacy-scan`) runs on a Linux runner with the Python standard library only: `scripts/privacy/check_private_data.py` in range mode over the pull request's own commits on pull requests, and in tree mode on every event. Owner patterns come from the repository secret `PRIVACY_DENY_PATTERNS`; accepted findings in push-down files are listed in `config/privacy-baseline.json`.
-  - `CI full run` requires the six jobs above (including `typescript-checks` and `desktop-package-smoke`); `CI Required Gate` fails unless every other job, including `typescript-checks` and `desktop-package-smoke`, succeeds.
+  - `Postgres integration (Linux)` (job `postgres-integration`) runs on a Linux runner with a `postgres:16` service container that uses trust authentication: `poetry install --with dev` and `pytest -m integration` over `tests/storage`, with a password-free `QUICKEN_HELPER_TEST_POSTGRES_URL` and no coverage.
+  - `CI full run` requires the seven jobs above (including `typescript-checks` and `desktop-package-smoke`); `CI Required Gate` fails unless every other job, including `typescript-checks` and `desktop-package-smoke`, succeeds.
 - The test job contains the step `Enforce Python coverage thresholds`. The step reads `## Coverage Thresholds` of this file and requires the exact forms `- Line coverage >= NN%` and `- Branch coverage >= NN%` at the start of a line; a missing line, or a total of `artifacts/python/coverage.json` below its threshold, fails the step. `jest.config.cjs` reads the same threshold lines, fails when either is missing, and applies them to each file under `desktop/`. Neither the workflow nor the Jest configuration holds another copy of the thresholds.
 - `.github/dependabot.yml` groups every ecosystem, including `npm`, in one weekly pull request into `main`; semver-major updates of `typescript` and `eslint` are ignored. It takes effect only when the file is on the default branch; `docs/developer-tooling.md` describes the activation step and the limits.
 

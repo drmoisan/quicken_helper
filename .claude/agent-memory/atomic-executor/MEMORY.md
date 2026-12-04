@@ -9,4 +9,5 @@
 - [Commenting rule on touched code](project_commenting_rule_touched_code.md) — add docstrings/loop comments to edited legacy functions in the edit task, or self-review restarts final QA
 - [Desktop toolchain routes](project_desktop_toolchain_routes.md) — `format` rewrites (use `format:check`); launcher defaults; git rm leaves __pycache__
 - [Packaging and hook pitfalls](project_packaging_and_hook_pitfalls.md) — pyinstaller needs a python marker; no pytest in SCRATCH scripts; git loops go in a script
+- [HEAD anchor vs phase commits](project_remediation_head_anchor_vs_phase_commits.md) — remediation scope diffs on HEAD go empty after per-phase commits; use CYCLE_BASE
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
