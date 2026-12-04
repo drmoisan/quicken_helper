@@ -10,6 +10,7 @@ Check these when writing atomic plans in this repository (observed while plannin
 - Per-file coverage ACs here compare percentages with the Phase 0 baseline. A refactor that removes covered statements while an uncovered statement remains lowers the percentage. Read the Phase 0 missing lines (term-missing log of the previous issue's scratch run) and plan to remove or cover them through the public API.
 - A tests-first `[expect-fail]` task that calls a not-yet-existing method or imports a not-yet-existing module produces Pyright strict errors in its task check. Either combine tests and module in one task (new module), or state the exact expected Pyright findings in the acceptance.
 - A purity Grep (for example `logging`, `open(`) over a new module also matches docstrings and comments; tell the implementer to keep those tokens out of prose.
+- Epic children that add tables (issue #64, 2026-12-04): child 1 storage registers package migrations only through the `MIGRATION_PROVIDERS` tuple of `quicken_helper/storage/catalog.py`. A "never edit child 1 files" rule blocks this; plan the one-element append and give dispositions to the tests that pin the tuple or the registry versions (storage catalog, selection `schema_versions`, and the integration-lane Postgres migration test).
 
 **Why:** each of these makes an acceptance condition unsatisfiable or a task check fail for reasons outside the task.
 **How to apply:** run through these during the adversarial self-review of every plan here.
