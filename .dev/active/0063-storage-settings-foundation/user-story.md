@@ -64,7 +64,7 @@ The all-in-one helper epic (#62) needs persistent storage for orders, matches, c
 - [x] US9: Retailer passwords are stored only for a retailer the user has opted in, and turning the opt-in off removes the stored password.
 - [x] US10: The desktop application can read settings, update settings, and read storage status through the sidecar methods `settings.get`, `settings.update`, and `storage.status`, with schemas, examples, and contract tests on the Python and TypeScript sides, and no existing method changes.
 - [x] US11: A downstream child can register its own migrations in its own package namespace, add one provider entry, and follow the documented repository-class pattern; migrations apply once, in order, atomically, and a database newer than the code is refused.
-- [ ] US12: The privacy scanner reports correct paths for git-quoted file names and for names containing spaces, and its git output format does not depend on the user's git configuration.
+- [x] US12: The privacy scanner reports correct paths for git-quoted file names and for names containing spaces, and its git output format does not depend on the user's git configuration.
 - [ ] US13: Postgres-specific behavior is verified by integration-marked tests in a Linux CI job, while unit tests run on in-memory SQLite and fakes without temporary files, network, Docker, or the credential vault. (pending integration CI)
 - [ ] US14: The epic narrative for E2 and the repository guidance in `CLAUDE.md` describe the delivered storage behavior, CI job, and packages.
 

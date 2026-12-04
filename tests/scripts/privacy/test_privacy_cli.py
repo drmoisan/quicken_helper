@@ -473,6 +473,7 @@ _ERROR_CASES = {
     "range without head": (["--mode", "range", "--base", "b"], texts(), FakeReader()),
     "git not found": (TREE, texts(), FakeReader(error=sources.GitNotFoundError("x"))),
     "git command": (TREE, texts(), FakeReader(error=sources.GitCommandError("ls", 1))),
+    "diff parse": (TREE, texts(), FakeReader(error=sources.DiffParseError("x"))),
     "unreadable baseline": (
         TREE,
         {**texts(), "config/privacy-baseline.json": None},
