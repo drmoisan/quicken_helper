@@ -58,7 +58,7 @@ Each entry is a recorded planner decision fixed by the orchestrator for this spe
 ### Settings (`quicken_helper/settings/`)
 
 - Settings are a JSON file `settings.json` in the per-user data directory. Data directory precedence: explicit override argument, then the `QUICKEN_HELPER_DATA_DIR` environment variable (non-blank), then `%APPDATA%/quicken_helper`, then on non-Windows hosts `$XDG_DATA_HOME/quicken_helper` or `~/.local/share/quicken_helper`.
-- A missing file yields the defaults (`source = "defaults"`) and writes nothing. An invalid file yields the defaults in memory with every validation error listed (`source = "invalid_file"`), is logged at WARNING, and is not overwritten until the next successful update. Unknown top-level keys are preserved on write and logged; unknown keys inside a known section are validation errors.
+- A missing file yields the defaults (`source = "defaults"`) and writes nothing. An invalid file yields the defaults in memory with every validation error listed (`source = "invalid_file"`), is logged at WARNING, and is not overwritten until the next successful update. While the source is `invalid_file`, storage reports `unavailable` with detail `settings file is invalid`, opens no engine, and writes no setting. Unknown top-level keys are preserved on write and logged; unknown keys inside a known section are validation errors.
 - An update applies a partial change set, validates the merged result, and writes atomically (write `settings.json.tmp` in the same directory, flush, `os.replace`). A failed write leaves the previous file intact.
 - No file in the repository holds user settings.
 
@@ -193,7 +193,7 @@ Table names carry the last package segment as a prefix (`orders_order`, `categor
   - `cached_status(self) -> StorageStatus`: returns the last status without probing (`not_initialized` before the first probe).
   - `status(self, *, refresh: bool = False) -> StorageStatus`: probes once when no probe has run or when `refresh` is true; otherwise returns the cached status.
   - `database(self) -> Database`: returns the ready `Database`; when the state is not `ready` it re-probes once and raises `StorageUnavailableError` if the state is still not `ready`.
-  - `invalidate(self) -> None`: disposes the current engine and resets the state to `not_initialized`; called after a settings update that changes `storage.*`.
+  - `invalidate(self) -> None`: disposes the current engine and resets the state to `not_initialized`; called after a settings update that changes `storage.*`, and after any successful settings update made while the settings source was `invalid_file`, so a status cached for the invalid file is not reported once the file is replaced.
   - A probe connects, applies pending migrations, and checks identity. It is serialized by a lock, performs no retry loop, and is bounded by `connect_timeout_seconds`.
 
 ### `quicken_helper/storage/postgres_container.py`
@@ -240,7 +240,7 @@ volumes:
 - `paths.py`: `SETTINGS_FILE_NAME = "settings.json"`, `SQLITE_FILE_NAME = "quicken_helper.sqlite3"`, `DATA_DIR_ENV = "QUICKEN_HELPER_DATA_DIR"`; `def resolve_data_dir(environ: Mapping[str, str], *, override: Path | None = None, home: Path | None = None, is_windows: bool | None = None) -> Path`; raises `SettingsPathError` when no location resolves.
 - `model.py`: frozen dataclasses `Settings(schema_version, storage, orders, retailers, categorization, splits, grocery, extra)`, `StorageSettings(engine, sqlite_path, postgres, database_id)`, `PostgresSettings(host, port, database, user, connect_timeout_seconds)`, `OrdersSettings(sync_start_date: date)`, `RetailersSettings(amazon, target, walmart)` of `RetailerSettings(store_password: bool)`, `CategorizationSettings(model: str | None, confidence_threshold: Decimal)`, `SplitsSettings(mode)`, `GrocerySettings(analysis_enabled: bool)`; `extra: Mapping[str, object]` holds preserved unknown top-level keys. `RetailerId = Literal["amazon", "target", "walmart"]`; `RETAILER_IDS`; `DEFAULT_SETTINGS: Settings`; `def retailer_settings(settings: Settings, retailer_id: RetailerId) -> RetailerSettings`.
 - `validation.py`: `@dataclass(frozen=True) class FieldError(field: str, reason: str)` (`field` is the dotted key); `class SettingsValidationError(ValueError)` with `errors: tuple[FieldError, ...]`; `def parse_settings(document: object) -> Settings`; `def settings_to_document(settings: Settings) -> dict[str, object]`; `def apply_changes(settings: Settings, changes: Mapping[str, object]) -> Settings` (partial merge, then full validation).
-- `store.py`: `class SettingsFileSystem(Protocol)`: `exists(path) -> bool`, `read_text(path) -> str`, `write_text_atomic(path, text) -> None`, `make_dirs(path) -> None`; `LocalSettingsFileSystem` (production adapter); `InMemorySettingsFileSystem` (fake, shipped in production code for downstream tests); `class SettingsIOError(OSError)`; `@dataclass(frozen=True) class SettingsSnapshot(settings: Settings, source: Literal["file", "defaults", "invalid_file"], errors: tuple[FieldError, ...])`; `class SettingsStore`: `__init__(self, *, path: Path, file_system: SettingsFileSystem)` (no default file system), `load(self) -> SettingsSnapshot`, `current(self) -> Settings`, `update(self, changes: Mapping[str, object]) -> SettingsSnapshot`.
+- `store.py`: `class SettingsFileSystem(Protocol)`: `exists(path) -> bool`, `read_text(path) -> str`, `write_text_atomic(path, text) -> None`, `make_dirs(path) -> None`; `LocalSettingsFileSystem` (production adapter); `InMemorySettingsFileSystem` (fake, shipped in production code for downstream tests); `class SettingsIOError(OSError)`; `@dataclass(frozen=True) class SettingsSnapshot(settings: Settings, source: Literal["file", "defaults", "invalid_file"], errors: tuple[FieldError, ...])`; `class SettingsStore`: `__init__(self, *, path: Path, file_system: SettingsFileSystem)` (no default file system), `load(self) -> SettingsSnapshot`, `current(self) -> Settings`, `source(self) -> SettingsSource` (the source of the last load, loading on the first call; `"file"` after a successful update), `update(self, changes: Mapping[str, object]) -> SettingsSnapshot`.
 
 ### `quicken_helper/credentials/`
 
@@ -280,7 +280,7 @@ volumes:
 |---|---|---|
 | `not_initialized` | no probe has run since start or the last `invalidate()` | no |
 | `ready` | connected, migrations applied, identity matches or was adopted | yes |
-| `unavailable` | connect failed or timed out, database password absent from the vault, or credential store unavailable; `detail` names the cause without a secret | no |
+| `unavailable` | connect failed or timed out, database password absent from the vault, credential store unavailable, or the settings file unreadable (`settings file cannot be read`) or invalid (`settings file is invalid`); `detail` names the cause without a secret | no |
 | `schema_ahead` | database holds a migration the registry lacks | no |
 | `identity_mismatch` | `storage.database_id` is set and differs from the database's `storage_identity` row, or the database has no identity row | no |
 

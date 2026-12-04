@@ -5,7 +5,10 @@
 PostgreSQL when it is ``"postgres"``. A probe connects, applies pending
 migrations, and checks the storage identity. A configured PostgreSQL server
 that cannot be reached puts storage in the ``unavailable`` state; SQLite is
-never opened in its place and nothing prompts. Probes are serialized by a lock,
+never opened in its place and nothing prompts. While the last settings load
+reports an invalid file, storage is ``unavailable`` with the detail
+``settings file is invalid``: no engine is built and no setting is written, so
+the invalid file stays unchanged. Probes are serialized by a lock,
 run once per request (no retry loop), and are bounded by the configured
 connect timeout.
 
@@ -99,8 +102,9 @@ class StorageSelector:
     a settings update that changes ``storage.*``.
 
     Invariants: while ``storage.engine`` is ``"postgres"`` the engine factory's
-    ``sqlite`` method is never called; ``detail`` never holds a secret; only
-    one probe runs at a time.
+    ``sqlite`` method is never called; while the settings source is
+    ``"invalid_file"`` no engine factory method is called and no setting is
+    written; ``detail`` never holds a secret; only one probe runs at a time.
     """
 
     def __init__(
@@ -234,6 +238,13 @@ class StorageSelector:
             storage = self._settings.current().storage
         except SettingsIOError:
             return self._fail("sqlite", "unavailable", "settings file cannot be read")
+        # An invalid file yields in-memory defaults that the file does not hold:
+        # opening the default engine could switch away from the engine the file
+        # names, and identity adoption would write those defaults over the file.
+        # Storage therefore stays unavailable until a successful update replaces
+        # the file; this check runs before any credential read or engine call.
+        if self._settings.source() == "invalid_file":
+            return self._fail("sqlite", "unavailable", "settings file is invalid")
         engine_name = storage.engine
         # The engine follows the setting only: a PostgreSQL failure never falls
         # back to SQLite, because that would split data across two engines.

@@ -157,6 +157,11 @@ class FoundationServices:
     def update_settings(self, changes: Mapping[str, object]) -> SettingsSnapshot:
         """Apply a partial change set, the retailer password policy, and invalidation.
 
+        A built selector is invalidated when the update changes ``storage.*``
+        or when the settings before the update came from an invalid file, so
+        a status cached for the invalid file is not reported once the file is
+        replaced.
+
         Args:
             changes: The partial settings document.
 
@@ -169,13 +174,16 @@ class FoundationServices:
         """
         store = self.settings_store()
         previous = store.current()
+        was_invalid_file = store.source() == "invalid_file"
         snapshot = store.update(changes)
         apply_retailer_password_policy(
             self.credential_store(), previous, snapshot.settings
         )
-        # Only a storage change can alter the engine, path, server, or identity;
-        # other changes keep the current database open.
-        if self._selector is not None and previous.storage != snapshot.settings.storage:
+        # A storage change can alter the engine, path, server, or identity, and
+        # a replaced invalid file ends the "settings file is invalid" state, so
+        # both reset the selector; other changes keep the current database open.
+        storage_changed = previous.storage != snapshot.settings.storage
+        if self._selector is not None and (storage_changed or was_invalid_file):
             self._selector.invalidate()
         return snapshot
 
