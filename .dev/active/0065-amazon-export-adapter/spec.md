@@ -210,7 +210,7 @@ These record every open detail so that planning and review do not reopen them. N
 - [ ] The TypeScript contract tests validate the same method with Ajv through `MethodMap` and `methodNameRecord`, and the method is renderer-callable through the existing derived allowlist.
 - [ ] The Amazon import panel is in its own files under `desktop/renderer/orders/amazon/`, is registered by exactly one entry in `desktop/renderer/orders/sources.ts`, selects a ZIP through the existing `openFile` bridge, and tests with a fake bridge show progress, cancel, the result summary, and the precise error display.
 - [ ] Every new or modified production file in Python and TypeScript meets 85% line and 75% branch coverage in the per-file coverage report, with all fixtures held as in-memory bytes or strings, no temporary files, no real waits, and no network.
-- [ ] The Python toolchain (Black, Ruff, Pyright strict) and the TypeScript toolchain (format, lint, typecheck, `lint:arch`, Jest, renderer build) pass, and the `Privacy scan` over the branch is green with only synthetic content.
+- [ ] The Python toolchain (Black, Ruff, Pyright strict) and the TypeScript toolchain (format, lint, typecheck, `lint:arch`, Jest, renderer build) pass, and the `Privacy scan` over the branch is green with only synthetic content. (pending integration CI)
 
 ## Definition of Done
 
