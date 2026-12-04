@@ -483,24 +483,24 @@ Each decision is binding for this child.
 
 Definition loading and validation
 
-- [ ] AC-1: Loading the shipped package data through `importlib.resources` reports 82 categories, 18 groups, zero issues, and both `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` present.
-- [ ] AC-2: The package data file and the epic input `.dev/epics/all-in-one-helper/inputs/categories-definition.xml` produce equal content hashes.
-- [ ] AC-3: For each pre-parse code (`too_large`, `encoding_invalid`, `dtd_forbidden`, `xml_malformed`), a positive test yields no issue with that code and a negative test yields exactly one issue with that code, `element_path` `/`, and the reason content stated in Behavior §1 (`xml_malformed` includes line and column).
-- [ ] AC-4: Input of exactly 1,048,576 bytes passes the size check and input of 1,048,577 bytes yields `too_large`.
-- [ ] AC-5: A leading UTF-8 BOM, CRLF line endings, and the `xml-stylesheet` processing instruction each load without issues; an `<!ENTITY` declaration and a `<!DOCTYPE` declaration each yield `dtd_forbidden`.
-- [ ] AC-6: For each structural code (`root_invalid`, `unexpected_element`, `unexpected_text`, `missing_attribute`, `empty_attribute`, `empty_group`, `duplicate_group_name`, `duplicate_category_name`), a positive test and a negative test exist; the negative test asserts the code, the full `element_path` with position and name, and the reason.
-- [ ] AC-7: An unknown attribute on `Group` or `Category` is ignored and an unknown child element yields `unexpected_element` (D-V1).
-- [ ] AC-8: `group_prefix_mismatch` has a positive test with group `MedicalAndFitness` and category `Medical & Fitness: Dentist`, and a negative test with a category whose normalized first segment differs from its group (D-V2).
-- [ ] AC-9: `unresolved_reference` has positive tests for an exact name, a longest match followed by prose, a reference with nested parentheses, a hierarchy ancestor, and a qualifier-stripped name, a test showing `Other: ` text is not a reference, and a negative test whose reason quotes the fragment truncated at the first `)`, `.`, `;`, or `,` and at 80 characters (D-V3).
-- [ ] AC-10: `missing_date_rule_target` has a positive test and a negative test for each of `Celebrations: Birthday` and `Celebrations: Christmas`.
-- [ ] AC-11: `load_definition` collects every structural and semantic issue in one result, returns `definition` `None` whenever any issue exists, and never raises for content errors.
-- [ ] AC-12: `serialize_definition` round-trips: loading the serialized shipped definition yields an equal `CategoryDefinition` and an equal content hash.
-- [ ] AC-13: A test scanning the production sources of this child (`quicken_helper/categories/`, `quicken_helper/sidecar/handlers_categories.py`, `quicken_helper/sidecar/payloads_categories.py`, and `desktop/renderer/settings/`) finds no shipped category name literal other than `Celebrations: Birthday` and `Celebrations: Christmas`, and finds each of them only in `quicken_helper/categories/model.py`; the `data/` XML and tests are outside the scan.
+- [x] AC-1: Loading the shipped package data through `importlib.resources` reports 82 categories, 18 groups, zero issues, and both `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` present.
+- [x] AC-2: The package data file and the epic input `.dev/epics/all-in-one-helper/inputs/categories-definition.xml` produce equal content hashes.
+- [x] AC-3: For each pre-parse code (`too_large`, `encoding_invalid`, `dtd_forbidden`, `xml_malformed`), a positive test yields no issue with that code and a negative test yields exactly one issue with that code, `element_path` `/`, and the reason content stated in Behavior §1 (`xml_malformed` includes line and column).
+- [x] AC-4: Input of exactly 1,048,576 bytes passes the size check and input of 1,048,577 bytes yields `too_large`.
+- [x] AC-5: A leading UTF-8 BOM, CRLF line endings, and the `xml-stylesheet` processing instruction each load without issues; an `<!ENTITY` declaration and a `<!DOCTYPE` declaration each yield `dtd_forbidden`.
+- [x] AC-6: For each structural code (`root_invalid`, `unexpected_element`, `unexpected_text`, `missing_attribute`, `empty_attribute`, `empty_group`, `duplicate_group_name`, `duplicate_category_name`), a positive test and a negative test exist; the negative test asserts the code, the full `element_path` with position and name, and the reason.
+- [x] AC-7: An unknown attribute on `Group` or `Category` is ignored and an unknown child element yields `unexpected_element` (D-V1).
+- [x] AC-8: `group_prefix_mismatch` has a positive test with group `MedicalAndFitness` and category `Medical & Fitness: Dentist`, and a negative test with a category whose normalized first segment differs from its group (D-V2).
+- [x] AC-9: `unresolved_reference` has positive tests for an exact name, a longest match followed by prose, a reference with nested parentheses, a hierarchy ancestor, and a qualifier-stripped name, a test showing `Other: ` text is not a reference, and a negative test whose reason quotes the fragment truncated at the first `)`, `.`, `;`, or `,` and at 80 characters (D-V3).
+- [x] AC-10: `missing_date_rule_target` has a positive test and a negative test for each of `Celebrations: Birthday` and `Celebrations: Christmas`.
+- [x] AC-11: `load_definition` collects every structural and semantic issue in one result, returns `definition` `None` whenever any issue exists, and never raises for content errors.
+- [x] AC-12: `serialize_definition` round-trips: loading the serialized shipped definition yields an equal `CategoryDefinition` and an equal content hash.
+- [x] AC-13: A test scanning the production sources of this child (`quicken_helper/categories/`, `quicken_helper/sidecar/handlers_categories.py`, `quicken_helper/sidecar/payloads_categories.py`, and `desktop/renderer/settings/`) finds no shipped category name literal other than `Celebrations: Birthday` and `Celebrations: Christmas`, and finds each of them only in `quicken_helper/categories/model.py`; the `data/` XML and tests are outside the scan.
 
 Content hash and version history
 
-- [ ] AC-14: `compute_content_hash` returns 64 lowercase hex characters and is equal for LF, CRLF, and BOM variants, for changed indentation and attribute order, and for added comments or processing instructions.
-- [ ] AC-15: `compute_content_hash` differs when one rule text changes, when one category name changes, and when two categories are reordered.
+- [x] AC-14: `compute_content_hash` returns 64 lowercase hex characters and is equal for LF, CRLF, and BOM variants, for changed indentation and attribute order, and for added comments or processing instructions.
+- [x] AC-15: `compute_content_hash` differs when one rule text changes, when one category name changes, and when two categories are reordered.
 - [ ] AC-16: `upgrade(connection)` creates `categories_definition_versions` with the stated columns on in-memory SQLite, and a second call succeeds without change; `CATEGORY_MIGRATIONS` holds the single identifier `categories_0001_definition_versions`.
 - [ ] AC-17: `CategoryVersionRepository.record` returns true on the first insert of a content hash and false on a repeat, leaving one row per hash; `list_versions` returns newest first and `latest` returns the newest record or `None`.
 - [ ] AC-18: A repository round trip returns every `VersionRecord` field unchanged; an equivalent Postgres test exists and is marked `@pytest.mark.integration`.
