@@ -36,10 +36,10 @@ epic_issue_num: 62.
 | issue_num | feature_folder | wave | complexity | plan-path |
 | --- | --- | --- | --- | --- |
 | 63 | .dev/active/0063-storage-settings-foundation | 0 | C3 | .dev/active/0063-storage-settings-foundation/plan.2026-12-03T12-07.md |
-| 64 | .dev/active/0064-order-model-matcher | 1 | C3 | .dev/active/0064-order-model-matcher/plan.2026-12-03T12-07.md |
 | 67 | .dev/active/0067-category-configuration | 1 | C3 | .dev/active/0067-category-configuration/plan.2026-12-03T12-08.md |
+| 64 | .dev/active/0064-order-model-matcher | 1 | C3 | .dev/active/0064-order-model-matcher/plan.2026-12-03T12-07.md |
 | 65 | .dev/active/0065-amazon-export-adapter | 2 | C2 | .dev/active/0065-amazon-export-adapter/plan.2026-12-03T12-08.md |
 | 66 | .dev/active/0066-llm-categorizer-rules | 2 | C4 | .dev/active/0066-llm-categorizer-rules/plan.2026-12-03T12-08.md |
-| 69 | .dev/active/0069-target-walmart-sync-receipts | 2 | C4 | .dev/active/0069-target-walmart-sync-receipts/plan.2026-12-03T12-09.md |
 | 68 | .dev/active/0068-split-builder-review-screen | 3 | C3 | .dev/active/0068-split-builder-review-screen/plan.2026-12-03T12-08.md |
+| 69 | .dev/active/0069-target-walmart-sync-receipts | 2 | C4 | .dev/active/0069-target-walmart-sync-receipts/plan.2026-12-03T12-09.md |
 | 70 | .dev/active/0070-probe-view-grocery-baseline | 3 | C3 | .dev/active/0070-probe-view-grocery-baseline/plan.2026-12-03T12-09.md |
