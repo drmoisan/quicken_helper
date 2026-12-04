@@ -1,1 +1,2 @@
+- [Owner pause directive](feedback_owner_pause_directive.md) — honor owner pause with user_requested_stop; stop hook keeps blocking; check elapsed time before assuming a stall
 - [Prepared epic child checkpoint](project_prepared_epic_child_checkpoint.md) — first checkpoint write of a prepared child needs lifecycle_ready, issue_adoption, and preparation-run receipts
