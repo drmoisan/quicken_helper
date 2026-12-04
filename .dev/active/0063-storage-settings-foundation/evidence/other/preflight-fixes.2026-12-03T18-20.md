@@ -1,0 +1,12 @@
+# Preflight Fixes - Issue 63
+
+Timestamp: 2026-12-03T18-20
+Plan: .dev/active/0063-storage-settings-foundation/plan.2026-12-03T12-07.md
+Validator CLI route: unavailable (the worktree has no `scripts/dev_tools/validate_orchestration_artifacts.py` and no `.venv`); the MCP `plan` validator result is used.
+
+## Fixes
+
+1. `## Execution Terms` (`BASE` definition) | stale anchor | `BASE` was the merge base of `origin/main` and `HEAD`, which lies before the three epic commits that add `.dev/epics/all-in-one-helper/epic.md`, its input file, and two potential entries. With that anchor the [P7-T4] hunk check (whole file added) and the [P8-T3] scope check (four extra committed paths) cannot pass. `BASE` is now the merge base of `epic/all-in-one-helper-integration` and `HEAD`, the merge target of this fast-mode child. The meaning of every `BASE`-anchored assertion (the change set of this child) is unchanged.
+2. `### Test Selections` (contracts rule) | selection list correction | The rule for files under `contracts/sidecar-protocol/v1/` omitted two existing readers of the schema tree: `tests/sidecar/test_sidecar_save_transfers.py` (loads the full schema registry) and `tests/desktop/renderer/convert/convertContract.test.ts` (imports `common.schema.json`). Both are added, as the task-check rule for changed configuration paths requires.
+3. [P5-T1], [P5-T2], `## Test Plan` | changed existing behavior without a named test (execution-environment validator-blind class) | `tests/sidecar/test_sidecar_main.py::test_sidecar_modules_import_no_network_or_schema_module` asserts `len(files) == 9` over `quicken_helper/sidecar/*.py`. [P5-T1] adds `foundation_services.py` and [P5-T2] adds `handlers_settings.py`, so the test fails unless updated. [P5-T1] now updates the count to 10 and [P5-T2] to 11, each with the reason, and both name the test in their acceptance; the file is inside the `tests/sidecar/` staging path. The plan's own assertions are unchanged.
+4. [P8-T3] (determinism Grep acceptance) | unsatisfiable literal acceptance, meaning kept | The edited file `tests/scripts/privacy/test_privacy_cli.py` already contains the token `os.environ` in an unchanged docstring of an existing test, so "finds only the `os.environ` read of `test_storage_postgres_integration.py`" could not pass. The acceptance now also admits that pre-existing, unchanged docstring mention; the intent (no new environment read outside the integration file) is unchanged.
