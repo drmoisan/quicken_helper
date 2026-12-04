@@ -58,11 +58,11 @@ US-4: date-rule engine
 US-5: interfaces for the categorizer
 
 - [x] `configuration.active.content_hash` identifies the definition version, and `project_for_llm` returns only label, age, and gender, omitting unborn children (spec AC-29, AC-30).
-- [ ] Child-1 dependencies are reached only through `quicken_helper/categories/binding.py`, and category services are built lazily on first use (spec AC-39, AC-40).
+- [x] Child-1 dependencies are reached only through `quicken_helper/categories/binding.py`, and category services are built lazily on first use (spec AC-39, AC-40).
 
 US-6: settings panel
 
-- [ ] The six `categories.*` sidecar methods are additive with `protocol_version` `1.0`, schemas, examples, and contract tests in Python and Jest (spec AC-35 to AC-38).
+- [x] The six `categories.*` sidecar methods are additive with `protocol_version` `1.0`, schemas, examples, and contract tests in Python and Jest (spec AC-35 to AC-38).
 - [ ] The panel shows status, validation issues, and versions; reload rejections are shown with the unchanged active version; the profile editor validates before Save and reports server errors and busy state (spec AC-41 to AC-45).
 - [ ] Every new or modified production file meets 85% line and 75% branch coverage, and the toolchains and CI pass (spec AC-49 to AC-51).
 

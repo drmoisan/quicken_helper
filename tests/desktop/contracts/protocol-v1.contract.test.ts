@@ -7,11 +7,14 @@ import { RENDERER_METHOD_ALLOWLIST } from "../../../desktop/shared/ipc/channels"
 import { isJsonObject } from "../../../desktop/shared/protocol/json-rpc";
 import {
   METHOD_NAMES,
+  type DefinitionVersionActive,
+  type FamilyProfileDocument,
   type MethodMap,
   type MethodName,
   type NotificationMap,
   type NotificationName,
   type SettingsDocument,
+  type ValidationResultDocument,
 } from "../../../desktop/shared/protocol/v1-methods";
 
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
@@ -158,6 +161,25 @@ const settingsDocument: SettingsDocument = {
   grocery: { analysis_enabled: true },
 };
 
+const activeVersion: DefinitionVersionActive = {
+  content_hash: "a".repeat(64),
+  recorded_at: "2025-06-01T12:00:00+00:00",
+  category_count: 82,
+  group_count: 18,
+  source: "history",
+};
+
+const validResult: ValidationResultDocument = { valid: true, issues: [] };
+
+const familyProfile: FamilyProfileDocument = {
+  schema_version: 1,
+  children: [
+    { label: "child-1", gender: "female", birth_date: "2016-03-14" },
+    { label: "child-2", gender: "unspecified", birth_date: "2020-02-29" },
+  ],
+  celebration_dates: [{ month: 9, day: 10 }],
+};
+
 // One typed fixture per method: the compiler checks each against MethodMap, and the
 // tests below check each against the method schema.
 const methodFixtures: {
@@ -166,6 +188,55 @@ const methodFixtures: {
     readonly result: MethodMap[M]["result"];
   };
 } = {
+  "categories.definition.reload": {
+    params: {},
+    result: {
+      accepted: false,
+      active: activeVersion,
+      validation: {
+        valid: false,
+        issues: [
+          {
+            code: "missing_date_rule_target",
+            element_path: "/MECECategories",
+            reason: "target category is missing",
+          },
+        ],
+      },
+    },
+  },
+  "categories.definition.status": {
+    params: {},
+    result: {
+      active: activeVersion,
+      working_copy_path:
+        "C:/Users/user/AppData/Roaming/quicken_helper/categories-definition.xml",
+      last_validation: validResult,
+    },
+  },
+  "categories.definition.validation": { params: {}, result: validResult },
+  "categories.profile.get": {
+    params: {},
+    result: { profile: familyProfile, validation: validResult },
+  },
+  "categories.profile.set": {
+    params: { profile: familyProfile },
+    result: { profile: familyProfile },
+  },
+  "categories.versions.list": {
+    params: {},
+    result: {
+      versions: [
+        {
+          content_hash: "b".repeat(64),
+          recorded_at: "2025-05-20T08:30:00.123456+00:00",
+          category_count: 82,
+          group_count: 18,
+          source: "shipped_default",
+        },
+      ],
+    },
+  },
   "convert.run": {
     params: {
       input_path: "in.qif",

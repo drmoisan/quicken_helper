@@ -306,8 +306,14 @@ def finished_of(sink: RecordingWriter) -> list[dict[str, Any]]:
     return [m["params"] for m in sink.messages if m.get("method") == "task.finished"]
 
 
-# The 19 request methods, sorted as system.handshake reports them.
+# The 25 request methods, sorted as system.handshake reports them.
 D3_METHODS: list[str] = [
+    "categories.definition.reload",
+    "categories.definition.status",
+    "categories.definition.validation",
+    "categories.profile.get",
+    "categories.profile.set",
+    "categories.versions.list",
     "convert.run",
     "match.categories.list",
     "match.categories.pair",

@@ -532,11 +532,11 @@ Date-rule engine
 
 Sidecar methods
 
-- [ ] AC-35: The handshake `methods` list contains `categories.definition.status`, `categories.definition.reload`, `categories.definition.validation`, `categories.versions.list`, `categories.profile.get`, and `categories.profile.set`; `protocol_version` remains `1.0`; no existing method's schema, params, or result changes.
-- [ ] AC-36: Each new method has a schema file, a request example, and a response example that validate in `tests/sidecar/test_sidecar_contract.py` and `tests/desktop/contracts/protocol-v1.contract.test.ts`; `common.schema.json` gains `validation_issue`, `validation_result`, `definition_version`, `definition_version_active`, and `family_profile`.
-- [ ] AC-37: Every count-bearing test in the Sidecar Methods dispositions table is updated as listed, and the Python method list, the TypeScript `methodNameRecord`, and the method schema directory hold the same names.
-- [ ] AC-38: Handler tests show `categories.definition.reload` returns `accepted: false` with issues for invalid content without an RPC error, `categories.profile.set` returns -32602 with `data` naming the first failing path for an invalid profile, a `DefinitionIOError` maps to -32003, and every `categories.*` call returns -32007 while a task runs.
-- [ ] AC-39: A handshake and shutdown sequence constructs no `CategoryServices` (the injected factory is not called); the first `categories.*` call calls it once and later calls reuse the cached instance.
+- [x] AC-35: The handshake `methods` list contains `categories.definition.status`, `categories.definition.reload`, `categories.definition.validation`, `categories.versions.list`, `categories.profile.get`, and `categories.profile.set`; `protocol_version` remains `1.0`; no existing method's schema, params, or result changes.
+- [x] AC-36: Each new method has a schema file, a request example, and a response example that validate in `tests/sidecar/test_sidecar_contract.py` and `tests/desktop/contracts/protocol-v1.contract.test.ts`; `common.schema.json` gains `validation_issue`, `validation_result`, `definition_version`, `definition_version_active`, and `family_profile`.
+- [x] AC-37: Every count-bearing test in the Sidecar Methods dispositions table is updated as listed, and the Python method list, the TypeScript `methodNameRecord`, and the method schema directory hold the same names.
+- [x] AC-38: Handler tests show `categories.definition.reload` returns `accepted: false` with issues for invalid content without an RPC error, `categories.profile.set` returns -32602 with `data` naming the first failing path for an invalid profile, a `DefinitionIOError` maps to -32003, and every `categories.*` call returns -32007 while a task runs.
+- [x] AC-39: A handshake and shutdown sequence constructs no `CategoryServices` (the injected factory is not called); the first `categories.*` call calls it once and later calls reuse the cached instance.
 - [x] AC-40: `quicken_helper/categories/binding.py` is the only module under `quicken_helper/categories/` and `quicken_helper/sidecar/` that imports `quicken_helper.settings` or `quicken_helper.storage`, and `open_category_services` is covered by a test that injects fakes for the child-1 providers.
 
 Renderer settings panel
