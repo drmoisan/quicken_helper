@@ -361,9 +361,58 @@ jobs:
           PRIVACY_DENY_PATTERNS: ${{ secrets.PRIVACY_DENY_PATTERNS }}
         run: python -m scripts.privacy.check_private_data --mode tree
 
+  postgres-integration:
+    name: Postgres integration (Linux)
+    # Runs the integration-marked storage tests against a Postgres 16 service
+    # container. Trust authentication keeps every password out of the workflow.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: quicken_helper
+          POSTGRES_DB: quicken_helper
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U quicken_helper -d quicken_helper"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry
+        run: python -m pip install "poetry==${POETRY_VERSION}"
+
+      - name: Cache virtualenv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('poetry.lock') }}
+
+      - name: Install dependencies
+        run: poetry install --with dev --no-interaction
+
+      - name: Run Postgres integration tests
+        env:
+          QUICKEN_HELPER_TEST_POSTGRES_URL: postgresql+psycopg://quicken_helper@127.0.0.1:5432/quicken_helper
+        run: poetry run pytest -m integration tests/storage
+
   full-run-marker:
     name: CI full run
-    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, privacy-scan]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, privacy-scan, postgres-integration]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -373,7 +422,7 @@ jobs:
   ci-required-gate:
     name: CI Required Gate
     if: always()
-    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, privacy-scan, full-run-marker]
+    needs: [workflow-lint, static-checks, quality-checks, typescript-checks, desktop-package-smoke, privacy-scan, postgres-integration, full-run-marker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
