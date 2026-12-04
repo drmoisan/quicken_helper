@@ -53,11 +53,11 @@ The all-in-one helper epic (#62) needs persistent storage for orders, matches, c
 
 ## Acceptance Criteria
 
-- [ ] US1: On a first start with no settings file, the application uses SQLite in the user data directory, reports storage `ready`, and asks the user nothing.
+- [x] US1: On a first start with no settings file, the application uses SQLite in the user data directory, reports storage `ready`, and asks the user nothing.
 - [ ] US2: Every stored amount reads back as an exact `Decimal` equal to the value written, on SQLite and on Postgres, and a value that would need rounding or arrives as a binary float is rejected instead of stored.
-- [ ] US3: When Postgres is configured but not reachable, storage reports `unavailable` with a non-secret detail, never writes to SQLite, and returns to `ready` after a refresh once the server is reachable.
-- [ ] US4: A replaced or switched database is detected through the storage identity and reported as `identity_mismatch`, and the user accepts the new database by a settings change rather than a prompt.
-- [ ] US5: Running the container helper starts a dedicated, localhost-bound Postgres 16 container with its own named volume and a vaulted generated password, never reuses or alters another Compose project's container, and reports missing prerequisites with remediation text and a non-zero exit code.
+- [x] US3: When Postgres is configured but not reachable, storage reports `unavailable` with a non-secret detail, never writes to SQLite, and returns to `ready` after a refresh once the server is reachable.
+- [x] US4: A replaced or switched database is detected through the storage identity and reported as `identity_mismatch`, and the user accepts the new database by a settings change rather than a prompt.
+- [x] US5: Running the container helper starts a dedicated, localhost-bound Postgres 16 container with its own named volume and a vaulted generated password, never reuses or alters another Compose project's container, and reports missing prerequisites with remediation text and a non-zero exit code.
 - [ ] US6: No password, API key, or other secret appears in a committed file, argv, log record, settings file, or sidecar response.
 - [x] US7: Settings live in the per-user data directory, are validated on load, provide every documented default including an order sync start date of 2025-01-01, and an invalid file is reported with its errors while the defaults are used and the file is left unchanged.
 - [x] US8: Settings updates are partial, validated before writing, and atomic, so a failed write leaves the previous settings file intact.
