@@ -18,11 +18,47 @@ from typing import Protocol
 Runner = Callable[[Sequence[str]], str]
 
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,\d+)? @@")
-_BINARY_HEADER = re.compile(
-    r"^Binary files .* and (?:b/(?P<path>.+)|/dev/null) differ$"
-)
+_BINARY_PREFIX = "Binary files "
+_BINARY_SUFFIX = " differ"
+# Byte value of each single-letter or literal escape of git's C-style quoting.
+_C_ESCAPES: dict[str, int] = {
+    "a": 0x07,
+    "b": 0x08,
+    "f": 0x0C,
+    "n": 0x0A,
+    "r": 0x0D,
+    "t": 0x09,
+    "v": 0x0B,
+    "\\": 0x5C,
+    '"': 0x22,
+}
+_OCTAL_DIGITS = "01234567"
 _RECORD_SEPARATOR = "\x1e"
 _FIELD_SEPARATOR = "\x00"
+
+# Option pins (decision D7): git output must not depend on the user's git configuration.
+# The configuration pair precedes every subcommand so paths are always C-quoted.
+GIT_CONFIG_OPTIONS: tuple[str, ...] = ("-c", "core.quotePath=true")
+# Diff options shared by staged and range diffs: no color, no external or textconv
+# drivers, repository-root paths, no rename pairing, and the a/ and b/ prefixes.
+DIFF_OPTIONS: tuple[str, ...] = (
+    "-U0",
+    "--no-color",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--no-relative",
+    "--no-renames",
+    "--default-prefix",
+    "--submodule=short",
+)
+# Log options: no color, no signature check output, UTF-8 messages, and no notes.
+LOG_OPTIONS: tuple[str, ...] = (
+    "--no-color",
+    "--no-show-signature",
+    "--encoding=UTF-8",
+    "--no-notes",
+    "--format=%H%x00%ae%x00%ce%x00%B%x1e",
+)
 
 
 @dataclass(frozen=True)
@@ -84,6 +120,13 @@ class GitCommandError(SourceError):
         self.exit_code = exit_code
 
 
+class DiffParseError(SourceError):
+    """Raised when a git-quoted path in a diff header is malformed.
+
+    The message names the defect only, never the path text.
+    """
+
+
 class RepositoryReader(Protocol):
     """Read-only repository access that the scanner modes need.
 
@@ -115,9 +158,10 @@ def default_runner(args: Sequence[str]) -> str:
     """Run git with ``args`` and return its standard output.
 
     The executable is resolved with ``shutil.which`` so no partial path is started.
+    ``GIT_CONFIG_OPTIONS`` precede ``args``, so the failure still names the subcommand.
 
     Args:
-        args: The git arguments, without the executable.
+        args: The git arguments, without the executable and the configuration pins.
 
     Returns:
         Standard output decoded as UTF-8 with ``surrogateescape``.
@@ -131,12 +175,147 @@ def default_runner(args: Sequence[str]) -> str:
         raise GitNotFoundError("git executable not found on PATH")
     completed = (
         subprocess.run(  # noqa: S603 - static analysis can't verify runtime validation
-            [git, *args], capture_output=True, check=False
+            [git, *GIT_CONFIG_OPTIONS, *args], capture_output=True, check=False
         )
     )
     if completed.returncode != 0:
         raise GitCommandError(args[0] if args else "", completed.returncode)
     return completed.stdout.decode("utf-8", "surrogateescape")
+
+
+def _read_escape(token: str, index: int, out: bytearray) -> int:
+    """Decode the escape sequence that starts after a backslash at ``index``.
+
+    Args:
+        token: The quoted token.
+        index: The position of the first character after the backslash.
+        out: The decoded bytes so far; the escaped byte is appended (mutated).
+
+    Returns:
+        int: The position after the escape sequence.
+
+    Raises:
+        DiffParseError: For a backslash at the end of the token, an unknown escape
+            (including an octal escape whose first digit is above 3), or a
+            truncated octal escape.
+    """
+    if index >= len(token):
+        raise DiffParseError("quoted path ends inside an escape sequence")
+    char = token[index]
+    # Letter and literal escapes map to one byte; a digit 0 to 3 starts a
+    # three-digit octal escape; every other character is not a git escape.
+    if char in _C_ESCAPES:
+        out.append(_C_ESCAPES[char])
+        return index + 1
+    if char in "0123":
+        digits = token[index : index + 3]
+        if len(digits) != 3 or any(digit not in _OCTAL_DIGITS for digit in digits):
+            raise DiffParseError("quoted path has a truncated octal escape")
+        out.append(int(digits, 8))
+        return index + 3
+    raise DiffParseError("quoted path has an unknown escape sequence")
+
+
+def _unquote_c_style(token: str) -> str:
+    """Return the path that git's C-style quoting (``quote.c``) encodes in ``token``.
+
+    Args:
+        token: A token that starts with ``"`` and must end with the closing ``"``.
+
+    Returns:
+        str: The unquoted path; its bytes are decoded as UTF-8 with
+        ``surrogateescape``, so invalid UTF-8 survives as surrogates.
+
+    Raises:
+        DiffParseError: When the token does not start with a quote, has no
+            closing quote, has text after the closing quote, or holds a malformed
+            escape sequence.
+    """
+    if not token.startswith('"'):
+        raise DiffParseError("quoted path does not start with a double quote")
+    out = bytearray()
+    index = 1
+    # Walk the token once: plain characters are copied as their bytes, a
+    # backslash starts an escape, and the first unescaped quote ends the token.
+    while index < len(token):
+        char = token[index]
+        if char == '"':
+            if index != len(token) - 1:
+                raise DiffParseError("quoted path has text after its closing quote")
+            return out.decode("utf-8", "surrogateescape")
+        if char == "\\":
+            index = _read_escape(token, index + 1, out)
+            continue
+        out += char.encode("utf-8", "surrogateescape")
+        index += 1
+    raise DiffParseError("quoted path has no closing quote")
+
+
+def _new_side_path(name: str) -> str:
+    """Return ``name`` without its ``b/`` prefix.
+
+    Args:
+        name: An unquoted new-side name from a diff header.
+
+    Returns:
+        str: The repository-relative path.
+
+    Raises:
+        DiffParseError: When the name lacks the ``b/`` prefix.
+    """
+    if not name.startswith("b/"):
+        raise DiffParseError("quoted new path lacks the b/ prefix")
+    return name[len("b/") :]
+
+
+def _plus_path(rest: str) -> str | None:
+    """Return the path of a ``+++`` header from the text after ``+++ ``.
+
+    Args:
+        rest: ``"b/<quoted>"``, ``b/<name>`` (with an optional trailing tab), or
+            ``/dev/null``.
+
+    Returns:
+        str | None: The path, or ``None`` for ``/dev/null``.
+
+    Raises:
+        DiffParseError: For a malformed quoted name.
+    """
+    # A quoted name is unquoted; an unquoted name loses one trailing tab, which
+    # git appends to a name that contains a space; /dev/null names no path.
+    if rest.startswith('"'):
+        return _new_side_path(_unquote_c_style(rest))
+    if rest.startswith("b/"):
+        name = rest[len("b/") :]
+        return name[:-1] if name.endswith("\t") else name
+    return None
+
+
+def _binary_path(line: str) -> str | None:
+    """Return the new path of a ``Binary files <a> and <b> differ`` line.
+
+    Args:
+        line: One diff line outside a hunk.
+
+    Returns:
+        str | None: The quoted or unquoted ``b/`` side; ``None`` when the new side
+        is ``/dev/null`` or the line is not a binary header.
+
+    Raises:
+        DiffParseError: For a malformed quoted new side.
+    """
+    if not (line.startswith(_BINARY_PREFIX) and line.endswith(_BINARY_SUFFIX)):
+        return None
+    sides = line[len(_BINARY_PREFIX) : -len(_BINARY_SUFFIX)]
+    # A quoted new side is the only text that holds ' and "b/' (inner quotes are
+    # escaped); otherwise the last ' and b/' separates the sides, as before.
+    quoted = sides.find(' and "b/')
+    if quoted != -1:
+        return _new_side_path(_unquote_c_style(sides[quoted + len(" and ") :]))
+    unquoted = sides.rfind(" and b/")
+    if unquoted != -1:
+        return sides[unquoted + len(" and b/") :]
+    return None
 
 
 def _header_path(line: str) -> str | None:
@@ -146,16 +325,20 @@ def _header_path(line: str) -> str | None:
         line: One diff line outside a hunk.
 
     Returns:
-        The path from ``+++ b/``, ``rename to``, or the ``b/`` side of a binary line;
-        ``None`` for ``+++ /dev/null`` and for every other line.
+        The path from ``+++``, ``rename to``, or the ``b/`` side of a binary line,
+        unquoted when git quoted it; ``None`` for ``+++ /dev/null`` and for every
+        other line.
+
+    Raises:
+        DiffParseError: For a malformed quoted name.
     """
     # Content headers come first; a rename or binary line names the path otherwise.
-    if line.startswith("+++ b/"):
-        return line[len("+++ b/") :]
+    if line.startswith("+++ "):
+        return _plus_path(line[len("+++ ") :])
     if line.startswith("rename to "):
-        return line[len("rename to ") :]
-    binary = _BINARY_HEADER.match(line)
-    return binary.group("path") if binary else None
+        target = line[len("rename to ") :]
+        return _unquote_c_style(target) if target.startswith('"') else target
+    return _binary_path(line)
 
 
 def parse_diff(text: str) -> list[FileChange]:
@@ -166,7 +349,10 @@ def parse_diff(text: str) -> list[FileChange]:
 
     Returns:
         One ``FileChange`` per file section that has a new path; deleted files are
-        omitted. Paths quoted by git are not unquoted (a documented limitation).
+        omitted.
+
+    Raises:
+        DiffParseError: When a quoted path in a file header is malformed.
     """
     changes: list[FileChange] = []
     path: str | None = None
@@ -262,9 +448,9 @@ class GitRepositoryReader:
         """Return the added lines of the staged diff.
 
         Returns:
-            The parsed ``git diff --cached -U0`` changes.
+            The parsed ``git diff --cached`` changes, run with ``DIFF_OPTIONS``.
         """
-        return parse_diff(self.runner(["diff", "--cached", "-U0"]))
+        return parse_diff(self.runner(["diff", "--cached", *DIFF_OPTIONS]))
 
     def range_changes(self, base: str, head: str) -> list[FileChange]:
         """Return the added lines of the three-dot range ``base...head``.
@@ -276,7 +462,7 @@ class GitRepositoryReader:
         Returns:
             The parsed changes since the merge base of the two commits.
         """
-        return parse_diff(self.runner(["diff", "-U0", f"{base}...{head}"]))
+        return parse_diff(self.runner(["diff", *DIFF_OPTIONS, f"{base}...{head}"]))
 
     def commits(self, base: str, head: str) -> list[CommitInfo]:
         """Return the commits of the two-dot range ``base..head``.
@@ -288,5 +474,4 @@ class GitRepositoryReader:
         Returns:
             The parsed commits, newest first as git lists them.
         """
-        log_format = "--format=%H%x00%ae%x00%ce%x00%B%x1e"
-        return parse_log(self.runner(["log", log_format, f"{base}..{head}"]))
+        return parse_log(self.runner(["log", *LOG_OPTIONS, f"{base}..{head}"]))
