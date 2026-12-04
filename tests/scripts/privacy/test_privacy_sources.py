@@ -404,7 +404,7 @@ def test_unquote_c_style_invalid_utf8_uses_surrogateescape() -> None:
 
 @pytest.mark.parametrize(
     "quoted",
-    ['"a\\qb"', '"a\\30"', '"a\\477"', '"abc', '"abc\\"', '"a"b"'],
+    ['"a\\qb"', '"a\\30"', '"a\\477"', '"abc', '"abc\\"', '"a"b"', '"abc\\', 'abc"'],
     ids=[
         "unknown-escape",
         "truncated-octal",
@@ -412,6 +412,8 @@ def test_unquote_c_style_invalid_utf8_uses_surrogateescape() -> None:
         "missing-quote",
         "escaped-final-quote",
         "text-after-quote",
+        "trailing-backslash",
+        "no-opening-quote",
     ],
 )
 def test_unquote_c_style_rejects_malformed(quoted: str) -> None:

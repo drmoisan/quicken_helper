@@ -360,21 +360,21 @@ volumes:
 - [x] AC27: `foundation_services.py` builds the settings store, credential store, and storage selector lazily on first use (none at import or handshake), and a `settings.update` that changes a `storage.*` key invalidates the selector and applies the retailer password policy.
 - [x] AC28: `parse_diff` returns the unquoted path for quoted `+++`, `rename to`, and `Binary files` headers, including every letter escape, `\\`, `\"`, and octal UTF-8 sequences; strips one trailing tab from an unquoted `+++` name; and raises `DiffParseError` for each malformed quoted form, with a `hypothesis` property test of the quote-then-unquote round trip.
 - [ ] AC29: `GitRepositoryReader` and `default_runner` pass the exact pinned argument lists listed in Implementation Strategy for `staged_changes`, `range_changes`, `commits`, and the `-c core.quotePath=true` prefix, and the `Privacy scan` CI job passes on the branch. (pending integration CI)
-- [ ] AC30: Unit tests for this feature use in-memory SQLite and fakes with no temporary files, network, Docker process, credential-vault access, or real waits; the Black, Ruff, Pyright, pytest, and TypeScript toolchains pass; and every production file added or modified on the branch meets the `CLAUDE.md` line and branch coverage thresholds.
-- [ ] AC31: A `LICENSE` file at the repository root holds the standard MIT License text with the copyright line `Copyright (c) 2026 drmoisan`; its first line is `MIT License`; and the privacy scan in tree mode (`scripts/privacy/check_private_data.py`) stays clean.
+- [x] AC30: Unit tests for this feature use in-memory SQLite and fakes with no temporary files, network, Docker process, credential-vault access, or real waits; the Black, Ruff, Pyright, pytest, and TypeScript toolchains pass; and every production file added or modified on the branch meets the `CLAUDE.md` line and branch coverage thresholds.
+- [x] AC31: A `LICENSE` file at the repository root holds the standard MIT License text with the copyright line `Copyright (c) 2026 drmoisan`; its first line is `MIT License`; and the privacy scan in tree mode (`scripts/privacy/check_private_data.py`) stays clean.
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests or demos
+- [x] Acceptance criteria documented and mapped to tests or demos
 - [ ] Behavior matches acceptance criteria in all documented environments
-- [ ] Tests updated/added (unit/integration as applicable)
-- [ ] Edge cases and error handling covered by tests
-- [ ] Docs updated (`quicken_helper/storage/README.md`, `docs/developer-tooling.md`, `CLAUDE.md`, epic E2)
+- [x] Tests updated/added (unit/integration as applicable)
+- [x] Edge cases and error handling covered by tests
+- [x] Docs updated (`quicken_helper/storage/README.md`, `docs/developer-tooling.md`, `CLAUDE.md`, epic E2)
 - [ ] Telemetry/logging added or updated (if applicable)
-- [ ] Toolchain pass completed (format → lint → type-check → test)
+- [x] Toolchain pass completed (format → lint → type-check → test)
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Unit coverage areas: engine selection, decimal round-trip, migration ordering, settings validation, credential fake, sidecar handlers, diff unquoting.
+- [x] Unit coverage areas: engine selection, decimal round-trip, migration ordering, settings validation, credential fake, sidecar handlers, diff unquoting.
 - [ ] Integration scenarios: Postgres engine against a real Postgres 16 (integration lane).
-- [ ] CLI/API examples: sidecar request and response examples.
+- [x] CLI/API examples: sidecar request and response examples.

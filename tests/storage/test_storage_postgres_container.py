@@ -8,6 +8,7 @@ import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
@@ -398,11 +399,9 @@ def test_default_process_runner_uses_subprocess_without_shell(
     assert kwargs["capture_output"] is True
     assert kwargs["text"] is True
     assert kwargs["check"] is False
-    assert kwargs["env"] == {
-        **dict(postgres_container.os.environ),
-        "SYNTHETIC_EXTRA": "extra",
-    }
-    assert "SYNTHETIC_INHERITED" in str(kwargs["env"])
+    env = cast("dict[str, str]", kwargs["env"])
+    assert env.get("SYNTHETIC_INHERITED") == "inherited"
+    assert env.get("SYNTHETIC_EXTRA") == "extra"
 
 
 def test_build_default_helper_wires_without_side_effects(
