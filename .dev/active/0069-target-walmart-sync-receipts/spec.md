@@ -820,12 +820,12 @@ Live-site correctness is excluded (D5).
 
 ### Stored login
 
-- [ ] `orders.sync.status` reports `store_password: false` and `login_stored: false` for each retailer when the settings and the fake credential store are empty.
-- [ ] `orders.sync.set_login` passes the change `retailers.<retailer>.store_password` `true` to the `update_settings` service for the named retailer only, then writes the password under `retailer_password_key(<retailer>)` and the user name under `CredentialKey("quicken_helper/retailer/<retailer>", "username")` in the `InMemoryCredentialStore`; the other retailer's entries and opt-in are unchanged, and no settings key other than `retailers.<retailer>.store_password` is written.
-- [ ] `orders.sync.clear_login` passes the change `retailers.<retailer>.store_password` `false` to the `update_settings` service, leaves neither the password nor the user name stored, and succeeds when nothing is stored.
-- [ ] No result of a renderer-callable method contains a stored user name or password: after `set_login`, the results of `orders.sync.status`, `orders.sync.set_login`, and `orders.sync.clear_login` contain neither synthetic value.
-- [ ] `orders.sync.login_secret` returns `{enabled: false}` when `store_password` is off or either value is not stored, and returns the stored user name and password when `store_password` is on and both values are stored.
-- [ ] The main-only set contains `orders.sync.submit` and `orders.sync.login_secret`, and a `CHANNEL_INVOKE` call naming either method resolves to a -32601 outcome without reaching the sidecar client.
+- [x] `orders.sync.status` reports `store_password: false` and `login_stored: false` for each retailer when the settings and the fake credential store are empty.
+- [x] `orders.sync.set_login` passes the change `retailers.<retailer>.store_password` `true` to the `update_settings` service for the named retailer only, then writes the password under `retailer_password_key(<retailer>)` and the user name under `CredentialKey("quicken_helper/retailer/<retailer>", "username")` in the `InMemoryCredentialStore`; the other retailer's entries and opt-in are unchanged, and no settings key other than `retailers.<retailer>.store_password` is written.
+- [x] `orders.sync.clear_login` passes the change `retailers.<retailer>.store_password` `false` to the `update_settings` service, leaves neither the password nor the user name stored, and succeeds when nothing is stored.
+- [x] No result of a renderer-callable method contains a stored user name or password: after `set_login`, the results of `orders.sync.status`, `orders.sync.set_login`, and `orders.sync.clear_login` contain neither synthetic value.
+- [x] `orders.sync.login_secret` returns `{enabled: false}` when `store_password` is off or either value is not stored, and returns the stored user name and password when `store_password` is on and both values are stored.
+- [x] The main-only set contains `orders.sync.submit` and `orders.sync.login_secret`, and a `CHANNEL_INVOKE` call naming either method resolves to a -32601 outcome without reaching the sidecar client.
 - [ ] The login fill inserts text only when the state is `login_required`, the window is visible, the URL is `https:` on an allowlisted host with a login path, and the locator reports a single visible password input in the main document; with any precondition false, `insertText` is not called.
 - [ ] The login fill calls `insertText` with the secret and passes no secret to `executeJavaScript` or `executeJavaScriptInIsolatedWorld`; the locator script text is identical for every secret.
 - [ ] The login fill sends no click, key, or submit input, and runs at most once per entry into `login_required`.
@@ -875,24 +875,24 @@ Live-site correctness is excluded (D5).
 
 ### Receipt input and PDF
 
-- [ ] `orders.receipts.import` with `kind: "text"` above the text cap returns -32602 with reason `too_large` and starts no task.
-- [ ] `orders.receipts.import` with `kind: "pdf_base64"` returns -32602 when `data` is not strict base64 and -32602 with reason `too_large` when the encoded or decoded size is above its cap; the encoded check runs before decoding.
+- [x] `orders.receipts.import` with `kind: "text"` above the text cap returns -32602 with reason `too_large` and starts no task.
+- [x] `orders.receipts.import` with `kind: "pdf_base64"` returns -32602 when `data` is not strict base64 and -32602 with reason `too_large` when the encoded or decoded size is above its cap; the encoded check runs before decoding.
 - [x] `extract_text` returns the text of an in-memory synthetic PDF with a text layer, with page texts joined by `\n`.
-- [ ] An encrypted PDF, a PDF with no text layer, and bytes that are not a PDF fail the task with -32004 and reason `encrypted_pdf`, `no_text_layer`, and `invalid_pdf` respectively, and no order is stored.
+- [x] An encrypted PDF, a PDF with no text layer, and bytes that are not a PDF fail the task with -32004 and reason `encrypted_pdf`, `no_text_layer`, and `invalid_pdf` respectively, and no order is stored.
 - [x] `quicken_helper/orders/adapters/receipts/pdf_text.py` is the only production module that imports `pypdf` (source scan).
-- [ ] With a log capture attached, `orders.receipts.import` emits no log line that contains a line of the synthetic receipt text or the base64 data.
+- [x] With a log capture attached, `orders.receipts.import` emits no log line that contains a line of the synthetic receipt text or the base64 data.
 
 ### Sidecar protocol and contracts
 
-- [ ] Each added method has a schema file under `contracts/sidecar-protocol/v1/methods/` and the example files its kind requires, and every example validates against its schema on the Python side and the TypeScript side.
-- [ ] The handshake `methods` list contains each added method name, and `protocol_version` in the handshake result is `1.0`.
-- [ ] Every schema file and example file that existed before this feature is byte-identical after it.
-- [ ] `METHOD_NAMES` in `desktop/shared/protocol/v1-methods.ts` equals the set of method schema file names, and `D3_METHODS` equals the dispatcher's method names.
-- [ ] The renderer allowlist equals `METHOD_NAMES` minus the main-only set.
-- [ ] Dispatcher messages for each added method validate against the method's `request`, `response`, and, where present, `finished` definitions.
-- [ ] Each added method returns -32602 with `data.param` and `data.reason` for a missing, mistyped, or out-of-range param.
-- [ ] Each added method returns -32002 when its storage or credential-store dependency is unavailable.
-- [ ] Progress payloads of `orders.sync.submit` contain only the retailer identifier, enumerated values, and integer counts, and its finished payload contains only those plus the `not_imported` list, whose entries hold only the keys `order_identifier`, `reason`, `flags`, and `stated`.
+- [x] Each added method has a schema file under `contracts/sidecar-protocol/v1/methods/` and the example files its kind requires, and every example validates against its schema on the Python side and the TypeScript side.
+- [x] The handshake `methods` list contains each added method name, and `protocol_version` in the handshake result is `1.0`.
+- [x] Every schema file and example file that existed before this feature is byte-identical after it.
+- [x] `METHOD_NAMES` in `desktop/shared/protocol/v1-methods.ts` equals the set of method schema file names, and `D3_METHODS` equals the dispatcher's method names.
+- [x] The renderer allowlist equals `METHOD_NAMES` minus the main-only set.
+- [x] Dispatcher messages for each added method validate against the method's `request`, `response`, and, where present, `finished` definitions.
+- [x] Each added method returns -32602 with `data.param` and `data.reason` for a missing, mistyped, or out-of-range param.
+- [x] Each added method returns -32002 when its storage or credential-store dependency is unavailable.
+- [x] Progress payloads of `orders.sync.submit` contain only the retailer identifier, enumerated values, and integer counts, and its finished payload contains only those plus the `not_imported` list, whose entries hold only the keys `order_identifier`, `reason`, `flags`, and `stated`.
 
 ### IPC, bridge, and renderer isolation
 
@@ -935,5 +935,5 @@ Live-site correctness is excluded (D5).
 ## Seeded Test Conditions (from potential)
 
 - [ ] Unit coverage of payload parsers, receipt parser and reconciliation, and the sync state machine with fakes
-- [ ] Contract tests for the new sidecar methods on both sides
+- [x] Contract tests for the new sidecar methods on both sides
 - [ ] Renderer panel tests for each status

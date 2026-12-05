@@ -103,7 +103,7 @@ match between the retailer profiles and the live sites is a known risk and is no
 - [ ] While the status is `login required`, the application loads no URL, sends no input, and submits no form in the retailer window.
 - [ ] When the order-history page is reached after the user signs in, the retailer window is hidden and the status returns to `syncing`.
 - [ ] After a successful submission the panel shows `idle` with the sync time and the number of imported orders, and the orders are stored through the import service from the sync start date (default `2025-01-01`).
-- [ ] A second sync of the same synthetic captures creates no additional order.
+- [x] A second sync of the same synthetic captures creates no additional order.
 - [ ] A sync of one retailer changes nothing in the other retailer's status, window, or stored data.
 - [ ] When the captured payload has an unknown shape, the panel shows `error` with the unknown-shape sentence, no order is imported, and the panel offers `Sync now` again.
 - [ ] The retailer window has no preload bridge, and no status delivered to the panel contains page content, a URL, or a payload value.
@@ -115,7 +115,7 @@ match between the retailer profiles and the live sites is a known risk and is no
 - [ ] Storing a user name and password in one retailer's panel turns the option on for that retailer only, and the panel never displays the stored password or receives it from the application.
 - [ ] With the option on, the login form is filled once when the retailer window is visible on a login page with a single visible password field, and no sign-in control is activated.
 - [ ] With the option off, or on a page that is not a login page of the retailer's allowlisted host, nothing is inserted.
-- [ ] Clearing the stored login removes both stored values and turns the option off.
+- [x] Clearing the stored login removes both stored values and turns the option off.
 
 ### Flow 3: challenge pause
 
@@ -141,10 +141,10 @@ match between the retailer profiles and the live sites is a known risk and is no
 - [ ] The receipt panel appears in the Orders source registry with a text area, a PDF file input, a merchant field, a purchase-date field, and an `Import` action.
 - [ ] Importing the synthetic receipt above returns status `imported` with no flag, nine numbered lines whose texts equal the pasted lines, merchant `EXAMPLE MARKET`, and purchase date `2026-01-15`.
 - [ ] In that result, `Example Widget 6 PK` has quantity 1 and line total `4.00`; `Example Soda` has quantity 2, unit price `1.00`, and line total `2.00`; and `BOTTLE DEP 0.10` is a separate deposit line linked to the `Example Soda` line.
-- [ ] In that result, the stored order has subtotal `6.00`, tax `0.25`, fees `0.10` (the bottle deposit, which lies outside the stated subtotal), and total `6.35`, the order passes every construction check, and every amount is an exact decimal.
+- [x] In that result, the stored order has subtotal `6.00`, tax `0.25`, fees `0.10` (the bottle deposit, which lies outside the stated subtotal), and total `6.35`, the order passes every construction check, and every amount is an exact decimal.
 - [ ] A merchant or purchase date entered in the panel fields replaces the value read from the receipt text.
-- [ ] Importing the same text a second time creates no additional order.
-- [ ] Pasted text above the text cap is rejected with the reason `too_large` and nothing is imported.
+- [x] Importing the same text a second time creates no additional order.
+- [x] Pasted text above the text cap is rejected with the reason `too_large` and nothing is imported.
 
 ### Flow 6: receipt PDF
 
@@ -157,7 +157,7 @@ match between the retailer profiles and the live sites is a known risk and is no
 - [ ] Changing `SUBTOTAL 6.00` to `SUBTOTAL 6.50` in the synthetic receipt returns status `not_imported` with the flag `unreconciled`, every line, quantity 1 on every item, and stated subtotal `6.50`, tax `0.25`, and total `6.35`, and stores no order.
 - [ ] A receipt in which a standalone count marker fits the item above and the item below returns status `not_imported` with the flag `ambiguous`.
 - [ ] A receipt with no subtotal line or no total line returns status `not_imported` with `subtotal_missing` or `total_missing`.
-- [ ] No receipt with a flag is stored, whether or not it has a merchant and a date; a receipt with no merchant or no date in the text or the fields returns `not_imported` with `merchant_missing` or `date_missing`.
+- [x] No receipt with a flag is stored, whether or not it has a merchant and a date; a receipt with no merchant or no date in the text or the fields returns `not_imported` with `merchant_missing` or `date_missing`.
 - [ ] The `not_imported` view of the panel shows the reason, each flag, the stated amounts, and every numbered line with its kind, and no dialog or prompt is opened at any step of an import.
 
 ## Non-Goals
