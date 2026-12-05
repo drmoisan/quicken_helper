@@ -47,18 +47,18 @@ The QDX probe is the only remaining command-line function (`python -m quicken_he
 - [ ] A QDX path that does not exist produces an inline error naming the path, and no task starts.
 - [ ] Opening the grocery report view starts `grocery.analysis.run` without any prompt.
 - [ ] Each analyzed grocery item shows a classification of necessary or discretionary and a source tag of `List` or `Judgment`.
-- [ ] A bottle deposit takes the classification of the preceding grocery item in the same order.
-- [ ] An organic item is classified as its conventional equivalent, and a premium-brand item is classified as its necessary equivalent.
-- [ ] Correcting an item's classification updates the list file in the user data directory, and the next analysis tags that description `List`.
+- [x] A bottle deposit takes the classification of the preceding grocery item in the same order.
+- [x] An organic item is classified as its conventional equivalent, and a premium-brand item is classified as its necessary equivalent.
+- [x] Correcting an item's classification updates the list file in the user data directory, and the next analysis tags that description `List`.
 - [ ] Each necessary item shows its baseline source as override, BLS, or estimated, chosen in that order of precedence.
 - [ ] Pack sizes in descriptions are converted to the baseline unit, and an item whose size cannot be read is shown as estimated with a review flag.
-- [ ] Necessary spend at baseline is the lesser of actual spend and the baseline value, premium is charged only above the baseline, and discretionary spend is the pre-tax spend of discretionary items.
+- [x] Necessary spend at baseline is the lesser of actual spend and the baseline value, premium is charged only above the baseline, and discretionary spend is the pre-tax spend of discretionary items.
 - [ ] For each transaction and for the report, necessary, premium, and discretionary sum exactly to the grocery pre-tax subtotal, and a mismatch is shown as an error.
 - [ ] Turning off `grocery.analysis_enabled` stops all grocery analysis, and the report view states that analysis is turned off.
 - [x] Only the item description and the merchant name are sent to the LLM for grocery judgment.
 - [ ] Bucket amounts are shown as exact decimal values, and no bucket is exported to Quicken; Quicken keeps `Food: Groceries`.
 - [ ] Override prices, the working list file, and any BLS key stay in the user data directory or the credential store, and the repository contains only synthetic examples.
-- [ ] The sidecar methods added for these views keep `protocol_version` at `1.0` and are covered by schemas, examples, and contract tests on the Python and TypeScript sides.
+- [x] The sidecar methods added for these views keep `protocol_version` at `1.0` and are covered by schemas, examples, and contract tests on the Python and TypeScript sides.
 
 ## Non-Goals
 
