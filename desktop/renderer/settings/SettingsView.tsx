@@ -6,6 +6,7 @@ import { FamilyProfileEditor } from "./FamilyProfileEditor";
 import type { SettingsApi } from "./settingsApi";
 import {
   INITIAL_SETTINGS_STATE,
+  isStorageUnavailable,
   settingsReducer,
   type SettingsAction,
 } from "./settingsState";
@@ -16,7 +17,11 @@ export interface SettingsViewProps {
   readonly api: SettingsApi;
 }
 
-/** Load the status, the versions, and the profile; dispatch the first failure. */
+/**
+ * Load the status, the versions, and the profile. When only storage is missing for the
+ * definition calls, show the profile with the storage message; otherwise dispatch the
+ * first failure.
+ */
 async function loadAll(
   api: SettingsApi,
   dispatch: (action: SettingsAction) => void,
@@ -31,7 +36,23 @@ async function loadAll(
   if (!isCurrent()) {
     return;
   }
-  if (!status.ok) {
+  // Collect the errors of the definition calls, in call order.
+  const definitionErrors = [status, versions].flatMap((outcome) =>
+    outcome.ok ? [] : [outcome.error],
+  );
+  const firstDefinitionError = definitionErrors[0];
+  // The profile does not need storage, so a storage-only outage still shows the editor.
+  if (
+    profile.ok &&
+    firstDefinitionError !== undefined &&
+    definitionErrors.every(isStorageUnavailable)
+  ) {
+    dispatch({
+      type: "definitionUnavailable",
+      profile: profile.result,
+      error: firstDefinitionError,
+    });
+  } else if (!status.ok) {
     dispatch({ type: "failed", error: status.error });
   } else if (!versions.ok) {
     dispatch({ type: "failed", error: versions.error });

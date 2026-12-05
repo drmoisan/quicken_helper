@@ -16,6 +16,7 @@ import {
   IO_ERROR_MESSAGE,
   PROFILE_SAVED_MESSAGE,
   RELOAD_REJECTED_MESSAGE,
+  STORAGE_UNAVAILABLE_MESSAGE,
 } from "../../../../desktop/renderer/settings/settingsState";
 import {
   ACTIVE,
@@ -110,6 +111,86 @@ describe("SettingsView", () => {
     expect(
       screen.queryByRole("button", { name: "Reload definition" }),
     ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "status",
+      (api: FakeSettingsApi) => {
+        api.definitionStatus.mockReturnValueOnce(
+          failed(-32002, "invalid_state", { required: "storage" }),
+        );
+      },
+    ],
+    [
+      "versions",
+      (api: FakeSettingsApi) => {
+        api.listVersions.mockReturnValueOnce(
+          failed(-32002, "invalid_state", { required: "storage" }),
+        );
+      },
+    ],
+    [
+      "status and versions",
+      (api: FakeSettingsApi) => {
+        api.definitionStatus.mockReturnValueOnce(
+          failed(-32002, "invalid_state", { required: "storage" }),
+        );
+        api.listVersions.mockReturnValueOnce(
+          failed(-32002, "invalid_state", { required: "storage" }),
+        );
+      },
+    ],
+  ])(
+    "renders the profile editor and the storage message when the %s call answers -32002",
+    async (_name, arrange) => {
+      // Arrange
+      const api = fakeSettingsApi();
+      arrange(api);
+
+      // Act
+      await renderView(api);
+
+      // Assert
+      expect(screen.getByText(STORAGE_UNAVAILABLE_MESSAGE)).toBeInTheDocument();
+      expect(screen.getByLabelText("Label of child 2")).toHaveValue("child-2");
+      expect(
+        screen.queryByRole("button", { name: "Reload definition" }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it("saves the profile while storage is not ready", async () => {
+    // Arrange
+    const api = fakeSettingsApi();
+    api.definitionStatus.mockReturnValueOnce(
+      failed(-32002, "invalid_state", { required: "storage" }),
+    );
+    await renderView(api);
+
+    // Act
+    await click("Save profile");
+
+    // Assert
+    expect(api.setProfile).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(PROFILE_SAVED_MESSAGE)).toBeInTheDocument();
+  });
+
+  it("shows the storage message without the editor when the profile call also fails", async () => {
+    // Arrange
+    const api = fakeSettingsApi();
+    api.definitionStatus.mockReturnValueOnce(
+      failed(-32002, "invalid_state", { required: "storage" }),
+    );
+    api.getProfile.mockReturnValueOnce(failed(-32003, "io_error"));
+
+    // Act
+    await renderView(api);
+
+    // Assert
+    expect(screen.getByText(STORAGE_UNAVAILABLE_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Label of child 2")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading settings.")).not.toBeInTheDocument();
   });
 
   it("ignores results that arrive after unmount", async () => {

@@ -133,7 +133,7 @@ All dataclasses are `@dataclass(frozen=True, slots=True)` with invariants checke
 | `versions` | `CategoryVersionStore` | Protocol: `record(record: VersionRecord) -> bool` (true when inserted), `list_versions() -> tuple[VersionRecord, ...]` (newest first), `latest() -> VersionRecord \| None` |
 | `version_repository` | `CategoryVersionRepository` | `__init__(engine: Engine)`; implements `CategoryVersionStore` |
 | `version_repository` | `CATEGORY_MIGRATIONS`, `upgrade` | `tuple[CategoryMigration, ...]` with one entry `categories_0001_definition_versions`; `upgrade(connection: Connection) -> None` |
-| `binding` | `CategoryServices` | `configuration: CategoryConfiguration`, `profile_store: FamilyProfileStore` |
+| `binding` | `CategoryServices` | `configuration: CategoryConfiguration` (property, built on first access, raises `StorageUnavailableError` while storage is not ready), `profile_store: FamilyProfileStore` |
 | `binding` | `open_category_services` | `() -> CategoryServices`; production wiring from A1 and A2 |
 
 Child 5 obtains the version identifier as `configuration.active.content_hash` and the LLM projection as `[c.as_json() for c in project_for_llm(profile, purchase_date)]`.
@@ -340,12 +340,12 @@ All six are synchronous (not in `LONG_RUNNING`), busy-gated (-32007 while a task
 
 | Method | Params | Result | Errors |
 |---|---|---|---|
-| `categories.definition.status` | `empty_params` | `{active: definition_version_active, working_copy_path: string, last_validation: validation_result}` | -32003 on `DefinitionIOError` |
-| `categories.definition.reload` | `empty_params` | `{accepted: bool, active: definition_version_active, validation: validation_result}`; invalid content is a normal result with `accepted: false` | -32003 |
-| `categories.definition.validation` | `empty_params` | `validation_result` of the last load attempt | -32003 |
-| `categories.versions.list` | `empty_params` | `{versions: [definition_version]}` newest first; no XML text | -32003 |
-| `categories.profile.get` | `empty_params` | `{profile: family_profile, validation: validation_result}` | -32003 |
-| `categories.profile.set` | `{profile: family_profile}` | `{profile: family_profile}` as stored | -32602 with `data.param` naming the first failing path; -32003 |
+| `categories.definition.status` | `empty_params` | `{active: definition_version_active, working_copy_path: string, last_validation: validation_result}` | -32003 on `DefinitionIOError`; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.definition.reload` | `empty_params` | `{accepted: bool, active: definition_version_active, validation: validation_result}`; invalid content is a normal result with `accepted: false` | -32003; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.definition.validation` | `empty_params` | `validation_result` of the last load attempt | -32003; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.versions.list` | `empty_params` | `{versions: [definition_version]}` newest first; no XML text | -32003; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.profile.get` | `empty_params` | `{profile: family_profile, validation: validation_result}` | -32003; independent of the storage state |
+| `categories.profile.set` | `{profile: family_profile}` | `{profile: family_profile}` as stored | -32602 with `data.param` naming the first failing path; -32003; independent of the storage state |
 
 Shared definitions added to `common.schema.json`:
 
@@ -357,7 +357,7 @@ Shared definitions added to `common.schema.json`:
 
 `working_copy_path` is `Path.as_posix()`. Examples use `C:/Users/user/AppData/Roaming/quicken_helper/categories-definition.xml`, labels `child-1` and `child-2`, and invented dates.
 
-Wiring (D-S1): `SidecarServices` gains `open_category_services: Callable[[], CategoryServices]` with production default `binding.open_category_services`. `SidecarState.categories: CategoryServices | None` starts `None`; the first `categories.*` call constructs and caches it. Nothing is constructed at sidecar start or by the handshake.
+Wiring (D-S1): `SidecarServices` gains `open_category_services: Callable[[], CategoryServices]` with production default `binding.open_category_services`. `SidecarState.categories: CategoryServices | None` starts `None`; the first `categories.*` call constructs and caches it. Nothing is constructed at sidecar start or by the handshake. `CategoryServices` builds the profile store without storage and the configuration on first use, resolving the engine per version-store operation; a configuration build that fails caches nothing and is retried on the next call.
 
 Files per method: `contracts/sidecar-protocol/v1/methods/<method>.schema.json` (`$defs` `params`, `result`, `request`, `response`), `examples/<method>.request.json`, `examples/<method>.response.json`. TypeScript: `desktop/shared/protocol/v1-methods.ts` gains param and result types, `MethodMap` entries, and `methodNameRecord` entries.
 
@@ -399,6 +399,7 @@ Behavior:
 - Reload: calls `categories.definition.reload`; on `accepted: false` shows a rejection message, the issues, and the unchanged active version; then refreshes the version list.
 - Save: disabled while client checks fail; on success shows the stored profile; on -32602 shows the failing path; on -32003 shows an I/O error message.
 - Any -32007 shows the busy message; no automatic retry.
+- On -32002 with `data.required` `storage` from the status or versions call, the view shows the storage message and still renders the family profile editor.
 - Does not subscribe to sidecar status events.
 - `app.tsx` mounts `<SettingsViewHost />` after the Merge view.
 - Imports only renderer and `shared` modules; no preload or main change.
