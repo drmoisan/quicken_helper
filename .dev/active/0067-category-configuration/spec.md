@@ -550,8 +550,8 @@ Renderer settings panel
 Packaging, privacy, coverage
 
 - [x] AC-46: A unit-level contract test asserts that the `package:sidecar` script in `package.json` contains `--collect-data quicken_helper.categories`; `.github/workflows/ci.yml` and `CLAUDE.md` are unchanged by this child.
-- [ ] AC-47: No test creates a temporary file, writes a `.hypothesis` database, uses on-disk SQLite, reads the real user data directory, or uses a real wait; every profile fixture uses `child-N` labels and invented dates.
+- [x] AC-47: No test creates a temporary file, writes a `.hypothesis` database, uses on-disk SQLite, reads the real user data directory, or uses a real wait; every profile fixture uses `child-N` labels and invented dates.
 - [ ] AC-48: The privacy scanner (`Privacy scan`) passes (pending integration CI: `Privacy scan` on the integration pull request into main), and no schema, example, test, or evidence file contains an absolute host path other than the `C:/Users/user/...` placeholder.
-- [ ] AC-49: Every new or modified production file in Python and TypeScript reports at least 85% line and 75% branch coverage, changed lines lose no coverage, and no production file is excluded from measurement.
-- [ ] AC-50: Every new file is under 500 lines, `quicken_helper/sidecar/payloads.py` does not grow, and no `config/file-size-baseline.json` entry is added.
+- [x] AC-49: Every new or modified production file in Python and TypeScript reports at least 85% line and 75% branch coverage, changed lines lose no coverage, and no production file is excluded from measurement.
+- [x] AC-50: Every new file is under 500 lines, `quicken_helper/sidecar/payloads.py` does not grow, and no `config/file-size-baseline.json` entry is added.
 - [ ] AC-51: The Python toolchain (Black, Ruff, Pyright strict with 0 errors, pytest) and the TypeScript toolchain (format, lint, typecheck, lint:arch, Jest with coverage, build:renderer) pass, and `CI Required Gate` succeeds (pending integration CI: `CI Required Gate` on the integration pull request into main).
