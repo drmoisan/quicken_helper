@@ -395,6 +395,7 @@ def map_order_history(files: Sequence[OrderHistoryFile]) -> MappedExport:
     # Walk every row of every file; a cancelled row is counted and dropped before
     # grouping, and every other row joins its order's group in first-seen order.
     for history in files:
+        # Classify each row of this file: drop and count it, or group it.
         for csv_row in history.table.rows:
             row = _SourceRow(history.table.file_name, history.header, csv_row)
             if _CANCELLED_MARKER in row.text("Order Status").lower():

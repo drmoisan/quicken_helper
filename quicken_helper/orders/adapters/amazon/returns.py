@@ -327,6 +327,8 @@ def link_returns(
     # Apply every return-request file first, then every refund file.
     for table in return_tables:
         orphans += _apply_return_request(table, by_id, links)
+    # Link refunds only after every return is marked, so a refund can find
+    # its returned item.
     for table in refund_tables:
         orphans += _apply_refunds(table, by_id, links)
     return LinkResult(links=links, orphan_refund_count=orphans)

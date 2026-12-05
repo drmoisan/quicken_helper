@@ -269,6 +269,7 @@ def list_files(root: str) -> list[str]:
     # Walk the whole tree, because the export keeps its CSV files in nested
     # folders, and record each file relative to the root.
     for folder, _subfolders, files in walk(root):
+        # Record every file of this folder as a normalized relative name.
         for file_name in files:
             names.append(_normalize_name(relpath(join(folder, file_name), root)))
     return sorted(names)
