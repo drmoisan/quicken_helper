@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 from orders_harness import memory_backend
 
+from quicken_helper.categories import binding
 from quicken_helper.controllers import conversion_pipeline, io_service, match_excel
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
 from quicken_helper.controllers.conversion_pipeline import ConversionRequest
@@ -206,6 +207,7 @@ def test_services_default_to_the_module_functions() -> None:
     assert services.apply_categories_to_excel is (
         context.default_apply_categories_to_excel
     )
+    assert services.open_category_services is binding.open_category_services
 
 
 def test_successful_load_drops_match_sessions() -> None:

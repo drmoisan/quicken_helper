@@ -1,0 +1,24 @@
+{
+  "jsonrpc": "2.0",
+  "id": 41,
+  "result": {
+    "accepted": false,
+    "active": {
+      "content_hash": "61a9b94816c513f1fbb56e1fe18d800f01639099eec62d78d54c8486a47264f3",
+      "recorded_at": "2025-06-01T12:00:00+00:00",
+      "category_count": 82,
+      "group_count": 18,
+      "source": "working_copy"
+    },
+    "validation": {
+      "valid": false,
+      "issues": [
+        {
+          "code": "unresolved_reference",
+          "element_path": "/MECECategories/Group[1][@name='Sample']/Category[1][@name='Sample: One']/@rule",
+          "reason": "no category matches 'Sample: Missing'"
+        }
+      ]
+    }
+  }
+}
