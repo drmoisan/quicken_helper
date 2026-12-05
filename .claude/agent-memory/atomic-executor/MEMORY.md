@@ -15,3 +15,4 @@
 - [Fan-in merge pitfalls](project_fan_in_merge_pitfalls.md) — dirty agent-memory blocks merge; contracts JSON not Prettier-formatted; whole-index diff --check hits integration whitespace
 - [Worktree guard and file split](project_worktree_guard_and_file_split.md) — heredoc or git-after-loop Bash is refused in an isolated worktree; one-file plan tasks often need a second file under the 500-line limit
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
+- [Renderer lint and scoped coverage](project_renderer_lint_and_scoped_coverage.md) — module-level effect loaders, property-typed port members, scoped Jest coverage exits 1

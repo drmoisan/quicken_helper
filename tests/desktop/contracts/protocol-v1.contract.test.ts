@@ -20,6 +20,8 @@ import {
   type ValidationResultDocument,
 } from "../../../desktop/shared/protocol/v1-methods";
 
+import { categorizeMethodFixtures } from "./categorize-fixtures";
+
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
 // They read committed files only and write nothing.
 const contractRoot = path.resolve(
@@ -293,6 +295,7 @@ const methodFixtures: {
       ],
     },
   },
+  ...categorizeMethodFixtures,
   "convert.run": {
     params: {
       input_path: "in.qif",

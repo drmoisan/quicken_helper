@@ -41,7 +41,7 @@ from quicken_helper.sidecar.framing import (
 
 
 def test_handshake_lists_sorted_d3_methods() -> None:
-    """The handshake reports version 1.0, the package version, and the 31 sorted names."""
+    """The handshake reports version 1.0, the package version, and the sorted names."""
     # Arrange
     harness = make_dispatch_harness()
 
@@ -53,6 +53,27 @@ def test_handshake_lists_sorted_d3_methods() -> None:
     assert result["protocol_version"] == "1.0"
     assert isinstance(result["sidecar_version"], str) and result["sidecar_version"]
     assert result["methods"] == D3_METHODS
+
+
+def test_handshake_lists_categorize_methods() -> None:
+    """The handshake lists the six ``categorize.*`` methods under protocol 1.0."""
+    # Arrange
+    harness = make_dispatch_harness()
+
+    # Act
+    answer = harness.send("system.handshake", {"protocol_version": "1.0"})
+
+    # Assert
+    result = answer["result"]
+    assert result["protocol_version"] == "1.0"
+    assert {
+        "categorize.correction.record",
+        "categorize.cost.summary",
+        "categorize.results.list",
+        "categorize.rules.delete",
+        "categorize.rules.list",
+        "categorize.run",
+    } <= set(result["methods"])
 
 
 def test_handshake_major_mismatch_returns_32001() -> None:
