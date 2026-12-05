@@ -18,4 +18,5 @@
 - [Final-QA restart causes](project_final_qa_restart_causes.md) — uncovered closures in a 100% file fail `--compare`; count new-file lines and read spec log levels at task time
 - [Sidecar module count pin](project_sidecar_module_count_pin.md) — test_sidecar_main pins the sidecar/*.py count; new sidecar modules must update it
 - [Pytest basename collision](project_pytest_basename_collision.md) — no `__init__.py` in tests/, so new test basenames must be unique; prefix with the package
+- [Record lookup lint, session trailer](project_record_lookup_lint_and_session_trailer.md) — Map over label Records avoids object-injection warnings; no Claude-Session trailer here
 - [Renderer lint and scoped coverage](project_renderer_lint_and_scoped_coverage.md) — module-level effect loaders, property-typed port members, scoped Jest coverage exits 1
