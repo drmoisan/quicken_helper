@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from orders_harness import memory_backend
@@ -267,6 +268,33 @@ def test_default_services_build_categorizer_lazily(
     assert isinstance(service, CategorizationService)
     assert calls == ["default_foundation"]
     assert constructions == []
+
+
+def test_default_categorizer_accessors_read_the_foundation_on_use(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The lazy accessors of the default service forward to the foundation."""
+    # Arrange
+    database = object()
+    section = object()
+    foundation = SimpleNamespace(
+        selector=lambda: SimpleNamespace(database=lambda: database),
+        credential_store=object,
+        read_settings=lambda: SimpleNamespace(
+            settings=SimpleNamespace(categorization=section)
+        ),
+    )
+    monkeypatch.setattr(context, "default_foundation", lambda: foundation)
+    service = context.default_categorization_service()
+    accessors = vars(service)
+
+    # Act
+    read_database = cast("Callable[[], object]", accessors["_database"])()
+    read_settings = cast("Callable[[], object]", accessors["_settings"])()
+
+    # Assert
+    assert read_database is database
+    assert read_settings is section
 
 
 def test_successful_load_drops_match_sessions() -> None:

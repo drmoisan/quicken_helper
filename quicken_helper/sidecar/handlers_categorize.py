@@ -208,6 +208,7 @@ def handle_run(context: HandlerContext, params: JsonObject) -> DeferredStart:
         active = _active(context)
         profile = _profile(context)
     if transaction_ids is not None:
+        # Collect the transactions that the matched items name.
         known = {item.transaction_id for item in items}
         # Every listed transaction must be a matched, loaded transaction.
         if any(transaction_id not in known for transaction_id in transaction_ids):
@@ -251,6 +252,7 @@ def handle_results_list(context: HandlerContext, params: JsonObject) -> JsonObje
     transaction_id = read_results_list_params(params)
     with _mapped_errors():
         matched = _matched(context)
+        # The transaction is known when at least one matched item names it.
         if all(item.transaction_id != transaction_id for item in matched):
             raise invalid_param("transaction_id", "unknown_transaction")
         version = _active(context).content_hash
@@ -281,6 +283,7 @@ def handle_correction_record(context: HandlerContext, params: JsonObject) -> Jso
     """
     item_ref, category = read_correction_params(params)
     with _mapped_errors():
+        # Index the session items by reference to find the corrected item.
         items = {item.candidate.item_ref: item for item in _session_items(context)}
         item = items.get(item_ref)
         if item is None:

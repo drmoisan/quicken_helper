@@ -234,19 +234,19 @@ Until upstream code is present, tests use in-repository fakes of these interface
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests or demos
+- [x] Acceptance criteria documented and mapped to tests or demos
 - [ ] Behavior matches acceptance criteria in all documented environments
-- [ ] Tests updated/added (unit/integration as applicable)
-- [ ] Edge cases and error handling covered by tests
+- [x] Tests updated/added (unit/integration as applicable)
+- [x] Edge cases and error handling covered by tests
 - [ ] Docs updated (README, .dev/active/... links)
-- [ ] Telemetry/logging added or updated (if applicable)
-- [ ] Toolchain pass completed (format → lint → type-check → test)
+- [x] Telemetry/logging added or updated (if applicable)
+- [x] Toolchain pass completed (format → lint → type-check → test)
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Unit coverage of precedence, cache invalidation, learned rules, cost computation, and the request data boundary
-- [ ] Contract tests for the new sidecar methods on the Python and TypeScript sides
-- [ ] Fake LLM client scenarios: low confidence, missing key, rate limit, retry exhaustion
+- [x] Unit coverage of precedence, cache invalidation, learned rules, cost computation, and the request data boundary
+- [x] Contract tests for the new sidecar methods on the Python and TypeScript sides
+- [x] Fake LLM client scenarios: low confidence, missing key, rate limit, retry exhaustion
 
 ## Acceptance Criteria
 
@@ -301,7 +301,7 @@ Until upstream code is present, tests use in-repository fakes of these interface
 - [x] Each new method has a schema, request and response examples, and for `categorize.run` a finished example; `tests/sidecar/test_sidecar_contract.py` validates them and every new dispatcher message, and no existing method schema or example changes meaning.
 - [x] TypeScript side: `desktop/shared/protocol/v1-methods.ts` types each new method, and `tests/desktop/contracts/protocol-v1.contract.test.ts` holds a fixture per new method validated against its schema.
 - [x] Cost and price values on the protocol are decimal strings or `null`: the schemas type them as strings with the decimal pattern, and `tests/sidecar/test_sidecar_payloads_categorize.py` proves serialization without exponent or float conversion.
-- [ ] Handlers live in `quicken_helper/sidecar/handlers_categorize.py` and readers in `quicken_helper/sidecar/payloads_categorize.py`, and the logical line count of `quicken_helper/sidecar/payloads.py` does not increase on the branch.
+- [x] Handlers live in `quicken_helper/sidecar/handlers_categorize.py` and readers in `quicken_helper/sidecar/payloads_categorize.py`, and the logical line count of `quicken_helper/sidecar/payloads.py` does not increase on the branch.
 
 ### Renderer
 
