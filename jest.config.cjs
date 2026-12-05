@@ -159,8 +159,18 @@ const retailerSyncProductionFiles = [
   "desktop/shared/retailer-sync/sync-state.ts",
 ];
 
+// Production files of the Categorize view (issue 66), each held to both thresholds by an
+// explicit entry.
+const categorizeProductionFiles = [
+  "desktop/renderer/categorize/CategorizeView.tsx",
+  "desktop/renderer/categorize/CostSummary.tsx",
+  "desktop/renderer/categorize/LearnedRulesList.tsx",
+  "desktop/renderer/categorize/categorizeApi.ts",
+];
+
 const perFileThresholds = Object.fromEntries(
   [
+    ...categorizeProductionFiles,
     ...shellProductionFiles,
     ...convertViewProductionFiles,
     ...mergeProductionFiles,

@@ -79,4 +79,24 @@ describe("App", () => {
       ).toBeVisible();
     }
   });
+
+  it("renders the Categorize view with a fake client", async () => {
+    // Arrange
+    const api = new FakeQuickenHelperApi();
+    Reflect.set(window, "quickenHelper", api);
+
+    // Act
+    render(<App title="Quicken Helper" />, { container });
+    await act(flushPromises);
+
+    // Assert
+    const categorize = screen.getByRole("region", { name: "Categorize" });
+    expect(screen.getByRole("main")).toContainElement(categorize);
+    expect(screen.getByText("No learned rules.")).toBeVisible();
+    const methods = api.invoke.mock.calls.map(([method]) => method);
+    expect(methods).toContain("categorize.rules.list");
+    expect(methods).toContain("categorize.cost.summary");
+    // The Categorize port registers no listener, so the count is unchanged.
+    expect(api.statusListeners.size).toBe(2);
+  });
 });

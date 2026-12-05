@@ -234,83 +234,83 @@ Until upstream code is present, tests use in-repository fakes of these interface
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests or demos
+- [x] Acceptance criteria documented and mapped to tests or demos
 - [ ] Behavior matches acceptance criteria in all documented environments
-- [ ] Tests updated/added (unit/integration as applicable)
-- [ ] Edge cases and error handling covered by tests
+- [x] Tests updated/added (unit/integration as applicable)
+- [x] Edge cases and error handling covered by tests
 - [ ] Docs updated (README, .dev/active/... links)
-- [ ] Telemetry/logging added or updated (if applicable)
-- [ ] Toolchain pass completed (format → lint → type-check → test)
+- [x] Telemetry/logging added or updated (if applicable)
+- [x] Toolchain pass completed (format → lint → type-check → test)
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Unit coverage of precedence, cache invalidation, learned rules, cost computation, and the request data boundary
-- [ ] Contract tests for the new sidecar methods on the Python and TypeScript sides
-- [ ] Fake LLM client scenarios: low confidence, missing key, rate limit, retry exhaustion
+- [x] Unit coverage of precedence, cache invalidation, learned rules, cost computation, and the request data boundary
+- [x] Contract tests for the new sidecar methods on the Python and TypeScript sides
+- [x] Fake LLM client scenarios: low confidence, missing key, rate limit, retry exhaustion
 
 ## Acceptance Criteria
 
 ### Precedence, exclusion, and flagging
 
-- [ ] Precedence follows D5: `tests/categorization/test_pipeline.py` proves, for one item with a manual correction, a matching learned rule, a date-rule category outcome, and an LLM category, that each higher step wins over every lower step, and the fake `CategorizerLlm` records no call for items decided by a manual correction or a learned rule.
-- [ ] Date rules consume LLM attributes: `tests/categorization/test_pipeline.py` proves that a date-rule category outcome replaces the LLM category with source `date_rule`, a review outcome keeps the LLM category and flags `date_rule_review`, and no decision keeps the LLM category, using a synthetic family profile and the `targeted_child` and `event_hosting_candidate` values from the fake response.
-- [ ] A manual correction or learned rule whose category is absent from the active definition is not applied and the item continues to the next precedence step, proven in `tests/categorization/test_pipeline.py`.
-- [ ] Exclusion follows D6: `tests/categorization/test_exclusion.py` covers a bracketed transfer category on the transaction, a transfer on a split, an income category from the income set, a positive non-refund inflow, and a linked refund, and `tests/categorization/test_pipeline.py` proves that no excluded item appears in any fake `CategorizerLlm` call.
-- [ ] A linked refund takes the returned item's resolved category with source `refund_inherited`, and a refund whose returned item has no category is flagged `refund_unresolved`, proven in `tests/categorization/test_pipeline.py`.
-- [ ] `EligibleItem` is constructed only by the exclusion function and the request builder accepts only `EligibleItem`; `tests/categorization/test_exclusion.py` proves that direct construction outside the exclusion function raises.
-- [ ] Low-confidence flagging uses `categorization.confidence_threshold`: `tests/categorization/test_pipeline.py` proves that a confidence strictly below a non-default threshold is flagged `low_confidence` and a confidence equal to it is not.
-- [ ] Response validation follows D2: `tests/categorization/test_response_parser.py` proves case-insensitive mapping to the canonical category name, and that an unknown category, an unknown or missing `item_id`, a confidence outside 0 to 1, unparseable JSON, and a refusal each flag the affected items (`invalid_response` or `refusal`) with category `null` and never a default category.
+- [x] Precedence follows D5: `tests/categorization/test_pipeline.py` proves, for one item with a manual correction, a matching learned rule, a date-rule category outcome, and an LLM category, that each higher step wins over every lower step, and the fake `CategorizerLlm` records no call for items decided by a manual correction or a learned rule.
+- [x] Date rules consume LLM attributes: `tests/categorization/test_pipeline.py` proves that a date-rule category outcome replaces the LLM category with source `date_rule`, a review outcome keeps the LLM category and flags `date_rule_review`, and no decision keeps the LLM category, using a synthetic family profile and the `targeted_child` and `event_hosting_candidate` values from the fake response.
+- [x] A manual correction or learned rule whose category is absent from the active definition is not applied and the item continues to the next precedence step, proven in `tests/categorization/test_pipeline.py`.
+- [x] Exclusion follows D6: `tests/categorization/test_exclusion.py` covers a bracketed transfer category on the transaction, a transfer on a split, an income category from the income set, a positive non-refund inflow, and a linked refund, and `tests/categorization/test_pipeline.py` proves that no excluded item appears in any fake `CategorizerLlm` call.
+- [x] A linked refund takes the returned item's resolved category with source `refund_inherited`, and a refund whose returned item has no category is flagged `refund_unresolved`, proven in `tests/categorization/test_pipeline.py`.
+- [x] `EligibleItem` is constructed only by the exclusion function and the request builder accepts only `EligibleItem`; `tests/categorization/test_exclusion.py` proves that direct construction outside the exclusion function raises.
+- [x] Low-confidence flagging uses `categorization.confidence_threshold`: `tests/categorization/test_pipeline.py` proves that a confidence strictly below a non-default threshold is flagged `low_confidence` and a confidence equal to it is not.
+- [x] Response validation follows D2: `tests/categorization/test_response_parser.py` proves case-insensitive mapping to the canonical category name, and that an unknown category, an unknown or missing `item_id`, a confidence outside 0 to 1, unparseable JSON, and a refusal each flag the affected items (`invalid_response` or `refusal`) with category `null` and never a default category.
 
 ### Data boundary
 
-- [ ] Allowlist test: `tests/categorization/test_boundary.py` builds a request from synthetic orders whose excluded fields hold sentinel values (amount, order identifier, payee, account, birth date, child name, purchase date), serializes the keyword arguments the fake SDK callable receives with sorted keys, asserts the set of key paths equals the D7 allowlist, and asserts that no sentinel text occurs in the serialized request.
-- [ ] Failure test: `tests/categorization/test_boundary.py` adds a forbidden key (`amount`, `date`, `order_id`, `name`, `account`) at each payload level and at the top level and asserts that `DataBoundaryViolation` names the key and that the fake SDK callable records no call.
-- [ ] Property test: a `hypothesis` test in `tests/categorization/test_boundary.py` proves that generated orders and synthetic profiles always yield key paths within the allowlist, `label` values matching `^child-[0-9]+$`, integer ages, and genders from the closed set.
-- [ ] Wire-level test: when `httpx2.MockTransport` is available, `tests/categorization/test_anthropic_adapter.py` captures the HTTP request body of the real SDK client in memory and applies the allowlist to it; when it is not available, the plan records that fact and the adapter is covered through the injected SDK-callable seam.
-- [ ] Children context: `tests/categorization/test_request_builder.py` proves that ages are computed at the order's purchase date, that a child not yet born at the purchase date is omitted, and that the purchase date, names, and birth dates are absent from the request.
+- [x] Allowlist test: `tests/categorization/test_boundary.py` builds a request from synthetic orders whose excluded fields hold sentinel values (amount, order identifier, payee, account, birth date, child name, purchase date), serializes the keyword arguments the fake SDK callable receives with sorted keys, asserts the set of key paths equals the D7 allowlist, and asserts that no sentinel text occurs in the serialized request.
+- [x] Failure test: `tests/categorization/test_boundary.py` adds a forbidden key (`amount`, `date`, `order_id`, `name`, `account`) at each payload level and at the top level and asserts that `DataBoundaryViolation` names the key and that the fake SDK callable records no call.
+- [x] Property test: a `hypothesis` test in `tests/categorization/test_boundary.py` proves that generated orders and synthetic profiles always yield key paths within the allowlist, `label` values matching `^child-[0-9]+$`, integer ages, and genders from the closed set.
+- [x] Wire-level test: when `httpx2.MockTransport` is available, `tests/categorization/test_anthropic_adapter.py` captures the HTTP request body of the real SDK client in memory and applies the allowlist to it; when it is not available, the plan records that fact and the adapter is covered through the injected SDK-callable seam.
+- [x] Children context: `tests/categorization/test_request_builder.py` proves that ages are computed at the order's purchase date, that a child not yet born at the purchase date is omitted, and that the purchase date, names, and birth dates are absent from the request.
 
 ### Model request, settings, and errors
 
-- [ ] Settings follow D1 and `## Inputs / Outputs`: `tests/categorization/test_settings.py` proves each `categorization.*` default (model `claude-fable-5-2` and the seeded price table as decimal strings) and that an invalid value is rejected on load.
-- [ ] The model ID is read from settings: `tests/categorization/test_anthropic_adapter.py` proves that a non-default `categorization.model_id` reaches the SDK call unchanged.
-- [ ] Request shape follows D2 and D3: `tests/categorization/test_request_builder.py` proves `output_config.format` is `json_schema` with a category enum equal to the active definition's names, `output_config.effort` and `max_tokens` come from settings, system block 1 carries `cache_control` ephemeral with the TTL from `categorization.cache_ttl`, and `tool_choice`, `tools`, `temperature`, `top_p`, and `top_k` are absent.
-- [ ] Chunking: `tests/categorization/test_service.py` proves that with `items_per_request` set to 2, five eligible items produce three sequential fake calls in item order, and that the SDK client is constructed with `max_retries` and timeout from settings.
-- [ ] Error-to-status mapping follows D4: `tests/categorization/test_anthropic_adapter.py` and `tests/categorization/test_service.py` prove, for each listed exception and for HTTP 402, the resulting run status, that results obtained before the failure are kept, that undecided items are flagged `run_stopped`, and that the categorizer issues no further call after a stopping status.
-- [ ] A `max_tokens` stop reason splits the chunk in half and sends each half once, and items still truncated are flagged `output_truncated`, proven in `tests/categorization/test_service.py`.
-- [ ] Missing API key: `tests/categorization/test_service.py` proves, with the in-memory `CredentialStore` fake holding no key, run status `api_key_missing`, no SDK call, no raised exception, and that manual corrections, learned rules, and cache hits with a matching children-context hash are still applied.
-- [ ] Log records of a run contain neither request content nor the API key, proven with `caplog` in `tests/categorization/test_service.py` using sentinel values.
+- [x] Settings follow D1 and `## Inputs / Outputs`: `tests/categorization/test_settings.py` proves each `categorization.*` default (model `claude-fable-5-2` and the seeded price table as decimal strings) and that an invalid value is rejected on load.
+- [x] The model ID is read from settings: `tests/categorization/test_anthropic_adapter.py` proves that a non-default `categorization.model_id` reaches the SDK call unchanged.
+- [x] Request shape follows D2 and D3: `tests/categorization/test_request_builder.py` proves `output_config.format` is `json_schema` with a category enum equal to the active definition's names, `output_config.effort` and `max_tokens` come from settings, system block 1 carries `cache_control` ephemeral with the TTL from `categorization.cache_ttl`, and `tool_choice`, `tools`, `temperature`, `top_p`, and `top_k` are absent.
+- [x] Chunking: `tests/categorization/test_service.py` proves that with `items_per_request` set to 2, five eligible items produce three sequential fake calls in item order, and that the SDK client is constructed with `max_retries` and timeout from settings.
+- [x] Error-to-status mapping follows D4: `tests/categorization/test_anthropic_adapter.py` and `tests/categorization/test_service.py` prove, for each listed exception and for HTTP 402, the resulting run status, that results obtained before the failure are kept, that undecided items are flagged `run_stopped`, and that the categorizer issues no further call after a stopping status.
+- [x] A `max_tokens` stop reason splits the chunk in half and sends each half once, and items still truncated are flagged `output_truncated`, proven in `tests/categorization/test_service.py`.
+- [x] Missing API key: `tests/categorization/test_service.py` proves, with the in-memory `CredentialStore` fake holding no key, run status `api_key_missing`, no SDK call, no raised exception, and that manual corrections, learned rules, and cache hits with a matching children-context hash are still applied.
+- [x] Log records of a run contain neither request content nor the API key, proven with `caplog` in `tests/categorization/test_service.py` using sentinel values.
 
 ### Cost and usage
 
-- [ ] Cost follows D1: `tests/categorization/test_costing.py` proves the exact `Decimal` formula on synthetic usage, the TTL write price when `cache_creation` is absent, and tokens with cost `None` for a model absent from the price table; a `hypothesis` test proves the cost equals the sum of its per-category terms.
-- [ ] Usage and cost are recorded per run and in total: `tests/categorization/test_repository.py` proves that run usage is persisted and read back with cost equal as `Decimal`, and `tests/sidecar/test_sidecar_handlers_categorize.py` proves that `categorize.cost.summary` returns per-run rows and a total whose cost is the exact sum of priced runs with `unpriced_run_count` counting unpriced runs.
+- [x] Cost follows D1: `tests/categorization/test_costing.py` proves the exact `Decimal` formula on synthetic usage, the TTL write price when `cache_creation` is absent, and tokens with cost `None` for a model absent from the price table; a `hypothesis` test proves the cost equals the sum of its per-category terms.
+- [x] Usage and cost are recorded per run and in total: `tests/categorization/test_repository.py` proves that run usage is persisted and read back with cost equal as `Decimal`, and `tests/sidecar/test_sidecar_handlers_categorize.py` proves that `categorize.cost.summary` returns per-run rows and a total whose cost is the exact sum of priced runs with `unpriced_run_count` counting unpriced runs.
 
 ### Cache, normalization, and learned rules
 
-- [ ] Cache key follows E8 and D9: `tests/categorization/test_pipeline.py` proves that a cache hit makes no fake call and that a category-definition version change turns the same description and merchant into a miss that is requested again.
-- [ ] Children-context refinement: `tests/categorization/test_pipeline.py` proves that a matching children-context hash reuses the cached attributes without a call and a differing hash causes a new request that replaces the entry.
-- [ ] Normalization: `tests/categorization/test_normalize.py` proves NFKC, casefold, whitespace collapse, and strip on synthetic text, a `hypothesis` idempotence property, and that learned-rule keys and cache keys use the same function.
-- [ ] Corrections become learned rules: `tests/categorization/test_repository.py` and `tests/sidecar/test_sidecar_handlers_categorize.py` prove that `categorize.correction.record` creates a rule, a second correction with the same key replaces it, `categorize.rules.list` returns it, `categorize.rules.delete` removes it, a later run no longer applies the deleted rule, and the manual correction still applies to its exact item.
-- [ ] Correction validation: `tests/sidecar/test_sidecar_handlers_categorize.py` proves invalid params (-32602) for an unknown `item_ref`, a category absent from the active definition, and an excluded item, and for an unknown `rule_id` on delete.
+- [x] Cache key follows E8 and D9: `tests/categorization/test_pipeline.py` proves that a cache hit makes no fake call and that a category-definition version change turns the same description and merchant into a miss that is requested again.
+- [x] Children-context refinement: `tests/categorization/test_pipeline.py` proves that a matching children-context hash reuses the cached attributes without a call and a differing hash causes a new request that replaces the entry.
+- [x] Normalization: `tests/categorization/test_normalize.py` proves NFKC, casefold, whitespace collapse, and strip on synthetic text, a `hypothesis` idempotence property, and that learned-rule keys and cache keys use the same function.
+- [x] Corrections become learned rules: `tests/categorization/test_repository.py` and `tests/sidecar/test_sidecar_handlers_categorize.py` prove that `categorize.correction.record` creates a rule, a second correction with the same key replaces it, `categorize.rules.list` returns it, `categorize.rules.delete` removes it, a later run no longer applies the deleted rule, and the manual correction still applies to its exact item.
+- [x] Correction validation: `tests/sidecar/test_sidecar_handlers_categorize.py` proves invalid params (-32602) for an unknown `item_ref`, a category absent from the active definition, and an excluded item, and for an unknown `rule_id` on delete.
 - [ ] Storage follows D13: the migrations are registered through the child-1 registry, `tests/categorization/test_repository.py` round-trips every table on in-memory SQLite, and an integration-marked PostgreSQL test runs in CI only (pending integration CI).
 
 ### Sidecar protocol
 
-- [ ] The handshake `methods` list contains `categorize.run`, `categorize.results.list`, `categorize.correction.record`, `categorize.rules.list`, `categorize.rules.delete`, and `categorize.cost.summary`, and `protocol_version` remains `1.0`, proven in `tests/sidecar/test_sidecar_dispatcher.py` by membership.
-- [ ] `categorize.run` runs through `TaskRunner`: `tests/sidecar/test_sidecar_handlers_categorize.py` proves progress notifications, a finished result matching the `finished_result` schema, and that `task.cancel` between requests yields status `cancelled` with results so far kept.
-- [ ] Each new method has a schema, request and response examples, and for `categorize.run` a finished example; `tests/sidecar/test_sidecar_contract.py` validates them and every new dispatcher message, and no existing method schema or example changes meaning.
-- [ ] TypeScript side: `desktop/shared/protocol/v1-methods.ts` types each new method, and `tests/desktop/contracts/protocol-v1.contract.test.ts` holds a fixture per new method validated against its schema.
-- [ ] Cost and price values on the protocol are decimal strings or `null`: the schemas type them as strings with the decimal pattern, and `tests/sidecar/test_sidecar_payloads_categorize.py` proves serialization without exponent or float conversion.
-- [ ] Handlers live in `quicken_helper/sidecar/handlers_categorize.py` and readers in `quicken_helper/sidecar/payloads_categorize.py`, and the logical line count of `quicken_helper/sidecar/payloads.py` does not increase on the branch.
+- [x] The handshake `methods` list contains `categorize.run`, `categorize.results.list`, `categorize.correction.record`, `categorize.rules.list`, `categorize.rules.delete`, and `categorize.cost.summary`, and `protocol_version` remains `1.0`, proven in `tests/sidecar/test_sidecar_dispatcher.py` by membership.
+- [x] `categorize.run` runs through `TaskRunner`: `tests/sidecar/test_sidecar_handlers_categorize.py` proves progress notifications, a finished result matching the `finished_result` schema, and that `task.cancel` between requests yields status `cancelled` with results so far kept.
+- [x] Each new method has a schema, request and response examples, and for `categorize.run` a finished example; `tests/sidecar/test_sidecar_contract.py` validates them and every new dispatcher message, and no existing method schema or example changes meaning.
+- [x] TypeScript side: `desktop/shared/protocol/v1-methods.ts` types each new method, and `tests/desktop/contracts/protocol-v1.contract.test.ts` holds a fixture per new method validated against its schema.
+- [x] Cost and price values on the protocol are decimal strings or `null`: the schemas type them as strings with the decimal pattern, and `tests/sidecar/test_sidecar_payloads_categorize.py` proves serialization without exponent or float conversion.
+- [x] Handlers live in `quicken_helper/sidecar/handlers_categorize.py` and readers in `quicken_helper/sidecar/payloads_categorize.py`, and the logical line count of `quicken_helper/sidecar/payloads.py` does not increase on the branch.
 
 ### Renderer
 
-- [ ] Learned-rules list: `tests/desktop/renderer/categorize/LearnedRulesList.test.tsx` proves that rules from `categorize.rules.list` are rendered, that delete calls `categorize.rules.delete` and refreshes the list, and that a failed call shows an error message.
-- [ ] Cost display: `tests/desktop/renderer/categorize/CostSummary.test.tsx` proves per-run and total costs are rendered verbatim from decimal strings, including a string with more significant digits than a binary float holds, and that `null` renders as "Unpriced"; no production file under `desktop/renderer/categorize/` converts a cost string with `Number`, `parseFloat`, or arithmetic.
-- [ ] The categorize view is mounted in `desktop/renderer/app.tsx`, proven by the app test, and `npm run lint:arch` reports no layer violation.
+- [x] Learned-rules list: `tests/desktop/renderer/categorize/LearnedRulesList.test.tsx` proves that rules from `categorize.rules.list` are rendered, that delete calls `categorize.rules.delete` and refreshes the list, and that a failed call shows an error message.
+- [x] Cost display: `tests/desktop/renderer/categorize/CostSummary.test.tsx` proves per-run and total costs are rendered verbatim from decimal strings, including a string with more significant digits than a binary float holds, and that `null` renders as "Unpriced"; no production file under `desktop/renderer/categorize/` converts a cost string with `Number`, `parseFloat`, or arithmetic.
+- [x] The categorize view is mounted in `desktop/renderer/app.tsx`, proven by the app test, and `npm run lint:arch` reports no layer violation.
 
 ### Dependency, reuse, and quality gates
 
 - [ ] `pyproject.toml` declares `anthropic = "^2.16.0"`, `poetry check --lock` passes, and the sidecar imports `quicken_helper.categorization.anthropic_adapter` at start, so the CI job `Desktop packaging smoke` handshake succeeds with the frozen import (pending integration CI).
-- [ ] Reusable surface follows D16: `tests/categorization/test_request_builder.py` builds a request with non-default instructions and a non-default response schema and proves that the guard still rejects a forbidden key and accepts the permitted payload.
+- [x] Reusable surface follows D16: `tests/categorization/test_request_builder.py` builds a request with non-default instructions and a non-default response schema and proves that the guard still rejects a forbidden key and accepts the permitted payload.
 - [ ] Every production file added or modified on the branch meets the `CLAUDE.md` line and branch coverage thresholds per file in Python and TypeScript, the Python and TypeScript toolchains of `CLAUDE.md` pass in a single clean pass, the CI job `Privacy scan` passes (pending integration CI), and no test uses network access, temporary files, or real waits.

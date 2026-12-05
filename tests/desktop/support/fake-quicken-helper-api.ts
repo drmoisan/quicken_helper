@@ -29,8 +29,9 @@ export function idleRetailerStatus(
 
 /**
  * Return the default `invoke` result of `method`: empty orders lists for the two orders
- * list methods, an empty retailer list for `orders.sync.status`, and a task reference for
- * every other method.
+ * list methods, an empty retailer list for `orders.sync.status`, an empty rule list and a
+ * zero cost summary for the two categorize list methods, and a task reference for every
+ * other method.
  *
  * @param method The invoked method name.
  * @returns The result the fake resolves with.
@@ -44,6 +45,22 @@ function defaultResult(method: string): unknown {
   }
   if (method === "orders.sync.status") {
     return { retailers: [] };
+  }
+  if (method === "categorize.rules.list") {
+    return { rules: [] };
+  }
+  if (method === "categorize.cost.summary") {
+    return {
+      runs: [],
+      total: {
+        input_tokens: 0,
+        output_tokens: 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+        cost: "0",
+        unpriced_run_count: 0,
+      },
+    };
   }
   return { task_id: "t" };
 }

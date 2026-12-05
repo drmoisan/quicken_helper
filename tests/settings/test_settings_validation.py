@@ -39,7 +39,25 @@ def _full_document() -> dict[str, object]:
             "target": {"store_password": False},
             "walmart": {"store_password": True},
         },
-        "categorization": {"model": "synthetic-model", "confidence_threshold": "0.95"},
+        "categorization": {
+            "model": "synthetic-model",
+            "price_table": {
+                "synthetic-model": {
+                    "input": "1.5",
+                    "cache_write_5m": "2",
+                    "cache_write_1h": "3",
+                    "cache_read": "0.15",
+                    "output": "7.5",
+                }
+            },
+            "confidence_threshold": "0.95",
+            "items_per_request": 10,
+            "max_retries": 0,
+            "request_timeout_seconds": 60,
+            "max_tokens": 4000,
+            "effort": "low",
+            "cache_ttl": "1h",
+        },
         "splits": {"mode": "per_item"},
         "grocery": {"analysis_enabled": False},
     }

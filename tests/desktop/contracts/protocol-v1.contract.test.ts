@@ -24,6 +24,8 @@ import {
 } from "../../../desktop/shared/protocol/v1-methods";
 import { orderSyncFixtures } from "./order-sync-fixtures";
 
+import { categorizeMethodFixtures } from "./categorize-fixtures";
+
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
 // They read committed files only and write nothing.
 const contractRoot = path.resolve(
@@ -163,7 +165,25 @@ const settingsDocument: SettingsDocument = {
     target: { store_password: false },
     walmart: { store_password: false },
   },
-  categorization: { model: null, confidence_threshold: "0.80" },
+  categorization: {
+    model: null,
+    price_table: {
+      "synthetic-model-1": {
+        input: "8",
+        cache_write_5m: "10",
+        cache_write_1h: "16",
+        cache_read: "0.20",
+        output: "40",
+      },
+    },
+    confidence_threshold: "0.7",
+    items_per_request: 25,
+    max_retries: 2,
+    request_timeout_seconds: 300,
+    max_tokens: 16000,
+    effort: "high",
+    cache_ttl: "5m",
+  },
   splits: { mode: "per_category_tag" },
   grocery: { analysis_enabled: true },
 };
@@ -279,6 +299,7 @@ const methodFixtures: {
       ],
     },
   },
+  ...categorizeMethodFixtures,
   "convert.run": {
     params: {
       input_path: "in.qif",

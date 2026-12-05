@@ -46,7 +46,7 @@ def test_default_settings_match_config_table() -> None:
     assert settings.retailers.target.store_password is False
     assert settings.retailers.walmart.store_password is False
     assert settings.categorization.model is None
-    assert settings.categorization.confidence_threshold == Decimal("0.80")
+    assert settings.categorization.confidence_threshold == Decimal("0.7")
     assert settings.splits.mode == "per_category_tag"
     assert settings.grocery.analysis_enabled is True
     assert dict(settings.extra) == {}

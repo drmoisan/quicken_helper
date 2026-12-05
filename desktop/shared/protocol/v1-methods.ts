@@ -1,7 +1,40 @@
 /**
  * Hand-written TypeScript types of the sidecar protocol v1 (epic decision D2). The contract
  * tests under tests/desktop/contracts pin these types to contracts/sidecar-protocol/v1.
+ * The types of the `categorize.*` methods (v1-categorize.ts) and of the order sync and
+ * receipt methods (v1-order-sync.ts) live in sibling modules and are re-exported here, so
+ * this module remains the single import surface of the protocol.
  */
+
+import type {
+  CategorizeCostSummaryResult,
+  CategorizeItemResult,
+  CategorizeRule,
+} from "./v1-categorize";
+import type {
+  ReceiptImportParams,
+  RetailerParams,
+  SyncStatusEntry,
+  SyncSubmitParams,
+} from "./v1-order-sync";
+
+export type {
+  CategorizeCostSummaryResult,
+  CategorizeItemResult,
+  CategorizeRule,
+  CategorizeRunCost,
+  CategorizeRunFinishedResult,
+  CategorizeRunStatus,
+  CategorizeTokenUsage,
+} from "./v1-categorize";
+export type {
+  NotImportedEntry,
+  ReceiptImportParams,
+  SyncCounts,
+  SyncRetailer,
+  SyncStatusEntry,
+  SyncSubmitParams,
+} from "./v1-order-sync";
 
 /** The protocol version the shell sends in `system.handshake`. */
 export const PROTOCOL_VERSION = "1.0";
@@ -134,6 +167,15 @@ export interface RetailerSettingsDocument {
   readonly store_password: boolean;
 }
 
+/** The prices of one model as decimal strings in USD per million tokens. */
+export interface CategorizationPriceEntry {
+  readonly input: string;
+  readonly cache_write_5m: string;
+  readonly cache_write_1h: string;
+  readonly cache_read: string;
+  readonly output: string;
+}
+
 /** The user settings document (`common.schema.json#/$defs/settings`). */
 export interface SettingsDocument {
   readonly schema_version: 1;
@@ -157,7 +199,14 @@ export interface SettingsDocument {
   };
   readonly categorization: {
     readonly model: string | null;
+    readonly price_table: Readonly<Record<string, CategorizationPriceEntry>>;
     readonly confidence_threshold: string;
+    readonly items_per_request: number;
+    readonly max_retries: number;
+    readonly request_timeout_seconds: number;
+    readonly max_tokens: number;
+    readonly effort: "low" | "medium" | "high";
+    readonly cache_ttl: "5m" | "1h";
   };
   readonly splits: { readonly mode: "per_category_tag" | "per_item" };
   readonly grocery: { readonly analysis_enabled: boolean };
@@ -398,75 +447,6 @@ export interface ProfileSetParams {
   readonly profile: FamilyProfileDocument;
 }
 
-/** A retailer whose order history the session sync reads. */
-export type SyncRetailer = "target" | "walmart";
-
-/** An order or receipt reported and not stored, with its stated amounts (D14). */
-export interface NotImportedEntry {
-  readonly order_identifier: string;
-  readonly reason: string;
-  readonly flags: readonly string[];
-  readonly stated: {
-    readonly subtotal: string | null;
-    readonly tax: string | null;
-    readonly shipping: string | null;
-    readonly fees: string | null;
-    readonly discounts: string | null;
-    readonly total: string | null;
-  };
-}
-
-/** The counts and not-imported entries of one sync submission. */
-export interface SyncCounts {
-  readonly orders_parsed: number;
-  readonly orders_created: number;
-  readonly orders_updated: number;
-  readonly orders_unchanged: number;
-  readonly orders_before_start_date: number;
-  readonly orders_not_imported: number;
-  readonly not_imported: readonly NotImportedEntry[];
-}
-
-/** One retailer entry of the `orders.sync.status` result. */
-export interface SyncStatusEntry {
-  readonly retailer: SyncRetailer;
-  readonly last_success_at: string | null;
-  readonly last_result: SyncCounts | null;
-  readonly last_error: {
-    readonly code: number;
-    readonly reason: string;
-    readonly rule: string | null;
-  } | null;
-  readonly sync_start_date: string;
-  readonly store_password: boolean;
-  readonly login_stored: boolean;
-}
-
-/** Parameters of `orders.sync.submit`: the captured payloads of one retailer. */
-export interface SyncSubmitParams {
-  readonly retailer: SyncRetailer;
-  readonly captured_at: string;
-  readonly captures: readonly {
-    readonly kind: "json" | "html";
-    readonly rule: string;
-    readonly body: string;
-  }[];
-}
-
-/** Parameters of `orders.receipts.import`: pasted text or a base64 PDF. */
-export interface ReceiptImportParams {
-  readonly source:
-    | { readonly kind: "text"; readonly text: string }
-    | { readonly kind: "pdf_base64"; readonly data: string };
-  readonly merchant?: string;
-  readonly purchase_date?: string;
-}
-
-/** Parameters of a method that names one sync retailer. */
-interface RetailerParams {
-  readonly retailer: SyncRetailer;
-}
-
 /** Every v1 method name mapped to its parameter and result types (D3). */
 export interface MethodMap {
   "categories.definition.reload": {
@@ -489,6 +469,37 @@ export interface MethodMap {
   "categories.versions.list": {
     params: EmptyParams;
     result: VersionsListResult;
+  };
+  "categorize.correction.record": {
+    params: { readonly item_ref: string; readonly category: string };
+    result: {
+      readonly correction_id: string;
+      readonly rule_id: string;
+      readonly category: string;
+    };
+  };
+  "categorize.cost.summary": {
+    params: { readonly limit?: number };
+    result: CategorizeCostSummaryResult;
+  };
+  "categorize.results.list": {
+    params: { readonly transaction_id: string };
+    result: {
+      readonly transaction_id: string;
+      readonly items: readonly CategorizeItemResult[];
+    };
+  };
+  "categorize.rules.delete": {
+    params: { readonly rule_id: string };
+    result: { readonly deleted: true };
+  };
+  "categorize.rules.list": {
+    params: EmptyParams;
+    result: { readonly rules: readonly CategorizeRule[] };
+  };
+  "categorize.run": {
+    params: { readonly transaction_ids?: readonly string[] };
+    result: TaskRef;
   };
   "convert.run": { params: ConvertRunParams; result: TaskRef };
   "match.categories.list": {
@@ -636,6 +647,12 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "categories.profile.get": true,
   "categories.profile.set": true,
   "categories.versions.list": true,
+  "categorize.correction.record": true,
+  "categorize.cost.summary": true,
+  "categorize.results.list": true,
+  "categorize.rules.delete": true,
+  "categorize.rules.list": true,
+  "categorize.run": true,
   "convert.run": true,
   "match.categories.list": true,
   "match.categories.pair": true,
