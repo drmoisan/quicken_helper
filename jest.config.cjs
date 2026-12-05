@@ -110,11 +110,21 @@ const mergeProductionFiles = [
   "desktop/renderer/merge/useSidecarTask.ts",
 ];
 
+// Production files of the Orders view (issue 64), each held to both thresholds by an
+// explicit entry.
+const ordersProductionFiles = [
+  "desktop/renderer/orders/OrdersView.tsx",
+  "desktop/renderer/orders/ordersFormat.ts",
+  "desktop/renderer/orders/ordersReducer.ts",
+  "desktop/renderer/orders/sources.ts",
+];
+
 const perFileThresholds = Object.fromEntries(
   [
     ...shellProductionFiles,
     ...convertViewProductionFiles,
     ...mergeProductionFiles,
+    ...ordersProductionFiles,
   ].map((file) => [
     `./${file}`,
     { lines: lineThreshold, branches: branchThreshold },

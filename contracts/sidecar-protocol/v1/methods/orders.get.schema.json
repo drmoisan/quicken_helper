@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/orders.get.schema.json",
+  "title": "orders.get method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "$ref": "../common.schema.json#/$defs/orders_order_detail"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "order"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "orders.get"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

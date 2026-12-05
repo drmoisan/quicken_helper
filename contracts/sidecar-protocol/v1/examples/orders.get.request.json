@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 21,
+  "method": "orders.get",
+  "params": {
+    "retailer": "example-retailer",
+    "order_id": "SYN-ORDER-0001"
+  }
+}

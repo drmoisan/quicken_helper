@@ -62,9 +62,9 @@ The all-in-one helper epic (#62) needs one retailer-neutral representation of it
 - [x] Running matching twice on the same orders and transactions gives the same pairs and review list, regardless of the order in which the data was loaded.
 - [x] I can pair a reviewed charge or refund with a transaction of the exact amount and sign even outside the date window, and the helper refuses a transaction that is already paired, is a transfer, or has a different amount, and tells me why.
 - [x] When I unpair a pair, the next matching run does not pair the same charge and transaction again, and my manual pairs remain after later matching runs.
-- [ ] Matching without a loaded QIF file, or with a QIF file that has no account block, tells me what is missing before any work starts.
-- [ ] The Orders view lists each order with its date, retailer, order identifier, total, and match status, shows the items, charges, refunds, and pairs of a selected order, and offers "Run matching" with progress and cancellation.
-- [ ] The Orders view shows a Sources area, which states that no order sources are registered until retailer import panels are added by later features.
+- [x] Matching without a loaded QIF file, or with a QIF file that has no account block, tells me what is missing before any work starts.
+- [x] The Orders view lists each order with its date, retailer, order identifier, total, and match status, shows the items, charges, refunds, and pairs of a selected order, and offers "Run matching" with progress and cancellation.
+- [x] The Orders view shows a Sources area, which states that no order sources are registered until retailer import panels are added by later features.
 - [ ] Every example order, transaction, and identifier in the repository is synthetic, and the repository privacy scan passes.
 
 ## Non-Goals

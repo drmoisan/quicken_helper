@@ -53,4 +53,20 @@ describe("App", () => {
     // the other belongs to the Convert view's adapter, which the root also renders.
     expect(api.statusListeners.size).toBe(2);
   });
+
+  it("renders the Orders view inside the Merge provider", async () => {
+    // Arrange
+    const api = new FakeQuickenHelperApi();
+    Reflect.set(window, "quickenHelper", api);
+
+    // Act
+    render(<App title="Quicken Helper" />, { container });
+    await act(flushPromises);
+
+    // Assert
+    const orders = screen.getByRole("region", { name: "Orders" });
+    expect(screen.getByRole("main")).toContainElement(orders);
+    // The Orders view reads status through the shared Merge port, so no listener is added.
+    expect(api.statusListeners.size).toBe(2);
+  });
 });

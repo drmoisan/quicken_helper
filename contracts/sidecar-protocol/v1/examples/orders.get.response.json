@@ -1,0 +1,54 @@
+{
+  "jsonrpc": "2.0",
+  "id": 21,
+  "result": {
+    "order": {
+      "retailer": "example-retailer",
+      "order_id": "SYN-ORDER-0001",
+      "order_date": "2025-03-02",
+      "total": "40.00",
+      "item_count": 1,
+      "match_status": "matched",
+      "unverified_checks": [],
+      "subtotal": "36.00",
+      "tax": "4.00",
+      "shipping": "0.00",
+      "fees": null,
+      "discounts": null,
+      "charges_complete": true,
+      "items": [
+        {
+          "position": 0,
+          "description": "Synthetic widget",
+          "quantity": "2",
+          "unit_price": "18.00",
+          "line_total": "36.00",
+          "item_tax": null,
+          "returned": false
+        }
+      ],
+      "charges": [
+        {
+          "position": 0,
+          "amount": "40.00",
+          "charge_date": "2025-03-03"
+        }
+      ],
+      "refunds": [],
+      "matches": [
+        {
+          "retailer": "example-retailer",
+          "order_id": "SYN-ORDER-0001",
+          "target_kind": "charge",
+          "target_position": 0,
+          "transaction_key": "abababababababababababababababababababababababababababababababab",
+          "account": "Card",
+          "transaction_date": "2025-03-04",
+          "transaction_amount": "-40.00",
+          "status": "manual"
+        }
+      ],
+      "reviews": []
+    }
+  }
+}

@@ -16,7 +16,8 @@ export type TaskMethod =
   | "session.load_excel"
   | "session.save"
   | "match.transactions.run"
-  | "match.categories.run";
+  | "match.categories.run"
+  | "orders.match.run";
 
 /** How a task ended: its result, or the error of a failed or cancelled task. */
 export type TaskOutcome =

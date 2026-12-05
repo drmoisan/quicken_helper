@@ -40,7 +40,7 @@ from quicken_helper.sidecar.framing import (
 
 
 def test_handshake_lists_sorted_d3_methods() -> None:
-    """The handshake reports version 1.0, the package version, and the 16 sorted D3 names."""
+    """The handshake reports version 1.0, the package version, and the 25 sorted D3 names."""
     # Arrange
     harness = make_dispatch_harness()
 

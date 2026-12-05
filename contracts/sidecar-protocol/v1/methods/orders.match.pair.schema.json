@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/orders.match.pair.schema.json",
+  "title": "orders.match.pair method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "target_kind": {
+          "$ref": "../common.schema.json#/$defs/orders_target_kind"
+        },
+        "target_position": {
+          "$ref": "../common.schema.json#/$defs/index"
+        },
+        "transaction_key": {
+          "$ref": "../common.schema.json#/$defs/orders_transaction_key"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "target_kind",
+        "target_position",
+        "transaction_key"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.schema.json#/$defs/orders_match_row"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "matches"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "orders.match.pair"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

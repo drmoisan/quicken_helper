@@ -11,6 +11,9 @@ import {
   type MethodName,
   type NotificationMap,
   type NotificationName,
+  type OrdersMatchRow,
+  type OrdersOrderSummary,
+  type OrdersReviewRow,
   type SettingsDocument,
 } from "../../../desktop/shared/protocol/v1-methods";
 
@@ -158,6 +161,41 @@ const settingsDocument: SettingsDocument = {
   grocery: { analysis_enabled: true },
 };
 
+// Synthetic orders payloads shared by the orders fixtures below.
+const orderTarget = {
+  retailer: "example-retailer",
+  order_id: "SYN-ORDER-0001",
+  target_kind: "charge",
+  target_position: 0,
+} as const;
+
+const orderSummary: OrdersOrderSummary = {
+  retailer: "example-retailer",
+  order_id: "SYN-ORDER-0001",
+  order_date: "2025-03-02",
+  total: "40.00",
+  item_count: 1,
+  match_status: "matched",
+  unverified_checks: ["charges_total"],
+};
+
+const orderMatch: OrdersMatchRow = {
+  ...orderTarget,
+  transaction_key: "ab".repeat(32),
+  account: "Card",
+  transaction_date: "2025-03-04",
+  transaction_amount: "-40.00",
+  status: "manual",
+};
+
+const orderReview: OrdersReviewRow = {
+  ...orderTarget,
+  target_kind: "refund",
+  expected_amount: "40.00",
+  reason: "ambiguous",
+  candidate_keys: ["cd".repeat(32), "ef".repeat(32)],
+};
+
 // One typed fixture per method: the compiler checks each against MethodMap, and the
 // tests below check each against the method schema.
 const methodFixtures: {
@@ -218,6 +256,68 @@ const methodFixtures: {
     params: { bank_index: 0 },
     result: { pairs: [] },
   },
+  "orders.get": {
+    params: { retailer: "example-retailer", order_id: "SYN-ORDER-0001" },
+    result: {
+      order: {
+        ...orderSummary,
+        subtotal: "40.00",
+        tax: null,
+        shipping: "0.00",
+        fees: null,
+        discounts: null,
+        charges_complete: true,
+        items: [
+          {
+            position: 0,
+            description: "Synthetic widget",
+            quantity: "1",
+            unit_price: "40.00",
+            line_total: "40.00",
+            item_tax: null,
+            returned: false,
+          },
+        ],
+        charges: [{ position: 0, amount: "40.00", charge_date: null }],
+        refunds: [
+          {
+            position: 0,
+            item_position: 0,
+            amount: "40.00",
+            refund_date: "2025-03-10",
+          },
+        ],
+        matches: [orderMatch],
+        reviews: [orderReview],
+      },
+    },
+  },
+  "orders.list": {
+    params: { match_status: "matched" },
+    result: { orders: [orderSummary] },
+  },
+  "orders.match.list": {
+    params: {},
+    result: {
+      matches: [orderMatch],
+      reviews: [orderReview],
+      candidates: [
+        {
+          transaction_key: "cd".repeat(32),
+          account: "Checking",
+          date: null,
+          amount: "40.00",
+          payee: "Synthetic Store",
+        },
+      ],
+    },
+  },
+  "orders.match.pair": {
+    params: { ...orderTarget, transaction_key: "ab".repeat(32) },
+    result: { matches: [orderMatch] },
+  },
+  "orders.match.run": { params: {}, result: { task_id: "task-7" } },
+  "orders.match.unpair": { params: orderTarget, result: { matches: [] } },
   "session.load_excel": {
     params: { path: "book.xlsx" },
     result: { task_id: "task-4" },

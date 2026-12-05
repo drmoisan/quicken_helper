@@ -6,6 +6,23 @@ import type {
 } from "../../../desktop/shared/ipc/bridge-api";
 
 /**
+ * Return the default `invoke` result of `method`: empty orders lists for the two orders
+ * list methods, and a task reference for every other method.
+ *
+ * @param method The invoked method name.
+ * @returns The result the fake resolves with.
+ */
+function defaultResult(method: string): unknown {
+  if (method === "orders.list") {
+    return { orders: [] };
+  }
+  if (method === "orders.match.list") {
+    return { matches: [], reviews: [], candidates: [] };
+  }
+  return { task_id: "t" };
+}
+
+/**
  * Fake `window.quickenHelper`: `invoke`, `getStatus`, and the dialogs are Jest mocks;
  * `getStatus` resolves with `status` by default; `emitStatus` and `emitNotification` call
  * the registered listeners.
@@ -16,7 +33,7 @@ export class FakeQuickenHelperApi implements QuickenHelperApi {
     (notification: ProtocolNotification) => void
   >();
   readonly invoke = jest.fn<Promise<InvokeOutcome<unknown>>, [string, unknown]>(
-    () => Promise.resolve({ ok: true, result: { task_id: "t" } }),
+    (method) => Promise.resolve({ ok: true, result: defaultResult(method) }),
   );
   readonly openFile = jest.fn(() => Promise.resolve(null));
   readonly saveFile = jest.fn(() => Promise.resolve(null));
