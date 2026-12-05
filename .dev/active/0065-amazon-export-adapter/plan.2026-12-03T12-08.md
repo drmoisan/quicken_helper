@@ -21,13 +21,13 @@
 ## Implementation Plan (Atomic Tasks)
 
 ### Phase 0 — Baselines
-- [ ] [P0-T1] Capture Python static baselines (format check, lint with no fix, Pyright strict) of the integration-branch tree in `<FEATURE>/evidence/baseline/python-static.<timestamp>.md`.
+- [x] [P0-T1] Capture Python static baselines (format check, lint with no fix, Pyright strict) of the integration-branch tree in `<FEATURE>/evidence/baseline/python-static.<timestamp>.md`.
   - Acceptance: artifact holds `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:` per step with each step's finding count.
-- [ ] [P0-T2] Capture the Phase 0 baseline of the pytest gate with coverage (one `pytest -n auto` run, branch coverage, term-missing report, JSON report) in `<FEATURE>/evidence/baseline/pytest-baseline.<timestamp>.md`.
+- [x] [P0-T2] Capture the Phase 0 baseline of the pytest gate with coverage (one `pytest -n auto` run, branch coverage, term-missing report, JSON report) in `<FEATURE>/evidence/baseline/pytest-baseline.<timestamp>.md`.
   - Acceptance: `Output Summary:` has pass and fail counts, repo-wide line and branch percent, and per-file percent of `quicken_helper/sidecar/dispatcher.py` and `quicken_helper/sidecar/context.py`, read from the JSON report.
-- [ ] [P0-T3] Capture TypeScript static baselines (`format:check`, `lint`, `typecheck`, `lint:arch`) in `<FEATURE>/evidence/baseline/ts-static.<timestamp>.md`.
+- [x] [P0-T3] Capture TypeScript static baselines (`format:check`, `lint`, `typecheck`, `lint:arch`) in `<FEATURE>/evidence/baseline/ts-static.<timestamp>.md`.
   - Acceptance: same four fields per step, with finding counts.
-- [ ] [P0-T4] Capture the Phase 0 baseline of the Jest gate with coverage in `<FEATURE>/evidence/baseline/jest-baseline.<timestamp>.md`.
+- [x] [P0-T4] Capture the Phase 0 baseline of the Jest gate with coverage in `<FEATURE>/evidence/baseline/jest-baseline.<timestamp>.md`.
   - Acceptance: pass and fail counts, repo-wide percent, and per-file percent of `desktop/shared/protocol/v1-methods.ts`, `desktop/renderer/merge/useSidecarTask.ts`, and `desktop/renderer/orders/sources.ts`, read from `coverage-summary.json`.
 
 ### Phase 1 — Pure adapter core (new package `quicken_helper/orders/adapters/amazon/`, tests under `tests/orders/adapters/amazon/`)
