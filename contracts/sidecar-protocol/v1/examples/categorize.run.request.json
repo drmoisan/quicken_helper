@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 40,
+  "method": "categorize.run",
+  "params": {
+    "transaction_ids": [
+      "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f"
+    ]
+  }
+}

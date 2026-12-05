@@ -17,9 +17,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import date
-from decimal import Decimal
 from typing import cast
 
+from quicken_helper.categorization.settings import (
+    CATEGORIZATION_KEYS,
+    categorization_to_document,
+    parse_categorization,
+)
 from quicken_helper.settings.field_checks import (
     FieldError,
     FieldReader,
@@ -29,7 +33,6 @@ from quicken_helper.settings.field_checks import (
     check_literal,
     check_non_empty,
     check_non_empty_or_null,
-    check_threshold,
 )
 from quicken_helper.settings.model import (
     SCHEMA_VERSION,
@@ -222,22 +225,10 @@ def _parse_small_sections(
     start = reader.read(
         orders, "sync_start_date", "orders.sync_start_date", None, check_date
     )
-    categorization = reader.section(
-        root, "categorization", "", ("model", "confidence_threshold")
-    )
-    model = reader.read(
-        categorization,
-        "model",
-        "categorization.model",
-        None,
-        check_non_empty_or_null,
-    )
-    threshold = reader.read(
-        categorization,
-        "confidence_threshold",
-        "categorization.confidence_threshold",
-        None,
-        check_threshold,
+    # The categorization package validates its own nine keys; the reader
+    # reports unknown keys and collects the errors.
+    categorization_settings = parse_categorization(
+        reader.section(root, "categorization", "", CATEGORIZATION_KEYS), reader.fail
     )
     splits = reader.section(root, "splits", "", ("mode",))
     mode = reader.read(
@@ -256,14 +247,6 @@ def _parse_small_sections(
         OrdersSettings(sync_start_date=date.fromisoformat(cast("str", start)))
         if start is not None
         else OrdersSettings()
-    )
-    categorization_settings = CategorizationSettings(
-        model=cast("str | None", model),
-        confidence_threshold=(
-            Decimal(cast("str", threshold))
-            if threshold is not None
-            else CategorizationSettings().confidence_threshold
-        ),
     )
     return (
         orders_settings,
@@ -347,10 +330,7 @@ def settings_to_document(settings: Settings) -> dict[str, object]:
             "target": {"store_password": retailers.target.store_password},
             "walmart": {"store_password": retailers.walmart.store_password},
         },
-        "categorization": {
-            "model": settings.categorization.model,
-            "confidence_threshold": str(settings.categorization.confidence_threshold),
-        },
+        "categorization": categorization_to_document(settings.categorization),
         "splits": {"mode": settings.splits.mode},
         "grocery": {"analysis_enabled": settings.grocery.analysis_enabled},
     }

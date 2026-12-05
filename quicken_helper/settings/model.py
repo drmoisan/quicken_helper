@@ -5,6 +5,9 @@ defaults of the settings contract, so ``DEFAULT_SETTINGS`` is the full default
 document. Money-like values (``confidence_threshold``) are ``Decimal``; dates
 are ``date``. ``Settings.extra`` carries unknown top-level keys of a settings
 file so that a round trip does not drop keys written by a newer build.
+
+The ``categorization`` section type, ``CategorizationSettings``, is defined in
+``quicken_helper.categorization.settings`` and stays importable from this module.
 """
 
 from __future__ import annotations
@@ -12,8 +15,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
 from typing import Literal
+
+from quicken_helper.categorization.settings import CategorizationSettings
 
 RetailerId = Literal["amazon", "target", "walmart"]
 RETAILER_IDS: tuple[RetailerId, ...] = ("amazon", "target", "walmart")
@@ -95,19 +99,6 @@ class RetailersSettings:
     amazon: RetailerSettings = field(default_factory=RetailerSettings)
     target: RetailerSettings = field(default_factory=RetailerSettings)
     walmart: RetailerSettings = field(default_factory=RetailerSettings)
-
-
-@dataclass(frozen=True)
-class CategorizationSettings:
-    """Automatic categorization settings.
-
-    Attributes:
-        model: The model name, or ``None`` until a downstream child sets it.
-        confidence_threshold: Decimal threshold in 0 to 1.
-    """
-
-    model: str | None = None
-    confidence_threshold: Decimal = Decimal("0.80")
 
 
 @dataclass(frozen=True)

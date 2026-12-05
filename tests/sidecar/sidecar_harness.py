@@ -36,6 +36,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
+from categorize_methods import CATEGORIZE_METHODS
 from referencing import Registry, Resource
 
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
@@ -306,8 +307,9 @@ def finished_of(sink: RecordingWriter) -> list[dict[str, Any]]:
     return [m["params"] for m in sink.messages if m.get("method") == "task.finished"]
 
 
-# The 32 request methods, sorted as system.handshake reports them.
+# Every request method, sorted as system.handshake reports them.
 D3_METHODS: list[str] = [
+    *CATEGORIZE_METHODS,
     "categories.definition.reload",
     "categories.definition.status",
     "categories.definition.validation",
@@ -341,6 +343,7 @@ D3_METHODS: list[str] = [
     "system.shutdown",
     "task.cancel",
 ]
+D3_METHODS.sort()
 # A one-account QIF file with one transaction, for the real loader.
 QIF_TEXT = (
     "!Account\nNChecking\nTBank\n^\n!Type:Bank\n"

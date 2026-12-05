@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/categorize.results.list.schema.json",
+  "title": "categorize.results.list method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "transaction_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "transaction_id"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "transaction_id": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_ref": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "manual",
+                      "rule",
+                      "date_rule",
+                      "cache",
+                      "llm",
+                      "refund_inherited"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "confidence": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "flagged": {
+                "type": "boolean"
+              },
+              "flag_reason": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "low_confidence",
+                      "date_rule_review",
+                      "refusal",
+                      "invalid_response",
+                      "output_truncated",
+                      "refund_unresolved",
+                      "run_stopped"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "explanation": {
+                "type": "string"
+              },
+              "excluded_reason": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "transfer",
+                      "income"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "item_ref",
+              "description",
+              "category",
+              "source",
+              "confidence",
+              "flagged",
+              "flag_reason",
+              "explanation",
+              "excluded_reason"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "transaction_id",
+        "items"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "categorize.results.list"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

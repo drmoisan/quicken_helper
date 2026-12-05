@@ -345,8 +345,24 @@ def test_sidecar_modules_import_no_network_or_schema_module() -> None:
     }
 
     # Assert
-    assert len(files) == 16
+    assert len(files) == 18
     assert offending == set()
+
+
+def test_entry_module_import_chain_loads_anthropic_adapter() -> None:
+    """Importing the entry module loads the Claude adapter module (D15)."""
+    # Arrange
+    adapter = "quicken_helper.categorization.anthropic_adapter"
+    context_module = "quicken_helper.sidecar.context"
+
+    # Act
+    entry_imports = imported_modules(Path(entry.__file__))
+    context_imports = imported_modules(PACKAGE_DIR / "context.py")
+
+    # Assert
+    assert context_module in entry_imports
+    assert adapter in context_imports
+    assert adapter in sys.modules
 
 
 @dataclass

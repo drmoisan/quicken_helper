@@ -18,6 +18,9 @@
 - ``default_import_amazon_export``: the production import of
   ``orders.amazon.import``; it builds its own order repository and reads the
   sync start date from the settings on each call.
+- ``default_categorization_service``: the production default of
+  ``SidecarServices.categorization``. Its module-level import of the Claude
+  adapter loads the adapter module when the sidecar starts.
 
 Nothing is constructed at import time.
 """
@@ -31,6 +34,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from quicken_helper.categories.binding import CategoryServices, open_category_services
+from quicken_helper.categorization.anthropic_adapter import AnthropicCategorizerLlm
+from quicken_helper.categorization.service import CategorizationService
 from quicken_helper.controllers import conversion_pipeline, io_service, match_excel
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
 from quicken_helper.controllers.conversion_pipeline import (
@@ -66,6 +71,7 @@ from quicken_helper.storage.errors import StorageUnavailableError
 from quicken_helper.utilities.progress import CancellationToken, ProgressReporter
 
 if TYPE_CHECKING:
+    from quicken_helper.categorization.settings import CategorizationSettings
     from quicken_helper.settings.store import SettingsSnapshot
     from quicken_helper.storage.database import Database
     from quicken_helper.storage.selection import StorageStatus
@@ -317,6 +323,36 @@ def default_import_amazon_export(
     )
 
 
+def default_categorization_service() -> CategorizationService:
+    """Build a categorization service over ``default_foundation()`` (D15).
+
+    The function holds no state: each call returns a new service. Building it
+    opens no storage connection, reads no credential, and constructs no SDK
+    client, because the service receives lazy accessors and the adapter class
+    as its model-client factory.
+
+    Returns:
+        CategorizationService: A service whose database, credential store, and
+        ``categorization`` settings are read from the foundation on first use.
+    """
+    foundation = default_foundation()
+
+    def database() -> Database:
+        """Return the ready storage database (raises when storage is not ready)."""
+        return foundation.selector().database()
+
+    def settings() -> CategorizationSettings:
+        """Return the ``categorization`` section of the current settings."""
+        return foundation.read_settings().settings.categorization
+
+    return CategorizationService(
+        database=database,
+        credentials=foundation.credential_store,
+        settings=settings,
+        llm_factory=AnthropicCategorizerLlm,
+    )
+
+
 @dataclass(frozen=True)
 class SidecarServices:
     """The callables through which handlers reach controllers and files (SD24).
@@ -354,6 +390,9 @@ class SidecarServices:
         import_amazon_export: ``(path, progress, token)`` Amazon export import
             (``orders.amazon.import``); the default is
             ``default_import_amazon_export``.
+        categorization: Returns a ``CategorizationService`` for the
+            ``categorize.*`` handlers; the default builds one lazily and
+            performs no I/O.
     """
 
     load_qif: Callable[
@@ -392,6 +431,7 @@ class SidecarServices:
     import_amazon_export: Callable[
         [str, ProgressReporter, CancellationToken], AmazonImportResult
     ] = default_import_amazon_export
+    categorization: Callable[[], CategorizationService] = default_categorization_service
 
 
 def _invalid_state(required: str) -> RpcError:

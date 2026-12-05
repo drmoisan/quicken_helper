@@ -1,0 +1,8 @@
+[
+  { "stage": "S5_atomic_execution", "attempt": 1, "started_at": "2026-12-05T09:06:25Z", "ended_at": "2026-12-05T11:09:10Z" },
+  { "stage": "S5_atomic_execution", "attempt": 2, "started_at": "2026-12-05T11:09:10Z", "ended_at": "2026-12-05T11:56:55Z" },
+  { "stage": "S5_atomic_execution", "attempt": 3, "started_at": "2026-12-05T11:56:55Z", "ended_at": "2026-12-05T12:30:00Z" },
+  { "stage": "S6_final_qc", "attempt": 1, "started_at": "2026-12-05T12:30:00Z", "ended_at": "2026-12-05T13:15:15Z" },
+  { "stage": "S7_feature_review", "attempt": 1, "started_at": "2026-12-05T13:15:15Z", "ended_at": "2026-12-05T13:37:08Z" },
+  { "stage": "S9_local_qc_gate", "attempt": 1, "started_at": "2026-12-05T13:37:08Z", "ended_at": null }
+]

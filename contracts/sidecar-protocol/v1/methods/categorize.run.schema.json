@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/categorize.run.schema.json",
+  "title": "categorize.run method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "transaction_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "result": {
+      "$ref": "../common.schema.json#/$defs/task_ref"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "categorize.run"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "finished_result": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "cancelled",
+            "api_key_missing",
+            "api_key_rejected",
+            "spend_limit_reached",
+            "service_unavailable",
+            "request_rejected"
+          ]
+        },
+        "items_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decided": {
+          "type": "object",
+          "properties": {
+            "manual": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rule": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "date_rule": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "llm": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "manual",
+            "rule",
+            "date_rule",
+            "cache",
+            "llm"
+          ]
+        },
+        "flagged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "object",
+          "properties": {
+            "transfer": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "income": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "refund_inherited": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "transfer",
+            "income",
+            "refund_inherited"
+          ]
+        },
+        "usage": {
+          "type": "object",
+          "properties": {
+            "input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache_creation_input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache_read_input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cost": {
+              "$ref": "../common.schema.json#/$defs/decimal_or_null"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "input_tokens",
+            "output_tokens",
+            "cache_creation_input_tokens",
+            "cache_read_input_tokens",
+            "cost"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "status",
+        "items_total",
+        "decided",
+        "flagged",
+        "excluded",
+        "usage"
+      ]
+    },
+    "finished": {
+      "allOf": [
+        {
+          "$ref": "../notifications/task.finished.schema.json"
+        }
+      ],
+      "properties": {
+        "params": {
+          "properties": {
+            "outcome": {
+              "const": "succeeded"
+            },
+            "result": {
+              "$ref": "#/$defs/finished_result"
+            }
+          }
+        }
+      }
+    }
+  }
+}
