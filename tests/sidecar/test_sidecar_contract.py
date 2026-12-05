@@ -4,7 +4,7 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 19 methods and both
+that every message the dispatcher writes for all 25 methods and both
 notifications validates. Services are in-memory fakes and tasks run inline.
 """
 
@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Protocol, cast
 
 import pytest
+from categories_fakes import CategoryServicesFactory
 from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry
 from sidecar_harness import (
@@ -58,6 +59,11 @@ from quicken_helper.utilities.progress import (
 
 BASE_URI = "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/"
 EXAMPLES = sorted((CONTRACT_ROOT / "examples").glob("*.json"))
+CATEGORY_PROFILE: JsonObject = {
+    "schema_version": 1,
+    "children": [{"label": "child-1", "gender": "female", "birth_date": "2016-03-14"}],
+    "celebration_dates": [{"month": 9, "day": 10}],
+}
 LONG_RUNNING = (
     "convert.run",
     "match.categories.run",
@@ -162,7 +168,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 24
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 30
 
 
 def committing_loader(
@@ -260,6 +266,7 @@ class Session:
                 (SchemaVersion("quicken_helper.storage", 1),),
                 "available",
             ),
+            open_category_services=CategoryServicesFactory(),
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -290,9 +297,15 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 19 methods at least once, in an order that succeeds."""
+    """Send each of the 25 methods at least once, in an order that succeeds."""
     session.send("system.handshake", {"protocol_version": "1.0"})
     session.send("system.ping")
+    session.send("categories.definition.status")
+    session.send("categories.definition.reload")
+    session.send("categories.definition.validation")
+    session.send("categories.versions.list")
+    session.send("categories.profile.get")
+    session.send("categories.profile.set", {"profile": CATEGORY_PROFILE})
     session.send("settings.get")
     session.send(
         "settings.update", {"changes": {"grocery": {"analysis_enabled": False}}}
@@ -342,7 +355,7 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 19 methods validates."""
+    """Every response and notification written for all 25 methods validates."""
     # Arrange
     session = Session()
 

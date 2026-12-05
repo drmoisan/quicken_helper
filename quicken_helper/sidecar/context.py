@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from quicken_helper.categories.binding import CategoryServices, open_category_services
 from quicken_helper.controllers import conversion_pipeline, io_service, match_excel
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
 from quicken_helper.controllers.conversion_pipeline import (
@@ -190,6 +191,9 @@ class SidecarServices:
             password policy and invalidates storage after a ``storage`` change.
         storage_status: ``(refresh)`` storage status (``storage.status``); the
             default builds the storage selector lazily.
+        open_category_services: Builds the category services on the first
+            ``categories.*`` call; the default is
+            ``binding.open_category_services``.
     """
 
     load_qif: Callable[
@@ -223,6 +227,7 @@ class SidecarServices:
         default_update_settings
     )
     storage_status: Callable[[bool], StorageStatus] = default_storage_status
+    open_category_services: Callable[[], CategoryServices] = open_category_services
 
 
 def _invalid_state(required: str) -> RpcError:
@@ -241,11 +246,14 @@ class SidecarState:
         data: The loaded QIF and Excel data.
         match_session: The transaction matching session, or ``None``.
         category_session: The category matching session, or ``None``.
+        categories: The category services, built by the first ``categories.*``
+            call and kept for the process, or ``None`` before that call.
     """
 
     data: DataSession = field(default_factory=DataSession)
     match_session: MatchSession | None = None
     category_session: CategoryMatchSession | None = None
+    categories: CategoryServices | None = None
 
     def drop_match_sessions(self) -> None:
         """Drop both match sessions after a load of either side (SD10).
