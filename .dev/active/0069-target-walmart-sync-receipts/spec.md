@@ -850,36 +850,36 @@ Live-site correctness is excluded (D5).
 
 ### Receipt parsing
 
-- [ ] For arbitrary input text, joining the parsed line texts with `\n` equals the newline-normalized input, and line numbers are consecutive from 1 (property test).
-- [ ] Classification returns the same number of lines, in the same order, with unchanged text.
-- [ ] The amount token rule accepts `4.00`, `$4.00`, `-4.00`, `4.00-`, and `1,234.00` at the end of a line and rejects `4.0`, `4.000`, `-4.00-`, and an amount followed by other text.
-- [ ] Each kind of the R3 table is assigned to a synthetic line that matches its rule, and a line that matches several rules receives the kind with the lowest order number.
-- [ ] A count marker (`<n> @ <price>`, `<n> x <price>`, `<n> for <price>`, `QTY <n>`) yields quantity `n` only when its line identity holds and the receipt reconciles; the accepted item's unit price times `n` equals its printed line total exactly.
-- [ ] A count marker whose line identity fails, or whose line total divided by `n` is not exact to two decimal places, yields quantity 1 with the printed line total.
-- [ ] Pack markers `<n> PK`, `<n> CT`, and `PACK OF <n>` never change the quantity and remain in the description (for example `Example Widget 6 PK` has quantity 1).
-- [ ] A weighed line with a decimal quantity and a per-unit rate has quantity 1 and its printed line total.
+- [x] For arbitrary input text, joining the parsed line texts with `\n` equals the newline-normalized input, and line numbers are consecutive from 1 (property test).
+- [x] Classification returns the same number of lines, in the same order, with unchanged text.
+- [x] The amount token rule accepts `4.00`, `$4.00`, `-4.00`, `4.00-`, and `1,234.00` at the end of a line and rejects `4.0`, `4.000`, `-4.00-`, and an amount followed by other text.
+- [x] Each kind of the R3 table is assigned to a synthetic line that matches its rule, and a line that matches several rules receives the kind with the lowest order number.
+- [x] A count marker (`<n> @ <price>`, `<n> x <price>`, `<n> for <price>`, `QTY <n>`) yields quantity `n` only when its line identity holds and the receipt reconciles; the accepted item's unit price times `n` equals its printed line total exactly.
+- [x] A count marker whose line identity fails, or whose line total divided by `n` is not exact to two decimal places, yields quantity 1 with the printed line total.
+- [x] Pack markers `<n> PK`, `<n> CT`, and `PACK OF <n>` never change the quantity and remain in the description (for example `Example Widget 6 PK` has quantity 1).
+- [x] A weighed line with a decimal quantity and a per-unit rate has quantity 1 and its printed line total.
 - [ ] A receipt whose item, discount, and deposit lines reconcile to the stated subtotal, and whose subtotal, tax, fee, tip, and deposit lines reconcile to the stated total, is returned with status `imported` and no flag.
-- [ ] A receipt whose total check differs from the stated total by `0.01` is flagged `unreconciled`.
-- [ ] A receipt in which a standalone marker satisfies the line identity for the item above and for the item below is flagged `ambiguous`.
-- [ ] Passing interpretations that have the same items, quantities, and amounts produce an accepted receipt with no `ambiguous` flag.
-- [ ] A receipt with no `subtotal` line is flagged `subtotal_missing`, a receipt with no `total` line is flagged `total_missing`, and a receipt with more candidate combinations than the cap is flagged `too_many_interpretations`.
-- [ ] A flagged receipt returns every line and has quantity 1 with the printed line total on every item.
-- [ ] A deposit line (`DEPOSIT`, `BOTTLE DEP`, `CRV`, `REDEMPTION`) is a separate line of kind `deposit` linked to the nearest preceding item line number, and its amount is not included in any item's line total.
-- [ ] The mapped order's tax equals the sum of `tax` lines, its fees equal the sum of `fee` and `tip` lines plus the deposits when they are outside the stated subtotal, its discounts equal the sum of the absolute discount amounts, its shipping is `0`, its subtotal equals the sum of its item line totals, and it has a single charge whose amount is the stated total and whose date is the purchase date (R9).
-- [ ] A non-empty `merchant` param overrides the receipt header, an absent param uses the earliest qualifying header line, and neither source present gives the flag `merchant_missing`.
-- [ ] A `purchase_date` param overrides the receipt text, an absent param uses the earliest valid date in the R7 patterns, an invalid calendar date is skipped, and no date gives the flag `date_missing`.
+- [x] A receipt whose total check differs from the stated total by `0.01` is flagged `unreconciled`.
+- [x] A receipt in which a standalone marker satisfies the line identity for the item above and for the item below is flagged `ambiguous`.
+- [x] Passing interpretations that have the same items, quantities, and amounts produce an accepted receipt with no `ambiguous` flag.
+- [x] A receipt with no `subtotal` line is flagged `subtotal_missing`, a receipt with no `total` line is flagged `total_missing`, and a receipt with more candidate combinations than the cap is flagged `too_many_interpretations`.
+- [x] A flagged receipt returns every line and has quantity 1 with the printed line total on every item.
+- [x] A deposit line (`DEPOSIT`, `BOTTLE DEP`, `CRV`, `REDEMPTION`) is a separate line of kind `deposit` linked to the nearest preceding item line number, and its amount is not included in any item's line total.
+- [x] The mapped order's tax equals the sum of `tax` lines, its fees equal the sum of `fee` and `tip` lines plus the deposits when they are outside the stated subtotal, its discounts equal the sum of the absolute discount amounts, its shipping is `0`, its subtotal equals the sum of its item line totals, and it has a single charge whose amount is the stated total and whose date is the purchase date (R9).
+- [x] A non-empty `merchant` param overrides the receipt header, an absent param uses the earliest qualifying header line, and neither source present gives the flag `merchant_missing`.
+- [x] A `purchase_date` param overrides the receipt text, an absent param uses the earliest valid date in the R7 patterns, an invalid calendar date is skipped, and no date gives the flag `date_missing`.
 - [ ] A receipt with any flag (including `merchant_missing` and `date_missing`), or whose mapped order fails a construction check, returns status `not_imported` and `stored: false`, stores no order, and carries one not-imported entry whose reason is `receipt_flagged` with the receipt's flags, or the failed check name with an empty `flags` list, and whose stated amounts are the receipt's stated subtotal, tax, fees, discounts, and total.
 - [ ] Importing the same receipt text twice yields the same `order_identifier`, which is `receipt-` followed by 16 hexadecimal digits, and creates no additional order.
-- [ ] A source scan of `quicken_helper/orders/adapters/` finds no `float` call or `float` annotation, and every amount field of the parser results is a `Decimal` instance.
+- [x] A source scan of `quicken_helper/orders/adapters/` finds no `float` call or `float` annotation, and every amount field of the parser results is a `Decimal` instance.
 - [ ] The story receipt (deposit outside the stated subtotal) and synthetic receipts with a deposit inside the stated subtotal, a bag fee, a tip, and a discount line each map to an `Order` that passes every construction check and is stored; for the story receipt the order has `subtotal` `6.00`, `tax` `0.25`, `fees` `0.10`, `discounts` `0`, and `total` `6.35`.
 
 ### Receipt input and PDF
 
 - [ ] `orders.receipts.import` with `kind: "text"` above the text cap returns -32602 with reason `too_large` and starts no task.
 - [ ] `orders.receipts.import` with `kind: "pdf_base64"` returns -32602 when `data` is not strict base64 and -32602 with reason `too_large` when the encoded or decoded size is above its cap; the encoded check runs before decoding.
-- [ ] `extract_text` returns the text of an in-memory synthetic PDF with a text layer, with page texts joined by `\n`.
+- [x] `extract_text` returns the text of an in-memory synthetic PDF with a text layer, with page texts joined by `\n`.
 - [ ] An encrypted PDF, a PDF with no text layer, and bytes that are not a PDF fail the task with -32004 and reason `encrypted_pdf`, `no_text_layer`, and `invalid_pdf` respectively, and no order is stored.
-- [ ] `quicken_helper/orders/adapters/receipts/pdf_text.py` is the only production module that imports `pypdf` (source scan).
+- [x] `quicken_helper/orders/adapters/receipts/pdf_text.py` is the only production module that imports `pypdf` (source scan).
 - [ ] With a log capture attached, `orders.receipts.import` emits no log line that contains a line of the synthetic receipt text or the base64 data.
 
 ### Sidecar protocol and contracts
@@ -923,7 +923,7 @@ Live-site correctness is excluded (D5).
 - [ ] Every acceptance criterion of this file and of `user-story.md` is checked off with evidence
 - [ ] Python toolchain passes in one pass (Black, Ruff, Pyright with 0 errors, pytest)
 - [ ] TypeScript toolchain passes in one pass (format, lint, typecheck, `lint:arch`, Jest with coverage, `build:renderer`)
-- [ ] `pypdf` is listed under `[tool.poetry.dependencies]`, `poetry.lock` is regenerated, and `poetry check --lock` passes
+- [x] `pypdf` is listed under `[tool.poetry.dependencies]`, `poetry.lock` is regenerated, and `poetry check --lock` passes
 - [ ] The `Desktop packaging smoke` CI job passes on the pull request head with `pypdf` bundled (pending integration CI)
 - [ ] The `Privacy scan` CI job passes on the pull request head (pending integration CI)
 - [ ] The pull request body states the `pypdf` dependency, its licence, and its reason (E13), and carries no session link
