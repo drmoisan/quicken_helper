@@ -28,6 +28,10 @@ export const IO_ERROR_MESSAGE =
 /** The message shown after a successful profile save. */
 export const PROFILE_SAVED_MESSAGE = "The family profile was saved.";
 
+/** The message shown for -32002 with `data.required` `storage`. */
+export const STORAGE_UNAVAILABLE_MESSAGE =
+  "Storage is not ready. The category definition and its versions are unavailable; the family profile can still be edited.";
+
 /** The state of the settings view. */
 export interface SettingsState {
   /** `loading` until the mount calls finish; `error` when they failed. */
@@ -59,6 +63,11 @@ export type SettingsAction =
       readonly versions: readonly DefinitionVersion[];
     }
   | { readonly type: "profileSaved"; readonly profile: FamilyProfileDocument }
+  | {
+      readonly type: "definitionUnavailable";
+      readonly profile: ProfileGetResult;
+      readonly error: InvokeError;
+    }
   | { readonly type: "failed"; readonly error: InvokeError };
 
 /** The state before the mount calls finish. */
@@ -74,13 +83,33 @@ export const INITIAL_SETTINGS_STATE: SettingsState = {
 };
 
 /**
- * Return the text of a failed settings call: the busy message, the I/O message, the
- * failing path of -32602, or the code and message of any other error.
+ * Return true when `error` is -32002 `invalid_state` requiring storage, which the
+ * sidecar answers for the definition and version methods while storage is not ready.
+ *
+ * @param error The error of a failed call.
+ * @returns Whether the error reports that storage is not ready.
+ */
+export function isStorageUnavailable(error: InvokeError): boolean {
+  const data = error.data;
+  return (
+    error.code === ErrorCode.invalidState &&
+    isJsonObject(data) &&
+    data.required === "storage"
+  );
+}
+
+/**
+ * Return the text of a failed settings call: the storage message, the busy message,
+ * the I/O message, the failing path of -32602, or the code and message of any other
+ * error.
  *
  * @param error The error of the failed call.
  * @returns The text to show.
  */
 export function describeSettingsError(error: InvokeError): string {
+  if (isStorageUnavailable(error)) {
+    return STORAGE_UNAVAILABLE_MESSAGE;
+  }
   if (error.code === ErrorCode.busy) {
     return BUSY_MESSAGE;
   }
@@ -143,6 +172,17 @@ export function settingsReducer(
         profile: action.profile,
         profileValidation: { valid: true, issues: [] },
         message: PROFILE_SAVED_MESSAGE,
+      };
+    case "definitionUnavailable":
+      // The profile loaded while the definition and versions need storage.
+      return {
+        ...state,
+        phase: "loaded",
+        status: null,
+        versions: [],
+        profile: action.profile.profile,
+        profileValidation: action.profile.validation,
+        message: describeSettingsError(action.error),
       };
     case "failed":
       return {

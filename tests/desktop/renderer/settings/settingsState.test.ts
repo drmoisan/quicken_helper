@@ -5,7 +5,9 @@ import {
   PROFILE_SAVED_MESSAGE,
   RELOAD_ACCEPTED_MESSAGE,
   RELOAD_REJECTED_MESSAGE,
+  STORAGE_UNAVAILABLE_MESSAGE,
   describeSettingsError,
+  isStorageUnavailable,
   settingsReducer,
   type SettingsState,
 } from "../../../../desktop/renderer/settings/settingsState";
@@ -54,6 +56,18 @@ describe("describeSettingsError", () => {
       { code: -32603, message: "internal_error" },
       "Request failed (code -32603): internal_error",
     ],
+    [
+      { code: -32002, message: "invalid_state", data: { required: "storage" } },
+      STORAGE_UNAVAILABLE_MESSAGE,
+    ],
+    [
+      {
+        code: -32002,
+        message: "invalid_state",
+        data: { required: "excel_loaded" },
+      },
+      "Request failed (code -32002): invalid_state",
+    ],
   ])("describes %j as %s", (error, expected) => {
     // Arrange / Act
     const text = describeSettingsError(error);
@@ -63,7 +77,59 @@ describe("describeSettingsError", () => {
   });
 });
 
+describe("isStorageUnavailable", () => {
+  it.each([
+    [
+      "storage",
+      { code: -32002, message: "invalid_state", data: { required: "storage" } },
+      true,
+    ],
+    [
+      "another requirement",
+      { code: -32002, message: "invalid_state", data: { required: "qif" } },
+      false,
+    ],
+    [
+      "non-object data",
+      { code: -32002, message: "invalid_state", data: "storage" },
+      false,
+    ],
+    [
+      "another code",
+      { code: -32003, message: "io_error", data: { required: "storage" } },
+      false,
+    ],
+  ])("classifies %s as %s", (_label, error, expected) => {
+    // Arrange / Act
+    const result = isStorageUnavailable(error);
+
+    // Assert
+    expect(result).toBe(expected);
+  });
+});
+
 describe("settingsReducer", () => {
+  it("loads the profile without the definition on definitionUnavailable", () => {
+    // Arrange / Act
+    const state = settingsReducer(INITIAL_SETTINGS_STATE, {
+      type: "definitionUnavailable",
+      profile: PROFILE_GET,
+      error: {
+        code: -32002,
+        message: "invalid_state",
+        data: { required: "storage" },
+      },
+    });
+
+    // Assert
+    expect(state.phase).toBe("loaded");
+    expect(state.status).toBeNull();
+    expect(state.versions).toEqual([]);
+    expect(state.profile).toBe(PROFILE);
+    expect(state.profileValidation).toBe(VALID);
+    expect(state.message).toBe(STORAGE_UNAVAILABLE_MESSAGE);
+  });
+
   it("starts loading with no data", () => {
     // Assert
     expect(INITIAL_SETTINGS_STATE.phase).toBe("loading");
