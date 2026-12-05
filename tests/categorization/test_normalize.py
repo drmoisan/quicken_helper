@@ -2,10 +2,47 @@
 
 from __future__ import annotations
 
-import pytest
-from hypothesis import given, strategies as st
+from decimal import Decimal
 
+import pytest
+from categorization_storage_support import VERSION_ONE, make_repository
+from hypothesis import given, strategies as st
+from sqlalchemy import MetaData, select
+
+from quicken_helper.categorization.migrations import TABLE_NAMES, build_tables_v1
 from quicken_helper.categorization.normalize import normalize_key
+from quicken_helper.categorization.repository import CachedDecision
+
+
+def test_learned_rule_key_and_cache_key_equal_normalize_key() -> None:
+    """The stored rule keys and the stored cache keys are the ``normalize_key`` output."""
+    # Arrange
+    description = "  Synthetic   WIDGET\tSet "
+    merchant = "Example   STORE"
+    repository, database = make_repository()
+    cache = build_tables_v1(MetaData())[TABLE_NAMES[0]]
+    decision = CachedDecision(
+        category="Children: Toys",
+        confidence=Decimal("0.9"),
+        targeted_child=None,
+        event_hosting_candidate=False,
+        explanation="synthetic explanation",
+        context_hash="hash-a",
+        model_id="synthetic-model",
+    )
+
+    # Act
+    repository.put_cached(description, merchant, VERSION_ONE, decision)
+    repository.record_correction("item-1", description, merchant, "Children: Toys")
+    rule = repository.list_rules()[0]
+    with database.transaction() as connection:
+        row = connection.execute(select(cache)).mappings().one()
+
+    # Assert
+    expected = (normalize_key(description), normalize_key(merchant))
+    assert expected == ("synthetic widget set", "example store")
+    assert (rule.description_key, rule.merchant_key) == expected
+    assert (row["description_key"], row["merchant_key"]) == expected
 
 
 @pytest.mark.parametrize(

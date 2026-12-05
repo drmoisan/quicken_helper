@@ -44,17 +44,17 @@ Retailer orders matched to Quicken transactions (epic decision E6) carry itemize
 
 ## Acceptance Criteria
 
-- [ ] When I run categorization, each eligible item of my matched orders receives a category from my active category definition or a review flag, and the categorizer never invents a category or falls back to a default category (spec D2, D5, D11).
-- [ ] An item I corrected keeps my category in every later run, and the same description from the same merchant receives my category through a learned rule without a request to the Claude API (spec D5, D10).
+- [x] When I run categorization, each eligible item of my matched orders receives a category from my active category definition or a review flag, and the categorizer never invents a category or falls back to a default category (spec D2, D5, D11).
+- [x] An item I corrected keeps my category in every later run, and the same description from the same merchant receives my category through a learned rule without a request to the Claude API (spec D5, D10).
 - [ ] I can list my learned rules and delete any of them in the application, and a deleted rule no longer applies in later runs (spec D10, D14).
-- [ ] Transfers and income are never sent to the Claude API, and a refund receives the category of the item it returns, or is flagged when that item has no category yet (spec D6).
-- [ ] Gift items targeted at a child near that child's birthday or near Christmas are categorized or flagged by the date rules, which take precedence over the model's category (spec D5, E5).
-- [ ] Only items with confidence below my configured threshold, date-rule review items, and items the model could not decide are flagged, and I can change the threshold in my settings (spec D11, `categorization.confidence_threshold`).
-- [ ] Requests to the Claude API contain only item descriptions, merchant names, my category definition, and per child an anonymous label, age at purchase, and gender, and a test fails when any other field would be sent (spec D7).
-- [ ] Without a stored API key, a rejected key, a reached spend limit, or an unavailable service, the run ends with a clear status, keeps the results already obtained, flags the remaining items, and never shows a prompt or crashes (spec D4, D8).
+- [x] Transfers and income are never sent to the Claude API, and a refund receives the category of the item it returns, or is flagged when that item has no category yet (spec D6).
+- [x] Gift items targeted at a child near that child's birthday or near Christmas are categorized or flagged by the date rules, which take precedence over the model's category (spec D5, E5).
+- [x] Only items with confidence below my configured threshold, date-rule review items, and items the model could not decide are flagged, and I can change the threshold in my settings (spec D11, `categorization.confidence_threshold`).
+- [x] Requests to the Claude API contain only item descriptions, merchant names, my category definition, and per child an anonymous label, age at purchase, and gender, and a test fails when any other field would be sent (spec D7).
+- [x] Without a stored API key, a rejected key, a reached spend limit, or an unavailable service, the run ends with a clear status, keeps the results already obtained, flags the remaining items, and never shows a prompt or crashes (spec D4, D8).
 - [ ] The application shows the cost of each run and the total cost as exact decimal values, and shows a run as unpriced when its model has no price in my price table (spec D1, D14).
-- [ ] The model identifier and its prices are settings I can change without a code change, with the researched defaults in place (spec D1).
-- [ ] After I edit my category definition, earlier cached model decisions are not reused for the new version (spec D9).
+- [x] The model identifier and its prices are settings I can change without a code change, with the researched defaults in place (spec D1).
+- [x] After I edit my category definition, earlier cached model decisions are not reused for the new version (spec D9).
 - [ ] The categorization methods are available to the desktop application through the sidecar without changing any existing method, and the protocol version remains `1.0` (spec D12).
 
 ## Non-Goals
