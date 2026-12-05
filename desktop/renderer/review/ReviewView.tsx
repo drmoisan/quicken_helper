@@ -153,8 +153,10 @@ export function ReviewView(): JSX.Element {
 
   const idle = !state.running && sidecar === "ready";
 
+  // The region is named "Split review" because the Orders view already owns a region named
+  // "Review" on the same page, and landmark names must be unique.
   return (
-    <section aria-label="Review">
+    <section aria-label="Split review">
       <label>
         Split mode
         <select

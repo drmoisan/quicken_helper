@@ -11,4 +11,7 @@ metadata:
 
 **Why:** issue #68 Phase 4 (2026-12-05) cost one lint restart on the label records; the trailer conflict was found at commit time.
 
+- The final self-review checks the epic owner rule with `git log --format="%h %ae %(trailers:key=Claude-Session,valueonly)" <merge base>..HEAD`; a pushed commit with the trailer is a FAIL row that only a forced push can clear, so it is escalated rather than fixed by the executor (#68, two P3 commits).
+- Two views mounted in one page must not share a `region` name: the Orders view already owns `Review`, so the #68 view became `Split review`. Search `aria-label=` across `desktop/renderer` before naming a new region.
+
 **How to apply:** write renderer label lookups in the Map form from the start; check the trailer list against the owner rule before each commit. Related: [[project_renderer_lint_and_scoped_coverage]], [[project_ts_test_fs_reads_no_suppression]].

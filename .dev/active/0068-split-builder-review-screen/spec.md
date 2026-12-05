@@ -446,8 +446,8 @@ strings):
 - [x] Python handler tests show -32602 for malformed params, -32002 for unknown keys or positions, -32007 while the build task runs, and a cancelled build leaving earlier transactions committed and consistent.
 - [x] jsdom component tests with a fake port show the review view listing one row per transaction with flagged rows first, expanding a row to its splits and items, approving one row, approving all unflagged rows, editing an item category through `review.items.set_category`, editing a split tag through `review.splits.set_tag`, disabling controls while the build task runs, and displaying a sidecar error.
 - [x] A review source-scan test shows no `window`, `indexOf(`, `findIndex(`, Node or Electron import, or numeric parsing of amounts in `desktop/renderer/review/`, and the existing Merge source-scan test still passes.
-- [ ] Coverage reports show line coverage >= 85% and branch coverage >= 75% for every production file added or modified on the branch, in Python and TypeScript, with no production file excluded from measurement.
-- [ ] Every fixture, example, and evidence file uses synthetic data only (for example payee `Example Store`), and the privacy scan passes.
+- [x] Coverage reports show line coverage >= 85% and branch coverage >= 75% for every production file added or modified on the branch, in Python and TypeScript, with no production file excluded from measurement.
+- [x] Every fixture, example, and evidence file uses synthetic data only (for example payee `Example Store`), and the privacy scan passes.
 - [ ] The Python and TypeScript toolchains of `CLAUDE.md` pass in one clean pass, including `npm run lint:arch`, and CI reports every required check green. (pending integration CI)
 
 ## Non-Goals
@@ -460,17 +460,17 @@ strings):
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests
+- [x] Acceptance criteria documented and mapped to tests
 - [ ] Behavior matches acceptance criteria on Windows CI (pending integration CI)
-- [ ] Tests added (unit, property, repository, handler, contract, component)
-- [ ] Edge cases and error handling covered by tests
-- [ ] Upstream assumptions A1 to A5 reconciled and recorded in the plan
+- [x] Tests added (unit, property, repository, handler, contract, component)
+- [x] Edge cases and error handling covered by tests
+- [x] Upstream assumptions A1 to A5 reconciled and recorded in the plan
 - [x] Logging added without personal data
-- [ ] Toolchain pass completed (format, lint, type check, architecture, test)
+- [x] Toolchain pass completed (format, lint, type check, architecture, test)
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Unit and property-based tests for allocation, residual cents, and determinism
-- [ ] Storage repository tests on in-memory SQLite
+- [x] Unit and property-based tests for allocation, residual cents, and determinism
+- [x] Storage repository tests on in-memory SQLite
 - [x] Sidecar contract tests in Python and TypeScript
 - [x] Review view component tests in `jsdom`
