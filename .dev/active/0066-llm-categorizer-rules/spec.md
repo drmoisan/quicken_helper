@@ -271,7 +271,7 @@ Until upstream code is present, tests use in-repository fakes of these interface
 
 ### Model request, settings, and errors
 
-- [ ] Settings follow D1 and `## Inputs / Outputs`: `tests/categorization/test_settings.py` proves each `categorization.*` default (model `claude-fable-5-2` and the seeded price table as decimal strings) and that an invalid value is rejected on load.
+- [x] Settings follow D1 and `## Inputs / Outputs`: `tests/categorization/test_settings.py` proves each `categorization.*` default (model `claude-fable-5-2` and the seeded price table as decimal strings) and that an invalid value is rejected on load.
 - [ ] The model ID is read from settings: `tests/categorization/test_anthropic_adapter.py` proves that a non-default `categorization.model_id` reaches the SDK call unchanged.
 - [ ] Request shape follows D2 and D3: `tests/categorization/test_request_builder.py` proves `output_config.format` is `json_schema` with a category enum equal to the active definition's names, `output_config.effort` and `max_tokens` come from settings, system block 1 carries `cache_control` ephemeral with the TTL from `categorization.cache_ttl`, and `tool_choice`, `tools`, `temperature`, `top_p`, and `top_k` are absent.
 - [ ] Chunking: `tests/categorization/test_service.py` proves that with `items_per_request` set to 2, five eligible items produce three sequential fake calls in item order, and that the SDK client is constructed with `max_retries` and timeout from settings.
@@ -282,7 +282,7 @@ Until upstream code is present, tests use in-repository fakes of these interface
 
 ### Cost and usage
 
-- [ ] Cost follows D1: `tests/categorization/test_costing.py` proves the exact `Decimal` formula on synthetic usage, the TTL write price when `cache_creation` is absent, and tokens with cost `None` for a model absent from the price table; a `hypothesis` test proves the cost equals the sum of its per-category terms.
+- [x] Cost follows D1: `tests/categorization/test_costing.py` proves the exact `Decimal` formula on synthetic usage, the TTL write price when `cache_creation` is absent, and tokens with cost `None` for a model absent from the price table; a `hypothesis` test proves the cost equals the sum of its per-category terms.
 - [ ] Usage and cost are recorded per run and in total: `tests/categorization/test_repository.py` proves that run usage is persisted and read back with cost equal as `Decimal`, and `tests/sidecar/test_sidecar_handlers_categorize.py` proves that `categorize.cost.summary` returns per-run rows and a total whose cost is the exact sum of priced runs with `unpriced_run_count` counting unpriced runs.
 
 ### Cache, normalization, and learned rules
