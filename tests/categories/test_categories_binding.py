@@ -9,17 +9,20 @@ from pathlib import Path
 
 import pytest
 from categories_support import DATA_DIR, MemoryFileStore, shipped_bytes
-from sqlalchemy import Engine, create_engine, inspect
+from sqlalchemy import Connection, Engine, create_engine, inspect
 from sqlalchemy.pool import StaticPool
 
 import quicken_helper.categories as categories
 import quicken_helper.sidecar.foundation_services as foundation_services
+import quicken_helper.storage.errors as storage_errors
 from quicken_helper.categories import binding
 from quicken_helper.categories.version_repository import VERSIONS_TABLE_NAME
 from quicken_helper.categories.versions import DefinitionSource
 from quicken_helper.storage.catalog import build_registry
 from quicken_helper.storage.database import create_memory_database
+from quicken_helper.storage.errors import StorageUnavailableError
 from quicken_helper.storage.migrations import MigrationRunner, SchemaVersion
+from quicken_helper.storage.selection import StorageStatus
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHILD1_PACKAGES = ("quicken_helper.settings", "quicken_helper.storage")
@@ -121,6 +124,136 @@ def test_open_category_services_with_fake_providers(
     assert services.profile_store.profile_path == DATA_DIR / "family-profile.json"
     assert services.profile_store.load().validation.valid
     engine.dispose()
+
+
+def _unavailable() -> StorageUnavailableError:
+    """Return a synthetic storage outage error."""
+    return StorageUnavailableError(
+        StorageStatus("postgres", "unavailable", "synthetic detail", (), "available")
+    )
+
+
+class _SwitchableEngine:
+    """An engine provider whose engine can be replaced or made unavailable.
+
+    Attributes:
+        engine: The engine returned while ``available`` is true.
+        available: Whether ``provide`` returns the engine or raises.
+    """
+
+    def __init__(self, engine: Engine) -> None:
+        """Start available with ``engine``."""
+        self.engine = engine
+        self.available = True
+
+    def provide(self) -> Engine:
+        """Return the current engine or raise the synthetic outage."""
+        # An unavailable provider behaves like the storage selector in an outage.
+        if not self.available:
+            raise _unavailable()
+        return self.engine
+
+
+def _patch_providers(
+    monkeypatch: pytest.MonkeyPatch, provider: _SwitchableEngine
+) -> MemoryFileStore:
+    """Patch the binding providers with in-memory fakes and return the file store."""
+    files = MemoryFileStore()
+    monkeypatch.setattr(binding, "provide_data_dir", lambda: DATA_DIR)
+    monkeypatch.setattr(binding, "provide_engine", provider.provide)
+    monkeypatch.setattr(binding, "LocalFileStore", lambda: files)
+    return files
+
+
+def test_profile_store_available_while_storage_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The profile store works without storage; the configuration builds on recovery."""
+    # Arrange
+    engine = create_engine("sqlite+pysqlite://", poolclass=StaticPool)
+    provider = _SwitchableEngine(engine)
+    provider.available = False
+    _patch_providers(monkeypatch, provider)
+
+    # Act
+    services = binding.open_category_services()
+    profile = services.profile_store.load()
+    with pytest.raises(StorageUnavailableError):
+        _ = services.configuration
+    provider.available = True
+    configuration = services.configuration
+
+    # Assert
+    assert profile.validation.valid
+    assert configuration.active.source is DefinitionSource.WORKING_COPY
+    assert services.configuration is configuration
+    engine.dispose()
+
+
+def test_version_store_resolves_engine_per_operation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """After the provider switches engines, the version store reads and writes the new one."""
+    # Arrange
+    engine_a = create_engine("sqlite+pysqlite://", poolclass=StaticPool)
+    engine_b = create_engine("sqlite+pysqlite://", poolclass=StaticPool)
+    provider = _SwitchableEngine(engine_a)
+    _patch_providers(monkeypatch, provider)
+    configuration = binding.open_category_services().configuration
+    provider.engine = engine_b
+
+    # Act
+    before_reload = configuration.list_versions()
+    configuration.reload()
+    after_reload = configuration.list_versions()
+
+    # Assert
+    assert before_reload == ()
+    assert VERSIONS_TABLE_NAME in inspect(engine_b).get_table_names()
+    assert [v.content_hash for v in after_reload] == [configuration.active.content_hash]
+    engine_a.dispose()
+    engine_b.dispose()
+
+
+def test_version_store_upgrades_once_per_engine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Repeated version-store operations on one engine run ``upgrade`` once.
+
+    The working copy starts invalid, so the initial load also reads ``latest``
+    before falling back to the shipped default.
+    """
+    # Arrange
+    engine = create_engine("sqlite+pysqlite://", poolclass=StaticPool)
+    files = _patch_providers(monkeypatch, _SwitchableEngine(engine))
+    files.files[DATA_DIR / "categories-definition.xml"] = b"<MECECategories>"
+    real_upgrade = binding.upgrade
+    upgrades: list[Connection] = []
+
+    def counting_upgrade(connection: Connection) -> None:
+        """Count the call and run the real upgrade."""
+        upgrades.append(connection)
+        real_upgrade(connection)
+
+    monkeypatch.setattr(binding, "upgrade", counting_upgrade)
+    configuration = binding.open_category_services().configuration
+
+    # Act
+    configuration.list_versions()
+    configuration.reload()
+    configuration.list_versions()
+
+    # Assert
+    assert configuration.active.source is DefinitionSource.SHIPPED_DEFAULT
+    assert len(upgrades) == 1
+    engine.dispose()
+
+
+def test_storage_unavailable_error_reexported() -> None:
+    """binding re-exports the storage outage type for the sidecar (D-B1)."""
+    # Arrange / Act / Assert
+    assert binding.StorageUnavailableError is storage_errors.StorageUnavailableError
+    assert "StorageUnavailableError" in binding.__all__
 
 
 def test_provide_data_dir_uses_process_environment(

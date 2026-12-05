@@ -15,7 +15,11 @@ cached in ``SidecarState.categories``; the handshake builds nothing.
 - ``categories.profile.set``: validates, saves, and returns the profile; -32602
   names the first failing path.
 
-``DefinitionIOError`` and ``OSError`` map to -32003.
+``DefinitionIOError`` and ``OSError`` map to -32003. ``StorageUnavailableError``
+maps to -32002 ``invalid_state`` with ``data.required`` ``storage``; it can come
+from the first build of the definition configuration or from a version-store
+operation, so only the four definition and version methods can answer it. The
+profile methods read only ``services.profile_store``, which needs no storage.
 """
 
 from __future__ import annotations
@@ -23,8 +27,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from quicken_helper.categories.binding import StorageUnavailableError
 from quicken_helper.categories.profile import FamilyProfile
 from quicken_helper.categories.working_copy import DefinitionIOError
+from quicken_helper.sidecar.foundation_services import storage_error_to_rpc
 from quicken_helper.sidecar.framing import IO_ERROR, RpcError
 from quicken_helper.sidecar.payloads import read_no_params
 from quicken_helper.sidecar.payloads_categories import (
@@ -76,7 +82,7 @@ def _io_reason(error: Exception) -> str:
 def _with_services(
     context: HandlerContext, action: Callable[[CategoryServices], JsonObject]
 ) -> JsonObject:
-    """Run ``action`` on the category services, mapping file failures to -32003.
+    """Run ``action`` on the category services, mapping failures to RPC errors.
 
     Args:
         context: The handler context.
@@ -87,10 +93,14 @@ def _with_services(
 
     Raises:
         RpcError: -32003 when building the services or ``action`` raises
-            ``DefinitionIOError`` or ``OSError``.
+            ``DefinitionIOError`` or ``OSError``; -32002 with ``required``
+            ``storage`` when the configuration build or a version-store
+            operation raises ``StorageUnavailableError``.
     """
     try:
         return action(category_services(context))
+    except StorageUnavailableError as error:
+        raise storage_error_to_rpc(error) from None
     except (DefinitionIOError, OSError) as error:
         raise RpcError(IO_ERROR, data={"reason": _io_reason(error)}) from None
 
@@ -150,7 +160,8 @@ def handle_definition_status(context: HandlerContext, params: JsonObject) -> Jso
         ``{"active", "working_copy_path", "last_validation"}``.
 
     Raises:
-        RpcError: -32602 for any param; -32003 on a file failure.
+        RpcError: -32602 for any param; -32003 on a file failure; -32002
+            with ``required`` ``storage`` while storage is not ready.
     """
     read_no_params(params)
     return _with_services(context, _status)
@@ -167,7 +178,8 @@ def handle_definition_reload(context: HandlerContext, params: JsonObject) -> Jso
         ``{"accepted", "active", "validation"}``.
 
     Raises:
-        RpcError: -32602 for any param; -32003 on a file failure.
+        RpcError: -32602 for any param; -32003 on a file failure; -32002
+            with ``required`` ``storage`` while storage is not ready.
     """
     read_no_params(params)
     return _with_services(context, _reload)
@@ -186,7 +198,8 @@ def handle_definition_validation(
         The ``validation_result`` object.
 
     Raises:
-        RpcError: -32602 for any param; -32003 on a file failure.
+        RpcError: -32602 for any param; -32003 on a file failure; -32002
+            with ``required`` ``storage`` while storage is not ready.
     """
     read_no_params(params)
     return _with_services(context, _validation)
@@ -203,7 +216,8 @@ def handle_versions_list(context: HandlerContext, params: JsonObject) -> JsonObj
         ``{"versions": [definition_version]}``.
 
     Raises:
-        RpcError: -32602 for any param; -32003 on a file failure.
+        RpcError: -32602 for any param; -32003 on a file failure; -32002
+            with ``required`` ``storage`` while storage is not ready.
     """
     read_no_params(params)
     return _with_services(context, _versions)

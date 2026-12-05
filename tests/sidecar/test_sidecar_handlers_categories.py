@@ -267,7 +267,7 @@ def test_definition_io_error_maps_to_io_error() -> None:
 
 
 def test_definition_io_error_at_construction_maps_to_io_error() -> None:
-    """A write failure during the first-run copy is -32003 and nothing is cached."""
+    """A write failure during the first-run copy is -32003; the build is retried."""
     # Arrange
     context, factory = _context()
     factory.files.write_error = OSError(28, "No space left on device")
@@ -275,10 +275,13 @@ def test_definition_io_error_at_construction_maps_to_io_error() -> None:
     # Act
     with pytest.raises(RpcError) as caught:
         handle_definition_status(context, {})
+    factory.files.write_error = None
+    result = handle_definition_status(context, {})
 
     # Assert
     assert caught.value.code == IO_ERROR
-    assert context.state.categories is None
+    assert set(result) == {"active", "working_copy_path", "last_validation"}
+    assert factory.configuration_calls == 2
 
 
 def test_profile_io_error_maps_to_io_error() -> None:
