@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/categories.profile.get.schema.json",
+  "title": "categories.profile.get method",
+  "$defs": {
+    "params": {
+      "$ref": "../common.schema.json#/$defs/empty_params"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "$ref": "../common.schema.json#/$defs/family_profile"
+        },
+        "validation": {
+          "$ref": "../common.schema.json#/$defs/validation_result"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "validation"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "categories.profile.get"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

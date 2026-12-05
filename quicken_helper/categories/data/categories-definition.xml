@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="Categories.xsl"?>
+<MECECategories>
+	<Group name="Celebrations">
+		<Category name="Celebrations: Birthday" description="Birthday events and birthday-specific gifts" rule="Birthday party hosting, related costs, and birthday-specific gifts."/>
+		<Category name="Celebrations: Christmas" description="Christmas decor, events, and Christmas gifts" rule="Christmas-specific expenses, including decorations, cards, event supplies, and Christmas-specific gifts."/>		
+		<Category name="Celebrations: Event Hosting" description="Event rentals, decor, catering, and supplies" rule="Event host costs (rentals, decor, catering, supplies, entertainment). Excludes Christmas, Birthday, and guest meals bought at restaurants (Food: Restaurants)."/>    		
+		<Category name="Celebrations: Gift" description="Non-birthday/Christmas gifts to individuals" rule="Gifts to individuals for occasions other than birthdays or Christmas (e.g., weddings, graduations, anniversaries, thank-you gifts)."/>    	
+	</Group>  	
+	<Group name="Education">    		
+		<Category name="Education: Books &amp; Supplies" description="Required educational books and supplies" rule="Required educational books, backpacks (if required), and supplies."/>    		
+		<Category name="Education: Fees &amp; Activities" description="School or club fees tied to education" rule="School/club/activity fees directly tied to education. Excludes kids’ non-academic sports (Kids: Extracurriculars or Medical &amp; Fitness: Fitness per policy)."/>    				
+		<Category name="Education: Professional Subscriptions" description="Work-required journals or publications" rule="Professional/trade journals, newspapers, and industry publications required for work or formal professional development; excludes leisure media (see Entertainment: Media Subscriptions)."/>    		
+		<Category name="Education: Tuition" description="Tuition to schools or other institutions" rule="Tuition payments to schools, colleges, or other educational institutions."/>    	
+	</Group>  	
+	<Group name="Entertainment">    		
+		<Category name="Entertainment: Experiences" description="Tickets to attractions, concerts, or museums" rule="Tickets and admission to amusement parks, attractions, concerts, museums, or recreational events. Excludes vacation activities."/>    				
+		<Category name="Entertainment: Media Purchases (One-Off)" description="One-off book, movie, or article purchases" rule="Non-recurring purchases of books, movies, newspapers, magazines, paid articles, etc. Excludes any recurring subscription access (see Entertainment: Media Subscriptions), books required for coursework (see Education: Books &amp; Supplies), and gifts to individuals (see Celebrations)."/>    	
+		<Category name="Entertainment: Media Subscriptions" description="Recurring streaming or media subscriptions" rule="Recurring access to music, video, TV, news, magazines, or similar media billed on a schedule. Includes auto-renewed subscriptions and paid membership access. Excludes one-off single-issue purchases (see Entertainment: Media Purchases (One-Off)), books required for coursework (see Education: Books &amp; Supplies), and gifts to individuals (see Celebrations)."/>	
+	</Group>
+	<Group name="Financial">
+		<Category name="Financial: Fees &amp; Charges" description="Bank, ATM, late, service fees, commissions" rule="Bank/ATM/late/service fees, brokerage commissions. Excludes loan interest (record within loan category, not here)."/>
+		<Category name="Financial: Financial Advisor" description="Financial planning or advisory fees" rule="Fees for financial planning or advisory services."/>
+		<Category name="Financial: Life Insurance" description="Life insurance premiums" rule="Premiums for life insurance policies."/>	
+		<Category name="Financial: Long Term Disability Insurance" description="Long-term disability insurance premiums" rule="Premiums for long-term disability insurance."/>	
+		<Category name="Financial: Umbrella Insurance" description="Umbrella insurance premiums" rule="Premiums for umbrella insurance."/>
+	</Group>
+	<Group name="Food">
+		<Category name="Food: Alcohol &amp; Bars" description="Alcohol from stores, restaurants, or bars" rule="Alcoholic beverages purchased at any venue (stores, restaurants, bars). Mixers/food go to Groceries/Restaurants accordingly."/>
+		<Category name="Food: Coffee Shops &amp; Nespresso" description="Coffee shop purchases and Nespresso orders" rule="Coffee/tea/cafe beverage and snack purchases; Nespresso pods/orders. Excludes full meals at restaurants (Food: Restaurants)."/>
+		<Category name="Food: Groceries" description="Grocery food and beverages" rule="Supermarket/market purchases of food. Excludes alcohol (Food: Alcohol &amp; Bars) and excludes household consumables (Home: Household Consumables)."/>
+		<Category name="Food: Restaurants" description="Meals eaten out, takeout, or delivery" rule="Meals eaten out, takeout, or delivery. Excludes event host catering (Celebrations: Event Hosting)."/>
+		<Category name="Food: School Lunch" description="School-provided meal payments" rule="Payments for school-provided or contracted meal services."/>
+	</Group>
+	<Group name="Home">
+		<Category name="Home: HOA Dues" description="Homeowners association dues" rule="Homeowners association dues or common expenses shared among neighbors"/>
+		<Category name="Home: Home Improvement &amp; Decor" description="Renovations, furnishings, decor, supplies" rule="Renovations, furnishings, decor, materials/supplies. Excludes routine services (Home: Home Services) and household consumables (Home: Household Consumables)."/>
+		<Category name="Home: Home Insurance" description="Homeowner or renter insurance premiums" rule="Premiums for homeowner/renter’s insurance."/>
+		<Category name="Home: Home Services (Recurring)" description="Ongoing cleaning, landscaping, pest control" rule="Ongoing, recurring home services (cleaning, landscaping, pest control). Excludes one-off labor and repairs (Home: Non-Recurring Repairs &amp; Maintenance) and materials/supplies (Home: Home Improvement &amp; Decor)."/>
+		<Category name="Home: Household Consumables" description="Cleaning, laundry, paper, trash, consumables" rule="Cleaning supplies, laundry detergent, trash bags, paper products, and other consumable goods required for regular household maintenance."/>
+		<Category name="Home: Mortgage: Interest" description="Mortgage interest portion only" rule="Interest portion of mortgage payments only."/>
+		<Category name="Home: Mortgage: Mortgage Fees" description="Non-interest mortgage-related fees" rule="Origination/servicing/application/points and other mortgage-related fees (non-interest)."/>
+		<Category name="Home: Mortgage: PMI" description="Private mortgage insurance premiums" rule="Private mortgage insurance premiums (PMI/MIP)."/>
+		<Category name="Home: Mortgage: Property Tax" description="Real estate property taxes" rule="Real estate property taxes (direct or via escrow breakout)."/>
+		<Category name="Home: Non-Recurring Repairs &amp; Maintenance" description="Infrequent home repairs or servicing" rule="Non-recurring repairs and preventive maintenance required to keep the home in working condition. Includes infrequent planned servicing (e.g., HVAC tune-up every 2 years). Excludes planned improvement projects, remodels, and new decor/furnishings (see Home: Home Improvement &amp; Decor). Also excludes regular recurring home services."/>
+		<Category name="Home: Rent" description="Primary residence rent payments" rule="Rent for primary residence. Excludes short-term travel lodging (Travel: Hotel)."/>
+	</Group>
+	<Group name="JobHunt">
+		<Category name="Job Hunt" description="Career services, tools, or coaching" rule="Expenses related to career services, job search tools, coaching, resume preparation, interview preparation, or other services/resources purchased to assist with finding employment."/>
+	</Group>
+	<Group name="Kids">
+		<Category name="Kids: Childcare" description="Daycare, babysitting, aftercare, nursery" rule="Daycare, babysitting, aftercare, nursery fees."/>
+		<Category name="Kids: Diapers and Baby" description="Diapers, formula, bottles, baby items" rule="Diapers, formula, bottles, and baby care items."/>
+		<Category name="Kids: Extracurriculars" description="Sports, lessons, or clubs for children" rule="Youth sports, lessons, camps, or clubs. Excludes sporting goods and equipment (Shopping: Sporting Goods)."/>
+	</Group>
+	<Group name="MedicalAndFitness">
+		<Category name="Medical &amp; Fitness: Dentist" description="Dental care and dental specialists" rule="Dental care and specialists."/>
+		<Category name="Medical &amp; Fitness: Doctor" description="Medical care and medical specialists" rule="Medical care and specialists (primary/specialty/urgent care)."/>
+		<Category name="Medical &amp; Fitness: Fitness" description="Adult health and fitness activities" rule="Adult health &amp; fitness activities (gym, trainers, classes). Excludes sporting equipment (Shopping: Sporting Goods) and Youth Sports (Kids: Extracurriculars)."/>
+		<Category name="Medical &amp; Fitness: Eyecare" description="Vision care and eye specialists" rule="Vision care and specialists."/>
+		<Category name="Medical &amp; Fitness: Health Insurance" description="Medical, dental, vision insurance" rule="Premiums for medical, dental, or vision insurance."/>
+		<Category name="Medical &amp; Fitness: Pharmacy &amp; OTC" description="Prescription or OTC meds and supplies" rule="Prescription and over-the-counter medications or medical supplies."/>		
+	</Group>
+	<Group name="OtherUnclassified">
+		<Category name="Other Unclassified" description="Uncategorized; review for recoding" rule="Other: For transactions that do not fit in any above category; should be rare and reviewed for recategorization."/>
+	</Group>
+	<Group name="PersonalCare">
+		<Category name="Personal Care: Dry Cleaning" description="Dry cleaning or laundry service" rule="Dry cleaning, laundromat, or laundry service."/>
+		<Category name="Personal Care: Hair" description="Haircuts, styling, salon/barber" rule="Haircuts, styling, salon/barber services, and related products."/>
+		<Category name="Personal Care: Nail, Makeup, Cosmetics" description="Nail care, cosmetics, beauty products" rule="Nail care, cosmetics, and related beauty products/services (non-medical)."/>
+		<Category name="Personal Care: Toiletries" description="Personal hygiene products" rule="Personal hygiene products (soap, shampoo, toothpaste, deodorant, etc.)."/>
+	</Group>
+	<Group name="Shopping">
+		<Category name="Shopping: Clothing &amp; Accessories" description="Clothing, shoes, accessories, luggage" rule="Clothes, shoes, accessories, backpacks, purses, and luggage."/>
+		<Category name="Shopping: Digital Apps &amp; Services" description="Discretionary app or software services" rule="Discretionary app/software subscriptions and in-app services (non-security/non-storage). Excludes Digital Infrastructure and physical devices."/>
+		<Category name="Shopping: Electronics: Devices &amp; Accessories" description="Electronics and accessories (no plans)" rule="Physical electronic devices and accessories purchased outright. Includes phones, tablets, laptops, monitors, printers, external drives, routers, smart-home devices, wearables, A/V gear, controllers, chargers, cables, cases, docks, hubs, keyboards, mice, styluses, etc. Excludes protection plans and extended warranties (see Warranties/Protection)."/>
+		<Category name="Shopping: Electronics: Warranties/Protection" description="Electronics warranties or protection plans" rule="AppleCare+, extended warranties, protection plans, accidental damage coverage, device insurance, and similar add-ons tied to electronics. Excludes the underlying physical device/accessory purchase (see Devices &amp; Accessories)."/>
+		<Category name="Shopping: Hobbies &amp; Miscellaneous" description="Hobby items and personal purchases" rule="Hobby supplies and personal consumer purchases not elsewhere classified. Excludes newspapers, magazines, books, and other media content (see Entertainment: Media Subscriptions and Entertainment: Media Purchases (One-Off))."/>
+		<Category name="Shopping: Sporting Goods" description="Sporting equipment or gear only" rule="Sporting equipment/gear only. Excludes memberships/fees (Medical &amp; Fitness: Fitness)."/>
+		<Category name="Shopping: Toys" description="Toys or games for children" rule="Toys/games for children not related to sports or extracurriculars."/>
+	</Group>
+	<Group name="Tax">
+		<Category name="Tax: Fed" description="Federal income taxes and withholding" rule="Federal income taxes, including payroll withholding and direct payments."/>
+		<Category name="Tax: Medicare" description="Medicare payroll taxes and withholding" rule="Medicare taxes, including payroll withholding."/>
+		<Category name="Tax: Other" description="Other payroll taxes or complex cases" rule="Other payroll/statutory taxes or complex scenarios."/>
+		<Category name="Tax: SDI" description="State Disability Insurance taxes" rule="State Disability Insurance taxes, including payroll withholding, and similar payroll/statutory taxes."/>
+		<Category name="Tax: Soc Sec" description="Social Security taxes and withholding" rule="Social Security taxes, including payroll withholding, and related statutory payroll taxes."/>
+		<Category name="Tax: State" description="State/local income taxes, withholding" rule="State/local income taxes, including payroll withholding and direct payments."/>
+	</Group>
+	<Group name="TaxEqualization">
+		<Category name="Tax Equalization: Fed" description="Employer offset of federal relocation tax" rule="Reimbursements to compensate for the additional federal tax burden created by employer (i.e. relocation, expatriation)"/>
+		<Category name="Tax Equalization: Medicare" description="Employer offset of Medicare relocation tax" rule="Reimbursements to compensate for the additional medicare tax burden created by employer (i.e. relocation, expatriation)"/>
+		<Category name="Tax Equalization: Soc Sec" description="Employer offset of Soc Sec relocation tax" rule="Reimbursements to compensate for the additional social security tax burden created by employer (i.e. relocation, expatriation)"/>
+		<Category name="Tax Equalization: State" description="Employer offset of state relocation tax" rule="Reimbursements to compensate for the additional state tax burden created by employer (i.e. relocation, expatriation)"/>
+	</Group>
+	<Group name="TithesAndOfferings">
+		<Category name="Tithes &amp; Offerings" description="Religious tithes and charitable donations" rule="Religious tithes and non-religious charitable donations. Excludes gifts to individuals (Celebrations: Gift)."/>
+	</Group>
+	<Group name="Transportation">
+		<Category name="Transportation: Auto Insurance" description="Auto or motorcycle insurance premiums" rule="Vehicle insurance premiums (auto/motorcycle). Excludes device insurance (Shopping: Electronics: Warranties/Protection)."/>
+		<Category name="Transportation: Auto Maintenance" description="Repairs, service, wash, tires, parts" rule="Repairs, routine service, car wash, tires, parts, fluids."/>
+		<Category name="Transportation: Depreciation" description="Vehicle depreciation allocation" rule="Accounting allocation for vehicle depreciation."/>
+		<Category name="Transportation: Gas &amp; Fuel" description="Gasoline, diesel, or EV charging" rule="Gasoline, diesel, or electric vehicle charging."/>
+		<Category name="Transportation: Parking, Tolls, Citations" description="Parking, tolls, and all vehicle citations" rule="Parking fees, tolls, and all citations (parking tickets, moving violations, other fines) incurred while operating or parking a vehicle. Excludes ownership- or registration-related fees and taxes (see Transportation: Registration, Fees, Taxes)."/>
+		<Category name="Transportation: Public Transportation" description="Bus, train, subway" rule="Bus, train, subway, and other public transit expenses."/>
+		<Category name="Transportation: Registration, Fees, Taxes" description="Vehicle registration, inspection, taxes" rule="Vehicle registration, inspection fees, city/municipal vehicle taxes, and other administrative or ownership-related charges required for lawful operation. Excludes citations (see Transportation: Parking, Tolls, Citations)."/>
+		<Category name="Transportation: Taxi &amp; Car Service" description="Point to point car service (non-travel)" rule="Taxis, rideshares, car services, and local vehicle rentals/car-share not tied to trips. Travel rentals, taxis, and rideshares → Travel: Rental Car &amp; Taxi."/>
+	</Group>
+	<Group name="Travel">
+		<Category name="Travel: Airfare or equiv" description="Major transport to travel destination" rule="All major transportation costs to reach a travel destination including airfare, train, rental car, gas, depreciation etc. Excludes local transport at destination (Travel: Rental Car &amp; Taxi)."/>
+		<Category name="Travel: Hotel" description="Standalone hotel or lodging costs" rule="Standalone lodging costs such as hotels, motels, resorts, vacation rentals, and short-term accommodations when purchased without significant additional bundled components (meals, activities, or transportation). Excludes packages where lodging is part of a bundled vacation (see Travel: Vacation)."/>
+		<Category name="Travel: Rental Car &amp; Taxi" description="Car rentals or taxis at destination" rule="Rental cars, taxis, and rideshares used at/within travel destination."/>
+		<Category name="Travel: Vacation" description="Bundled vacation packages or excursions" rule="Bundled or trip-specific vacation costs that include multiple components such as lodging, meals, activities, or transportation in a single package. Examples include cruises, all-inclusive resorts, escorted tours, and multi-day excursion packages. Excludes standalone lodging (see Travel: Hotel) and standalone transportation (see Travel: Airfare or equiv)."/>
+	</Group>
+	<Group name="Utilities">
+		<Category name="Utilities: Digital Infrastructure" description="Essential security, storage, backup, VPN, antivirus" rule="Essential recurring security/storage/backup/VPN/antivirus or firewall services. Excludes discretionary apps, entertainment, and device-specific protection plans (see Shopping: Electronics: Warranties/Protection)."/>
+		<Category name="Utilities: Internet" description="Residential internet service only" rule="Residential ISP service (data access only). Excludes bundles; allocate TV/phone portions to their respective categories if itemized."/>
+		<Category name="Utilities: Phone" description="Mobile and landline voice/SMS plans" rule="Mobile and landline voice/SMS plans. Excludes device installments (Shopping: Electronics) and app/subscription add-ons (Shopping: Digital Apps &amp; Services)."/>
+		<Category name="Utilities: Subscriptions (Non-Media)" description="Non-media home services (security, PO box, etc.)" rule="Non-entertainment home services (e.g., home security monitoring, water delivery, shredding, PO box). Excludes cloud/storage/backup/VPN/antivirus (Digital Infrastructure)."/>
+		<Category name="Utilities: Utilities" description="Gas, electric, water, sewer, trash services" rule="Gas, electricity, water, sewer, trash/recycling. Excludes telecom (Internet/Phone) and subscription services."/>
+	</Group>
+</MECECategories>

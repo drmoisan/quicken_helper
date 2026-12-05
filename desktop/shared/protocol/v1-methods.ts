@@ -225,8 +225,103 @@ export interface StorageStatusResult {
   readonly credential_store: "available" | "unavailable";
 }
 
+/** One validation issue of the category definition or the family profile. */
+export interface ValidationIssue {
+  readonly code: string;
+  readonly element_path: string;
+  readonly reason: string;
+}
+
+/** A validation result (`common.schema.json#/$defs/validation_result`). */
+export interface ValidationResultDocument {
+  readonly valid: boolean;
+  readonly issues: readonly ValidationIssue[];
+}
+
+/** A recorded category definition version (no XML text). */
+export interface DefinitionVersion {
+  readonly content_hash: string;
+  readonly recorded_at: string;
+  readonly category_count: number;
+  readonly group_count: number;
+  readonly source: "working_copy" | "shipped_default";
+}
+
+/** The active category definition; it may come from the stored history. */
+export interface DefinitionVersionActive extends Omit<
+  DefinitionVersion,
+  "source"
+> {
+  readonly source: "working_copy" | "history" | "shipped_default";
+}
+
+/** The local family profile document (`common.schema.json#/$defs/family_profile`). */
+export interface FamilyProfileDocument {
+  readonly schema_version: 1;
+  readonly children: readonly {
+    readonly label: string;
+    readonly gender: "female" | "male" | "unspecified";
+    readonly birth_date: string;
+  }[];
+  readonly celebration_dates: readonly {
+    readonly month: number;
+    readonly day: number;
+  }[];
+}
+
+/** Result of `categories.definition.status`. */
+export interface DefinitionStatusResult {
+  readonly active: DefinitionVersionActive;
+  readonly working_copy_path: string;
+  readonly last_validation: ValidationResultDocument;
+}
+
+/** Result of `categories.definition.reload`. */
+export interface DefinitionReloadResult {
+  readonly accepted: boolean;
+  readonly active: DefinitionVersionActive;
+  readonly validation: ValidationResultDocument;
+}
+
+/** Result of `categories.versions.list`, newest first. */
+export interface VersionsListResult {
+  readonly versions: readonly DefinitionVersion[];
+}
+
+/** Result of `categories.profile.get`. */
+export interface ProfileGetResult {
+  readonly profile: FamilyProfileDocument;
+  readonly validation: ValidationResultDocument;
+}
+
+/** Parameters and result of `categories.profile.set`. */
+export interface ProfileSetParams {
+  readonly profile: FamilyProfileDocument;
+}
+
 /** Every v1 method name mapped to its parameter and result types (D3). */
 export interface MethodMap {
+  "categories.definition.reload": {
+    params: EmptyParams;
+    result: DefinitionReloadResult;
+  };
+  "categories.definition.status": {
+    params: EmptyParams;
+    result: DefinitionStatusResult;
+  };
+  "categories.definition.validation": {
+    params: EmptyParams;
+    result: ValidationResultDocument;
+  };
+  "categories.profile.get": { params: EmptyParams; result: ProfileGetResult };
+  "categories.profile.set": {
+    params: ProfileSetParams;
+    result: ProfileSetParams;
+  };
+  "categories.versions.list": {
+    params: EmptyParams;
+    result: VersionsListResult;
+  };
   "convert.run": { params: ConvertRunParams; result: TaskRef };
   "match.categories.list": {
     params: EmptyParams;
@@ -319,6 +414,12 @@ export type MethodName = keyof MethodMap;
 // A record keyed by every method name: the compiler rejects it when a MethodMap key is
 // missing or an unknown key is present, so METHOD_NAMES always equals the MethodMap keys.
 const methodNameRecord: Readonly<Record<MethodName, true>> = {
+  "categories.definition.reload": true,
+  "categories.definition.status": true,
+  "categories.definition.validation": true,
+  "categories.profile.get": true,
+  "categories.profile.set": true,
+  "categories.versions.list": true,
   "convert.run": true,
   "match.categories.list": true,
   "match.categories.pair": true,

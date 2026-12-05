@@ -1,0 +1,26 @@
+[
+  {
+    "stage": "S5_atomic_execution",
+    "attempt": 1,
+    "started_at": "2026-12-04T23:06:28Z",
+    "ended_at": "2026-12-05T00:43:49Z"
+  },
+  {
+    "stage": "S7_feature_review",
+    "attempt": 1,
+    "started_at": "2026-12-05T00:43:49Z",
+    "ended_at": "2026-12-05T00:56:00Z"
+  },
+  {
+    "stage": "remediation_cycle_1",
+    "attempt": 1,
+    "started_at": "2026-12-05T02:20:00Z",
+    "ended_at": "2026-12-05T04:06:49Z"
+  },
+  {
+    "stage": "S9_local_qc",
+    "attempt": 1,
+    "started_at": "2026-12-05T04:06:49Z",
+    "ended_at": "2026-12-05T04:17:56Z"
+  }
+]
