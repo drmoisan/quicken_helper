@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from sqlalchemy import inspect
 
 from quicken_helper.orders import migrations as orders_migrations
+from quicken_helper.orders.adapters import sync_history_migrations
 from quicken_helper.storage import catalog
 from quicken_helper.storage.catalog import (
     CORE_PACKAGE,
@@ -18,7 +19,7 @@ from quicken_helper.storage.migrations import SchemaVersion
 
 
 def test_build_registry_registers_core_v1() -> None:
-    """The registry runs core version 1 first; every other version is an orders one."""
+    """The registry runs core version 1 first; the rest are orders and adapters."""
     # Arrange / Act
     registry = build_registry()
     ordered = registry.ordered()
@@ -29,7 +30,10 @@ def test_build_registry_registers_core_v1() -> None:
     assert ordered[0].schema_version == SchemaVersion(CORE_PACKAGE, 1)
     assert ordered[0].description == "create storage_identity"
     assert ordered[1:]
-    assert {m.package for m in ordered[1:]} == {"quicken_helper.orders"}
+    assert {m.package for m in ordered[1:]} == {
+        "quicken_helper.orders",
+        "quicken_helper.orders.adapters",
+    }
 
 
 def test_core_migration_creates_storage_identity() -> None:
@@ -52,10 +56,14 @@ def test_core_migration_creates_storage_identity() -> None:
 
 
 def test_migration_providers_is_explicit_tuple() -> None:
-    """The provider list is a tuple of the core and the orders ``register``."""
+    """The provider list is a tuple of the core, orders, and adapters ``register``."""
     # Arrange / Act
     providers = MIGRATION_PROVIDERS
 
     # Assert
     assert isinstance(providers, tuple)
-    assert providers == (catalog.register, orders_migrations.register)
+    assert providers == (
+        catalog.register,
+        orders_migrations.register,
+        sync_history_migrations.register,
+    )

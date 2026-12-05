@@ -73,9 +73,11 @@ def test_sqlite_default_opens_default_file_and_reports_ready() -> None:
     assert status.engine == "sqlite"
     assert status.state == "ready"
     assert status.detail is None
-    # Applied versions are sorted, so the orders versions precede core version 1.
+    # Applied versions are sorted, so the orders and adapters versions precede
+    # core version 1.
     assert status.schema_versions == (
         SchemaVersion("quicken_helper.orders", 1),
+        SchemaVersion("quicken_helper.orders.adapters", 1),
         SchemaVersion(CORE_PACKAGE, 1),
     )
     assert status.credential_store == "available"

@@ -834,18 +834,18 @@ Live-site correctness is excluded (D5).
 
 ### Retailer adapters and import
 
-- [ ] The Target and Walmart parsers map a synthetic valid capture to `Order`, `OrderItem`, and `OrderCharge` values whose amounts are `Decimal` instances equal to the fixture's decimal strings.
-- [ ] An amount that arrives as a JSON number is decoded with `parse_float=Decimal` and equals `Decimal` of its literal text.
-- [ ] A missing required key, a wrong JSON type, a non-finite amount, an unknown enumerated status, and an unparseable date each raise `UnknownShapeError` with the key path, the expected type, and the found type; unknown extra keys raise nothing.
-- [ ] An `html` capture with zero or with several embedded JSON blocks raises `UnknownShapeError`.
+- [x] The Target and Walmart parsers map a synthetic valid capture to `Order`, `OrderItem`, and `OrderCharge` values whose amounts are `Decimal` instances equal to the fixture's decimal strings.
+- [x] An amount that arrives as a JSON number is decoded with `parse_float=Decimal` and equals `Decimal` of its literal text.
+- [x] A missing required key, a wrong JSON type, a non-finite amount, an unknown enumerated status, and an unparseable date each raise `UnknownShapeError` with the key path, the expected type, and the found type; unknown extra keys raise nothing.
+- [x] An `html` capture with zero or with several embedded JSON blocks raises `UnknownShapeError`.
 - [ ] When any capture of a submission raises `UnknownShapeError`, the task fails with -32004 and `data` equal to `{"retailer", "reason": "unknown_shape", "rule"}`, and no order of the submission is stored, including the orders of captures that parsed.
-- [ ] The shape report lists key paths with JSON type names, contains no value of the synthetic capture, renders a key that contains a digit as `<key>`, and holds at most 200 entries.
+- [x] The shape report lists key paths with JSON type names, contains no value of the synthetic capture, renders a key that contains a digit as `<key>`, and holds at most 200 entries.
 - [ ] The shape report appears in the sync-history row and in a warning log line, and in no protocol response, `task.finished` payload, or status object.
 - [ ] An order whose item line totals do not sum to the stated subtotal, or whose subtotal, tax, shipping, fees, and discounts do not give the stated total, is not stored: the submit result counts it in `orders_not_imported` and lists one not-imported entry with its order identifier, the reason `items_subtotal` or `order_total`, an empty `flags` list, and its stated amounts as the fixture's decimal strings, and the other orders of the same submission are stored.
 - [ ] Orders dated before the sync start date are not stored and are counted in `orders_before_start_date`; the default start date read with empty settings is `2025-01-01`.
 - [ ] Submitting the same synthetic captures twice against an in-memory store creates no additional order: the second result reports `orders_created` 0.
 - [ ] A successful submission writes `last_success_at` equal to `captured_at`, its counts, and its not-imported entries, and clears the error columns; a failed submission writes the error code, reason, and rule and leaves `last_success_at` unchanged; `orders.sync.status` returns the stored not-imported entries in `last_result`.
-- [ ] The Target, Walmart, and receipt adapters satisfy the `OrderSourceAdapter` protocol under Pyright strict mode and a runtime protocol check.
+- [x] The Target, Walmart, and receipt adapters satisfy the `OrderSourceAdapter` protocol under Pyright strict mode and a runtime protocol check.
 - [ ] A synthetic Target order and a synthetic Walmart order whose stated totals include a tip, a bag fee, and a bottle deposit map those amounts into `Order.fees` per P8, pass every construction check, and are stored; an order whose payload has no fee-type key has `fees` `None`, and no other amount differs from the fixture.
 
 ### Receipt parsing
