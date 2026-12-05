@@ -192,10 +192,10 @@ The research section 3.5 example (all values invented) is the reference fixture:
 
 ## Acceptance Criteria
 
-- [ ] For a synthetic QDX byte fixture supplied through the `read_bytes` seam, the `report_text` in the `probe.run` finished result equals the string returned by `run_probe` for the same input, verified by `tests/sidecar/test_sidecar_probe_parity.py` with a negative control that fails on a modified report.
+- [x] For a synthetic QDX byte fixture supplied through the `read_bytes` seam, the `report_text` in the `probe.run` finished result equals the string returned by `run_probe` for the same input, verified by `tests/sidecar/test_sidecar_probe_parity.py` with a negative control that fails on a modified report.
 - [ ] `tests/legacy/test_qdx_probe.py` and `tests/legacy/test_qdx_probe_cli.py` pass without modification, and `quicken_helper/legacy/qdx_probe.py` is unchanged on the branch.
-- [ ] `probe.run` with a QDX path that does not exist returns error -32003 with `data` `{"path": <qdx_path>, "reason": "not_found"}` and starts no task.
-- [ ] The `probe.run` finished result sets `report_path` and `artifacts_dir` by the CLI derivation for a `.txt` output, a directory output, and no output, and maps `OSError` to -32003 and `zipfile.BadZipFile` to -32603.
+- [x] `probe.run` with a QDX path that does not exist returns error -32003 with `data` `{"path": <qdx_path>, "reason": "not_found"}` and starts no task.
+- [x] The `probe.run` finished result sets `report_path` and `artifacts_dir` by the CLI derivation for a `.txt` output, a directory output, and no output, and maps `OSError` to -32003 and `zipfile.BadZipFile` to -32603.
 - [ ] Each of `probe.run`, `grocery.analysis.run`, `grocery.report.get`, `grocery.lists.get`, `grocery.lists.correct`, and `grocery.overrides.status` has a method schema, request and response examples, and a finished example for each long-running method, and every example validates in `test_every_example_validates`.
 - [ ] Python contract tests (`tests/sidecar/test_sidecar_contract.py`) and TypeScript contract tests (`tests/desktop/contracts/protocol-v1.contract.test.ts`) assert that the added method names form a subset of the handshake `methods` list and of `METHOD_NAMES`, and the existing literal method and schema counts are updated in the same change.
 - [ ] `PROTOCOL_VERSION` is `"1.0"` and the `system.handshake` result reports `protocol_version` `"1.0"`, and no existing method schema is modified.

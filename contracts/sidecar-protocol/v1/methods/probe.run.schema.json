@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/probe.run.schema.json",
+  "title": "probe.run method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "qdx_path": {
+          "type": "string"
+        },
+        "data_model_path": {
+          "type": "string"
+        },
+        "out_path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "qdx_path"
+      ]
+    },
+    "result": {
+      "$ref": "../common.schema.json#/$defs/task_ref"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "probe.run"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "finished_result": {
+      "type": "object",
+      "properties": {
+        "report_text": {
+          "type": "string"
+        },
+        "report_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifacts_dir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "report_text",
+        "report_path",
+        "artifacts_dir",
+        "artifacts"
+      ]
+    },
+    "finished": {
+      "allOf": [
+        {
+          "$ref": "../notifications/task.finished.schema.json"
+        }
+      ],
+      "properties": {
+        "params": {
+          "properties": {
+            "outcome": {
+              "const": "succeeded"
+            },
+            "result": {
+              "$ref": "#/$defs/finished_result"
+            }
+          }
+        }
+      }
+    }
+  }
+}

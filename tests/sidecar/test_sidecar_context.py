@@ -23,6 +23,7 @@ from quicken_helper.controllers.category_match_session import CategoryMatchSessi
 from quicken_helper.controllers.conversion_pipeline import ConversionRequest
 from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
+from quicken_helper.legacy import qdx_probe
 from quicken_helper.sidecar import context
 from quicken_helper.sidecar.context import SidecarServices, SidecarState
 from quicken_helper.sidecar.framing import RpcError
@@ -210,6 +211,7 @@ def test_services_default_to_the_module_functions() -> None:
         context.default_apply_categories_to_excel
     )
     assert services.open_category_services is binding.open_category_services
+    assert services.run_probe is qdx_probe.run_probe
 
 
 class FoundationRecorder:

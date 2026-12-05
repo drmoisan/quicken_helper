@@ -3,6 +3,8 @@
  * tests under tests/desktop/contracts pin these types to contracts/sidecar-protocol/v1.
  */
 
+import type { ProbeRunParams } from "./v1-grocery";
+
 /** The protocol version the shell sends in `system.handshake`. */
 export const PROTOCOL_VERSION = "1.0";
 
@@ -612,6 +614,7 @@ export interface MethodMap {
     params: OrdersTarget;
     result: { readonly matches: readonly OrdersMatchRow[] };
   };
+  "probe.run": { params: ProbeRunParams; result: TaskRef };
   "session.load_excel": { params: { readonly path: string }; result: TaskRef };
   "session.load_qif": {
     params: { readonly path: string; readonly encoding?: string };
@@ -690,6 +693,7 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "orders.match.pair": true,
   "orders.match.run": true,
   "orders.match.unpair": true,
+  "probe.run": true,
   "session.load_excel": true,
   "session.load_qif": true,
   "session.save": true,

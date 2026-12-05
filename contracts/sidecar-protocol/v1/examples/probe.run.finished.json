@@ -1,0 +1,16 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "report_text": "# QDX Probe\nFile: data/sample.qdx\nSize: 12 bytes\n",
+      "report_path": "data/probe/report.txt",
+      "artifacts_dir": "data/probe",
+      "artifacts": [
+        "data/probe/zlib_00000004.bin"
+      ]
+    }
+  }
+}

@@ -24,6 +24,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from orders_harness import memory_backend, seed
 from referencing import Registry
 from sidecar_harness import (
+    ADDED_METHODS,
     CONTRACT_ROOT,
     D3_METHODS,
     QueuedExecutor,
@@ -75,6 +76,7 @@ LONG_RUNNING = (
     "match.categories.run",
     "match.transactions.run",
     "orders.match.run",
+    "probe.run",
     "session.load_excel",
     "session.load_qif",
     "session.save",
@@ -175,7 +177,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 42
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 43
 
 
 def committing_loader(
@@ -296,6 +298,7 @@ class Session:
             orders_backend=lambda: self.orders.backend,
             open_category_services=CategoryServicesFactory(),
             categorization=self.categorizer.provide,
+            run_probe=lambda qdx, qif, out: ("# QDX Probe (synthetic)", []),
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -364,6 +367,7 @@ def drive_all_methods(session: Session) -> None:
     session.categorizer.drive(session.send, session.orders.backend, session.bank)
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
+    session.send("probe.run", {"qdx_path": "exists"})
     session.send("match.transactions.run", {"min_score": 40})
     session.send("match.transactions.unpair", {"bank_index": 1})
     session.send("match.transactions.list", {"include_reasons": True})
@@ -431,6 +435,21 @@ def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
     assert failures == []
     assert answered == set(D3_METHODS)
     assert notifications == set(NOTIFICATIONS)
+
+
+def test_added_methods_are_in_handshake() -> None:
+    """The handshake ``methods`` result lists every method this feature adds."""
+    # Arrange
+    session = Session()
+
+    # Act
+    session.send("system.handshake", {"protocol_version": "1.0"})
+    session.close()
+
+    # Assert
+    methods = session.sink.messages[-1]["result"]["methods"]
+    assert set(ADDED_METHODS) <= set(methods)
+    assert "probe.run" in ADDED_METHODS
 
 
 def test_each_d4_error_response_validates(registry: Registry[Any]) -> None:

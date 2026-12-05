@@ -331,6 +331,7 @@ D3_METHODS: list[str] = [
     "orders.match.pair",
     "orders.match.run",
     "orders.match.unpair",
+    "probe.run",
     "session.load_excel",
     "session.load_qif",
     "session.save",
@@ -343,6 +344,8 @@ D3_METHODS: list[str] = [
     "task.cancel",
 ]
 D3_METHODS.sort()
+# The methods that the probe view and grocery baseline feature adds.
+ADDED_METHODS: tuple[str, ...] = ("probe.run",)
 # A one-account QIF file with one transaction, for the real loader.
 QIF_TEXT = (
     "!Account\nNChecking\nTBank\n^\n!Type:Bank\n"

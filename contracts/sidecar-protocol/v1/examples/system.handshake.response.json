@@ -20,6 +20,7 @@
       "match.transactions.pair",
       "match.transactions.run",
       "match.transactions.unpair",
+      "probe.run",
       "session.load_excel",
       "session.load_qif",
       "session.save",

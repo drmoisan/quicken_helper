@@ -43,6 +43,7 @@ from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
 from quicken_helper.data_model.excel import ExcelTransaction
 from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.legacy import qdx_probe
 from quicken_helper.orders.match_repository import MatchRepository
 from quicken_helper.orders.matching.service import OrderMatchService
 from quicken_helper.orders.repository import OrderRepository
@@ -315,6 +316,9 @@ class SidecarServices:
         categorization: Returns a ``CategorizationService`` for the
             ``categorize.*`` handlers; the default builds one lazily and
             performs no I/O.
+        run_probe: ``(qdx, data_model, out)`` QDX probe run of ``probe.run``;
+            returns the report text and the artifact paths written. The
+            default is ``quicken_helper.legacy.qdx_probe.run_probe``.
     """
 
     load_qif: Callable[
@@ -351,6 +355,9 @@ class SidecarServices:
     orders_backend: Callable[[], OrdersBackend] = default_orders_backend
     open_category_services: Callable[[], CategoryServices] = open_category_services
     categorization: Callable[[], CategorizationService] = default_categorization_service
+    run_probe: Callable[[Path, Path | None, Path | None], tuple[str, list[Path]]] = (
+        qdx_probe.run_probe
+    )
 
 
 def _invalid_state(required: str) -> RpcError:

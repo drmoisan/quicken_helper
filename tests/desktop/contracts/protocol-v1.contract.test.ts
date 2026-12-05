@@ -240,6 +240,9 @@ const familyProfile: FamilyProfileDocument = {
 
 // One typed fixture per method: the compiler checks each against MethodMap, and the
 // tests below check each against the method schema.
+/** The methods that the probe view and grocery baseline feature adds. */
+const ADDED_METHODS: readonly string[] = ["probe.run"];
+
 const methodFixtures: {
   readonly [M in MethodName]: {
     readonly params: MethodMap[M]["params"];
@@ -410,6 +413,14 @@ const methodFixtures: {
   },
   "orders.match.run": { params: {}, result: { task_id: "task-7" } },
   "orders.match.unpair": { params: orderTarget, result: { matches: [] } },
+  "probe.run": {
+    params: {
+      qdx_path: "in.qdx",
+      data_model_path: "in.qif",
+      out_path: "out/report.txt",
+    },
+    result: { task_id: "task-1" },
+  },
   "session.load_excel": {
     params: { path: "book.xlsx" },
     result: { task_id: "task-4" },
@@ -599,6 +610,18 @@ describe("sidecar protocol v1 contract", () => {
 
     // Assert
     expect(methodMapKeys).toEqual(schemaMethods);
+  });
+
+  it("added methods are a subset of METHOD_NAMES", () => {
+    // Arrange
+    const names: readonly string[] = METHOD_NAMES;
+
+    // Act
+    const missing = ADDED_METHODS.filter((name) => !names.includes(name));
+
+    // Assert
+    expect(missing).toEqual([]);
+    expect(ADDED_METHODS).toContain("probe.run");
   });
 
   it("renderer allowlist equals method map keys minus system methods", () => {
