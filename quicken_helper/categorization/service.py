@@ -17,9 +17,10 @@ need no request still run. No exception from a provider failure leaves ``run``.
 Determinism: ``clock`` and ``id_factory`` are passed to the repository the
 service builds, so run identifiers and timestamps come from them.
 
-Logging (logger ``quicken_helper.categorization.service``): INFO at run start
-and finish with the run identifier, the status, and counts. No record holds
-request content, an item description, profile data, or the API key.
+Logging (logger ``quicken_helper.categorization.service``): INFO at run start,
+and at run finish with the run identifier, the status, and counts; the finish
+record is a WARNING when a D4 provider failure stopped the requests. No record
+holds request content, an item description, profile data, or the API key.
 """
 
 from __future__ import annotations
@@ -78,6 +79,15 @@ _COUNTED_SOURCES = (
     DecisionSource.DATE_RULE,
     DecisionSource.CACHE,
     DecisionSource.LLM,
+)
+# The D4 statuses that end the requests of a run after a provider failure.
+_STOPPING_STATUSES = frozenset(
+    {
+        RunStatus.API_KEY_REJECTED,
+        RunStatus.SPEND_LIMIT_REACHED,
+        RunStatus.SERVICE_UNAVAILABLE,
+        RunStatus.REQUEST_REJECTED,
+    }
 )
 
 
@@ -353,7 +363,11 @@ class CategorizationService:
             cache_ttl=settings.cache_ttl,
         )
         result = _summarize(run_id, requests, resolutions, cost)
-        logger.info(
+        # A provider failure that stopped the requests is reported at WARNING;
+        # every other finish is a routine summary at INFO.
+        level = logging.WARNING if result.status in _STOPPING_STATUSES else logging.INFO
+        logger.log(
+            level,
             "Categorization run %s finished with status %s: %d items, decided %s, "
             "%d flagged, excluded %s, %d requests.",
             run_id,

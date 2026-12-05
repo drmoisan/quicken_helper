@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
+from datetime import datetime, timedelta
+from typing import cast
 
 import pytest
-from categorization_storage_support import VERSION_ONE
+from categorization_storage_support import VERSION_ONE, memory_database
 from fakes import (
     HOME,
     MERCHANT,
     PURCHASE_DATE,
     TOYS,
+    FakeCategorizerLlm,
+    Script,
     answer_all,
     candidate,
     llm_response,
@@ -27,8 +32,9 @@ from service_support import (
 from quicken_helper.categorization.llm_client import LlmFailure, LlmFailureStatus
 from quicken_helper.categorization.pipeline import DecisionSource
 from quicken_helper.categorization.response_parser import FlagReason
-from quicken_helper.categorization.service import RunStatus
+from quicken_helper.categorization.service import CategorizationService, RunStatus
 from quicken_helper.categorization.settings import CategorizationSettings
+from quicken_helper.credentials.store import InMemoryCredentialStore
 
 SENTINEL_DESCRIPTION = "SENTINEL-DESCRIPTION-0001"
 TRUNCATED = llm_response(text='{"items": [', stop_reason="max_tokens")
@@ -91,6 +97,29 @@ def test_construction_and_a_run_without_requests_build_no_client() -> None:
     assert rig.factory_calls == []
     assert result.status == RunStatus.COMPLETED
     assert result.items_total == 0
+
+
+def test_production_defaults_give_a_utc_time_and_a_hex_identifier() -> None:
+    """Without injected sources the clock is UTC-aware and identifiers are 32 hex digits."""
+    # Arrange
+    service = CategorizationService(
+        database=memory_database,
+        credentials=InMemoryCredentialStore,
+        settings=CategorizationSettings,
+        llm_factory=lambda key, settings: FakeCategorizerLlm(),
+    )
+    sources = vars(service)
+
+    # Act
+    now = cast("Callable[[], datetime]", sources["_clock"])()
+    first = cast("Callable[[], str]", sources["_id_factory"])()
+    second = cast("Callable[[], str]", sources["_id_factory"])()
+
+    # Assert
+    assert now.utcoffset() == timedelta(0)
+    assert len(first) == 32
+    assert int(first, 16) >= 0
+    assert first != second
 
 
 @pytest.mark.parametrize("failure", list(LlmFailureStatus))
@@ -301,6 +330,36 @@ def test_progress_reports_answered_items_after_each_chunk() -> None:
     assert reports == [(0, 3), (2, 3), (3, 3)]
 
 
+@pytest.mark.parametrize(
+    ("script", "key", "status"),
+    [
+        ((answer_all(),), SENTINEL_KEY, RunStatus.COMPLETED),
+        ((), None, RunStatus.API_KEY_MISSING),
+    ],
+    ids=["completed", "api-key-missing"],
+)
+def test_finish_without_a_provider_failure_is_logged_at_info(
+    caplog: pytest.LogCaptureFixture,
+    script: tuple[Script, ...],
+    key: str | None,
+    status: RunStatus,
+) -> None:
+    """A run that no provider failure stopped logs its finish as a routine summary."""
+    # Arrange
+    rig = make_rig(*script, key=key)
+
+    # Act
+    with caplog.at_level(logging.DEBUG, logger="quicken_helper.categorization"):
+        result = rig.service.run(run_inputs(widgets(1)))
+
+    # Assert
+    assert result.status == status
+    assert [record.levelno for record in caplog.records] == [
+        logging.INFO,
+        logging.INFO,
+    ]
+
+
 def test_run_logs_hold_neither_request_content_nor_the_key(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -326,6 +385,11 @@ def test_run_logs_hold_neither_request_content_nor_the_key(
     assert len(messages) == 2
     assert f"run {result.run_id} started with 2 items" in messages[0]
     assert "status request_rejected" in messages[1]
+    # The start is routine; a finish after a provider failure is a warning.
+    assert [record.levelno for record in caplog.records] == [
+        logging.INFO,
+        logging.WARNING,
+    ]
     # None of the sentinels, the merchant, or a child label may be logged.
     for forbidden in (
         SENTINEL_KEY,

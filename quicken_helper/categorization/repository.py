@@ -423,6 +423,7 @@ class CategorizationRepository:
             tuple[str, ...]: The references without a result for that
             version, in input order.
         """
+        # Collect the references that already have a result for this version.
         stored = {result.item_ref for result in self.item_results(definition_version)}
         # Keep the input order of the references that are not stored.
         return tuple(item_ref for item_ref in item_refs if item_ref not in stored)

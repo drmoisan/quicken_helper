@@ -382,6 +382,7 @@ def resolve_items(
     cached: dict[str, LlmDecision] = {}
     pending: list[PendingItem] = []
     refunds: list[tuple[PipelineItem, RefundItem]] = []
+    # Index the items by reference for the later lookups of decided items.
     by_ref = {entry.candidate.item_ref: entry for entry in items}
     # First pass: exclusion, then the steps that need no model decision.
     for entry in items:
