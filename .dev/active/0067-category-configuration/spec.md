@@ -133,7 +133,7 @@ All dataclasses are `@dataclass(frozen=True, slots=True)` with invariants checke
 | `versions` | `CategoryVersionStore` | Protocol: `record(record: VersionRecord) -> bool` (true when inserted), `list_versions() -> tuple[VersionRecord, ...]` (newest first), `latest() -> VersionRecord \| None` |
 | `version_repository` | `CategoryVersionRepository` | `__init__(engine: Engine)`; implements `CategoryVersionStore` |
 | `version_repository` | `CATEGORY_MIGRATIONS`, `upgrade` | `tuple[CategoryMigration, ...]` with one entry `categories_0001_definition_versions`; `upgrade(connection: Connection) -> None` |
-| `binding` | `CategoryServices` | `configuration: CategoryConfiguration`, `profile_store: FamilyProfileStore` |
+| `binding` | `CategoryServices` | `configuration: CategoryConfiguration` (property, built on first access, raises `StorageUnavailableError` while storage is not ready), `profile_store: FamilyProfileStore` |
 | `binding` | `open_category_services` | `() -> CategoryServices`; production wiring from A1 and A2 |
 
 Child 5 obtains the version identifier as `configuration.active.content_hash` and the LLM projection as `[c.as_json() for c in project_for_llm(profile, purchase_date)]`.
@@ -340,12 +340,12 @@ All six are synchronous (not in `LONG_RUNNING`), busy-gated (-32007 while a task
 
 | Method | Params | Result | Errors |
 |---|---|---|---|
-| `categories.definition.status` | `empty_params` | `{active: definition_version_active, working_copy_path: string, last_validation: validation_result}` | -32003 on `DefinitionIOError` |
-| `categories.definition.reload` | `empty_params` | `{accepted: bool, active: definition_version_active, validation: validation_result}`; invalid content is a normal result with `accepted: false` | -32003 |
-| `categories.definition.validation` | `empty_params` | `validation_result` of the last load attempt | -32003 |
-| `categories.versions.list` | `empty_params` | `{versions: [definition_version]}` newest first; no XML text | -32003 |
-| `categories.profile.get` | `empty_params` | `{profile: family_profile, validation: validation_result}` | -32003 |
-| `categories.profile.set` | `{profile: family_profile}` | `{profile: family_profile}` as stored | -32602 with `data.param` naming the first failing path; -32003 |
+| `categories.definition.status` | `empty_params` | `{active: definition_version_active, working_copy_path: string, last_validation: validation_result}` | -32003 on `DefinitionIOError`; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.definition.reload` | `empty_params` | `{accepted: bool, active: definition_version_active, validation: validation_result}`; invalid content is a normal result with `accepted: false` | -32003; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.definition.validation` | `empty_params` | `validation_result` of the last load attempt | -32003; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.versions.list` | `empty_params` | `{versions: [definition_version]}` newest first; no XML text | -32003; -32002 `invalid_state` with `data.required` `storage` while storage is not ready |
+| `categories.profile.get` | `empty_params` | `{profile: family_profile, validation: validation_result}` | -32003; independent of the storage state |
+| `categories.profile.set` | `{profile: family_profile}` | `{profile: family_profile}` as stored | -32602 with `data.param` naming the first failing path; -32003; independent of the storage state |
 
 Shared definitions added to `common.schema.json`:
 
@@ -357,7 +357,7 @@ Shared definitions added to `common.schema.json`:
 
 `working_copy_path` is `Path.as_posix()`. Examples use `C:/Users/user/AppData/Roaming/quicken_helper/categories-definition.xml`, labels `child-1` and `child-2`, and invented dates.
 
-Wiring (D-S1): `SidecarServices` gains `open_category_services: Callable[[], CategoryServices]` with production default `binding.open_category_services`. `SidecarState.categories: CategoryServices | None` starts `None`; the first `categories.*` call constructs and caches it. Nothing is constructed at sidecar start or by the handshake.
+Wiring (D-S1): `SidecarServices` gains `open_category_services: Callable[[], CategoryServices]` with production default `binding.open_category_services`. `SidecarState.categories: CategoryServices | None` starts `None`; the first `categories.*` call constructs and caches it. Nothing is constructed at sidecar start or by the handshake. `CategoryServices` builds the profile store without storage and the configuration on first use, resolving the engine per version-store operation; a configuration build that fails caches nothing and is retried on the next call.
 
 Files per method: `contracts/sidecar-protocol/v1/methods/<method>.schema.json` (`$defs` `params`, `result`, `request`, `response`), `examples/<method>.request.json`, `examples/<method>.response.json`. TypeScript: `desktop/shared/protocol/v1-methods.ts` gains param and result types, `MethodMap` entries, and `methodNameRecord` entries.
 
@@ -399,6 +399,7 @@ Behavior:
 - Reload: calls `categories.definition.reload`; on `accepted: false` shows a rejection message, the issues, and the unchanged active version; then refreshes the version list.
 - Save: disabled while client checks fail; on success shows the stored profile; on -32602 shows the failing path; on -32003 shows an I/O error message.
 - Any -32007 shows the busy message; no automatic retry.
+- On -32002 with `data.required` `storage` from the status or versions call, the view shows the storage message and still renders the family profile editor.
 - Does not subscribe to sidecar status events.
 - `app.tsx` mounts `<SettingsViewHost />` after the Merge view.
 - Imports only renderer and `shared` modules; no preload or main change.
@@ -483,75 +484,75 @@ Each decision is binding for this child.
 
 Definition loading and validation
 
-- [ ] AC-1: Loading the shipped package data through `importlib.resources` reports 82 categories, 18 groups, zero issues, and both `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` present.
-- [ ] AC-2: The package data file and the epic input `.dev/epics/all-in-one-helper/inputs/categories-definition.xml` produce equal content hashes.
-- [ ] AC-3: For each pre-parse code (`too_large`, `encoding_invalid`, `dtd_forbidden`, `xml_malformed`), a positive test yields no issue with that code and a negative test yields exactly one issue with that code, `element_path` `/`, and the reason content stated in Behavior §1 (`xml_malformed` includes line and column).
-- [ ] AC-4: Input of exactly 1,048,576 bytes passes the size check and input of 1,048,577 bytes yields `too_large`.
-- [ ] AC-5: A leading UTF-8 BOM, CRLF line endings, and the `xml-stylesheet` processing instruction each load without issues; an `<!ENTITY` declaration and a `<!DOCTYPE` declaration each yield `dtd_forbidden`.
-- [ ] AC-6: For each structural code (`root_invalid`, `unexpected_element`, `unexpected_text`, `missing_attribute`, `empty_attribute`, `empty_group`, `duplicate_group_name`, `duplicate_category_name`), a positive test and a negative test exist; the negative test asserts the code, the full `element_path` with position and name, and the reason.
-- [ ] AC-7: An unknown attribute on `Group` or `Category` is ignored and an unknown child element yields `unexpected_element` (D-V1).
-- [ ] AC-8: `group_prefix_mismatch` has a positive test with group `MedicalAndFitness` and category `Medical & Fitness: Dentist`, and a negative test with a category whose normalized first segment differs from its group (D-V2).
-- [ ] AC-9: `unresolved_reference` has positive tests for an exact name, a longest match followed by prose, a reference with nested parentheses, a hierarchy ancestor, and a qualifier-stripped name, a test showing `Other: ` text is not a reference, and a negative test whose reason quotes the fragment truncated at the first `)`, `.`, `;`, or `,` and at 80 characters (D-V3).
-- [ ] AC-10: `missing_date_rule_target` has a positive test and a negative test for each of `Celebrations: Birthday` and `Celebrations: Christmas`.
-- [ ] AC-11: `load_definition` collects every structural and semantic issue in one result, returns `definition` `None` whenever any issue exists, and never raises for content errors.
-- [ ] AC-12: `serialize_definition` round-trips: loading the serialized shipped definition yields an equal `CategoryDefinition` and an equal content hash.
-- [ ] AC-13: A test scanning the production sources of this child (`quicken_helper/categories/`, `quicken_helper/sidecar/handlers_categories.py`, `quicken_helper/sidecar/payloads_categories.py`, and `desktop/renderer/settings/`) finds no shipped category name literal other than `Celebrations: Birthday` and `Celebrations: Christmas`, and finds each of them only in `quicken_helper/categories/model.py`; the `data/` XML and tests are outside the scan.
+- [x] AC-1: Loading the shipped package data through `importlib.resources` reports 82 categories, 18 groups, zero issues, and both `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` present.
+- [x] AC-2: The package data file and the epic input `.dev/epics/all-in-one-helper/inputs/categories-definition.xml` produce equal content hashes.
+- [x] AC-3: For each pre-parse code (`too_large`, `encoding_invalid`, `dtd_forbidden`, `xml_malformed`), a positive test yields no issue with that code and a negative test yields exactly one issue with that code, `element_path` `/`, and the reason content stated in Behavior §1 (`xml_malformed` includes line and column).
+- [x] AC-4: Input of exactly 1,048,576 bytes passes the size check and input of 1,048,577 bytes yields `too_large`.
+- [x] AC-5: A leading UTF-8 BOM, CRLF line endings, and the `xml-stylesheet` processing instruction each load without issues; an `<!ENTITY` declaration and a `<!DOCTYPE` declaration each yield `dtd_forbidden`.
+- [x] AC-6: For each structural code (`root_invalid`, `unexpected_element`, `unexpected_text`, `missing_attribute`, `empty_attribute`, `empty_group`, `duplicate_group_name`, `duplicate_category_name`), a positive test and a negative test exist; the negative test asserts the code, the full `element_path` with position and name, and the reason.
+- [x] AC-7: An unknown attribute on `Group` or `Category` is ignored and an unknown child element yields `unexpected_element` (D-V1).
+- [x] AC-8: `group_prefix_mismatch` has a positive test with group `MedicalAndFitness` and category `Medical & Fitness: Dentist`, and a negative test with a category whose normalized first segment differs from its group (D-V2).
+- [x] AC-9: `unresolved_reference` has positive tests for an exact name, a longest match followed by prose, a reference with nested parentheses, a hierarchy ancestor, and a qualifier-stripped name, a test showing `Other: ` text is not a reference, and a negative test whose reason quotes the fragment truncated at the first `)`, `.`, `;`, or `,` and at 80 characters (D-V3).
+- [x] AC-10: `missing_date_rule_target` has a positive test and a negative test for each of `Celebrations: Birthday` and `Celebrations: Christmas`.
+- [x] AC-11: `load_definition` collects every structural and semantic issue in one result, returns `definition` `None` whenever any issue exists, and never raises for content errors.
+- [x] AC-12: `serialize_definition` round-trips: loading the serialized shipped definition yields an equal `CategoryDefinition` and an equal content hash.
+- [x] AC-13: A test scanning the production sources of this child (`quicken_helper/categories/`, `quicken_helper/sidecar/handlers_categories.py`, `quicken_helper/sidecar/payloads_categories.py`, and `desktop/renderer/settings/`) finds no shipped category name literal other than `Celebrations: Birthday` and `Celebrations: Christmas`, and finds each of them only in `quicken_helper/categories/model.py`; the `data/` XML and tests are outside the scan.
 
 Content hash and version history
 
-- [ ] AC-14: `compute_content_hash` returns 64 lowercase hex characters and is equal for LF, CRLF, and BOM variants, for changed indentation and attribute order, and for added comments or processing instructions.
-- [ ] AC-15: `compute_content_hash` differs when one rule text changes, when one category name changes, and when two categories are reordered.
-- [ ] AC-16: `upgrade(connection)` creates `categories_definition_versions` with the stated columns on in-memory SQLite, and a second call succeeds without change; `CATEGORY_MIGRATIONS` holds the single identifier `categories_0001_definition_versions`.
-- [ ] AC-17: `CategoryVersionRepository.record` returns true on the first insert of a content hash and false on a repeat, leaving one row per hash; `list_versions` returns newest first and `latest` returns the newest record or `None`.
-- [ ] AC-18: A repository round trip returns every `VersionRecord` field unchanged; an equivalent Postgres test exists and is marked `@pytest.mark.integration`.
+- [x] AC-14: `compute_content_hash` returns 64 lowercase hex characters and is equal for LF, CRLF, and BOM variants, for changed indentation and attribute order, and for added comments or processing instructions.
+- [x] AC-15: `compute_content_hash` differs when one rule text changes, when one category name changes, and when two categories are reordered.
+- [x] AC-16: `upgrade(connection)` creates `categories_definition_versions` with the stated columns on in-memory SQLite, and a second call succeeds without change; `CATEGORY_MIGRATIONS` holds the single identifier `categories_0001_definition_versions`.
+- [x] AC-17: `CategoryVersionRepository.record` returns true on the first insert of a content hash and false on a repeat, leaving one row per hash; `list_versions` returns newest first and `latest` returns the newest record or `None`.
+- [x] AC-18: A repository round trip returns every `VersionRecord` field unchanged; an equivalent Postgres test exists and is marked `@pytest.mark.integration`.
 
 Working copy state machine
 
-- [ ] AC-19: First run (W1): with no working copy, construction writes the shipped default bytes to `<data_dir>/categories-definition.xml` and activates it with source `working_copy`.
-- [ ] AC-20: Valid reload (W2): an edited valid working copy becomes active, `accepted` is true, and its version is recorded once; reloading the same content again records nothing new.
-- [ ] AC-21: Invalid reload (W3): an invalid edit returns `accepted` false with its issues, the previously active definition and content hash stay active, and the working copy bytes are not rewritten.
-- [ ] AC-22: History fallback (W4): a fresh configuration whose working copy is invalid and whose history holds a version activates that version with source `history` and reports the issues.
-- [ ] AC-23: Shipped-default fallback (W5): a fresh configuration whose working copy is invalid and whose history is empty activates the shipped default with source `shipped_default` and records it.
-- [ ] AC-24: I/O failure (W6): an `OSError` from the file store raises `DefinitionIOError` and leaves the active definition unchanged.
+- [x] AC-19: First run (W1): with no working copy, construction writes the shipped default bytes to `<data_dir>/categories-definition.xml` and activates it with source `working_copy`.
+- [x] AC-20: Valid reload (W2): an edited valid working copy becomes active, `accepted` is true, and its version is recorded once; reloading the same content again records nothing new.
+- [x] AC-21: Invalid reload (W3): an invalid edit returns `accepted` false with its issues, the previously active definition and content hash stay active, and the working copy bytes are not rewritten.
+- [x] AC-22: History fallback (W4): a fresh configuration whose working copy is invalid and whose history holds a version activates that version with source `history` and reports the issues.
+- [x] AC-23: Shipped-default fallback (W5): a fresh configuration whose working copy is invalid and whose history is empty activates the shipped default with source `shipped_default` and records it.
+- [x] AC-24: I/O failure (W6): an `OSError` from the file store raises `DefinitionIOError` and leaves the active definition unchanged.
 
 Family profile
 
-- [ ] AC-25: The profile file path is `<data_dir>/family-profile.json`; `FamilyProfileStore` reads and writes only through the injected `TextFileStore`, and a JSON round trip through the in-memory store returns an equal profile.
-- [ ] AC-26: An absent profile file loads as the empty profile with a valid result; an invalid file loads as the empty profile with its issues.
-- [ ] AC-27: Each profile code (`profile_malformed`, `schema_version_unsupported`, `too_many_children`, `label_invalid`, `label_duplicate`, `gender_invalid`, `birth_date_invalid`, `birth_date_in_future`, `too_many_celebration_dates`, `month_day_invalid`, `celebration_duplicate`) has a positive and a negative test asserting the code and its JSON path; limits are tested at 20 and 21 children and at 50 and 51 celebration dates.
-- [ ] AC-28: `label_invalid` accepts `child-1` and `child-999` and rejects `child-0`, `child-1000`, `Child-1`, and a non-label string; `month_day_invalid` accepts Feb 29 and rejects Feb 30 and month 13.
-- [ ] AC-29: `age_at` returns the age boundaries stated in Behavior §6 (birth 2016-03-14 and birth 2016-02-29 cases).
-- [ ] AC-30: `project_for_llm` returns children sorted by label, omits a child whose birth date is after the purchase date, and each `as_json()` has the key set exactly `{label, age, gender}` with no birth date or celebration date anywhere in the output.
+- [x] AC-25: The profile file path is `<data_dir>/family-profile.json`; `FamilyProfileStore` reads and writes only through the injected `TextFileStore`, and a JSON round trip through the in-memory store returns an equal profile.
+- [x] AC-26: An absent profile file loads as the empty profile with a valid result; an invalid file loads as the empty profile with its issues.
+- [x] AC-27: Each profile code (`profile_malformed`, `schema_version_unsupported`, `too_many_children`, `label_invalid`, `label_duplicate`, `gender_invalid`, `birth_date_invalid`, `birth_date_in_future`, `too_many_celebration_dates`, `month_day_invalid`, `celebration_duplicate`) has a positive and a negative test asserting the code and its JSON path; limits are tested at 20 and 21 children and at 50 and 51 celebration dates.
+- [x] AC-28: `label_invalid` accepts `child-1` and `child-999` and rejects `child-0`, `child-1000`, `Child-1`, and a non-label string; `month_day_invalid` accepts Feb 29 and rejects Feb 30 and month 13.
+- [x] AC-29: `age_at` returns the age boundaries stated in Behavior §6 (birth 2016-03-14 and birth 2016-02-29 cases).
+- [x] AC-30: `project_for_llm` returns children sorted by label, omits a child whose birth date is after the purchase date, and each `as_json()` has the key set exactly `{label, age, gender}` with no birth date or celebration date anywhere in the output.
 
 Date-rule engine
 
-- [ ] AC-31: `evaluate_date_rules` returns the expected output for every row BM-1 to BM-50 of the boundary matrix, in one parametrized test with a case ID per row.
-- [ ] AC-32: Each decision-table row (T0, U1, C1, C2, C3, C4, C5, F, H1, H2, H3, H4) is the matched row of at least one boundary-matrix case.
-- [ ] AC-33: Hypothesis properties P1 to P9 pass, each decorated with `@settings(derandomize=True, database=None, deadline=None)`.
-- [ ] AC-34: `date_rules.py` performs no I/O and reads no clock; its only category names are the imported `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` constants.
+- [x] AC-31: `evaluate_date_rules` returns the expected output for every row BM-1 to BM-50 of the boundary matrix, in one parametrized test with a case ID per row.
+- [x] AC-32: Each decision-table row (T0, U1, C1, C2, C3, C4, C5, F, H1, H2, H3, H4) is the matched row of at least one boundary-matrix case.
+- [x] AC-33: Hypothesis properties P1 to P9 pass, each decorated with `@settings(derandomize=True, database=None, deadline=None)`.
+- [x] AC-34: `date_rules.py` performs no I/O and reads no clock; its only category names are the imported `BIRTHDAY_CATEGORY` and `CHRISTMAS_CATEGORY` constants.
 
 Sidecar methods
 
-- [ ] AC-35: The handshake `methods` list contains `categories.definition.status`, `categories.definition.reload`, `categories.definition.validation`, `categories.versions.list`, `categories.profile.get`, and `categories.profile.set`; `protocol_version` remains `1.0`; no existing method's schema, params, or result changes.
-- [ ] AC-36: Each new method has a schema file, a request example, and a response example that validate in `tests/sidecar/test_sidecar_contract.py` and `tests/desktop/contracts/protocol-v1.contract.test.ts`; `common.schema.json` gains `validation_issue`, `validation_result`, `definition_version`, `definition_version_active`, and `family_profile`.
-- [ ] AC-37: Every count-bearing test in the Sidecar Methods dispositions table is updated as listed, and the Python method list, the TypeScript `methodNameRecord`, and the method schema directory hold the same names.
-- [ ] AC-38: Handler tests show `categories.definition.reload` returns `accepted: false` with issues for invalid content without an RPC error, `categories.profile.set` returns -32602 with `data` naming the first failing path for an invalid profile, a `DefinitionIOError` maps to -32003, and every `categories.*` call returns -32007 while a task runs.
-- [ ] AC-39: A handshake and shutdown sequence constructs no `CategoryServices` (the injected factory is not called); the first `categories.*` call calls it once and later calls reuse the cached instance.
-- [ ] AC-40: `quicken_helper/categories/binding.py` is the only module under `quicken_helper/categories/` and `quicken_helper/sidecar/` that imports `quicken_helper.settings` or `quicken_helper.storage`, and `open_category_services` is covered by a test that injects fakes for the child-1 providers.
+- [x] AC-35: The handshake `methods` list contains `categories.definition.status`, `categories.definition.reload`, `categories.definition.validation`, `categories.versions.list`, `categories.profile.get`, and `categories.profile.set`; `protocol_version` remains `1.0`; no existing method's schema, params, or result changes.
+- [x] AC-36: Each new method has a schema file, a request example, and a response example that validate in `tests/sidecar/test_sidecar_contract.py` and `tests/desktop/contracts/protocol-v1.contract.test.ts`; `common.schema.json` gains `validation_issue`, `validation_result`, `definition_version`, `definition_version_active`, and `family_profile`.
+- [x] AC-37: Every count-bearing test in the Sidecar Methods dispositions table is updated as listed, and the Python method list, the TypeScript `methodNameRecord`, and the method schema directory hold the same names.
+- [x] AC-38: Handler tests show `categories.definition.reload` returns `accepted: false` with issues for invalid content without an RPC error, `categories.profile.set` returns -32602 with `data` naming the first failing path for an invalid profile, a `DefinitionIOError` maps to -32003, and every `categories.*` call returns -32007 while a task runs.
+- [x] AC-39: A handshake and shutdown sequence constructs no `CategoryServices` (the injected factory is not called); the first `categories.*` call calls it once and later calls reuse the cached instance.
+- [x] AC-40: `quicken_helper/categories/binding.py` is the only module under `quicken_helper/categories/` and `quicken_helper/sidecar/` that imports `quicken_helper.settings` or `quicken_helper.storage`, and `open_category_services` is covered by a test that injects fakes for the child-1 providers.
 
 Renderer settings panel
 
-- [ ] AC-41: `SettingsViewHost` renders nothing outside the desktop shell; inside it, the view calls `categories.definition.status`, `categories.versions.list`, and `categories.profile.get` once on mount and shows the active source, content hash, category and group counts, working copy path, validation issues, and version list.
-- [ ] AC-42: Reload shows a rejection message, the issues, and the unchanged active version when `accepted` is false, and refreshes the version list after every reload.
-- [ ] AC-43: The family profile editor adds and removes child rows and celebration-date rows, disables Save while the label pattern or date format check fails, sends `categories.profile.set` with the converted params on Save, and shows the failing path on -32602 and an I/O message on -32003.
-- [ ] AC-44: A -32007 response on any settings call shows the busy message and triggers no retry; the settings view registers no sidecar status listener, and the existing `app.test.tsx` and `app.status-banner.test.tsx` expectations pass unchanged.
-- [ ] AC-45: `npm run lint:arch` passes with `desktop/renderer/settings/` importing only renderer and `shared` modules, and `jest.config.cjs` lists every executable settings file in `settingsProductionFiles`.
+- [x] AC-41: `SettingsViewHost` renders nothing outside the desktop shell; inside it, the view calls `categories.definition.status`, `categories.versions.list`, and `categories.profile.get` once on mount and shows the active source, content hash, category and group counts, working copy path, validation issues, and version list.
+- [x] AC-42: Reload shows a rejection message, the issues, and the unchanged active version when `accepted` is false, and refreshes the version list after every reload.
+- [x] AC-43: The family profile editor adds and removes child rows and celebration-date rows, disables Save while the label pattern or date format check fails, sends `categories.profile.set` with the converted params on Save, and shows the failing path on -32602 and an I/O message on -32003.
+- [x] AC-44: A -32007 response on any settings call shows the busy message and triggers no retry; the settings view registers no sidecar status listener, and the existing `app.test.tsx` and `app.status-banner.test.tsx` expectations pass unchanged.
+- [x] AC-45: `npm run lint:arch` passes with `desktop/renderer/settings/` importing only renderer and `shared` modules, and `jest.config.cjs` lists every executable settings file in `settingsProductionFiles`.
 
 Packaging, privacy, coverage
 
-- [ ] AC-46: A unit-level contract test asserts that the `package:sidecar` script in `package.json` contains `--collect-data quicken_helper.categories`; `.github/workflows/ci.yml` and `CLAUDE.md` are unchanged by this child.
-- [ ] AC-47: No test creates a temporary file, writes a `.hypothesis` database, uses on-disk SQLite, reads the real user data directory, or uses a real wait; every profile fixture uses `child-N` labels and invented dates.
+- [x] AC-46: A unit-level contract test asserts that the `package:sidecar` script in `package.json` contains `--collect-data quicken_helper.categories`; `.github/workflows/ci.yml` and `CLAUDE.md` are unchanged by this child.
+- [x] AC-47: No test creates a temporary file, writes a `.hypothesis` database, uses on-disk SQLite, reads the real user data directory, or uses a real wait; every profile fixture uses `child-N` labels and invented dates.
 - [ ] AC-48: The privacy scanner (`Privacy scan`) passes (pending integration CI: `Privacy scan` on the integration pull request into main), and no schema, example, test, or evidence file contains an absolute host path other than the `C:/Users/user/...` placeholder.
-- [ ] AC-49: Every new or modified production file in Python and TypeScript reports at least 85% line and 75% branch coverage, changed lines lose no coverage, and no production file is excluded from measurement.
-- [ ] AC-50: Every new file is under 500 lines, `quicken_helper/sidecar/payloads.py` does not grow, and no `config/file-size-baseline.json` entry is added.
+- [x] AC-49: Every new or modified production file in Python and TypeScript reports at least 85% line and 75% branch coverage, changed lines lose no coverage, and no production file is excluded from measurement.
+- [x] AC-50: Every new file is under 500 lines, `quicken_helper/sidecar/payloads.py` does not grow, and no `config/file-size-baseline.json` entry is added.
 - [ ] AC-51: The Python toolchain (Black, Ruff, Pyright strict with 0 errors, pytest) and the TypeScript toolchain (format, lint, typecheck, lint:arch, Jest with coverage, build:renderer) pass, and `CI Required Gate` succeeds (pending integration CI: `CI Required Gate` on the integration pull request into main).

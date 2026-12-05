@@ -1131,6 +1131,187 @@
         "amount",
         "payee"
       ]
+    },
+    "validation_issue": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "element_path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "element_path",
+        "reason"
+      ]
+    },
+    "validation_result": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/validation_issue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "issues"
+      ]
+    },
+    "definition_version": {
+      "type": "object",
+      "properties": {
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "category_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "working_copy",
+            "shipped_default"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content_hash",
+        "recorded_at",
+        "category_count",
+        "group_count",
+        "source"
+      ]
+    },
+    "definition_version_active": {
+      "type": "object",
+      "properties": {
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "category_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "working_copy",
+            "history",
+            "shipped_default"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content_hash",
+        "recorded_at",
+        "category_count",
+        "group_count",
+        "source"
+      ]
+    },
+    "family_profile": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "^child-[1-9][0-9]{0,2}$"
+              },
+              "gender": {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male",
+                  "unspecified"
+                ]
+              },
+              "birth_date": {
+                "$ref": "#/$defs/date"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "gender",
+              "birth_date"
+            ]
+          }
+        },
+        "celebration_dates": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "day": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "month",
+              "day"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "children",
+        "celebration_dates"
+      ]
     }
   }
 }

@@ -4,7 +4,7 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 25 methods and both
+that every message the dispatcher writes for all 31 methods and both
 notifications validates. Services are in-memory fakes, the orders backend runs
 over an in-memory database, and tasks run inline.
 """
@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Protocol, cast
 
 import pytest
+from categories_fakes import CategoryServicesFactory
 from jsonschema import Draft202012Validator, ValidationError
 from orders_harness import memory_backend, seed
 from referencing import Registry
@@ -62,6 +63,11 @@ from tests.orders.strategies import ORDER_ID, RETAILER, matching_order
 
 BASE_URI = "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/"
 EXAMPLES = sorted((CONTRACT_ROOT / "examples").glob("*.json"))
+CATEGORY_PROFILE: JsonObject = {
+    "schema_version": 1,
+    "children": [{"label": "child-1", "gender": "female", "birth_date": "2016-03-14"}],
+    "celebration_dates": [{"month": 9, "day": 10}],
+}
 LONG_RUNNING = (
     "convert.run",
     "match.categories.run",
@@ -167,7 +173,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 30
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 36
 
 
 def committing_loader(
@@ -207,7 +213,8 @@ class Session:
 
     The services' ``orders_backend`` factory returns the seeded in-memory
     backend, so a rebuild after ``settings.update`` never reaches
-    ``default_orders_backend`` or the host storage.
+    ``default_orders_backend`` or the host storage. The ``open_category_services``
+    factory is the in-memory ``CategoryServicesFactory``.
 
     Attributes:
         dispatcher: The dispatcher under test.
@@ -281,6 +288,7 @@ class Session:
                 "available",
             ),
             orders_backend=lambda: self.orders.backend,
+            open_category_services=CategoryServicesFactory(),
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -316,7 +324,7 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 25 methods at least once, in an order that succeeds."""
+    """Send each of the 31 methods at least once, in an order that succeeds."""
     target: JsonObject = {
         "retailer": RETAILER,
         "order_id": ORDER_ID,
@@ -325,6 +333,12 @@ def drive_all_methods(session: Session) -> None:
     }
     session.send("system.handshake", {"protocol_version": "1.0"})
     session.send("system.ping")
+    session.send("categories.definition.status")
+    session.send("categories.definition.reload")
+    session.send("categories.definition.validation")
+    session.send("categories.versions.list")
+    session.send("categories.profile.get")
+    session.send("categories.profile.set", {"profile": CATEGORY_PROFILE})
     session.send("settings.get")
     session.send(
         "settings.update", {"changes": {"grocery": {"analysis_enabled": False}}}
@@ -382,7 +396,7 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 25 methods validates."""
+    """Every response and notification written for all 31 methods validates."""
     # Arrange
     session = Session()
 

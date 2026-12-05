@@ -1,0 +1,14 @@
+{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "result": {
+    "valid": false,
+    "issues": [
+      {
+        "code": "unresolved_reference",
+        "element_path": "/MECECategories/Group[1][@name='Sample']/Category[1][@name='Sample: One']/@rule",
+        "reason": "no category matches 'Sample: Missing'"
+      }
+    ]
+  }
+}

@@ -27,6 +27,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from quicken_helper.categories.binding import CategoryServices, open_category_services
 from quicken_helper.controllers import conversion_pipeline, io_service, match_excel
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
 from quicken_helper.controllers.conversion_pipeline import (
@@ -272,6 +273,9 @@ class SidecarServices:
             ``SidecarState.require_orders`` on the first ``orders.*`` request
             and again on the first one after each successful
             ``settings.update``.
+        open_category_services: Builds the category services on the first
+            ``categories.*`` call; the default is
+            ``binding.open_category_services``.
     """
 
     load_qif: Callable[
@@ -306,6 +310,7 @@ class SidecarServices:
     )
     storage_status: Callable[[bool], StorageStatus] = default_storage_status
     orders_backend: Callable[[], OrdersBackend] = default_orders_backend
+    open_category_services: Callable[[], CategoryServices] = open_category_services
 
 
 def _invalid_state(required: str) -> RpcError:
@@ -327,12 +332,15 @@ class SidecarState:
         orders_backend: The orders backend once built, or ``None``; built on
             the first ``orders.*`` request and dropped after each successful
             ``settings.update``.
+        categories: The category services, built by the first ``categories.*``
+            call and kept for the process, or ``None`` before that call.
     """
 
     data: DataSession = field(default_factory=DataSession)
     match_session: MatchSession | None = None
     category_session: CategoryMatchSession | None = None
     orders_backend: OrdersBackend | None = None
+    categories: CategoryServices | None = None
 
     def require_orders(self, factory: Callable[[], OrdersBackend]) -> OrdersBackend:
         """Return the orders backend, building it with ``factory`` when none is cached.

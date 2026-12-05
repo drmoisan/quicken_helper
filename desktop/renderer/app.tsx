@@ -17,6 +17,7 @@ import {
 } from "./merge/mergeApi";
 import { MergeView } from "./merge/MergeView";
 import { OrdersView } from "./orders/OrdersView";
+import { SettingsViewHost } from "./settings/SettingsViewHost";
 
 /** Properties of the application root component. */
 export interface AppProps {
@@ -62,7 +63,8 @@ function useMergePort(store: SidecarStatusStore | null): MergeApi | null {
 
 /**
  * The application root: a main landmark that holds the page heading and, inside the
- * desktop shell, the sidecar status banner, the Merge view, and the Orders view.
+ * desktop shell, the sidecar status banner, the Convert, Merge, and Orders views, and the
+ * settings view.
  *
  * @param props The component properties.
  * @returns The rendered application root.
@@ -81,6 +83,7 @@ export function App({ title, statusStore }: AppProps): JSX.Element {
           <OrdersView />
         </MergeApiProvider>
       )}
+      <SettingsViewHost />
     </main>
   );
 }

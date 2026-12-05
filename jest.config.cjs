@@ -119,12 +119,26 @@ const ordersProductionFiles = [
   "desktop/renderer/orders/sources.ts",
 ];
 
+// Executable production files of the settings view (issue 67), each held to both
+// thresholds by an explicit entry. The type-only module
+// desktop/renderer/settings/settingsApi.ts has no executable code and no coverage entry.
+const settingsProductionFiles = [
+  "desktop/renderer/settings/DefinitionStatusPanel.tsx",
+  "desktop/renderer/settings/FamilyProfileEditor.tsx",
+  "desktop/renderer/settings/SettingsView.tsx",
+  "desktop/renderer/settings/SettingsViewHost.tsx",
+  "desktop/renderer/settings/familyProfileForm.ts",
+  "desktop/renderer/settings/settingsApiAdapter.ts",
+  "desktop/renderer/settings/settingsState.ts",
+];
+
 const perFileThresholds = Object.fromEntries(
   [
     ...shellProductionFiles,
     ...convertViewProductionFiles,
     ...mergeProductionFiles,
     ...ordersProductionFiles,
+    ...settingsProductionFiles,
   ].map((file) => [
     `./${file}`,
     { lines: lineThreshold, branches: branchThreshold },
