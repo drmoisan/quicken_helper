@@ -110,6 +110,15 @@ const mergeProductionFiles = [
   "desktop/renderer/merge/useSidecarTask.ts",
 ];
 
+// Production files of the Orders view (issue 64), each held to both thresholds by an
+// explicit entry.
+const ordersProductionFiles = [
+  "desktop/renderer/orders/OrdersView.tsx",
+  "desktop/renderer/orders/ordersFormat.ts",
+  "desktop/renderer/orders/ordersReducer.ts",
+  "desktop/renderer/orders/sources.ts",
+];
+
 // Executable production files of the settings view (issue 67), each held to both
 // thresholds by an explicit entry. The type-only module
 // desktop/renderer/settings/settingsApi.ts has no executable code and no coverage entry.
@@ -128,6 +137,7 @@ const perFileThresholds = Object.fromEntries(
     ...shellProductionFiles,
     ...convertViewProductionFiles,
     ...mergeProductionFiles,
+    ...ordersProductionFiles,
     ...settingsProductionFiles,
   ].map((file) => [
     `./${file}`,

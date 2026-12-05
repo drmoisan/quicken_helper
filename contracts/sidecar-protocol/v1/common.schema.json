@@ -770,6 +770,368 @@
         "credential_store"
       ]
     },
+    "decimal_or_null": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/decimal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "orders_target_kind": {
+      "type": "string",
+      "enum": [
+        "charge",
+        "refund",
+        "implied"
+      ]
+    },
+    "orders_match_status": {
+      "type": "string",
+      "enum": [
+        "matched",
+        "partial",
+        "review",
+        "unmatched",
+        "excluded"
+      ]
+    },
+    "orders_transaction_key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "orders_order_summary": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "order_date": {
+          "$ref": "#/$defs/date"
+        },
+        "total": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "match_status": {
+          "$ref": "#/$defs/orders_match_status"
+        },
+        "unverified_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "order_date",
+        "total",
+        "item_count",
+        "match_status",
+        "unverified_checks"
+      ]
+    },
+    "orders_order_detail": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "order_date": {
+          "$ref": "#/$defs/date"
+        },
+        "total": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "match_status": {
+          "$ref": "#/$defs/orders_match_status"
+        },
+        "unverified_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subtotal": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "tax": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "shipping": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "fees": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "discounts": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "charges_complete": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/index"
+              },
+              "description": {
+                "type": "string"
+              },
+              "quantity": {
+                "$ref": "#/$defs/decimal"
+              },
+              "unit_price": {
+                "$ref": "#/$defs/decimal_or_null"
+              },
+              "line_total": {
+                "$ref": "#/$defs/decimal_or_null"
+              },
+              "item_tax": {
+                "$ref": "#/$defs/decimal_or_null"
+              },
+              "returned": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "description",
+              "quantity",
+              "unit_price",
+              "line_total",
+              "item_tax",
+              "returned"
+            ]
+          }
+        },
+        "charges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/index"
+              },
+              "amount": {
+                "$ref": "#/$defs/decimal"
+              },
+              "charge_date": {
+                "$ref": "#/$defs/date_or_null"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "amount",
+              "charge_date"
+            ]
+          }
+        },
+        "refunds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/index"
+              },
+              "item_position": {
+                "$ref": "#/$defs/index"
+              },
+              "amount": {
+                "$ref": "#/$defs/decimal"
+              },
+              "refund_date": {
+                "$ref": "#/$defs/date_or_null"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "item_position",
+              "amount",
+              "refund_date"
+            ]
+          }
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orders_match_row"
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orders_review_row"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "order_date",
+        "total",
+        "item_count",
+        "match_status",
+        "unverified_checks",
+        "subtotal",
+        "tax",
+        "shipping",
+        "fees",
+        "discounts",
+        "charges_complete",
+        "items",
+        "charges",
+        "refunds",
+        "matches",
+        "reviews"
+      ]
+    },
+    "orders_match_row": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "target_kind": {
+          "$ref": "#/$defs/orders_target_kind"
+        },
+        "target_position": {
+          "$ref": "#/$defs/index"
+        },
+        "transaction_key": {
+          "$ref": "#/$defs/orders_transaction_key"
+        },
+        "account": {
+          "type": "string"
+        },
+        "transaction_date": {
+          "$ref": "#/$defs/date_or_null"
+        },
+        "transaction_amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "target_kind",
+        "target_position",
+        "transaction_key",
+        "account",
+        "transaction_date",
+        "transaction_amount",
+        "status"
+      ]
+    },
+    "orders_review_row": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "target_kind": {
+          "$ref": "#/$defs/orders_target_kind"
+        },
+        "target_position": {
+          "$ref": "#/$defs/index"
+        },
+        "expected_amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "ambiguous",
+            "no_candidate",
+            "refund_date_unknown"
+          ]
+        },
+        "candidate_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orders_transaction_key"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "target_kind",
+        "target_position",
+        "expected_amount",
+        "reason",
+        "candidate_keys"
+      ]
+    },
+    "orders_candidate_transaction": {
+      "type": "object",
+      "properties": {
+        "transaction_key": {
+          "$ref": "#/$defs/orders_transaction_key"
+        },
+        "account": {
+          "type": "string"
+        },
+        "date": {
+          "$ref": "#/$defs/date_or_null"
+        },
+        "amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "payee": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "transaction_key",
+        "account",
+        "date",
+        "amount",
+        "payee"
+      ]
+    },
     "validation_issue": {
       "type": "object",
       "properties": {

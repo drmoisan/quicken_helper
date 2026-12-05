@@ -82,7 +82,11 @@ def engine() -> Iterator[Engine]:
 
 
 def test_postgres_migrations_apply_once(engine: Engine) -> None:
-    """The core migration applies once on Postgres; a second run applies nothing."""
+    """The core and orders migrations apply once on Postgres; a rerun applies nothing.
+
+    The run order is core version 1 first, then the orders versions; the applied
+    versions read back sorted, so the orders versions precede core version 1.
+    """
     # Arrange
     database = Database(engine)
     runner = MigrationRunner(clock=lambda: FIXED_TIME)
@@ -93,9 +97,15 @@ def test_postgres_migrations_apply_once(engine: Engine) -> None:
 
     # Assert
     assert database.dialect_name == "postgresql"
-    assert [(m.package, m.version) for m in first] == [(CORE_PACKAGE, 1)]
+    assert [(m.package, m.version) for m in first] == [
+        (CORE_PACKAGE, 1),
+        ("quicken_helper.orders", 1),
+    ]
     assert second == ()
-    assert runner.applied(database) == (SchemaVersion(CORE_PACKAGE, 1),)
+    assert runner.applied(database) == (
+        SchemaVersion("quicken_helper.orders", 1),
+        SchemaVersion(CORE_PACKAGE, 1),
+    )
 
 
 def test_postgres_exact_decimal_round_trip(engine: Engine) -> None:
