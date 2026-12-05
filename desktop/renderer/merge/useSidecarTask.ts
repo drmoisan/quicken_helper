@@ -17,7 +17,8 @@ export type TaskMethod =
   | "session.save"
   | "match.transactions.run"
   | "match.categories.run"
-  | "orders.match.run";
+  | "orders.match.run"
+  | "orders.amazon.import";
 
 /** How a task ended: its result, or the error of a failed or cancelled task. */
 export type TaskOutcome =

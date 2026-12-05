@@ -263,13 +263,13 @@ describe("OrdersView", () => {
     expect(api.paramsOf("orders.list")).toHaveLength(2);
   });
 
-  it("renders the empty-registry text for the shipped list", async () => {
+  it("renders the empty-registry text for an empty source list", async () => {
     // Arrange
     const api = createFakeMergeApi();
     queueLists(api);
 
     // Act
-    await renderOrders(api);
+    await renderOrders(api, []);
 
     // Assert
     expect(
