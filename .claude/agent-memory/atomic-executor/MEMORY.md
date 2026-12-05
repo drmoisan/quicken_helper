@@ -12,4 +12,5 @@
 - [HEAD anchor vs phase commits](project_remediation_head_anchor_vs_phase_commits.md) — remediation scope diffs on HEAD go empty after per-phase commits; use CYCLE_BASE
 - [Storage catalog registration](project_storage_catalog_registration.md) — table-owning epic children must edit storage/catalog.py MIGRATION_PROVIDERS and its pinned test
 - [Contract Session seeded backend](project_sidecar_contract_session_backend.md) — contract test seeds orders_backend without a factory; dropping it rebuilds from real storage
+- [Fan-in merge pitfalls](project_fan_in_merge_pitfalls.md) — dirty agent-memory blocks merge; contracts JSON not Prettier-formatted; whole-index diff --check hits integration whitespace
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
