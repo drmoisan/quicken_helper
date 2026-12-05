@@ -1,1 +1,1 @@
-- [Plan design traps](feedback_plan_design_traps.md) — percentage non-regression with shrinking files, Pyright in tests-first tasks, purity Greps hitting docstrings
+- [Plan design traps](feedback_plan_design_traps.md) — coverage %, Pyright tests-first, purity Greps, migration providers, count pins, order invariants (report and skip)
