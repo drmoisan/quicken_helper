@@ -282,6 +282,7 @@ def _insert_children(connection: Connection, order_pk: int, order: Order) -> Non
                 returned=item.returned,
             )
         )
+    # Charges are stored in tuple order, so position reproduces the sequence.
     for position, charge in enumerate(order.charges):
         connection.execute(
             insert(schema.order_charges).values(
@@ -291,6 +292,7 @@ def _insert_children(connection: Connection, order_pk: int, order: Order) -> Non
                 charge_date=charge.charge_date,
             )
         )
+    # Refunds are stored in tuple order with the item position they reference.
     for position, refund in enumerate(order.refunds):
         connection.execute(
             insert(schema.order_refunds).values(

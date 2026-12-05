@@ -94,9 +94,10 @@ def _amount_fields(order: Order) -> list[tuple[str, Decimal | None]]:
     # Order-level amounts in declaration order.
     for name in ("subtotal", "tax", "shipping", "fees", "discounts", "total"):
         fields.append((name, getattr(order, name)))
-    # Charge and refund amounts are always known.
+    # Charge amounts are always known.
     for position, charge in enumerate(order.charges):
         fields.append((f"charges[{position}].amount", charge.amount))
+    # Refund amounts are always known.
     for position, refund in enumerate(order.refunds):
         fields.append((f"refunds[{position}].amount", refund.amount))
     return fields
@@ -179,6 +180,7 @@ def _check_item_line_totals(items: Sequence[OrderItem], unverified: set[str]) ->
     if any(item.unit_price is None or item.line_total is None for item in items):
         unverified.add(CHECK_ITEM_LINE_TOTAL)
         return
+    # Compare each item's product with its stated line total; the first mismatch fails.
     for position, item in enumerate(items):
         if item.quantity * _known(item.unit_price) != item.line_total:
             raise OrderInvariantError(
