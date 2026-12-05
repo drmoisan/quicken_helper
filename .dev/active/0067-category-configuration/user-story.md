@@ -36,7 +36,7 @@ US-1: shipped and working definition
 
 - [x] The shipped default loads with 82 categories, 18 groups, and zero issues, and matches the epic input by content hash (spec AC-1, AC-2).
 - [x] On first run the shipped default is copied to the working copy in the user data directory and becomes active with source `working_copy` (spec AC-19).
-- [ ] The application builds the frozen sidecar with `--collect-data quicken_helper.categories` (spec AC-46).
+- [x] The application builds the frozen sidecar with `--collect-data quicken_helper.categories` (spec AC-46).
 
 US-2: keep-last-valid editing
 
