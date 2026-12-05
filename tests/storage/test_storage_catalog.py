@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from sqlalchemy import inspect
 
 from quicken_helper.categorization import migrations as categorization_migrations
+from quicken_helper.grocery import migrations as grocery_migrations
 from quicken_helper.orders import migrations as orders_migrations
 from quicken_helper.storage import catalog
 from quicken_helper.storage.catalog import (
@@ -19,7 +20,7 @@ from quicken_helper.storage.migrations import SchemaVersion
 
 
 def test_build_registry_registers_core_v1() -> None:
-    """The registry runs core version 1 first, then the two downstream packages."""
+    """The registry runs core version 1 first, then the three downstream packages."""
     # Arrange / Act
     registry = build_registry()
     ordered = registry.ordered()
@@ -32,6 +33,7 @@ def test_build_registry_registers_core_v1() -> None:
     assert ordered[1:]
     assert {m.package for m in ordered[1:]} == {
         "quicken_helper.categorization",
+        "quicken_helper.grocery",
         "quicken_helper.orders",
     }
 
@@ -56,7 +58,7 @@ def test_core_migration_creates_storage_identity() -> None:
 
 
 def test_migration_providers_is_explicit_tuple() -> None:
-    """The provider list holds the core, orders, and categorization ``register``."""
+    """The provider list holds the core, orders, categorization, and grocery ``register``."""
     # Arrange / Act
     providers = MIGRATION_PROVIDERS
 
@@ -66,4 +68,5 @@ def test_migration_providers_is_explicit_tuple() -> None:
         catalog.register,
         orders_migrations.register,
         categorization_migrations.register,
+        grocery_migrations.register,
     )
