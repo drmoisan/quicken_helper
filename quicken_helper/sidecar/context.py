@@ -10,8 +10,11 @@
 - ``HandlerContext``: what every handler receives.
 - ``OrdersBackend``: the order and match repositories, the match service, and
   the sync start date. ``SidecarServices.orders_backend`` builds it and
-  ``SidecarState.require_orders`` caches it on first use, so a sidecar that
-  never calls an ``orders.*`` method opens no database for orders.
+  ``SidecarState.require_orders`` caches it on the first ``orders.*`` request,
+  so a sidecar that never calls an ``orders.*`` method opens no database for
+  orders. Each successful ``settings.update`` drops the cached backend
+  (``SidecarState.drop_orders_backend``), so the next ``orders.*`` request
+  builds it again from the current storage selector and settings.
 
 Nothing is constructed at import time.
 """
@@ -265,8 +268,10 @@ class SidecarServices:
             password policy and invalidates storage after a ``storage`` change.
         storage_status: ``(refresh)`` storage status (``storage.status``); the
             default builds the storage selector lazily.
-        orders_backend: Builds the ``OrdersBackend``; called once, on the
-            first ``orders.*`` request, by ``SidecarState.require_orders``.
+        orders_backend: Builds the ``OrdersBackend``; called by
+            ``SidecarState.require_orders`` on the first ``orders.*`` request
+            and again on the first one after each successful
+            ``settings.update``.
     """
 
     load_qif: Callable[
@@ -319,7 +324,9 @@ class SidecarState:
         data: The loaded QIF and Excel data.
         match_session: The transaction matching session, or ``None``.
         category_session: The category matching session, or ``None``.
-        orders_backend: The orders backend once built, or ``None``.
+        orders_backend: The orders backend once built, or ``None``; built on
+            the first ``orders.*`` request and dropped after each successful
+            ``settings.update``.
     """
 
     data: DataSession = field(default_factory=DataSession)
@@ -328,7 +335,11 @@ class SidecarState:
     orders_backend: OrdersBackend | None = None
 
     def require_orders(self, factory: Callable[[], OrdersBackend]) -> OrdersBackend:
-        """Return the orders backend, building it with ``factory`` on first use.
+        """Return the orders backend, building it with ``factory`` when none is cached.
+
+        The backend is built on the first ``orders.*`` request and again on the
+        first one after each successful ``settings.update``, which drops it
+        through ``drop_orders_backend``.
 
         Args:
             factory: The ``SidecarServices.orders_backend`` factory.
@@ -340,12 +351,27 @@ class SidecarState:
             RpcError: -32002 (``required`` ``storage``) when storage is not ready;
                 nothing is cached then, so a later call retries.
         """
+        # Build only when nothing is cached: at first use or after a drop.
         if self.orders_backend is None:
             try:
                 self.orders_backend = factory()
             except StorageUnavailableError as error:
                 raise storage_error_to_rpc(error) from error
         return self.orders_backend
+
+    def drop_orders_backend(self) -> None:
+        """Discard the cached orders backend after a settings change.
+
+        The backend holds the storage database and the ``orders.sync_start_date``
+        read when it was built, so a change of either makes it stale. The
+        backend does not own its database, so dropping the reference disposes
+        nothing.
+
+        Returns:
+            None. Side effect: the next ``require_orders`` call builds a new
+            backend from the current storage selector and settings.
+        """
+        self.orders_backend = None
 
     def drop_match_sessions(self) -> None:
         """Drop both match sessions after a load of either side (SD10).
