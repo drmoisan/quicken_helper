@@ -14,22 +14,35 @@ export const CHANNEL_NOTIFICATION = "quicken-helper:notification";
 export const CHANNEL_STATUS = "quicken-helper:status";
 
 /** A method the main process owns; the renderer may not call it. */
-export type SystemMethod = Extract<MethodName, `system.${string}`>;
+export type MainOnlyMethod =
+  | Extract<MethodName, `system.${string}`>
+  | "orders.sync.submit"
+  | "orders.sync.login_secret";
 
 /** A method the renderer may call through `window.quickenHelper.invoke`. */
-export type RendererMethod = Exclude<MethodName, SystemMethod>;
+export type RendererMethod = Exclude<MethodName, MainOnlyMethod>;
+
+/**
+ * The main-only methods: every `system.` method, the sync submission, and the
+ * stored-login secret, which only the main-process sync controller may request.
+ */
+export const MAIN_ONLY_METHODS: ReadonlySet<MethodName> = new Set<MethodName>([
+  ...METHOD_NAMES.filter((name) => name.startsWith("system.")),
+  "orders.sync.submit",
+  "orders.sync.login_secret",
+]);
 
 /**
  * Return true when `name` is a method name the renderer may call.
  *
  * @param name The method name to test.
- * @returns Whether the method is not a `system.` method.
+ * @returns Whether the method is outside the main-only set.
  */
 function isRendererMethodName(name: MethodName): name is RendererMethod {
-  return !name.startsWith("system.");
+  return !MAIN_ONLY_METHODS.has(name);
 }
 
-/** Every v1 method except the `system.` methods, which the main process owns. */
+/** Every v1 method outside `MAIN_ONLY_METHODS`. */
 export const RENDERER_METHOD_ALLOWLIST: readonly RendererMethod[] =
   METHOD_NAMES.filter(isRendererMethodName);
 

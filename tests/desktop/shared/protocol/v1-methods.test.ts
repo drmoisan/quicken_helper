@@ -70,9 +70,9 @@ describe("v1-methods", () => {
     ]);
   });
 
-  it("METHOD_NAMES lists the thirty-one v1 methods", () => {
+  it("METHOD_NAMES lists the thirty-seven v1 methods", () => {
     // Arrange
-    const expectedCount = 31;
+    const expectedCount = 37;
 
     // Act
     const names = [...METHOD_NAMES];
@@ -81,6 +81,16 @@ describe("v1-methods", () => {
     expect(names).toHaveLength(expectedCount);
     expect(names).toContain("system.handshake");
     expect(names).toContain("task.cancel");
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "orders.receipts.import",
+        "orders.sync.clear_login",
+        "orders.sync.login_secret",
+        "orders.sync.set_login",
+        "orders.sync.status",
+        "orders.sync.submit",
+      ]),
+    );
   });
 
   it("isMethodName rejects unknown and inherited names", () => {

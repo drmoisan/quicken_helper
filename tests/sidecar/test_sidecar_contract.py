@@ -4,13 +4,15 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 31 methods and both
+that every message the dispatcher writes for all 37 methods and both
 notifications validates. Services are in-memory fakes, the orders backend runs
 over an in-memory database, and tasks run inline.
 """
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Callable, Iterator
 from datetime import date
 from decimal import Decimal
@@ -20,7 +22,7 @@ from typing import Any, Protocol, cast
 import pytest
 from categories_fakes import CategoryServicesFactory
 from jsonschema import Draft202012Validator, ValidationError
-from orders_harness import memory_backend, seed
+from orders_harness import FIXED_TIME, memory_backend, seed
 from referencing import Registry
 from sidecar_harness import (
     CONTRACT_ROOT,
@@ -37,8 +39,10 @@ from quicken_helper.controllers.conversion_pipeline import ConversionContext
 from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
+from quicken_helper.credentials.store import InMemoryCredentialStore
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.data_model.q_wrapper import QTransaction
+from quicken_helper.orders.adapters.sync_history import SyncHistoryRepository
 from quicken_helper.orders.qif_source import QifTransactionSource
 from quicken_helper.settings.model import DEFAULT_SETTINGS
 from quicken_helper.settings.store import SettingsSnapshot
@@ -73,11 +77,46 @@ LONG_RUNNING = (
     "match.categories.run",
     "match.transactions.run",
     "orders.match.run",
+    "orders.receipts.import",
+    "orders.sync.submit",
     "session.load_excel",
     "session.load_qif",
     "session.save",
 )
 NOTIFICATIONS = ("task.finished", "task.progress")
+# The example-name prefixes of the order sync and receipt methods (issue 69).
+ORDER_SYNC_PREFIXES = ("orders.sync.", "orders.receipts.")
+# A dotted name with an alphabetic last label, such as a host name.
+HOST_LIKE = re.compile(r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b", re.IGNORECASE)
+RECEIPT_TEXT = (
+    "EXAMPLE MARKET\n2026-01-15\nExample Widget 6 PK 4.00\nSUBTOTAL 4.00\nTOTAL 4.00"
+)
+LOGIN: JsonObject = {
+    "retailer": "target",
+    "username": "synthetic-user",
+    "password": "synthetic-password",
+}
+
+
+def target_capture_order(order_number: str, subtotal: str) -> JsonObject:
+    """Return a synthetic Target order of 4.00; another subtotal fails reconciliation."""
+    return {
+        "order_number": order_number,
+        "placed_date": "2026-01-15",
+        "order_status": "DELIVERED",
+        "order_lines": [
+            {"item_title": "Example Widget", "quantity": 1, "line_total": 4.0}
+        ],
+        "order_summary": {
+            "subtotal": float(subtotal),
+            "total_tax": 0.0,
+            "shipping_total": 0.0,
+            "grand_total": float(subtotal),
+        },
+        "payment_transactions": [
+            {"amount": float(subtotal), "transaction_date": "2026-01-15"}
+        ],
+    }
 
 
 class SchemaValidator(Protocol):
@@ -173,7 +212,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 36
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 42
 
 
 def committing_loader(
@@ -222,6 +261,7 @@ class Session:
         methods: Request id to method name.
         orders: The in-memory orders backend and the database it owns.
         first_key: The transaction key of the first bank row.
+        store: The in-memory credential store of the stored-login methods.
     """
 
     def __init__(self, executor: InlineExecutor | QueuedExecutor | None = None) -> None:
@@ -252,6 +292,7 @@ class Session:
         )
         loaded = QifTransactionSource.from_transactions(bank, lines_read=6).read()
         self.first_key = loaded.transactions[0].key
+        self.store = InMemoryCredentialStore()
 
         def load_qif(*args: Any) -> list[ITransaction]:
             """Fail ``bad.qif`` with a parse error; load the bank rows otherwise."""
@@ -289,6 +330,10 @@ class Session:
             ),
             orders_backend=lambda: self.orders.backend,
             open_category_services=CategoryServicesFactory(),
+            credential_store=lambda: self.store,
+            sync_history=lambda: SyncHistoryRepository(
+                self.orders.database, clock=lambda: FIXED_TIME
+            ),
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -324,7 +369,7 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 31 methods at least once, in an order that succeeds."""
+    """Send each of the 37 methods at least once, in an order that succeeds."""
     target: JsonObject = {
         "retailer": RETAILER,
         "order_id": ORDER_ID,
@@ -354,6 +399,39 @@ def drive_all_methods(session: Session) -> None:
     session.send("orders.match.list", {})
     session.send("orders.match.unpair", target)
     session.send("orders.match.pair", {**target, "transaction_key": session.first_key})
+    # The sync submission stores one order and reports one; the receipts cover a
+    # stored import and a flagged one; the login methods run with the opt-in on.
+    body = {
+        "orders": [
+            target_capture_order("SYN-ORDER-0101", "4.00"),
+            target_capture_order("SYN-ORDER-0102", "4.50"),
+        ]
+    }
+    capture = {"kind": "json", "rule": "order_history", "body": json.dumps(body)}
+    session.send(
+        "orders.sync.submit",
+        {
+            "retailer": "target",
+            "captured_at": "2026-01-20T09:30:00+00:00",
+            "captures": [capture],
+        },
+    )
+    session.send("orders.sync.set_login", LOGIN)
+    session.send("orders.sync.status", {})
+    session.send("orders.sync.login_secret", {"retailer": "target"})
+    session.send("orders.sync.clear_login", {"retailer": "target"})
+    session.send(
+        "orders.receipts.import", {"source": {"kind": "text", "text": RECEIPT_TEXT}}
+    )
+    session.send(
+        "orders.receipts.import",
+        {
+            "source": {
+                "kind": "text",
+                "text": RECEIPT_TEXT.replace("SUBTOTAL 4", "SUBTOTAL 5"),
+            }
+        },
+    )
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("match.transactions.run", {"min_score": 40})
@@ -396,7 +474,7 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 31 methods validates."""
+    """Every response and notification written for all 37 methods validates."""
     # Arrange
     session = Session()
 
@@ -469,3 +547,46 @@ def test_each_d4_error_response_validates(registry: Registry[Any]) -> None:
         failures += schema_errors(registry, uri, message)
     assert failures == []
     assert codes == set(ERROR_NAMES)
+
+
+def string_values(value: object, key: str = "") -> Iterator[tuple[str, str]]:
+    """Yield ``(key, text)`` for every string in ``value``; a capture body is decoded."""
+    # Route by type: a capture body holds JSON text, so its values are walked too.
+    if isinstance(value, dict):
+        # Walk each member under its own key.
+        for name, item in cast("dict[str, object]", value).items():
+            yield from string_values(item, name)
+    elif isinstance(value, list):
+        # Walk each element under the key of the list.
+        for item in cast("list[object]", value):
+            yield from string_values(item, key)
+    elif isinstance(value, str) and key == "body":
+        yield from string_values(json.loads(value), key)
+    elif isinstance(value, str):
+        yield key, value
+
+
+def test_order_examples_are_synthetic_and_use_reserved_hosts() -> None:
+    """Order sync and receipt examples name only reserved hosts and synthetic orders."""
+    # Arrange
+    paths = [p for p in EXAMPLES if p.name.startswith(ORDER_SYNC_PREFIXES)]
+
+    # Act
+    # Collect every string value except the method names of the envelopes.
+    values = [
+        (key, text)
+        for path in paths
+        for key, text in string_values(read_json(path))
+        if key != "method"
+    ]
+
+    # Assert
+    assert len(paths) == 14
+    # Every dotted host-like token must use a reserved top-level name.
+    hosts = [host for _, text in values for host in HOST_LIKE.findall(text)]
+    assert all(host.endswith((".invalid", ".example")) for host in hosts), hosts
+    identifiers = [
+        text for key, text in values if key in {"order_identifier", "order_number"}
+    ]
+    assert identifiers, "the examples name order identifiers"
+    assert all(text.startswith(("SYN-", "receipt-")) for text in identifiers)

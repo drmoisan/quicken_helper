@@ -7,9 +7,10 @@ most one response through the ``MessageWriter``:
 - A value that is not a JSON-RPC 2.0 request object (a batch array included)
   is answered with -32600 (SD17). A request without ``id`` is a client
   notification: it is logged at WARNING and answered with nothing.
-- A method outside the 31 served names (the 16 D3 methods, ``settings.get``,
+- A method outside the 37 served names (the 16 D3 methods, ``settings.get``,
   ``settings.update``, ``storage.status``, the six ``categories.*`` methods,
-  and the six ``orders.*`` methods) is -32601. While a task is registered,
+  the six ``orders.*`` methods, the five ``orders.sync.*`` methods, and
+  ``orders.receipts.import``) is -32601. While a task is registered,
   every method except the four control methods is -32007 (SD7).
 - ``RpcError`` from a handler becomes its error response. Any other exception
   is caught at this per-message boundary only, logged with the method name and
@@ -50,11 +51,13 @@ from quicken_helper.sidecar.handlers_match import MATCH_HANDLERS
 from quicken_helper.sidecar.handlers_orders import ORDERS_HANDLERS
 from quicken_helper.sidecar.handlers_session import SESSION_HANDLERS
 from quicken_helper.sidecar.handlers_settings import SETTINGS_HANDLERS
+from quicken_helper.sidecar.order_sync_handlers import ORDER_SYNC_HANDLERS
 from quicken_helper.sidecar.payloads import (
     read_handshake_params,
     read_no_params,
     read_task_id,
 )
+from quicken_helper.sidecar.receipt_handlers import RECEIPT_HANDLERS
 from quicken_helper.sidecar.tasks import DeferredStart
 
 log = logging.getLogger(__name__)
@@ -98,7 +101,7 @@ class Dispatcher:
         shutdown_requested: Set by ``system.shutdown``.
         _context: The handler context.
         _writer: The shared message writer.
-        _handlers: The 31 served methods by name.
+        _handlers: The 37 served methods by name.
     """
 
     def __init__(self, context: HandlerContext, writer: MessageWriter) -> None:
@@ -124,6 +127,8 @@ class Dispatcher:
             **SETTINGS_HANDLERS,
             **ORDERS_HANDLERS,
             **CATEGORY_HANDLERS,
+            **ORDER_SYNC_HANDLERS,
+            **RECEIPT_HANDLERS,
         }
 
     @property

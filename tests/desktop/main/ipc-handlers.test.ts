@@ -68,12 +68,17 @@ describe("registerIpcHandlers invoke and status", () => {
 
     // Act
     const outcomes = await Promise.all(
-      ["system.shutdown", "system.handshake", "system.ping"].map((method) =>
-        harness.trusted(CHANNEL_INVOKE, method, {}),
-      ),
+      [
+        "system.shutdown",
+        "system.handshake",
+        "system.ping",
+        "orders.sync.submit",
+        "orders.sync.login_secret",
+      ].map((method) => harness.trusted(CHANNEL_INVOKE, method, {})),
     );
 
     // Assert
+    expect(outcomes).toHaveLength(5);
     for (const outcome of outcomes) {
       expect(outcome).toEqual({
         ok: false,

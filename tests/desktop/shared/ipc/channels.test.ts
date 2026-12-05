@@ -47,7 +47,7 @@ describe("ipc channels", () => {
     const results = methods.map((method) => isAllowedMethod(method));
 
     // Assert
-    expect(methods).toHaveLength(28);
+    expect(methods).toHaveLength(32);
     expect(results.every((result) => result)).toBe(true);
   });
 
@@ -57,6 +57,8 @@ describe("ipc channels", () => {
       "system.handshake",
       "system.ping",
       "system.shutdown",
+      "orders.sync.submit",
+      "orders.sync.login_secret",
       "unknown.method",
       42,
     ];
@@ -65,6 +67,7 @@ describe("ipc channels", () => {
     const results = candidates.map((name) => isAllowedMethod(name));
 
     // Assert
-    expect(results).toEqual([false, false, false, false, false]);
+    expect(results).toEqual([false, false, false, false, false, false, false]);
+    expect(isAllowedMethod("orders.sync.status")).toBe(true);
   });
 });

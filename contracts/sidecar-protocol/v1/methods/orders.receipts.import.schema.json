@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/orders.receipts.import.schema.json",
+  "title": "orders.receipts.import method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "text"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 1048576
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "text"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "pdf_base64"
+                },
+                "data": {
+                  "type": "string",
+                  "maxLength": 11184812,
+                  "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "data"
+              ]
+            }
+          ]
+        },
+        "merchant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "purchase_date": {
+          "$ref": "../common.schema.json#/$defs/date"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source"
+      ]
+    },
+    "result": {
+      "$ref": "../common.schema.json#/$defs/task_ref"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "orders.receipts.import"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "finished_result": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "imported",
+            "not_imported"
+          ]
+        },
+        "stored": {
+          "type": "boolean"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "subtotal_missing",
+              "total_missing",
+              "unreconciled",
+              "ambiguous",
+              "too_many_interpretations",
+              "merchant_missing",
+              "date_missing"
+            ]
+          }
+        },
+        "order_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "text": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "quantity_detail",
+                  "other",
+                  "subtotal",
+                  "deposit",
+                  "tax",
+                  "tip",
+                  "fee",
+                  "total",
+                  "payment",
+                  "discount",
+                  "item"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "text",
+              "kind"
+            ]
+          }
+        },
+        "not_imported": {
+          "oneOf": [
+            {
+              "$ref": "orders.sync.submit.schema.json#/$defs/not_imported_entry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "stored",
+        "flags",
+        "order_identifier",
+        "line_count",
+        "item_count",
+        "lines",
+        "not_imported"
+      ]
+    },
+    "finished": {
+      "allOf": [
+        {
+          "$ref": "../notifications/task.finished.schema.json"
+        }
+      ],
+      "properties": {
+        "params": {
+          "properties": {
+            "outcome": {
+              "const": "succeeded"
+            },
+            "result": {
+              "$ref": "#/$defs/finished_result"
+            }
+          }
+        }
+      }
+    }
+  }
+}

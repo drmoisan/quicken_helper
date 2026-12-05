@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 55,
+  "method": "orders.sync.clear_login",
+  "params": {
+    "retailer": "target"
+  }
+}
