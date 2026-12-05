@@ -9,6 +9,12 @@ Modules:
     reconcile: zero-tolerance order checks and the charge and refund scopes.
     builder: ``build_splits``, the pure split builder.
     fingerprint: ``compute_input_fingerprint`` for idempotent rebuilds.
+    migrations: the frozen DDL and registration of the review tables.
+    review_records: frozen record types of the review store and service.
+    repository: ``SplitReviewRepository``, the only access to the tables.
+    errors: the validation, state, and storage errors of the review.
+    upstream: the adapter from stored orders, matches, and results.
+    service: ``ReviewService``, which builds, stores, and edits splits.
 
 The package module imports no submodule, so importing one submodule never loads
 another through this file.
