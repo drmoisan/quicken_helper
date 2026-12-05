@@ -476,7 +476,8 @@
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "minLength": 1
             },
             "price_table": {
               "$ref": "#/$defs/categorization_price_table"
@@ -688,7 +689,8 @@
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "minLength": 1
             },
             "price_table": {
               "$ref": "#/$defs/categorization_price_table"
