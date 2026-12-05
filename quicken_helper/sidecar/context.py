@@ -8,6 +8,10 @@
   ``MatchSession`` and ``CategoryMatchSession``; a load drops both match
   sessions so that indices always refer to the loaded files.
 - ``HandlerContext``: what every handler receives.
+- ``OrdersBackend``: the order and match repositories, the match service, and
+  the sync start date. ``SidecarServices.orders_backend`` builds it and
+  ``SidecarState.require_orders`` caches it on first use, so a sidecar that
+  never calls an ``orders.*`` method opens no database for orders.
 
 Nothing is constructed at import time.
 """
@@ -16,6 +20,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -29,17 +34,24 @@ from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
 from quicken_helper.data_model.excel import ExcelTransaction
 from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.orders.match_repository import MatchRepository
+from quicken_helper.orders.matching.service import OrderMatchService
+from quicken_helper.orders.repository import OrderRepository
 from quicken_helper.sidecar.foundation_services import (
+    default_foundation,
     default_read_settings,
     default_storage_status,
     default_update_settings,
+    storage_error_to_rpc,
 )
 from quicken_helper.sidecar.framing import INVALID_STATE, JsonObject, RpcError
 from quicken_helper.sidecar.tasks import DeferredStart, TaskManager
+from quicken_helper.storage.errors import StorageUnavailableError
 from quicken_helper.utilities.progress import CancellationToken, ProgressReporter
 
 if TYPE_CHECKING:
     from quicken_helper.settings.store import SettingsSnapshot
+    from quicken_helper.storage.database import Database
     from quicken_helper.storage.selection import StorageStatus
 
 
@@ -164,6 +176,69 @@ def default_apply_categories_to_excel(
 
 
 @dataclass(frozen=True)
+class OrdersBackend:
+    """The orders collaborators of the ``orders.*`` handlers.
+
+    Attributes:
+        orders: The order repository.
+        matches: The match repository.
+        service: The match service over both repositories.
+        sync_start: The first order date that is matched (from the settings).
+    """
+
+    orders: OrderRepository
+    matches: MatchRepository
+    service: OrderMatchService
+    sync_start: date
+
+
+def default_orders_clock() -> datetime:
+    """Return the current UTC time (the ``imported_at`` clock of the backend)."""
+    return datetime.now(UTC)
+
+
+def default_orders_database() -> Database:
+    """Return the ready storage database of ``default_foundation()``.
+
+    Raises:
+        StorageUnavailableError: When storage is not ready.
+    """
+    return default_foundation().selector().database()
+
+
+def default_orders_backend(
+    *,
+    database: Callable[[], Database] = default_orders_database,
+    read_settings: Callable[[], SettingsSnapshot] = default_read_settings,
+    clock: Callable[[], datetime] = default_orders_clock,
+) -> OrdersBackend:
+    """Build the orders backend over the storage database and the settings.
+
+    Args:
+        database: Returns the storage database (the connection provider).
+        read_settings: Returns the settings; ``orders.sync_start_date`` is the
+            sync start (default 2025-01-01).
+        clock: The ``imported_at`` clock of the order repository.
+
+    Returns:
+        OrdersBackend: Repositories and service over one database.
+
+    Raises:
+        StorageUnavailableError: When storage is not ready.
+    """
+    sync_start = read_settings().settings.orders.sync_start_date
+    provider = database()
+    orders = OrderRepository(provider, clock=clock)
+    matches = MatchRepository(provider)
+    return OrdersBackend(
+        orders=orders,
+        matches=matches,
+        service=OrderMatchService(orders, matches, sync_start=sync_start),
+        sync_start=sync_start,
+    )
+
+
+@dataclass(frozen=True)
 class SidecarServices:
     """The callables through which handlers reach controllers and files (SD24).
 
@@ -190,6 +265,8 @@ class SidecarServices:
             password policy and invalidates storage after a ``storage`` change.
         storage_status: ``(refresh)`` storage status (``storage.status``); the
             default builds the storage selector lazily.
+        orders_backend: Builds the ``OrdersBackend``; called once, on the
+            first ``orders.*`` request, by ``SidecarState.require_orders``.
     """
 
     load_qif: Callable[
@@ -223,6 +300,7 @@ class SidecarServices:
         default_update_settings
     )
     storage_status: Callable[[bool], StorageStatus] = default_storage_status
+    orders_backend: Callable[[], OrdersBackend] = default_orders_backend
 
 
 def _invalid_state(required: str) -> RpcError:
@@ -241,11 +319,33 @@ class SidecarState:
         data: The loaded QIF and Excel data.
         match_session: The transaction matching session, or ``None``.
         category_session: The category matching session, or ``None``.
+        orders_backend: The orders backend once built, or ``None``.
     """
 
     data: DataSession = field(default_factory=DataSession)
     match_session: MatchSession | None = None
     category_session: CategoryMatchSession | None = None
+    orders_backend: OrdersBackend | None = None
+
+    def require_orders(self, factory: Callable[[], OrdersBackend]) -> OrdersBackend:
+        """Return the orders backend, building it with ``factory`` on first use.
+
+        Args:
+            factory: The ``SidecarServices.orders_backend`` factory.
+
+        Returns:
+            OrdersBackend: The cached backend.
+
+        Raises:
+            RpcError: -32002 (``required`` ``storage``) when storage is not ready;
+                nothing is cached then, so a later call retries.
+        """
+        if self.orders_backend is None:
+            try:
+                self.orders_backend = factory()
+            except StorageUnavailableError as error:
+                raise storage_error_to_rpc(error) from error
+        return self.orders_backend
 
     def drop_match_sessions(self) -> None:
         """Drop both match sessions after a load of either side (SD10).
