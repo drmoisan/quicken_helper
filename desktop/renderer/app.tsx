@@ -8,6 +8,11 @@ import {
   createSidecarStatusStore,
   type SidecarStatusStore,
 } from "./api/sidecar-status-store";
+import {
+  createCategorizeApi,
+  type CategorizeApi,
+} from "./categorize/categorizeApi";
+import { CategorizeView } from "./categorize/CategorizeView";
 import { SidecarStatusBanner } from "./components/sidecar-status-banner";
 import { ConvertViewHost } from "./convert/ConvertViewHost";
 import {
@@ -62,9 +67,22 @@ function useMergePort(store: SidecarStatusStore | null): MergeApi | null {
 }
 
 /**
+ * Return the Categorize port over the preload bridge, or null outside the desktop shell.
+ * The port is built once per mount and registers no listener.
+ */
+function useCategorizePort(): CategorizeApi | null {
+  const [port] = useState<CategorizeApi | null>(() =>
+    hasQuickenHelperApi(window)
+      ? createCategorizeApi(getQuickenHelperApi(window))
+      : null,
+  );
+  return port;
+}
+
+/**
  * The application root: a main landmark that holds the page heading and, inside the
- * desktop shell, the sidecar status banner, the Convert, Merge, and Orders views, and the
- * settings view.
+ * desktop shell, the sidecar status banner, the Convert, Merge, Orders, and Categorize
+ * views, and the settings view.
  *
  * @param props The component properties.
  * @returns The rendered application root.
@@ -72,6 +90,7 @@ function useMergePort(store: SidecarStatusStore | null): MergeApi | null {
 export function App({ title, statusStore }: AppProps): JSX.Element {
   const store = useStatusStore(statusStore);
   const mergePort = useMergePort(store);
+  const categorizePort = useCategorizePort();
   return (
     <main>
       <h1>{title}</h1>
@@ -83,6 +102,7 @@ export function App({ title, statusStore }: AppProps): JSX.Element {
           <OrdersView />
         </MergeApiProvider>
       )}
+      {categorizePort === null ? null : <CategorizeView api={categorizePort} />}
       <SettingsViewHost />
     </main>
   );

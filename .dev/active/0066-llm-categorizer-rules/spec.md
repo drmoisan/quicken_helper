@@ -283,31 +283,31 @@ Until upstream code is present, tests use in-repository fakes of these interface
 ### Cost and usage
 
 - [x] Cost follows D1: `tests/categorization/test_costing.py` proves the exact `Decimal` formula on synthetic usage, the TTL write price when `cache_creation` is absent, and tokens with cost `None` for a model absent from the price table; a `hypothesis` test proves the cost equals the sum of its per-category terms.
-- [ ] Usage and cost are recorded per run and in total: `tests/categorization/test_repository.py` proves that run usage is persisted and read back with cost equal as `Decimal`, and `tests/sidecar/test_sidecar_handlers_categorize.py` proves that `categorize.cost.summary` returns per-run rows and a total whose cost is the exact sum of priced runs with `unpriced_run_count` counting unpriced runs.
+- [x] Usage and cost are recorded per run and in total: `tests/categorization/test_repository.py` proves that run usage is persisted and read back with cost equal as `Decimal`, and `tests/sidecar/test_sidecar_handlers_categorize.py` proves that `categorize.cost.summary` returns per-run rows and a total whose cost is the exact sum of priced runs with `unpriced_run_count` counting unpriced runs.
 
 ### Cache, normalization, and learned rules
 
 - [x] Cache key follows E8 and D9: `tests/categorization/test_pipeline.py` proves that a cache hit makes no fake call and that a category-definition version change turns the same description and merchant into a miss that is requested again.
 - [x] Children-context refinement: `tests/categorization/test_pipeline.py` proves that a matching children-context hash reuses the cached attributes without a call and a differing hash causes a new request that replaces the entry.
-- [ ] Normalization: `tests/categorization/test_normalize.py` proves NFKC, casefold, whitespace collapse, and strip on synthetic text, a `hypothesis` idempotence property, and that learned-rule keys and cache keys use the same function.
-- [ ] Corrections become learned rules: `tests/categorization/test_repository.py` and `tests/sidecar/test_sidecar_handlers_categorize.py` prove that `categorize.correction.record` creates a rule, a second correction with the same key replaces it, `categorize.rules.list` returns it, `categorize.rules.delete` removes it, a later run no longer applies the deleted rule, and the manual correction still applies to its exact item.
-- [ ] Correction validation: `tests/sidecar/test_sidecar_handlers_categorize.py` proves invalid params (-32602) for an unknown `item_ref`, a category absent from the active definition, and an excluded item, and for an unknown `rule_id` on delete.
+- [x] Normalization: `tests/categorization/test_normalize.py` proves NFKC, casefold, whitespace collapse, and strip on synthetic text, a `hypothesis` idempotence property, and that learned-rule keys and cache keys use the same function.
+- [x] Corrections become learned rules: `tests/categorization/test_repository.py` and `tests/sidecar/test_sidecar_handlers_categorize.py` prove that `categorize.correction.record` creates a rule, a second correction with the same key replaces it, `categorize.rules.list` returns it, `categorize.rules.delete` removes it, a later run no longer applies the deleted rule, and the manual correction still applies to its exact item.
+- [x] Correction validation: `tests/sidecar/test_sidecar_handlers_categorize.py` proves invalid params (-32602) for an unknown `item_ref`, a category absent from the active definition, and an excluded item, and for an unknown `rule_id` on delete.
 - [ ] Storage follows D13: the migrations are registered through the child-1 registry, `tests/categorization/test_repository.py` round-trips every table on in-memory SQLite, and an integration-marked PostgreSQL test runs in CI only (pending integration CI).
 
 ### Sidecar protocol
 
-- [ ] The handshake `methods` list contains `categorize.run`, `categorize.results.list`, `categorize.correction.record`, `categorize.rules.list`, `categorize.rules.delete`, and `categorize.cost.summary`, and `protocol_version` remains `1.0`, proven in `tests/sidecar/test_sidecar_dispatcher.py` by membership.
-- [ ] `categorize.run` runs through `TaskRunner`: `tests/sidecar/test_sidecar_handlers_categorize.py` proves progress notifications, a finished result matching the `finished_result` schema, and that `task.cancel` between requests yields status `cancelled` with results so far kept.
-- [ ] Each new method has a schema, request and response examples, and for `categorize.run` a finished example; `tests/sidecar/test_sidecar_contract.py` validates them and every new dispatcher message, and no existing method schema or example changes meaning.
-- [ ] TypeScript side: `desktop/shared/protocol/v1-methods.ts` types each new method, and `tests/desktop/contracts/protocol-v1.contract.test.ts` holds a fixture per new method validated against its schema.
-- [ ] Cost and price values on the protocol are decimal strings or `null`: the schemas type them as strings with the decimal pattern, and `tests/sidecar/test_sidecar_payloads_categorize.py` proves serialization without exponent or float conversion.
+- [x] The handshake `methods` list contains `categorize.run`, `categorize.results.list`, `categorize.correction.record`, `categorize.rules.list`, `categorize.rules.delete`, and `categorize.cost.summary`, and `protocol_version` remains `1.0`, proven in `tests/sidecar/test_sidecar_dispatcher.py` by membership.
+- [x] `categorize.run` runs through `TaskRunner`: `tests/sidecar/test_sidecar_handlers_categorize.py` proves progress notifications, a finished result matching the `finished_result` schema, and that `task.cancel` between requests yields status `cancelled` with results so far kept.
+- [x] Each new method has a schema, request and response examples, and for `categorize.run` a finished example; `tests/sidecar/test_sidecar_contract.py` validates them and every new dispatcher message, and no existing method schema or example changes meaning.
+- [x] TypeScript side: `desktop/shared/protocol/v1-methods.ts` types each new method, and `tests/desktop/contracts/protocol-v1.contract.test.ts` holds a fixture per new method validated against its schema.
+- [x] Cost and price values on the protocol are decimal strings or `null`: the schemas type them as strings with the decimal pattern, and `tests/sidecar/test_sidecar_payloads_categorize.py` proves serialization without exponent or float conversion.
 - [ ] Handlers live in `quicken_helper/sidecar/handlers_categorize.py` and readers in `quicken_helper/sidecar/payloads_categorize.py`, and the logical line count of `quicken_helper/sidecar/payloads.py` does not increase on the branch.
 
 ### Renderer
 
-- [ ] Learned-rules list: `tests/desktop/renderer/categorize/LearnedRulesList.test.tsx` proves that rules from `categorize.rules.list` are rendered, that delete calls `categorize.rules.delete` and refreshes the list, and that a failed call shows an error message.
-- [ ] Cost display: `tests/desktop/renderer/categorize/CostSummary.test.tsx` proves per-run and total costs are rendered verbatim from decimal strings, including a string with more significant digits than a binary float holds, and that `null` renders as "Unpriced"; no production file under `desktop/renderer/categorize/` converts a cost string with `Number`, `parseFloat`, or arithmetic.
-- [ ] The categorize view is mounted in `desktop/renderer/app.tsx`, proven by the app test, and `npm run lint:arch` reports no layer violation.
+- [x] Learned-rules list: `tests/desktop/renderer/categorize/LearnedRulesList.test.tsx` proves that rules from `categorize.rules.list` are rendered, that delete calls `categorize.rules.delete` and refreshes the list, and that a failed call shows an error message.
+- [x] Cost display: `tests/desktop/renderer/categorize/CostSummary.test.tsx` proves per-run and total costs are rendered verbatim from decimal strings, including a string with more significant digits than a binary float holds, and that `null` renders as "Unpriced"; no production file under `desktop/renderer/categorize/` converts a cost string with `Number`, `parseFloat`, or arithmetic.
+- [x] The categorize view is mounted in `desktop/renderer/app.tsx`, proven by the app test, and `npm run lint:arch` reports no layer violation.
 
 ### Dependency, reuse, and quality gates
 

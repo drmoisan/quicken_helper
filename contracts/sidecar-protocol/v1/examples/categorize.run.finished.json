@@ -1,0 +1,33 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "run_id": "run-0001",
+      "status": "completed",
+      "items_total": 4,
+      "decided": {
+        "manual": 0,
+        "rule": 1,
+        "date_rule": 0,
+        "cache": 0,
+        "llm": 1
+      },
+      "flagged": 0,
+      "excluded": {
+        "transfer": 1,
+        "income": 0,
+        "refund_inherited": 1
+      },
+      "usage": {
+        "input_tokens": 1200,
+        "output_tokens": 300,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 800,
+        "cost": "0.021760"
+      }
+    }
+  }
+}
