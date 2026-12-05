@@ -17,3 +17,4 @@
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
 - [Final-QA restart causes](project_final_qa_restart_causes.md) — uncovered closures in a 100% file fail `--compare`; count new-file lines and read spec log levels at task time
 - [Renderer lint and scoped coverage](project_renderer_lint_and_scoped_coverage.md) — module-level effect loaders, property-typed port members, scoped Jest coverage exits 1
+- [Test purity hook and urllib](project_test_purity_hook_urllib.md) — test text `urllib.request` is refused; Bash gate refuses `${PIPESTATUS[0]}`
