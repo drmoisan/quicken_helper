@@ -58,6 +58,21 @@ describe("package desktop entry", () => {
     expect(desktopStart).toBe("npm run build:desktop && electron .");
   });
 
+  it("package:sidecar collects the categories package data", () => {
+    // Arrange
+    const scripts = objectMember(readPackageManifest(), "scripts");
+
+    // Act
+    const packageSidecar = scripts["package:sidecar"];
+
+    // Assert
+    expect(packageSidecar).toEqual(
+      expect.stringContaining(
+        "--collect-data quicken_helper.categories quicken_helper/sidecar/__main__.py",
+      ),
+    );
+  });
+
   it("electron devDependency uses a caret range", () => {
     // Arrange
     const devDependencies = objectMember(

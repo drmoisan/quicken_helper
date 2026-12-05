@@ -541,15 +541,15 @@ Sidecar methods
 
 Renderer settings panel
 
-- [ ] AC-41: `SettingsViewHost` renders nothing outside the desktop shell; inside it, the view calls `categories.definition.status`, `categories.versions.list`, and `categories.profile.get` once on mount and shows the active source, content hash, category and group counts, working copy path, validation issues, and version list.
-- [ ] AC-42: Reload shows a rejection message, the issues, and the unchanged active version when `accepted` is false, and refreshes the version list after every reload.
-- [ ] AC-43: The family profile editor adds and removes child rows and celebration-date rows, disables Save while the label pattern or date format check fails, sends `categories.profile.set` with the converted params on Save, and shows the failing path on -32602 and an I/O message on -32003.
-- [ ] AC-44: A -32007 response on any settings call shows the busy message and triggers no retry; the settings view registers no sidecar status listener, and the existing `app.test.tsx` and `app.status-banner.test.tsx` expectations pass unchanged.
+- [x] AC-41: `SettingsViewHost` renders nothing outside the desktop shell; inside it, the view calls `categories.definition.status`, `categories.versions.list`, and `categories.profile.get` once on mount and shows the active source, content hash, category and group counts, working copy path, validation issues, and version list.
+- [x] AC-42: Reload shows a rejection message, the issues, and the unchanged active version when `accepted` is false, and refreshes the version list after every reload.
+- [x] AC-43: The family profile editor adds and removes child rows and celebration-date rows, disables Save while the label pattern or date format check fails, sends `categories.profile.set` with the converted params on Save, and shows the failing path on -32602 and an I/O message on -32003.
+- [x] AC-44: A -32007 response on any settings call shows the busy message and triggers no retry; the settings view registers no sidecar status listener, and the existing `app.test.tsx` and `app.status-banner.test.tsx` expectations pass unchanged.
 - [ ] AC-45: `npm run lint:arch` passes with `desktop/renderer/settings/` importing only renderer and `shared` modules, and `jest.config.cjs` lists every executable settings file in `settingsProductionFiles`.
 
 Packaging, privacy, coverage
 
-- [ ] AC-46: A unit-level contract test asserts that the `package:sidecar` script in `package.json` contains `--collect-data quicken_helper.categories`; `.github/workflows/ci.yml` and `CLAUDE.md` are unchanged by this child.
+- [x] AC-46: A unit-level contract test asserts that the `package:sidecar` script in `package.json` contains `--collect-data quicken_helper.categories`; `.github/workflows/ci.yml` and `CLAUDE.md` are unchanged by this child.
 - [ ] AC-47: No test creates a temporary file, writes a `.hypothesis` database, uses on-disk SQLite, reads the real user data directory, or uses a real wait; every profile fixture uses `child-N` labels and invented dates.
 - [ ] AC-48: The privacy scanner (`Privacy scan`) passes (pending integration CI: `Privacy scan` on the integration pull request into main), and no schema, example, test, or evidence file contains an absolute host path other than the `C:/Users/user/...` placeholder.
 - [ ] AC-49: Every new or modified production file in Python and TypeScript reports at least 85% line and 75% branch coverage, changed lines lose no coverage, and no production file is excluded from measurement.
