@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "id": 20,
+  "result": {
+    "orders": [
+      {
+        "retailer": "example-retailer",
+        "order_id": "SYN-ORDER-0001",
+        "order_date": "2025-03-02",
+        "total": "40.00",
+        "item_count": 1,
+        "match_status": "matched",
+        "unverified_checks": []
+      }
+    ]
+  }
+}

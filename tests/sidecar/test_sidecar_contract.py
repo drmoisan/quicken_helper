@@ -4,8 +4,9 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 19 methods and both
-notifications validates. Services are in-memory fakes and tasks run inline.
+that every message the dispatcher writes for all 25 methods and both
+notifications validates. Services are in-memory fakes, the orders backend runs
+over an in-memory database, and tasks run inline.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from typing import Any, Protocol, cast
 
 import pytest
 from jsonschema import Draft202012Validator, ValidationError
+from orders_harness import memory_backend, seed
 from referencing import Registry
 from sidecar_harness import (
     CONTRACT_ROOT,
@@ -36,6 +38,7 @@ from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.data_model.q_wrapper import QTransaction
+from quicken_helper.orders.qif_source import QifTransactionSource
 from quicken_helper.settings.model import DEFAULT_SETTINGS
 from quicken_helper.settings.store import SettingsSnapshot
 from quicken_helper.settings.validation import apply_changes
@@ -55,6 +58,7 @@ from quicken_helper.utilities.progress import (
     ProgressReporter,
     check_cancelled,
 )
+from tests.orders.strategies import ORDER_ID, RETAILER, matching_order
 
 BASE_URI = "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/"
 EXAMPLES = sorted((CONTRACT_ROOT / "examples").glob("*.json"))
@@ -62,6 +66,7 @@ LONG_RUNNING = (
     "convert.run",
     "match.categories.run",
     "match.transactions.run",
+    "orders.match.run",
     "session.load_excel",
     "session.load_qif",
     "session.save",
@@ -162,7 +167,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 24
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 30
 
 
 def committing_loader(
@@ -204,6 +209,8 @@ class Session:
         dispatcher: The dispatcher under test.
         sink: The recording sink of every written message.
         methods: Request id to method name.
+        orders: The in-memory orders backend and the database it owns.
+        first_key: The transaction key of the first bank row.
     """
 
     def __init__(self, executor: InlineExecutor | QueuedExecutor | None = None) -> None:
@@ -225,6 +232,15 @@ class Session:
         ]
         failed = ParseStats(lines_read=1)
         failed.add_error("Parse error: empty")
+        # The orders backend starts syncing on 2024-01-01 and holds one order whose
+        # charge equals the first bank row, so orders.match.run pairs the two.
+        self.orders = memory_backend(sync_start=date(2024, 1, 1))
+        seed(
+            self.orders.backend,
+            matching_order(order_date=date(2024, 1, 2), charges=("5.00",)),
+        )
+        loaded = QifTransactionSource.from_transactions(bank, lines_read=6).read()
+        self.first_key = loaded.transactions[0].key
 
         def load_qif(*args: Any) -> list[ITransaction]:
             """Fail ``bad.qif`` with a parse error; load the bank rows otherwise."""
@@ -264,10 +280,15 @@ class Session:
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
         runner = TaskRunner(executor if executor is not None else InlineExecutor())
-        context = HandlerContext(SidecarState(), services, TaskManager(runner, writer))
+        state = SidecarState(orders_backend=self.orders.backend)
+        context = HandlerContext(state, services, TaskManager(runner, writer))
         self.dispatcher = Dispatcher(context, writer)
         self.methods: dict[int, str] = {}
         self.next_id = 1
+
+    def close(self) -> None:
+        """Dispose the in-memory database engine of the orders backend."""
+        self.orders.database.engine.dispose()
 
     def send(self, method: str, params: JsonObject | None = None) -> None:
         """Dispatch ``method`` with a new id and remember the id's method."""
@@ -290,7 +311,13 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 19 methods at least once, in an order that succeeds."""
+    """Send each of the 25 methods at least once, in an order that succeeds."""
+    target: JsonObject = {
+        "retailer": RETAILER,
+        "order_id": ORDER_ID,
+        "target_kind": "charge",
+        "target_position": 0,
+    }
     session.send("system.handshake", {"protocol_version": "1.0"})
     session.send("system.ping")
     session.send("settings.get")
@@ -300,6 +327,14 @@ def drive_all_methods(session: Session) -> None:
     session.send("storage.status", {"refresh": True})
     session.send("session.load_qif", {"path": "cancel.qif"})
     session.send("session.load_qif", {"path": "a.qif"})
+    # The orders methods read the loaded QIF: the run pairs the seeded charge, the
+    # unpair rejects that pair, and the manual pair restores it.
+    session.send("orders.list", {})
+    session.send("orders.get", {"retailer": RETAILER, "order_id": ORDER_ID})
+    session.send("orders.match.run", {})
+    session.send("orders.match.list", {})
+    session.send("orders.match.unpair", target)
+    session.send("orders.match.pair", {**target, "transaction_key": session.first_key})
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("match.transactions.run", {"min_score": 40})
@@ -342,12 +377,13 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 19 methods validates."""
+    """Every response and notification written for all 25 methods validates."""
     # Arrange
     session = Session()
 
     # Act
     drive_all_methods(session)
+    session.close()
 
     # Assert
     tasks: dict[str, str] = {}
@@ -395,6 +431,7 @@ def test_each_d4_error_response_validates(registry: Registry[Any]) -> None:
     session.send("system.ping")
     session.send("match.transactions.list")
     session.send("task.cancel", {"task_id": "task-2"})
+    session.close()
 
     # Assert
     codes: set[int] = set()

@@ -39,6 +39,7 @@ The application package is `quicken_helper/`:
   - `qif_parsers_emitters` — QIF parsing and emitting.
   - `excel` — the Excel-side domain objects.
 - `legacy` — earlier conversion utilities that are still in use, including the QDX probe CLI.
+- `orders` — the retailer order model, order source adapters, order and match persistence, and matching of orders to loaded QIF transactions.
 - `settings` — the per-user settings file: data-directory resolution, defaults, validation, and atomic updates.
 - `sidecar` — the JSON-RPC 2.0 process that the desktop shell starts (`python -m quicken_helper.sidecar`); protocol under `contracts/sidecar-protocol/v1/`.
 - `storage` — SQLAlchemy Core storage on SQLite or Postgres: exact-decimal money columns, per-package migrations, engine selection with a storage identity check, and the Postgres container helper.

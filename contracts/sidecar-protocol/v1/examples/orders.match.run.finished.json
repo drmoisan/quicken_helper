@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "matched_count": 1,
+      "ambiguous_count": 0,
+      "no_candidate_count": 0,
+      "refund_date_unknown_count": 0,
+      "excluded_before_start_count": 0
+    }
+  }
+}
