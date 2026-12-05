@@ -444,8 +444,8 @@ strings):
 - [x] Each method in the API / CLI Surface table has a method schema, request and response examples (plus a finished example for `review.splits.build`), and passes the Python contract test and the TypeScript Ajv contract test, and the handshake `methods` list contains each of them.
 - [x] Contract tests show every pre-existing method schema and the existing `common.schema.json` `$defs/split` unchanged against the integration-branch base, and the handshake still reports `protocol_version` `1.0`.
 - [x] Python handler tests show -32602 for malformed params, -32002 for unknown keys or positions, -32007 while the build task runs, and a cancelled build leaving earlier transactions committed and consistent.
-- [ ] jsdom component tests with a fake port show the review view listing one row per transaction with flagged rows first, expanding a row to its splits and items, approving one row, approving all unflagged rows, editing an item category through `review.items.set_category`, editing a split tag through `review.splits.set_tag`, disabling controls while the build task runs, and displaying a sidecar error.
-- [ ] A review source-scan test shows no `window`, `indexOf(`, `findIndex(`, Node or Electron import, or numeric parsing of amounts in `desktop/renderer/review/`, and the existing Merge source-scan test still passes.
+- [x] jsdom component tests with a fake port show the review view listing one row per transaction with flagged rows first, expanding a row to its splits and items, approving one row, approving all unflagged rows, editing an item category through `review.items.set_category`, editing a split tag through `review.splits.set_tag`, disabling controls while the build task runs, and displaying a sidecar error.
+- [x] A review source-scan test shows no `window`, `indexOf(`, `findIndex(`, Node or Electron import, or numeric parsing of amounts in `desktop/renderer/review/`, and the existing Merge source-scan test still passes.
 - [ ] Coverage reports show line coverage >= 85% and branch coverage >= 75% for every production file added or modified on the branch, in Python and TypeScript, with no production file excluded from measurement.
 - [ ] Every fixture, example, and evidence file uses synthetic data only (for example payee `Example Store`), and the privacy scan passes.
 - [ ] The Python and TypeScript toolchains of `CLAUDE.md` pass in one clean pass, including `npm run lint:arch`, and CI reports every required check green. (pending integration CI)
@@ -473,4 +473,4 @@ strings):
 - [ ] Unit and property-based tests for allocation, residual cents, and determinism
 - [ ] Storage repository tests on in-memory SQLite
 - [x] Sidecar contract tests in Python and TypeScript
-- [ ] Review view component tests in `jsdom`
+- [x] Review view component tests in `jsdom`

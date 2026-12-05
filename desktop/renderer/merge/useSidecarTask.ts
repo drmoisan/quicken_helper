@@ -17,7 +17,8 @@ export type TaskMethod =
   | "session.save"
   | "match.transactions.run"
   | "match.categories.run"
-  | "orders.match.run";
+  | "orders.match.run"
+  | "review.splits.build";
 
 /** How a task ended: its result, or the error of a failed or cancelled task. */
 export type TaskOutcome =
