@@ -127,6 +127,7 @@ def orders_harness(
     lines_read: int | None = None,
     sink: RecordingWriter | None = None,
     executor: Executor | None = None,
+    services: SidecarServices | None = None,
 ) -> DispatchHarness:
     """Return a dispatcher over a state that holds ``backend`` and a loaded QIF.
 
@@ -136,6 +137,7 @@ def orders_harness(
         lines_read: The loaded line count; five per transaction when ``None``.
         sink: The recording sink; a new one when ``None``.
         executor: The task executor; ``InlineExecutor`` when ``None``.
+        services: The injected services; ``SidecarServices()`` when ``None``.
 
     Returns:
         DispatchHarness: The dispatcher, its context, and its sink.
@@ -151,7 +153,9 @@ def orders_harness(
     writer = MessageWriter(writer_sink)
     runner = TaskRunner(executor if executor is not None else InlineExecutor())
     context = HandlerContext(
-        state=state, services=SidecarServices(), tasks=TaskManager(runner, writer)
+        state=state,
+        services=services if services is not None else SidecarServices(),
+        tasks=TaskManager(runner, writer),
     )
     return DispatchHarness(Dispatcher(context, writer), context, writer_sink)
 

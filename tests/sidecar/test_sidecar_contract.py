@@ -205,6 +205,10 @@ def output_exists(path: Path) -> bool:
 class Session:
     """A dispatcher over fakes that records the method of each request id.
 
+    The services' ``orders_backend`` factory returns the seeded in-memory
+    backend, so a rebuild after ``settings.update`` never reaches
+    ``default_orders_backend`` or the host storage.
+
     Attributes:
         dispatcher: The dispatcher under test.
         sink: The recording sink of every written message.
@@ -276,6 +280,7 @@ class Session:
                 (SchemaVersion("quicken_helper.storage", 1),),
                 "available",
             ),
+            orders_backend=lambda: self.orders.backend,
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
