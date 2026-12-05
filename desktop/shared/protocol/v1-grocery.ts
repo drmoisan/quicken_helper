@@ -26,3 +26,34 @@ export interface ProbeRunFinishedResult {
   /** The artifact files written, in the order the probe wrote them. */
   readonly artifacts: readonly string[];
 }
+
+/** The BLS price-source settings of the `grocery` settings section. */
+export interface GroceryBlsSettingsDocument {
+  /** Whether the BLS average-price source is used. */
+  readonly enabled?: boolean;
+  /** The BLS area code of the price series. */
+  readonly area_code?: string;
+}
+
+/** The price-source settings of the `grocery` settings section. */
+export interface GroceryPriceSourcesDocument {
+  /** The BLS price source. */
+  readonly bls?: GroceryBlsSettingsDocument;
+}
+
+/** The `grocery` section of the settings document. */
+export interface GrocerySettingsDocument {
+  /** Whether grocery analysis runs. */
+  readonly analysis_enabled: boolean;
+  /** The working grocery list file, or null for the data-directory default. */
+  readonly lists_path?: string | null;
+  /** The baseline override table, or null for the data-directory default. */
+  readonly overrides_path?: string | null;
+  /** The baseline price sources. */
+  readonly price_sources?: GroceryPriceSourcesDocument;
+  /** The age in days at which a cached price is requested again (1 to 365). */
+  readonly price_cache_refresh_days?: number;
+}
+
+/** A partial change of the `grocery` settings section: every member is optional. */
+export type GrocerySettingsChanges = Partial<GrocerySettingsDocument>;

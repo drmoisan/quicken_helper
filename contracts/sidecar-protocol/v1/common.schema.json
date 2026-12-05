@@ -476,8 +476,7 @@
               "type": [
                 "string",
                 "null"
-              ],
-              "minLength": 1
+              ]
             },
             "price_table": {
               "$ref": "#/$defs/categorization_price_table"
@@ -542,6 +541,44 @@
           "properties": {
             "analysis_enabled": {
               "type": "boolean"
+            },
+            "lists_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overrides_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "price_sources": {
+              "type": "object",
+              "properties": {
+                "bls": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "area_code": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": []
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            },
+            "price_cache_refresh_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
             }
           },
           "additionalProperties": false,
@@ -651,8 +688,7 @@
               "type": [
                 "string",
                 "null"
-              ],
-              "minLength": 1
+              ]
             },
             "price_table": {
               "$ref": "#/$defs/categorization_price_table"
@@ -705,6 +741,44 @@
           "properties": {
             "analysis_enabled": {
               "type": "boolean"
+            },
+            "lists_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overrides_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "price_sources": {
+              "type": "object",
+              "properties": {
+                "bls": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "area_code": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": []
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            },
+            "price_cache_refresh_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
             }
           },
           "additionalProperties": false,

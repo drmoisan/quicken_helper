@@ -12,6 +12,7 @@ import pytest
 from quicken_helper.settings.model import (
     DEFAULT_SETTINGS,
     RETAILER_IDS,
+    GrocerySettings,
     PostgresSettings,
     RetailerId,
     RetailerSettings,
@@ -50,6 +51,20 @@ def test_default_settings_match_config_table() -> None:
     assert settings.splits.mode == "per_category_tag"
     assert settings.grocery.analysis_enabled is True
     assert dict(settings.extra) == {}
+
+
+def test_grocery_settings_defaults() -> None:
+    """The five further grocery settings have the defaults of the spec."""
+    # Arrange / Act
+    grocery = GrocerySettings()
+
+    # Assert
+    assert grocery.lists_path is None
+    assert grocery.overrides_path is None
+    assert grocery.bls_enabled is True
+    assert grocery.bls_area_code == "0000"
+    assert grocery.price_cache_refresh_days == 7
+    assert DEFAULT_SETTINGS.grocery == grocery
 
 
 def test_retailer_settings_returns_each_retailer() -> None:

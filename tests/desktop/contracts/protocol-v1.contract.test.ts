@@ -181,7 +181,13 @@ const settingsDocument: SettingsDocument = {
     cache_ttl: "5m",
   },
   splits: { mode: "per_category_tag" },
-  grocery: { analysis_enabled: true },
+  grocery: {
+    analysis_enabled: true,
+    lists_path: null,
+    overrides_path: null,
+    price_sources: { bls: { enabled: true, area_code: "0000" } },
+    price_cache_refresh_days: 7,
+  },
 };
 
 // Synthetic orders payloads shared by the orders fixtures below.

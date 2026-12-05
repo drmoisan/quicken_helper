@@ -209,6 +209,97 @@ def _parse_retailers(
     )
 
 
+def _parse_grocery(reader: FieldReader, root: Mapping[str, object]) -> GrocerySettings:
+    """Read the ``grocery`` section with its ``price_sources.bls`` subsection.
+
+    Args:
+        reader: The error collector.
+        root: The top-level document.
+
+    Returns:
+        GrocerySettings: The parsed section (defaults for missing or invalid fields).
+    """
+    defaults = GrocerySettings()
+    section = reader.section(
+        root,
+        "grocery",
+        "",
+        (
+            "analysis_enabled",
+            "lists_path",
+            "overrides_path",
+            "price_sources",
+            "price_cache_refresh_days",
+        ),
+    )
+    sources = reader.section(section, "price_sources", "grocery.", ("bls",))
+    bls = reader.section(
+        sources, "bls", "grocery.price_sources.", ("enabled", "area_code")
+    )
+    return GrocerySettings(
+        analysis_enabled=cast(
+            "bool",
+            reader.read(
+                section,
+                "analysis_enabled",
+                "grocery.analysis_enabled",
+                defaults.analysis_enabled,
+                check_bool,
+            ),
+        ),
+        lists_path=cast(
+            "str | None",
+            reader.read(
+                section,
+                "lists_path",
+                "grocery.lists_path",
+                defaults.lists_path,
+                check_non_empty_or_null,
+            ),
+        ),
+        overrides_path=cast(
+            "str | None",
+            reader.read(
+                section,
+                "overrides_path",
+                "grocery.overrides_path",
+                defaults.overrides_path,
+                check_non_empty_or_null,
+            ),
+        ),
+        bls_enabled=cast(
+            "bool",
+            reader.read(
+                bls,
+                "enabled",
+                "grocery.price_sources.bls.enabled",
+                defaults.bls_enabled,
+                check_bool,
+            ),
+        ),
+        bls_area_code=cast(
+            "str",
+            reader.read(
+                bls,
+                "area_code",
+                "grocery.price_sources.bls.area_code",
+                defaults.bls_area_code,
+                check_non_empty,
+            ),
+        ),
+        price_cache_refresh_days=cast(
+            "int",
+            reader.read(
+                section,
+                "price_cache_refresh_days",
+                "grocery.price_cache_refresh_days",
+                defaults.price_cache_refresh_days,
+                check_int(1, 365),
+            ),
+        ),
+    )
+
+
 def _parse_small_sections(
     reader: FieldReader, root: Mapping[str, object]
 ) -> tuple[OrdersSettings, CategorizationSettings, SplitsSettings, GrocerySettings]:
@@ -238,10 +329,7 @@ def _parse_small_sections(
         SplitsSettings().mode,
         check_literal("per_category_tag", "per_item"),
     )
-    grocery = reader.section(root, "grocery", "", ("analysis_enabled",))
-    enabled = reader.read(
-        grocery, "analysis_enabled", "grocery.analysis_enabled", True, check_bool
-    )
+    grocery_settings = _parse_grocery(reader, root)
     # A valid string becomes its typed value; a missing or invalid one keeps the default.
     orders_settings = (
         OrdersSettings(sync_start_date=date.fromisoformat(cast("str", start)))
@@ -252,7 +340,7 @@ def _parse_small_sections(
         orders_settings,
         categorization_settings,
         SplitsSettings(mode=cast("SplitsMode", mode)),
-        GrocerySettings(analysis_enabled=cast("bool", enabled)),
+        grocery_settings,
     )
 
 
@@ -310,6 +398,7 @@ def settings_to_document(settings: Settings) -> dict[str, object]:
     storage = settings.storage
     pg = storage.postgres
     retailers = settings.retailers
+    grocery = settings.grocery
     document: dict[str, object] = {
         "schema_version": settings.schema_version,
         "storage": {
@@ -332,7 +421,18 @@ def settings_to_document(settings: Settings) -> dict[str, object]:
         },
         "categorization": categorization_to_document(settings.categorization),
         "splits": {"mode": settings.splits.mode},
-        "grocery": {"analysis_enabled": settings.grocery.analysis_enabled},
+        "grocery": {
+            "analysis_enabled": grocery.analysis_enabled,
+            "lists_path": grocery.lists_path,
+            "overrides_path": grocery.overrides_path,
+            "price_sources": {
+                "bls": {
+                    "enabled": grocery.bls_enabled,
+                    "area_code": grocery.bls_area_code,
+                }
+            },
+            "price_cache_refresh_days": grocery.price_cache_refresh_days,
+        },
     }
     # Preserved unknown keys follow the known sections without overriding them.
     for key, value in settings.extra.items():

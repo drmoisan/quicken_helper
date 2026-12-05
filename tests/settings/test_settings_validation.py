@@ -59,7 +59,13 @@ def _full_document() -> dict[str, object]:
             "cache_ttl": "1h",
         },
         "splits": {"mode": "per_item"},
-        "grocery": {"analysis_enabled": False},
+        "grocery": {
+            "analysis_enabled": False,
+            "lists_path": "/synthetic/data/lists.json",
+            "overrides_path": "/synthetic/data/overrides.json",
+            "price_sources": {"bls": {"enabled": False, "area_code": "S100"}},
+            "price_cache_refresh_days": 30,
+        },
     }
 
 
@@ -85,6 +91,11 @@ def test_parse_settings_accepts_full_document() -> None:
     assert settings.categorization.confidence_threshold == Decimal("0.95")
     assert settings.splits.mode == "per_item"
     assert settings.grocery.analysis_enabled is False
+    assert settings.grocery.lists_path == "/synthetic/data/lists.json"
+    assert settings.grocery.overrides_path == "/synthetic/data/overrides.json"
+    assert settings.grocery.bls_enabled is False
+    assert settings.grocery.bls_area_code == "S100"
+    assert settings.grocery.price_cache_refresh_days == 30
 
 
 def test_parse_settings_fills_missing_fields_with_defaults() -> None:
@@ -151,6 +162,38 @@ def test_parse_settings_fills_missing_fields_with_defaults() -> None:
         ),
         ({"retailers": {"target": []}}, "retailers.target"),
         ({"grocery": {"analysis_enabled": 1}}, "grocery.analysis_enabled"),
+        ({"grocery": {"unknown_key": 1}}, "grocery.unknown_key"),
+        ({"grocery": {"lists_path": ""}}, "grocery.lists_path"),
+        ({"grocery": {"overrides_path": 5}}, "grocery.overrides_path"),
+        ({"grocery": {"price_sources": []}}, "grocery.price_sources"),
+        (
+            {"grocery": {"price_sources": {"bls": {"other": 1}}}},
+            "grocery.price_sources.bls.other",
+        ),
+        (
+            {"grocery": {"price_sources": {"bls": {"enabled": "yes"}}}},
+            "grocery.price_sources.bls.enabled",
+        ),
+        (
+            {"grocery": {"price_sources": {"bls": {"area_code": ""}}}},
+            "grocery.price_sources.bls.area_code",
+        ),
+        (
+            {"grocery": {"price_cache_refresh_days": 0}},
+            "grocery.price_cache_refresh_days",
+        ),
+        (
+            {"grocery": {"price_cache_refresh_days": 366}},
+            "grocery.price_cache_refresh_days",
+        ),
+        (
+            {"grocery": {"price_cache_refresh_days": "7"}},
+            "grocery.price_cache_refresh_days",
+        ),
+        (
+            {"grocery": {"price_cache_refresh_days": True}},
+            "grocery.price_cache_refresh_days",
+        ),
         ({"schema_version": 2}, "schema_version"),
         ({"schema_version": True}, "schema_version"),
     ],
@@ -187,6 +230,8 @@ def test_parse_settings_rejects_non_object_document() -> None:
         {"storage": {"postgres": {"connect_timeout_seconds": 60}}},
         {"categorization": {"confidence_threshold": "0"}},
         {"categorization": {"confidence_threshold": "1"}},
+        {"grocery": {"price_cache_refresh_days": 1}},
+        {"grocery": {"price_cache_refresh_days": 365}},
     ],
 )
 def test_parse_settings_accepts_range_boundaries(document: dict[str, object]) -> None:
@@ -265,6 +310,40 @@ def test_apply_changes_merges_partial_change_set() -> None:
     assert updated.retailers.amazon.store_password is True
     assert updated.retailers.target.store_password is False
     assert dict(updated.extra) == {"future_section": 1}
+
+
+def test_grocery_settings_document_shape() -> None:
+    """The default document serializes the six grocery settings in their shape."""
+    # Arrange / Act
+    document = settings_to_document(DEFAULT_SETTINGS)
+
+    # Assert
+    assert document["grocery"] == {
+        "analysis_enabled": True,
+        "lists_path": None,
+        "overrides_path": None,
+        "price_sources": {"bls": {"enabled": True, "area_code": "0000"}},
+        "price_cache_refresh_days": 7,
+    }
+
+
+def test_apply_changes_merges_nested_grocery_change() -> None:
+    """A change of only the BLS area code keeps every other grocery value."""
+    # Arrange
+    current = parse_settings(_full_document())
+
+    # Act
+    updated = apply_changes(
+        current, {"grocery": {"price_sources": {"bls": {"area_code": "A421"}}}}
+    )
+
+    # Assert
+    assert updated.grocery.bls_area_code == "A421"
+    assert updated.grocery.bls_enabled is False
+    assert updated.grocery.analysis_enabled is False
+    assert updated.grocery.lists_path == "/synthetic/data/lists.json"
+    assert updated.grocery.overrides_path == "/synthetic/data/overrides.json"
+    assert updated.grocery.price_cache_refresh_days == 30
 
 
 def test_apply_changes_rejects_invalid_merged_result() -> None:

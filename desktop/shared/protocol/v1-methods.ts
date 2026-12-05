@@ -3,7 +3,11 @@
  * tests under tests/desktop/contracts pin these types to contracts/sidecar-protocol/v1.
  */
 
-import type { ProbeRunParams } from "./v1-grocery";
+import type {
+  GrocerySettingsChanges,
+  GrocerySettingsDocument,
+  ProbeRunParams,
+} from "./v1-grocery";
 
 /** The protocol version the shell sends in `system.handshake`. */
 export const PROTOCOL_VERSION = "1.0";
@@ -178,7 +182,7 @@ export interface SettingsDocument {
     readonly cache_ttl: "5m" | "1h";
   };
   readonly splits: { readonly mode: "per_category_tag" | "per_item" };
-  readonly grocery: { readonly analysis_enabled: boolean };
+  readonly grocery: GrocerySettingsDocument;
 }
 
 /** A partial settings change set: every section and field is optional. */
@@ -198,7 +202,7 @@ export interface SettingsChanges {
   };
   readonly categorization?: Partial<SettingsDocument["categorization"]>;
   readonly splits?: Partial<SettingsDocument["splits"]>;
-  readonly grocery?: Partial<SettingsDocument["grocery"]>;
+  readonly grocery?: GrocerySettingsChanges;
 }
 
 /** Result of `settings.get`. */
