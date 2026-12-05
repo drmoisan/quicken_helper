@@ -3,6 +3,8 @@ import {
   CHANNEL_INVOKE,
   CHANNEL_NOTIFICATION,
   CHANNEL_OPEN_FILE,
+  CHANNEL_RETAILER_SYNC,
+  CHANNEL_RETAILER_SYNC_STATUS,
   CHANNEL_SAVE_FILE,
   CHANNEL_STATUS,
   isAllowedMethod,
@@ -23,6 +25,8 @@ describe("ipc channels", () => {
       "quicken-helper:save-file",
       "quicken-helper:notification",
       "quicken-helper:status",
+      "quicken-helper:retailer-sync",
+      "quicken-helper:retailer-sync-status",
     ];
 
     // Act
@@ -33,6 +37,8 @@ describe("ipc channels", () => {
       CHANNEL_SAVE_FILE,
       CHANNEL_NOTIFICATION,
       CHANNEL_STATUS,
+      CHANNEL_RETAILER_SYNC,
+      CHANNEL_RETAILER_SYNC_STATUS,
     ];
 
     // Assert

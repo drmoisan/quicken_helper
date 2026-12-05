@@ -132,6 +132,33 @@ const settingsProductionFiles = [
   "desktop/renderer/settings/settingsState.ts",
 ];
 
+// Executable production files of the retailer sync and receipt import (issue 69), each
+// held to both thresholds by an explicit entry.
+const retailerSyncProductionFiles = [
+  "desktop/main/retailers/capture-filter.ts",
+  "desktop/main/retailers/debugger-capture.ts",
+  "desktop/main/retailers/login-fill.ts",
+  "desktop/main/retailers/page-classifier.ts",
+  "desktop/main/retailers/retailer-profile.ts",
+  "desktop/main/retailers/retailer-window-options.ts",
+  "desktop/main/retailers/startup-sync.ts",
+  "desktop/main/retailers/submit-queue.ts",
+  "desktop/main/retailers/sync-controller.ts",
+  "desktop/main/retailers/target-profile.ts",
+  "desktop/main/retailers/walmart-profile.ts",
+  "desktop/renderer/orders/receipts/ReceiptImportPanel.tsx",
+  "desktop/renderer/orders/receipts/receiptImportParams.ts",
+  "desktop/renderer/orders/receipts/receiptImportState.ts",
+  "desktop/renderer/orders/retailer-sync/RetailerSyncPanel.tsx",
+  "desktop/renderer/orders/retailer-sync/StoredLoginForm.tsx",
+  "desktop/renderer/orders/retailer-sync/retailerSyncView.ts",
+  "desktop/renderer/orders/retailer-sync/useRetailerSync.ts",
+  "desktop/renderer/orders/target/TargetSyncPanel.tsx",
+  "desktop/renderer/orders/walmart/WalmartSyncPanel.tsx",
+  "desktop/shared/retailer-sync/sync-command.ts",
+  "desktop/shared/retailer-sync/sync-state.ts",
+];
+
 const perFileThresholds = Object.fromEntries(
   [
     ...shellProductionFiles,
@@ -139,6 +166,7 @@ const perFileThresholds = Object.fromEntries(
     ...mergeProductionFiles,
     ...ordersProductionFiles,
     ...settingsProductionFiles,
+    ...retailerSyncProductionFiles,
   ].map((file) => [
     `./${file}`,
     { lines: lineThreshold, branches: branchThreshold },

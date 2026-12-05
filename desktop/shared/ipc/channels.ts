@@ -12,6 +12,11 @@ export const CHANNEL_SAVE_FILE = "quicken-helper:save-file";
 export const CHANNEL_NOTIFICATION = "quicken-helper:notification";
 /** Main to renderer: a sidecar status change. */
 export const CHANNEL_STATUS = "quicken-helper:status";
+/** Renderer to main: a retailer sync command (`start`, `cancel`, `show_window`, `get_status`). */
+export const CHANNEL_RETAILER_SYNC = "quicken-helper:retailer-sync";
+/** Main to renderer: a retailer sync status change. */
+export const CHANNEL_RETAILER_SYNC_STATUS =
+  "quicken-helper:retailer-sync-status";
 
 /** A method the main process owns; the renderer may not call it. */
 export type MainOnlyMethod =

@@ -17,4 +17,5 @@
 - [ORDER_SOURCES default consumers](project_order_sources_default_consumers.md) — shipping a source panel breaks OrdersView/App tests that render the default registry
 - [pypdf and S106 pitfalls](project_pypdf_and_s106_pitfalls.md) — pypdf logs input bytes for non-PDF data; S106 on `password=` test keywords
 - [pytest dir after file collapse](project_pytest_dir_after_file_collapse.md) — a file listed before its directory makes pytest skip the rest of that directory; list dirs first
+- [jsdom and renderer test pitfalls](project_jsdom_and_renderer_test_pitfalls.md) — no TextEncoder in jsdom; spy members trip unbound-method; partial coverage hits clock.ts
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null

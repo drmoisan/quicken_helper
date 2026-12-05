@@ -26,12 +26,12 @@ describe("order source registry", () => {
     jest.resetAllMocks();
   });
 
-  it("ORDER_SOURCES ships empty", () => {
+  it("ORDER_SOURCES is a validated registry", () => {
     // Act
-    const shipped = ORDER_SOURCES;
+    const validated = validateOrderSources(ORDER_SOURCES);
 
     // Assert
-    expect(shipped).toEqual([]);
+    expect(validated).toBe(ORDER_SOURCES);
   });
 
   it("returns valid entries unchanged", () => {

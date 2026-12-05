@@ -4,10 +4,33 @@ import type {
   QuickenHelperApi,
   SidecarStatus,
 } from "../../../desktop/shared/ipc/bridge-api";
+import type {
+  RetailerSyncCommand,
+  RetailerSyncStatus,
+} from "../../../desktop/shared/retailer-sync/sync-command";
+
+/**
+ * Return the idle status with no recorded sync that the fake reports for `command`.
+ *
+ * @param command The retailer sync command.
+ * @returns A status that passes `isRetailerSyncStatus`.
+ */
+export function idleRetailerStatus(
+  command: RetailerSyncCommand,
+): RetailerSyncStatus {
+  return {
+    retailer: command.retailer,
+    state: "idle",
+    lastOutcome: "none",
+    lastSyncedAt: null,
+    ordersImported: null,
+  };
+}
 
 /**
  * Return the default `invoke` result of `method`: empty orders lists for the two orders
- * list methods, and a task reference for every other method.
+ * list methods, an empty retailer list for `orders.sync.status`, and a task reference for
+ * every other method.
  *
  * @param method The invoked method name.
  * @returns The result the fake resolves with.
@@ -18,6 +41,9 @@ function defaultResult(method: string): unknown {
   }
   if (method === "orders.match.list") {
     return { matches: [], reviews: [], candidates: [] };
+  }
+  if (method === "orders.sync.status") {
+    return { retailers: [] };
   }
   return { task_id: "t" };
 }
@@ -42,6 +68,25 @@ export class FakeQuickenHelperApi implements QuickenHelperApi {
     Promise.resolve(this.status),
   );
 
+  readonly retailerSyncListeners = new Set<
+    (status: RetailerSyncStatus) => void
+  >();
+  readonly retailerSync = jest.fn<
+    Promise<InvokeOutcome<RetailerSyncStatus>>,
+    [RetailerSyncCommand]
+  >((command) =>
+    Promise.resolve({ ok: true, result: idleRetailerStatus(command) }),
+  );
+
+  readonly onRetailerSyncStatus = (
+    listener: (status: RetailerSyncStatus) => void,
+  ): (() => void) => {
+    this.retailerSyncListeners.add(listener);
+    return () => {
+      this.retailerSyncListeners.delete(listener);
+    };
+  };
+
   readonly onStatus = (
     listener: (status: SidecarStatus) => void,
   ): (() => void) => {
@@ -62,6 +107,12 @@ export class FakeQuickenHelperApi implements QuickenHelperApi {
 
   emitStatus(status: SidecarStatus): void {
     for (const listener of [...this.statusListeners]) {
+      listener(status);
+    }
+  }
+
+  emitRetailerSyncStatus(status: RetailerSyncStatus): void {
+    for (const listener of [...this.retailerSyncListeners]) {
       listener(status);
     }
   }

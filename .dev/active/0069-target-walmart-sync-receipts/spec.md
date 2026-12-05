@@ -783,11 +783,11 @@ Live-site correctness is excluded (D5).
 ### Session partitions, windows, and triggers
 
 - [x] `buildRetailerWindowOptions` returns options with no `preload` key, `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`, `devTools: false`, `show: false`, and the session of the given retailer partition.
-- [ ] The Target profile names the partition `persist:retailer-target` and the Walmart profile names `persist:retailer-walmart`, and the entry wiring requests each partition from `session.fromPartition` with its profile's name.
+- [x] The Target profile names the partition `persist:retailer-target` and the Walmart profile names `persist:retailer-walmart`, and the entry wiring requests each partition from `session.fromPartition` with its profile's name.
 - [x] The permission request handler and the permission check handler installed on a retailer session deny every permission they are asked about.
 - [x] The window-open handler of a retailer window returns a deny action for every URL.
 - [x] The retailer navigation guard allows an `https:` URL whose host is in the profile allowlist and blocks a non-`https:` URL, a host outside the allowlist, and a string that the `URL` class cannot parse.
-- [ ] A `start` command from the renderer dispatches `sync_requested` with origin `user` to the named retailer's controller only.
+- [x] A `start` command from the renderer dispatches `sync_requested` with origin `user` to the named retailer's controller only.
 - [x] After the sidecar first reports `ready`, the start-up routine dispatches `sync_requested` with origin `startup` for each retailer whose `last_success_at` is not null and for no retailer whose `last_success_at` is null.
 - [x] The start-up routine dispatches at most once per application run, including after a sidecar restart, and dispatches nothing when the status call fails.
 - [x] No production module of this feature schedules a sync from a timer: with the fake scheduler advanced while every retailer is `idle`, no `sync_requested` event is dispatched.
@@ -896,22 +896,22 @@ Live-site correctness is excluded (D5).
 
 ### IPC, bridge, and renderer isolation
 
-- [ ] The `quicken-helper:retailer-sync` handler calls `isTrustedSender` before reading the payload and calls no controller for an untrusted sender, including a retailer window's `webContents`.
-- [ ] The `quicken-helper:retailer-sync` handler resolves to a -32602 outcome and calls no controller when `action` or `retailer` is outside its literal set or the payload is not an object.
-- [ ] `createBridge` exposes `retailerSync` and `onRetailerSyncStatus`, forwards only a command that passes the shape guard, and drops a status payload that fails the status guard.
-- [ ] The status guard rejects an object with a key outside the fields of its state, so a status that carries a body, URL, or free-text field is not delivered to a listener.
-- [ ] Every existing IPC handler still rejects an untrusted sender, and the existing `CHANNEL_INVOKE` gate still returns -32601 for a method outside the renderer allowlist.
-- [ ] `npm run lint:arch` rules hold for the new modules: no renderer module imports a Node or Electron module, and no module other than the entry files imports an Electron value (verified by the dependency-cruiser run in the toolchain and by a test that the new main modules import Electron with `import type` only).
+- [x] The `quicken-helper:retailer-sync` handler calls `isTrustedSender` before reading the payload and calls no controller for an untrusted sender, including a retailer window's `webContents`.
+- [x] The `quicken-helper:retailer-sync` handler resolves to a -32602 outcome and calls no controller when `action` or `retailer` is outside its literal set or the payload is not an object.
+- [x] `createBridge` exposes `retailerSync` and `onRetailerSyncStatus`, forwards only a command that passes the shape guard, and drops a status payload that fails the status guard.
+- [x] The status guard rejects an object with a key outside the fields of its state, so a status that carries a body, URL, or free-text field is not delivered to a listener.
+- [x] Every existing IPC handler still rejects an untrusted sender, and the existing `CHANNEL_INVOKE` gate still returns -32601 for a method outside the renderer allowlist.
+- [x] `npm run lint:arch` rules hold for the new modules: no renderer module imports a Node or Electron module, and no module other than the entry files imports an Electron value (verified by the dependency-cruiser run in the toolchain and by a test that the new main modules import Electron with `import type` only).
 
 ### Renderer panels
 
-- [ ] `desktop/renderer/orders/sources.ts` contains one entry each for the Target, Walmart, and receipt panels, and each entry's `Panel` is defined in its own component file.
-- [ ] `retailerSyncView` maps each state to its label and actions: `Sync now` in `idle` and `error`; `Show window` in a paused state with `windowVisible: false`; `Cancel` in `syncing` and in a paused state.
-- [ ] The retailer panel renders, for each state (`idle`, `syncing`, `login_required`, `challenge_shown`, `error`), the state's label and one sentence of detail, and for `error` a sentence selected by the reason code.
-- [ ] The retailer panel shows the last successful sync time, the imported count, and each not-imported entry with its order identifier, reason, and stated amounts from `orders.sync.status`, re-reads that status each time the retailer's state becomes `idle`, and shows a status-unavailable sentence when that call returns -32007.
-- [ ] The stored-login form sends `orders.sync.set_login` or `orders.sync.clear_login`, clears its password input after the call resolves, and keeps the password in no component state afterwards.
-- [ ] The receipt panel builds `{kind: "text"}` params from the text area and `{kind: "pdf_base64"}` params from a chosen file, rejects a file above the PDF cap before reading it, and includes `merchant` and `purchase_date` only when the fields are not empty.
-- [ ] The receipt panel reducer moves through `idle`, `running`, `imported`, `not_imported`, and `failed` from the task result, and the `not_imported` view shows the reason, each flag, the stated amounts, and every numbered line with its kind.
+- [x] `desktop/renderer/orders/sources.ts` contains one entry each for the Target, Walmart, and receipt panels, and each entry's `Panel` is defined in its own component file.
+- [x] `retailerSyncView` maps each state to its label and actions: `Sync now` in `idle` and `error`; `Show window` in a paused state with `windowVisible: false`; `Cancel` in `syncing` and in a paused state.
+- [x] The retailer panel renders, for each state (`idle`, `syncing`, `login_required`, `challenge_shown`, `error`), the state's label and one sentence of detail, and for `error` a sentence selected by the reason code.
+- [x] The retailer panel shows the last successful sync time, the imported count, and each not-imported entry with its order identifier, reason, and stated amounts from `orders.sync.status`, re-reads that status each time the retailer's state becomes `idle`, and shows a status-unavailable sentence when that call returns -32007.
+- [x] The stored-login form sends `orders.sync.set_login` or `orders.sync.clear_login`, clears its password input after the call resolves, and keeps the password in no component state afterwards.
+- [x] The receipt panel builds `{kind: "text"}` params from the text area and `{kind: "pdf_base64"}` params from a chosen file, rejects a file above the PDF cap before reading it, and includes `merchant` and `purchase_date` only when the fields are not empty.
+- [x] The receipt panel reducer moves through `idle`, `running`, `imported`, `not_imported`, and `failed` from the task result, and the `not_imported` view shows the reason, each flag, the stated amounts, and every numbered line with its kind.
 
 ### Privacy and quality
 
@@ -936,4 +936,4 @@ Live-site correctness is excluded (D5).
 
 - [ ] Unit coverage of payload parsers, receipt parser and reconciliation, and the sync state machine with fakes
 - [x] Contract tests for the new sidecar methods on both sides
-- [ ] Renderer panel tests for each status
+- [x] Renderer panel tests for each status

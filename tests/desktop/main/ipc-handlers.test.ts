@@ -6,8 +6,20 @@ import {
   CHANNEL_GET_STATUS,
   CHANNEL_INVOKE,
   CHANNEL_OPEN_FILE,
+  CHANNEL_RETAILER_SYNC,
   CHANNEL_SAVE_FILE,
 } from "../../../desktop/shared/ipc/channels";
+import type { RetailerSyncStatus } from "../../../desktop/shared/retailer-sync/sync-command";
+import { initialSyncState } from "../../../desktop/shared/retailer-sync/sync-state";
+
+const idleTarget: RetailerSyncStatus = {
+  ...initialSyncState,
+  retailer: "target",
+};
+const idleWalmart: RetailerSyncStatus = {
+  ...initialSyncState,
+  retailer: "walmart",
+};
 
 const untrustedOutcome = {
   ok: false,
@@ -213,7 +225,7 @@ describe("registerIpcHandlers invoke and status", () => {
     expect(harness.request).toHaveBeenCalledTimes(1);
   });
 
-  it("registers exactly the four renderer-to-main channels", () => {
+  it("registers exactly the five renderer-to-main channels", () => {
     // Arrange
     const harness = createIpcHarness();
 
@@ -227,6 +239,7 @@ describe("registerIpcHandlers invoke and status", () => {
         CHANNEL_GET_STATUS,
         CHANNEL_OPEN_FILE,
         CHANNEL_SAVE_FILE,
+        CHANNEL_RETAILER_SYNC,
       ].sort(),
     );
   });
@@ -291,6 +304,10 @@ describe("registerIpcHandlers invoke and status", () => {
       client: { request: jest.fn(thrower) },
       lifecycle: { getStatus: () => readyStatus },
       dialogs: { openFile: jest.fn(thrower), saveFile: jest.fn(thrower) },
+      retailerControllers: {
+        target: { dispatch: thrower, status: idleTarget },
+        walmart: { dispatch: thrower, status: idleWalmart },
+      },
     });
     const harness = createIpcHarness({ status: { state: "stopped" } });
 
@@ -306,6 +323,12 @@ describe("registerIpcHandlers invoke and status", () => {
       harness.trusted(CHANNEL_INVOKE, "nope", {}),
       harness.untrusted(CHANNEL_OPEN_FILE, {}),
       harness.trusted(CHANNEL_SAVE_FILE, null),
+      ipcMain.invoke(
+        CHANNEL_RETAILER_SYNC,
+        { sender: 1, senderFrame: null },
+        { action: "start", retailer: "target" },
+      ),
+      harness.trusted(CHANNEL_RETAILER_SYNC, null),
     ]);
 
     // Assert
@@ -335,6 +358,10 @@ describe("registerIpcHandlers invoke and status", () => {
       },
       lifecycle: { getStatus: () => readyStatus },
       dialogs: { openFile: jest.fn(), saveFile: jest.fn() },
+      retailerControllers: {
+        target: { dispatch: jest.fn(), status: idleTarget },
+        walmart: { dispatch: jest.fn(), status: idleWalmart },
+      },
     });
 
     // Act
