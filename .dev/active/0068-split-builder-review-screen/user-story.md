@@ -75,7 +75,7 @@ All names and amounts in these scenarios are synthetic.
 - [x] Built splits, item tag overrides, and review state persist through this child's own storage migration and read back as `Decimal`, and re-running the build on unchanged inputs keeps approved rows approved.
 - [ ] The review view lists one row per transaction with flagged rows first, expands a row to its splits and items, approves one row or all unflagged rows, edits an item category through the record-correction API, and edits a split tag, verified by component tests in `jsdom`.
 - [x] Editing an item category records a manual correction through the child 5 API and rebuilds the row; editing a split tag rebuilds the row and creates no learned rule.
-- [ ] Each new sidecar method listed in the spec has a schema, examples, and contract tests on the Python and TypeScript sides; pre-existing methods are unchanged and `protocol_version` stays `1.0`.
+- [x] Each new sidecar method listed in the spec has a schema, examples, and contract tests on the Python and TypeScript sides; pre-existing methods are unchanged and `protocol_version` stays `1.0`.
 - [ ] Every production file added or modified meets line coverage >= 85% and branch coverage >= 75%.
 - [ ] All fixtures and examples are synthetic and the privacy scan stays green.
 

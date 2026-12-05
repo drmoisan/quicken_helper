@@ -23,6 +23,7 @@ from categorize_harness import ContractCategorizer
 from jsonschema import Draft202012Validator, ValidationError
 from orders_harness import memory_backend, seed
 from referencing import Registry
+from review_harness import ContractReviewer
 from sidecar_harness import (
     CONTRACT_ROOT,
     D3_METHODS,
@@ -75,6 +76,7 @@ LONG_RUNNING = (
     "match.categories.run",
     "match.transactions.run",
     "orders.match.run",
+    "review.splits.build",
     "session.load_excel",
     "session.load_qif",
     "session.save",
@@ -175,7 +177,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 42
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 50
 
 
 def committing_loader(
@@ -226,6 +228,7 @@ class Session:
         first_key: The transaction key of the first bank row.
         bank: The bank rows that ``a.qif`` loads.
         categorizer: The categorization service and its drive steps.
+        reviewer: The review repository and its drive steps.
     """
 
     def __init__(self, executor: InlineExecutor | QueuedExecutor | None = None) -> None:
@@ -258,6 +261,7 @@ class Session:
         self.first_key = loaded.transactions[0].key
         self.bank = bank
         self.categorizer = ContractCategorizer(self.orders.database)
+        self.reviewer = ContractReviewer(self.orders.database)
 
         def load_qif(*args: Any) -> list[ITransaction]:
             """Fail ``bad.qif`` with a parse error; load the bank rows otherwise."""
@@ -296,6 +300,7 @@ class Session:
             orders_backend=lambda: self.orders.backend,
             open_category_services=CategoryServicesFactory(),
             categorization=self.categorizer.provide,
+            review_repository=self.reviewer.provide,
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -362,6 +367,7 @@ def drive_all_methods(session: Session) -> None:
     session.send("orders.match.unpair", target)
     session.send("orders.match.pair", {**target, "transaction_key": session.first_key})
     session.categorizer.drive(session.send, session.orders.backend, session.bank)
+    session.reviewer.drive(session.send, session.orders.backend, session.bank)
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("match.transactions.run", {"min_score": 40})

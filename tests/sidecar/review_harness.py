@@ -12,6 +12,8 @@ It provides:
 - ``make_review_rig``: a handler context over an in-memory orders backend, the
   review repository over the same in-memory database, the in-memory category
   services, a settings holder, and a recording sink.
+- ``ContractReviewer``: the review repository and the drive steps that
+  ``test_sidecar_contract.py`` uses for the seven ``review.*`` methods.
 
 Every value is synthetic (payee ``Example Store``, amount ``-42.10``). No
 helper creates a file, a thread, a network connection, or a child process.
@@ -59,6 +61,7 @@ from quicken_helper.sidecar.framing import JsonObject
 from quicken_helper.sidecar.handlers_review import REVIEW_HANDLERS
 from quicken_helper.sidecar.tasks import DeferredStart
 from quicken_helper.splits.repository import SplitReviewRepository
+from quicken_helper.storage.database import Database
 from tests.orders.strategies import ORDER_DATE, RETAILER
 
 PAYEE = "Example Store"
@@ -67,6 +70,9 @@ GADGET = "Example Gadget"
 ORDER_1 = "SYN-ORDER-0001"
 ORDER_2 = "SYN-ORDER-0002"
 ORDER_3 = "SYN-ORDER-0003"
+# The categorizer's contract order on the second bank row, and its replacement.
+CONTRACT_PREVIOUS_ORDER = "SYN-ORDER-0003"
+CONTRACT_ORDER = "SYN-ORDER-0004"
 
 
 class FakeCategorizationRepository:
@@ -317,3 +323,73 @@ def make_review_rig(
         category=names[0],
         other_category=names[1],
     )
+
+
+class ContractReviewer:
+    """The review repository and drive steps of the protocol contract test.
+
+    The contract session owns the orders backend and the loaded bank rows; this
+    class provides a review repository over the same database and sends each of
+    the seven ``review.*`` methods so that each answers with a result.
+
+    Attributes:
+        database: The in-memory database of the contract session.
+        category: A category name of the active definition, used for the
+            category edit.
+    """
+
+    def __init__(self, database: Database) -> None:
+        """Hold ``database`` and choose the category of the edit.
+
+        Args:
+            database: The in-memory database of the contract session.
+        """
+        self.database = database
+        definition = CategoryServicesFactory()().configuration.active.definition
+        self.category = min(
+            definition.category_names() - {BIRTHDAY_CATEGORY, CHRISTMAS_CATEGORY}
+        )
+
+    def provide(self) -> SplitReviewRepository:
+        """Return a review repository over the session database (fixed clock)."""
+        return SplitReviewRepository(self.database, clock=lambda: FIXED_TIME)
+
+    def drive(
+        self,
+        send: Callable[[str, JsonObject], None],
+        backend: OrdersBackend,
+        qif: list[ITransaction],
+    ) -> None:
+        """Send each ``review.*`` method over a reconciling matched order.
+
+        The second bank row (``-9``) is unpinned from the categorizer's order
+        and pinned to a new reconciling one-item order. Its item has no result
+        until the category edit records a correction, so the build flags it
+        and the edit gives it the split that the tag edit and approval use.
+
+        Args:
+            send: Dispatches one method with its params.
+            backend: The orders backend of the session.
+            qif: The loaded bank rows.
+
+        Side effects:
+            Replaces one match and stores one order, one correction, and the
+            review rows of the matched transactions.
+        """
+        backend.matches.unpin(TargetRef(RETAILER, CONTRACT_PREVIOUS_ORDER, "charge", 0))
+        seed(backend, example_order(CONTRACT_ORDER, ((WIDGET, "9.00"),)))
+        key = pin(backend, CONTRACT_ORDER, qif, 1)
+        reference = item_ref(RETAILER, CONTRACT_ORDER, 0)
+        send("review.splits.build", {})
+        send(
+            "review.items.set_category",
+            {"transaction_key": key, "item_key": reference, "category": self.category},
+        )
+        send(
+            "review.splits.set_tag",
+            {"transaction_key": key, "position": 0, "tag": "Gift"},
+        )
+        send("review.rows.list", {})
+        send("review.rows.approve", {"transaction_key": key})
+        send("review.rows.approve_unflagged", {})
+        send("review.settings.set_split_mode", {"split_mode": "per_item"})

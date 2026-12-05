@@ -441,9 +441,9 @@ strings):
 - [x] Repository tests on in-memory SQLite show the migration creating the SB26 tables, splits and item allocations reading back as `Decimal` equal to the written values, cascade replacement of a transaction's splits, item tag overrides persisting across rebuilds, and the `splits.mode` setting defaulting to `per_category_tag`.
 - [x] Repository and handler tests show every transition in the SB21 table, a rebuild with an unchanged input fingerprint writing nothing and keeping `approved`, approve-all-unflagged approving only `pending` rows and returning the count, list order of flagged then pending then approved with the SB24 tie order, and timestamps taken from the injected clock.
 - [x] Handler tests with fakes show `review.items.set_category` calling the record-correction API with the item description, merchant, and category, then rebuilding the transaction so that an approved row becomes `pending` or `flagged`.
-- [ ] Each method in the API / CLI Surface table has a method schema, request and response examples (plus a finished example for `review.splits.build`), and passes the Python contract test and the TypeScript Ajv contract test, and the handshake `methods` list contains each of them.
-- [ ] Contract tests show every pre-existing method schema and the existing `common.schema.json` `$defs/split` unchanged against the integration-branch base, and the handshake still reports `protocol_version` `1.0`.
-- [ ] Python handler tests show -32602 for malformed params, -32002 for unknown keys or positions, -32007 while the build task runs, and a cancelled build leaving earlier transactions committed and consistent.
+- [x] Each method in the API / CLI Surface table has a method schema, request and response examples (plus a finished example for `review.splits.build`), and passes the Python contract test and the TypeScript Ajv contract test, and the handshake `methods` list contains each of them.
+- [x] Contract tests show every pre-existing method schema and the existing `common.schema.json` `$defs/split` unchanged against the integration-branch base, and the handshake still reports `protocol_version` `1.0`.
+- [x] Python handler tests show -32602 for malformed params, -32002 for unknown keys or positions, -32007 while the build task runs, and a cancelled build leaving earlier transactions committed and consistent.
 - [ ] jsdom component tests with a fake port show the review view listing one row per transaction with flagged rows first, expanding a row to its splits and items, approving one row, approving all unflagged rows, editing an item category through `review.items.set_category`, editing a split tag through `review.splits.set_tag`, disabling controls while the build task runs, and displaying a sidecar error.
 - [ ] A review source-scan test shows no `window`, `indexOf(`, `findIndex(`, Node or Electron import, or numeric parsing of amounts in `desktop/renderer/review/`, and the existing Merge source-scan test still passes.
 - [ ] Coverage reports show line coverage >= 85% and branch coverage >= 75% for every production file added or modified on the branch, in Python and TypeScript, with no production file excluded from measurement.
@@ -472,5 +472,5 @@ strings):
 
 - [ ] Unit and property-based tests for allocation, residual cents, and determinism
 - [ ] Storage repository tests on in-memory SQLite
-- [ ] Sidecar contract tests in Python and TypeScript
+- [x] Sidecar contract tests in Python and TypeScript
 - [ ] Review view component tests in `jsdom`

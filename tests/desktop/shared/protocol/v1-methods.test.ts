@@ -72,7 +72,7 @@ describe("v1-methods", () => {
 
   it("METHOD_NAMES lists every v1 method", () => {
     // Arrange
-    const expectedCount = 37;
+    const expectedCount = 44;
 
     // Act
     const names = [...METHOD_NAMES];

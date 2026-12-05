@@ -38,6 +38,7 @@ from typing import Any, cast
 
 from categorize_methods import CATEGORIZE_METHODS
 from referencing import Registry, Resource
+from review_methods import REVIEW_METHODS
 
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
 from quicken_helper.controllers.data_session import DataSession
@@ -310,6 +311,7 @@ def finished_of(sink: RecordingWriter) -> list[dict[str, Any]]:
 # Every request method, sorted as system.handshake reports them.
 D3_METHODS: list[str] = [
     *CATEGORIZE_METHODS,
+    *REVIEW_METHODS,
     "categories.definition.reload",
     "categories.definition.status",
     "categories.definition.validation",

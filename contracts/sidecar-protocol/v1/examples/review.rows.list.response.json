@@ -1,0 +1,66 @@
+{
+  "jsonrpc": "2.0",
+  "id": 61,
+  "result": {
+    "split_mode": "per_category_tag",
+    "rows": [
+      {
+        "transaction_key": "txn-0002",
+        "date": null,
+        "payee": "Example Store",
+        "amount": "-7.00",
+        "review_state": "flagged",
+        "flag_reasons": [
+          "missing_category"
+        ],
+        "splits": [],
+        "items": [
+          {
+            "item_key": "example-retailer:SYN-ORDER-0002:item:0",
+            "description": "Example Widget",
+            "category": null,
+            "amount": null,
+            "flags": []
+          }
+        ]
+      },
+      {
+        "transaction_key": "txn-0001",
+        "date": "2025-03-04",
+        "payee": "Example Store",
+        "amount": "-42.10",
+        "review_state": "pending",
+        "flag_reasons": [],
+        "splits": [
+          {
+            "position": 0,
+            "category": "Groceries",
+            "tag": "",
+            "memo": "Example Widget; Example Gadget",
+            "amount": "-42.10",
+            "item_keys": [
+              "example-retailer:SYN-ORDER-0001:item:0",
+              "example-retailer:SYN-ORDER-0001:item:1"
+            ]
+          }
+        ],
+        "items": [
+          {
+            "item_key": "example-retailer:SYN-ORDER-0001:item:0",
+            "description": "Example Widget",
+            "category": "Groceries",
+            "amount": "-30.00",
+            "flags": []
+          },
+          {
+            "item_key": "example-retailer:SYN-ORDER-0001:item:1",
+            "description": "Example Gadget",
+            "category": "Groceries",
+            "amount": "-12.10",
+            "flags": []
+          }
+        ]
+      }
+    ]
+  }
+}

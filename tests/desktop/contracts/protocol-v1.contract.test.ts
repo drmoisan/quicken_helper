@@ -21,6 +21,7 @@ import {
 } from "../../../desktop/shared/protocol/v1-methods";
 
 import { categorizeMethodFixtures } from "./categorize-fixtures";
+import { reviewMethodFixtures } from "./reviewFixtures";
 
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
 // They read committed files only and write nothing.
@@ -296,6 +297,7 @@ const methodFixtures: {
     },
   },
   ...categorizeMethodFixtures,
+  ...reviewMethodFixtures,
   "convert.run": {
     params: {
       input_path: "in.qif",

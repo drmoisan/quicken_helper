@@ -141,9 +141,14 @@ const categorizeProductionFiles = [
   "desktop/renderer/categorize/categorizeApi.ts",
 ];
 
+// Production files of the split review (issue 68), each held to both thresholds by an
+// explicit entry.
+const reviewProductionFiles = ["desktop/shared/protocol/v1-review.ts"];
+
 const perFileThresholds = Object.fromEntries(
   [
     ...categorizeProductionFiles,
+    ...reviewProductionFiles,
     ...shellProductionFiles,
     ...convertViewProductionFiles,
     ...mergeProductionFiles,

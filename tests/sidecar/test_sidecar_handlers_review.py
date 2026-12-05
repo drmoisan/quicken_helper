@@ -32,6 +32,7 @@ from review_harness import (
 from quicken_helper.categories.working_copy import DefinitionIOError
 from quicken_helper.categorization.matched_items import item_ref
 from quicken_helper.settings.store import SettingsIOError
+from quicken_helper.settings.validation import FieldError, SettingsValidationError
 from quicken_helper.sidecar.context import HandlerContext
 from quicken_helper.sidecar.framing import RpcError
 from quicken_helper.splits.repository import BuildWrite, SplitReviewRepository
@@ -406,6 +407,43 @@ def test_set_split_mode_writes_settings_change(rigs: Callable[..., ReviewRig]) -
     assert result == {"split_mode": "per_item"}
     assert rig.settings[0].splits.mode == "per_item"
     assert rig.call("review.rows.list")["split_mode"] == "per_item"
+
+
+@pytest.mark.parametrize(
+    ("failure", "code", "data"),
+    [
+        (
+            SettingsValidationError((FieldError("splits.mode", "invalid value"),)),
+            -32602,
+            {"param": "changes.splits.mode", "reason": "invalid value"},
+        ),
+        (
+            SettingsIOError("write failed: denied"),
+            -32003,
+            {"reason": "write failed: denied"},
+        ),
+    ],
+)
+def test_set_split_mode_maps_settings_failures(
+    rigs: Callable[..., ReviewRig], failure: Exception, code: int, data: dict[str, str]
+) -> None:
+    """A rejected change is -32602 and a failed settings write is -32003."""
+    # Arrange
+    rig = rigs()
+
+    def failing(changes: object) -> Any:
+        """Raise the settings failure."""
+        raise failure
+
+    services = replace(rig.context.services, update_settings=failing)
+    rig.context = HandlerContext(rig.context.state, services, rig.context.tasks)
+
+    # Act
+    error = rpc_error(rig, "review.settings.set_split_mode", {"split_mode": "per_item"})
+
+    # Assert
+    assert error.code == code
+    assert error.data == data
 
 
 def test_cancelled_build_keeps_earlier_transactions_committed(

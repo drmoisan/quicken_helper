@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 60,
+  "method": "review.splits.build",
+  "params": {
+    "transaction_keys": [
+      "txn-0001"
+    ]
+  }
+}
