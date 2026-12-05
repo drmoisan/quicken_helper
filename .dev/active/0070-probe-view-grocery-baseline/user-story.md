@@ -55,7 +55,7 @@ The QDX probe is the only remaining command-line function (`python -m quicken_he
 - [ ] Necessary spend at baseline is the lesser of actual spend and the baseline value, premium is charged only above the baseline, and discretionary spend is the pre-tax spend of discretionary items.
 - [ ] For each transaction and for the report, necessary, premium, and discretionary sum exactly to the grocery pre-tax subtotal, and a mismatch is shown as an error.
 - [ ] Turning off `grocery.analysis_enabled` stops all grocery analysis, and the report view states that analysis is turned off.
-- [ ] Only the item description and the merchant name are sent to the LLM for grocery judgment.
+- [x] Only the item description and the merchant name are sent to the LLM for grocery judgment.
 - [ ] Bucket amounts are shown as exact decimal values, and no bucket is exported to Quicken; Quicken keeps `Food: Groceries`.
 - [ ] Override prices, the working list file, and any BLS key stay in the user data directory or the credential store, and the repository contains only synthetic examples.
 - [ ] The sidecar methods added for these views keep `protocol_version` at `1.0` and are covered by schemas, examples, and contract tests on the Python and TypeScript sides.
