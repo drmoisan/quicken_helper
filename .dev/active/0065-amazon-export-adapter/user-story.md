@@ -40,14 +40,14 @@ Amazon purchases appear in Quicken as single transactions that often cover sever
 
 - [ ] I can choose an Amazon export ZIP in the Amazon import panel of the Orders view, and the import also works when the export sits inside one nested ZIP or is given as an extracted folder through the sidecar method.
 - [ ] After an import, each Amazon order shows its items with description, quantity, unit price, line total, and item tax, with every amount exact to the cent.
-- [ ] An order shipped in several shipments shows one charge per shipment, and orders with unshipped items are flagged.
-- [ ] Orders in a currency other than USD are not imported and not converted; the result reports how many were skipped.
-- [ ] Items I returned are marked returned and linked to their refunds when the export includes return and refund files; refunds that cannot be linked to one item are flagged.
-- [ ] Orders before my sync start date (2025-01-01 by default) are not imported, and cancelled order lines are excluded.
-- [ ] Importing the same export again creates no duplicate orders, items, or charges.
+- [x] An order shipped in several shipments shows one charge per shipment, and orders with unshipped items are flagged.
+- [x] Orders in a currency other than USD are not imported and not converted; the result reports how many were skipped.
+- [x] Items I returned are marked returned and linked to their refunds when the export includes return and refund files; refunds that cannot be linked to one item are flagged.
+- [x] Orders before my sync start date (2025-01-01 by default) are not imported, and cancelled order lines are excluded.
+- [x] Importing the same export again creates no duplicate orders, items, or charges.
 - [ ] If the export is damaged, a required column is missing, or a value cannot be read, the import stops with a message that names the file, the column, and the row number, shows no order content, and saves no order.
 - [ ] The panel shows progress during the import and lets me cancel it; a cancelled import may leave orders already saved, and importing the same export again completes it without duplicates.
-- [ ] Each item's line total is its quantity times its unit price before tax; an order whose amounts do not add up to the exported total is flagged for review rather than changed, and an order whose amounts are inconsistent with the order model stops the import with a message naming the file and row.
+- [x] Each item's line total is its quantity times its unit price before tax; an order whose amounts do not add up to the exported total is flagged for review rather than changed, and an order whose amounts are inconsistent with the order model stops the import with a message naming the file and row.
 - [ ] The import result lists the ignored files and any unrecognized columns, and no address or payment detail appears in the result, the messages, or the logs.
 
 ## Non-Goals

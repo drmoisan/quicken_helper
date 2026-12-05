@@ -4,7 +4,7 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 31 methods and both
+that every message the dispatcher writes for all 32 methods and both
 notifications validates. Services are in-memory fakes, the orders backend runs
 over an in-memory database, and tasks run inline.
 """
@@ -39,6 +39,7 @@ from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.data_model.q_wrapper import QTransaction
+from quicken_helper.orders.adapters.amazon.adapter import AmazonImportResult
 from quicken_helper.orders.qif_source import QifTransactionSource
 from quicken_helper.settings.model import DEFAULT_SETTINGS
 from quicken_helper.settings.store import SettingsSnapshot
@@ -72,6 +73,7 @@ LONG_RUNNING = (
     "convert.run",
     "match.categories.run",
     "match.transactions.run",
+    "orders.amazon.import",
     "orders.match.run",
     "session.load_excel",
     "session.load_qif",
@@ -173,7 +175,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 36
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 37
 
 
 def committing_loader(
@@ -199,6 +201,29 @@ def committing_loader(
         return txns
 
     return load
+
+
+def amazon_import(
+    path: str, progress: ProgressReporter, token: CancellationToken
+) -> AmazonImportResult:
+    """Fake ``import_amazon_export``: report one file and return fixed counts."""
+    progress.start(1, label="Reading Amazon export")
+    check_cancelled(token)
+    progress.advance()
+    progress.finish()
+    return AmazonImportResult(
+        orders_imported=1,
+        items_imported=2,
+        charges_imported=1,
+        skipped_before_start_count=0,
+        cancelled_row_count=0,
+        orphan_refund_count=0,
+        skipped_non_usd_count=0,
+        flagged_order_count=1,
+        flags={"unshipped_items": 1},
+        ignored_files=("Digital Items.csv",),
+        unrecognized_columns=(),
+    )
 
 
 def output_exists(path: Path) -> bool:
@@ -289,6 +314,7 @@ class Session:
             ),
             orders_backend=lambda: self.orders.backend,
             open_category_services=CategoryServicesFactory(),
+            import_amazon_export=amazon_import,
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -324,7 +350,7 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 31 methods at least once, in an order that succeeds."""
+    """Send each of the 32 methods at least once, in an order that succeeds."""
     target: JsonObject = {
         "retailer": RETAILER,
         "order_id": ORDER_ID,
@@ -354,6 +380,7 @@ def drive_all_methods(session: Session) -> None:
     session.send("orders.match.list", {})
     session.send("orders.match.unpair", target)
     session.send("orders.match.pair", {**target, "transaction_key": session.first_key})
+    session.send("orders.amazon.import", {"path": "export.zip"})
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("match.transactions.run", {"min_score": 40})
@@ -396,7 +423,7 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 31 methods validates."""
+    """Every response and notification written for all 32 methods validates."""
     # Arrange
     session = Session()
 

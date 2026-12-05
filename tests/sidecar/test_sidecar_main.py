@@ -345,7 +345,7 @@ def test_sidecar_modules_import_no_network_or_schema_module() -> None:
     }
 
     # Assert
-    assert len(files) == 15
+    assert len(files) == 16
     assert offending == set()
 
 

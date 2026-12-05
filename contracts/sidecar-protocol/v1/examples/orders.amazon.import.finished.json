@@ -1,0 +1,25 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "orders_imported": 3,
+      "items_imported": 4,
+      "charges_imported": 2,
+      "skipped_before_start_count": 1,
+      "cancelled_row_count": 1,
+      "orphan_refund_count": 0,
+      "skipped_non_usd_count": 0,
+      "flagged_order_count": 1,
+      "flags": {
+        "unshipped_items": 1
+      },
+      "ignored_files": [
+        "Digital-Ordering.1/Digital Items.csv"
+      ],
+      "unrecognized_columns": []
+    }
+  }
+}
