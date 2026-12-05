@@ -3,14 +3,14 @@
 - Issue: #65
 - Owner: repository owner
 - Status: Draft
-- Last Updated: 2026-12-03
+- Last Updated: 2026-12-05
 - Spec: `.dev/active/0065-amazon-export-adapter/spec.md`
 
 ## Story Statement
 
 - As a user of the desktop helper who shops on Amazon, I want to import the account-data export that Amazon provides, so that each order appears with its items, prices, tax, and shipment charges without manual entry.
 - As a user of the desktop helper, I want orders before my sync start date to be skipped and repeated imports of the same export to create no duplicates, so that I can re-import after each new export without cleanup.
-- As a user of the desktop helper, I want a changed or damaged export to be rejected with a precise message and nothing saved, so that I never work from partial or wrong order data.
+- As a user of the desktop helper, I want a changed or damaged export to be rejected with a precise message before any order is saved, and an interrupted import to be completed by importing the same export again, so that I never keep partial or wrong order data.
 - As a user of the desktop helper, I want to see progress and be able to cancel an import, so that a large export does not leave the application unresponsive.
 
 ## Problem / Why
@@ -32,19 +32,22 @@ Amazon purchases appear in Quicken as single transactions that often cover sever
 - Scenario: re-import
   - After a later export, the user imports the new archive. Orders already stored are updated in place and no duplicates appear.
 - Scenario: changed export layout
-  - Amazon renames or removes a column. The import stops, nothing is saved, and the message names the file and the missing and unexpected columns, without showing any order content.
+  - Amazon renames or removes a column. The import stops while reading the export, before any order is saved, and the message names the file and the missing and unexpected columns, without showing any order content.
+- Scenario: interrupted import
+  - The user cancels an import, or saving fails, after some orders were saved. Those orders stay saved. The user imports the same export again, and the stored orders end as after one complete import, with no duplicates.
 
 ## Acceptance Criteria
 
 - [ ] I can choose an Amazon export ZIP in the Amazon import panel of the Orders view, and the import also works when the export sits inside one nested ZIP or is given as an extracted folder through the sidecar method.
 - [ ] After an import, each Amazon order shows its items with description, quantity, unit price, line total, and item tax, with every amount exact to the cent.
 - [ ] An order shipped in several shipments shows one charge per shipment, and orders with unshipped items are flagged.
-- [ ] Orders in a currency other than USD are flagged and are not converted.
+- [ ] Orders in a currency other than USD are not imported and not converted; the result reports how many were skipped.
 - [ ] Items I returned are marked returned and linked to their refunds when the export includes return and refund files; refunds that cannot be linked to one item are flagged.
 - [ ] Orders before my sync start date (2025-01-01 by default) are not imported, and cancelled order lines are excluded.
 - [ ] Importing the same export again creates no duplicate orders, items, or charges.
-- [ ] If the export is damaged, a required column is missing, or a value cannot be read, the import stops with a message that names the file, the column, and the row number, shows no order content, and saves nothing.
-- [ ] The panel shows progress during the import and lets me cancel it; a cancelled import saves nothing.
+- [ ] If the export is damaged, a required column is missing, or a value cannot be read, the import stops with a message that names the file, the column, and the row number, shows no order content, and saves no order.
+- [ ] The panel shows progress during the import and lets me cancel it; a cancelled import may leave orders already saved, and importing the same export again completes it without duplicates.
+- [ ] Each item's line total is its quantity times its unit price before tax; an order whose amounts do not add up to the exported total is flagged for review rather than changed, and an order whose amounts are inconsistent with the order model stops the import with a message naming the file and row.
 - [ ] The import result lists the ignored files and any unrecognized columns, and no address or payment detail appears in the result, the messages, or the logs.
 
 ## Non-Goals
