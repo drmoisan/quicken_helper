@@ -23,6 +23,8 @@ from quicken_helper.controllers.category_match_session import CategoryMatchSessi
 from quicken_helper.controllers.conversion_pipeline import ConversionRequest
 from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
+from quicken_helper.grocery import wiring as grocery_wiring
+from quicken_helper.grocery.analysis import GroceryAnalysisService
 from quicken_helper.legacy import qdx_probe
 from quicken_helper.sidecar import context
 from quicken_helper.sidecar.context import SidecarServices, SidecarState
@@ -212,6 +214,36 @@ def test_services_default_to_the_module_functions() -> None:
     )
     assert services.open_category_services is binding.open_category_services
     assert services.run_probe is qdx_probe.run_probe
+    assert services.grocery_service is grocery_wiring.default_grocery_service
+
+
+def test_grocery_service_factory_not_called_on_construction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Constructing ``SidecarServices`` calls no grocery factory and no foundation accessor."""
+    # Arrange
+    calls: list[str] = []
+
+    def factory() -> GroceryAnalysisService:
+        """Record a factory call; the test fails when construction makes one."""
+        calls.append("grocery_service")
+        raise AssertionError("the grocery factory was called at construction")
+
+    def foundation() -> object:
+        """Record a foundation request made by the default factory."""
+        calls.append("default_foundation")
+        raise AssertionError("the foundation was read at construction")
+
+    monkeypatch.setattr(grocery_wiring, "default_foundation", foundation)
+
+    # Act
+    default_services = SidecarServices()
+    injected_services = SidecarServices(grocery_service=factory)
+
+    # Assert
+    assert default_services.grocery_service is grocery_wiring.default_grocery_service
+    assert injected_services.grocery_service is factory
+    assert calls == []
 
 
 class FoundationRecorder:
