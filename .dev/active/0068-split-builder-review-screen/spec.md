@@ -4,9 +4,9 @@
 - **Parent (optional):** epic #62 (all-in-one-helper), child 6, wave 3, complexity band C3
 - **Integration branch:** `epic/all-in-one-helper-integration`
 - **Owner:** repository owner
-- **Last Updated:** 2026-12-03
+- **Last Updated:** 2026-12-05
 - **Status:** Draft (preparation)
-- **Version:** 0.2
+- **Version:** 0.3 (upstream reconciliation)
 - **Work Mode:** full-feature
 - **Research record:** `.dev/active/0068-split-builder-review-screen/research/research.2026-12-03T17-10.md`
 
@@ -33,7 +33,7 @@ Rules are binding.
 - A pure split builder turns one matched Quicken transaction, its order (or refund record), the
   item categorization results, and the item tag overrides into an ordered list of splits and a list
   of flag reasons. It reads no file, database, clock, or network.
-- Default mode `category_tag` yields one split per (category, tag) group with the group's item
+- Default mode `per_category_tag` yields one split per (category, tag) group with the group's item
   names in the memo. Mode `per_item` yields one split per item. The mode is an E3 setting.
 - Amounts are allocated in integer cents with a largest-remainder allocator and a fixed tie order,
   so split amounts sum exactly to the transaction amount, with the sign of the transaction.
@@ -103,7 +103,11 @@ Each decision is a fixed rule for this child. Section references point to the re
   failed check flags the transaction and no splits are built (flag, never force). The check set:
   `subtotal == sum(item line totals)`; `total == subtotal + tax + shipping + sum(fees, tips,
   deposits)` (field names per assumption A4); a single-charge order's charge magnitude equals the
-  order total; a multi-charge order's charges sum to the order total.
+  order total; a multi-charge order's charges sum to the order total. Omitted operands (the
+  merged order model stores only orders that pass every evaluated invariant): an omitted `tax`,
+  `shipping`, `fees`, or `discounts` counts as zero; an omitted `subtotal` takes the sum of item
+  line totals; an omitted item line total or order `total`, or a failed check after that
+  substitution, flags `order_unreconciled` and no splits are built.
 - **SB12 Flag reason codes.** Reasons that leave the transaction without splits:
   `order_unreconciled`, `charge_mismatch`, `multi_charge_unreconciled`, `tax_inconsistent`,
   `sub_cent_amount`, `missing_category` (an item without a categorization result), `zero_amount`
@@ -117,7 +121,7 @@ Each decision is a fixed rule for this child. Section references point to the re
   the charge is built as a sub-order: its items plus SB1 shares of the order-level tax, fees, and
   shipping (weights: the sub-order's share of each base); the sub-order must equal the charge
   exactly, otherwise `multi_charge_unreconciled`. When charges are not linked to items and the
-  order reconciles, the order-level amounts of the output units (groups in `category_tag` mode,
+  order reconciles, the order-level amounts of the output units (groups in `per_category_tag` mode,
   items in `per_item` mode) are computed, the charge amount is allocated across them with SB1
   (weights: those amounts), and the transaction is flagged `charge_items_unknown`. Subset-sum
   assignment of items to charges is rejected (exponential and ambiguous; E6 forbids guessing).
@@ -129,7 +133,7 @@ Each decision is a fixed rule for this child. Section references point to the re
 
 ### Split output
 
-- **SB15 Grouping, order, and zero splits.** `category_tag` mode: one split per (category, tag)
+- **SB15 Grouping, order, and zero splits.** `per_category_tag` mode: one split per (category, tag)
   group, amount equal to the sum of its items' allocated cents, splits ordered by the ordinal
   (category, tag) key. `per_item` mode: one split per item in order-line sequence. Split positions
   are assigned in output order starting at 0. A split whose amount is zero is dropped; its items
@@ -159,7 +163,7 @@ Each decision is a fixed rule for this child. Section references point to the re
 
 - **SB19 Split-tag source.** Precedence for an item's tag: a manual item-level tag override set by
   a review edit; then a tag carried by the E8 categorization result when it carries one (assumption
-  A3, optional); then none. In `category_tag` mode a split tag edit sets the override on every item
+  A3, optional); then none. In `per_category_tag` mode a split tag edit sets the override on every item
   of that split's group; in `per_item` mode on that item. The builder then regroups, so tags survive
   every rebuild. A tag edit does not create a learned rule (rationale: tags usually mark a
   purchase-specific purpose; E8 defines corrections as category corrections; see O3).
@@ -198,7 +202,8 @@ Each decision is a fixed rule for this child. Section references point to the re
   validated against the category list of assumption A5; until A5 is available, a non-empty string
   is required and the record-correction API is the validator.
 - **SB24 List order.** Rows are ordered in Python: `flagged`, then `pending`, then `approved`;
-  within a state by transaction date descending, then `transaction_key` ordinal ascending.
+  within a state by transaction date descending with undated rows after every dated row, then
+  `transaction_key` ordinal ascending.
 - **SB25 Clock.** `built_at` and `approved_at` (ISO 8601 UTC) come from an injected clock callable;
   production code under test reads no wall clock.
 
@@ -209,15 +214,16 @@ Each decision is a fixed rule for this child. Section references point to the re
   Data & State). Money columns use the child 1 money type (NUMERIC on PostgreSQL, decimal text on
   SQLite, read back as `Decimal`). Access goes through the repository class `SplitReviewRepository`
   in `quicken_helper/splits/`, constructed over the child 1 engine or connection seam. The split
-  mode is the E3 setting `splits.mode`, values `category_tag` (default) and `per_item`, read and
-  written through the child 1 typed accessors.
+  mode is the E3 setting `splits.mode`, values `per_category_tag` (default) and `per_item`, read
+  and written through the settings seam (`SidecarServices.read_settings` and `update_settings`).
 - **SB27 Sidecar methods.** The methods in the API / CLI Surface table are added through a new
   handler module `quicken_helper/sidecar/handlers_review.py` exporting `REVIEW_HANDLERS`, merged
   into `Dispatcher.__init__` with one `**REVIEW_HANDLERS` entry. Additions are additive (E12): no
   existing method or existing schema definition changes and `PROTOCOL_VERSION` stays `1.0`. New
-  shared definitions (`review_split`, `review_item`, `review_row`, `flag_reason`, `split_mode`) are
-  added as new `$defs` keys or a new schema file; the existing `common.schema.json` `$defs/split` is
-  unchanged. Amounts are serialized with `format(value, "f")` after quantizing to two places so
+  shared definitions (`review_split`, `review_item`, `review_row`, `flag_reason`) are added in a
+  new schema file `review.schema.json`; the split mode references the existing
+  `common.schema.json#/$defs/splits_mode` instead of defining a second enumeration; the existing
+  `common.schema.json` `$defs/split` is unchanged. Amounts are serialized with `format(value, "f")` after quantizing to two places so
   every amount matches `$defs/decimal`. Param readers and serializers live in a new module
   `quicken_helper/sidecar/payloads_review.py`, not in `payloads.py`.
 - **SB28 Review view.** The view lives in `desktop/renderer/review/` (E14). It reuses `callMethod`,
@@ -256,6 +262,27 @@ not applied silently.
 - **A5 (child 2 or 5).** A list of valid category names for the category editor and for validating
   `review.items.set_category`.
 
+### Upstream Reconciliation (2026-12-05)
+
+A1 to A5 are resolved against the merged children on `epic/all-in-one-helper-integration`; the
+record is `.dev/active/0068-split-builder-review-screen/evidence/other/upstream-reconciliation.2026-12-05T13-53.md`
+(module and symbol names, O1 answers, counts, and the 14 plan conflicts with their resolution in
+the plan). Decisions changed by the reconciliation:
+
+- The split-mode values are the existing setting values `per_category_tag` and `per_item`.
+- The order store does not record the bank payee. `review.splits.build` requires a loaded QIF file
+  and returns -32002 with `data.required` `qif_loaded` otherwise (as `categorize.run` does); the
+  build stores `transaction_date` (nullable) and `payee` from the loaded QIF transaction of the same
+  `transaction_key`. The other review methods work without a loaded QIF.
+- SB11 applies the omitted-operand rule stated there; SB24 orders undated rows after dated rows.
+- Item keys are the categorizer `item_ref` and `refund_ref` strings, and the order-line sequence is
+  the item position. The merged order model has only scalar `fees` and `discounts`, so the SB8, SB9,
+  and SB13 linked-path inputs never occur in merged data and are exercised by synthetic tests only.
+- The record-correction function does not clear the stored result flag; the build overlays the
+  recorded corrections on the results, so a corrected item is unflagged after the rebuild (SB23).
+- A storage outage maps to -32002 with `data.required` `storage`; -32003 applies to a failure of a
+  ready database or an unreadable category definition.
+
 ## Open Questions
 
 - **O1 (child 3): fee kinds, deposit links, taxable flag, charge-item links, stable key.** Decision
@@ -281,7 +308,7 @@ not applied silently.
   renderer.
 - Outputs: rows in the tables of SB26; sidecar responses and `task.progress` / `task.finished`
   notifications for the build task. No file output and no QIF output.
-- Config keys and defaults: `splits.mode` = `category_tag`. Module constants
+- Config keys and defaults: `splits.mode` = `per_category_tag`. Module constants
   `SPLIT_MEMO_MAX_LENGTH = 64` and `SPLIT_CATEGORY_FIELD_MAX_LENGTH = 40` are not user settings.
 - Versioning and backward compatibility: protocol additions are additive and `protocol_version`
   stays `1.0`; storage changes are a new ordered migration that creates new tables and alters no
@@ -307,8 +334,10 @@ strings):
   (`review_item`: `item_key`, `description`, `category`, `amount`, `flags`).
 - Errors: -32602 for malformed params (missing or extra properties, invalid tag characters per
   SB20, unknown split mode, empty category); -32002 `invalid_state` for an unknown
-  `transaction_key`, `item_key`, or `position`, and for approving a flagged row without splits;
-  -32003 `io_error` for a storage failure; -32007 `busy` while the build task runs (existing gate).
+  `transaction_key`, `item_key`, or `position`, for approving a flagged row without splits, for
+  `review.splits.build` without a loaded QIF (`data.required` `qif_loaded`), and for a storage
+  outage (`data.required` `storage`); -32003 `io_error` for a failure of a ready database; -32007
+  `busy` while the build task runs (existing gate).
 - Build task: params and preconditions are validated synchronously; each transaction is built and
   persisted inside the task after `check_cancelled`, so a cancelled run leaves earlier transactions
   committed and consistent. Progress uses `ProgressReporter.start` and `advance` as in
@@ -335,7 +364,7 @@ strings):
   item input order; every memo length is at most `SPLIT_MEMO_MAX_LENGTH`.
 - Tables (SB26):
   - `split_builds`: `transaction_key` TEXT primary key; `retailer` TEXT; `order_id` TEXT;
-    `transaction_amount` money; `split_mode` TEXT; `input_fingerprint` TEXT; `review_state` TEXT
+    `transaction_amount` money; `transaction_date` DATE NULL; `payee` TEXT; `split_mode` TEXT; `input_fingerprint` TEXT; `review_state` TEXT
     with a CHECK on the state values; `flag_reasons` TEXT (JSON array of codes); `built_at` TEXT;
     `approved_at` TEXT NULL.
   - `split_lines`: `transaction_key` foreign key to `split_builds` ON DELETE CASCADE; `position`
@@ -405,11 +434,11 @@ strings):
 - [ ] Unit tests show that each no-split reason code of SB12 is produced by its triggering input with zero-cent tolerance, that such a transaction has no splits, and that approving it returns -32002 without creating splits.
 - [ ] Unit tests show the multi-charge rules: a charge with linked items built as an exact sub-order or flagged `multi_charge_unreconciled`, and a charge without item links allocated across the output units and flagged `charge_items_unknown`, with each charge's splits summing exactly to that charge (SB13).
 - [ ] Unit tests show a refund transaction split into the returned items' categories with positive amounts summing exactly to the refund amount (SB14).
-- [ ] Unit tests show `category_tag` mode producing one split per (category, tag) group ordered by the ordinal key with the group's item names in the memo, `per_item` mode producing one split per item in order-line sequence, and zero-amount splits dropped with `zero_amount` flagged when every split would be zero (SB15).
+- [ ] Unit tests show `per_category_tag` mode producing one split per (category, tag) group ordered by the ordinal key with the group's item names in the memo, `per_item` mode producing one split per item in order-line sequence, and zero-amount splits dropped with `zero_amount` flagged when every split would be zero (SB15).
 - [ ] Unit and property tests show the SB16 memo rule: the joined names when they fit, the `+N more` form otherwise, the ellipsis form when no prefix fits, normalized whitespace, and a memo length never above `SPLIT_MEMO_MAX_LENGTH`, which is defined once in `quicken_helper/splits/` with a comment recording that the value is unverified.
 - [ ] Unit tests show a split whose `category/tag` value exceeds 40 characters flagged `category_field_too_long` with the category and tag stored untruncated, and a tag containing `/`, `:`, or a control character rejected with -32602 (SB17, SB20).
-- [ ] Unit tests show tag precedence of manual override, then E8 result tag, then none; a split tag edit applied to every item of the group in `category_tag` mode and to the item in `per_item` mode; and no learned rule created by a tag edit (SB19).
-- [ ] Repository tests on in-memory SQLite show the migration creating the SB26 tables, splits and item allocations reading back as `Decimal` equal to the written values, cascade replacement of a transaction's splits, item tag overrides persisting across rebuilds, and the `splits.mode` setting defaulting to `category_tag`.
+- [ ] Unit tests show tag precedence of manual override, then E8 result tag, then none; a split tag edit applied to every item of the group in `per_category_tag` mode and to the item in `per_item` mode; and no learned rule created by a tag edit (SB19).
+- [ ] Repository tests on in-memory SQLite show the migration creating the SB26 tables, splits and item allocations reading back as `Decimal` equal to the written values, cascade replacement of a transaction's splits, item tag overrides persisting across rebuilds, and the `splits.mode` setting defaulting to `per_category_tag`.
 - [ ] Repository and handler tests show every transition in the SB21 table, a rebuild with an unchanged input fingerprint writing nothing and keeping `approved`, approve-all-unflagged approving only `pending` rows and returning the count, list order of flagged then pending then approved with the SB24 tie order, and timestamps taken from the injected clock.
 - [ ] Handler tests with fakes show `review.items.set_category` calling the record-correction API with the item description, merchant, and category, then rebuilding the transaction so that an approved row becomes `pending` or `flagged`.
 - [ ] Each method in the API / CLI Surface table has a method schema, request and response examples (plus a finished example for `review.splits.build`), and passes the Python contract test and the TypeScript Ajv contract test, and the handshake `methods` list contains each of them.
