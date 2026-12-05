@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from orders_harness import memory_backend
 
 from quicken_helper.categories import binding
 from quicken_helper.controllers import conversion_pipeline, io_service, match_excel
@@ -224,6 +225,35 @@ def test_successful_load_drops_match_sessions() -> None:
         state.require_match_session()
     assert caught.value.code == -32002
     assert caught.value.data == {"required": "match_session"}
+
+
+def test_drop_orders_backend_rebuilds_on_next_require() -> None:
+    """Dropping the orders backend clears it, so the next require builds a new one once."""
+    # Arrange
+    cached = memory_backend()
+    rebuilt = memory_backend()
+    builds: list[object] = []
+
+    def factory() -> context.OrdersBackend:
+        """Record the build and return the second backend."""
+        builds.append(rebuilt.backend)
+        return rebuilt.backend
+
+    state = SidecarState(orders_backend=cached.backend)
+
+    # Act
+    state.drop_orders_backend()
+    dropped = state.orders_backend
+    first = state.require_orders(factory)
+    second = state.require_orders(factory)
+
+    # Assert
+    assert dropped is None
+    assert first is rebuilt.backend
+    assert second is rebuilt.backend
+    assert builds == [rebuilt.backend]
+    cached.database.engine.dispose()
+    rebuilt.database.engine.dispose()
 
 
 def test_state_requirements_report_invalid_state() -> None:

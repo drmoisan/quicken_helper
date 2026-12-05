@@ -225,6 +225,105 @@ export interface StorageStatusResult {
   readonly credential_store: "available" | "unavailable";
 }
 
+/** The derived match status of an order (`orders_match_status`). */
+export type OrdersMatchStatus =
+  "matched" | "partial" | "review" | "unmatched" | "excluded";
+
+/** The kind of a match target (`orders_target_kind`). */
+export type OrdersTargetKind = "charge" | "refund" | "implied";
+
+/** The four fields that identify a match target. */
+export interface OrdersTarget {
+  readonly retailer: string;
+  readonly order_id: string;
+  readonly target_kind: OrdersTargetKind;
+  readonly target_position: number;
+}
+
+/** One order row of `orders.list` (`orders_order_summary`). */
+export interface OrdersOrderSummary {
+  readonly retailer: string;
+  readonly order_id: string;
+  readonly order_date: string;
+  readonly total: string | null;
+  readonly item_count: number;
+  readonly match_status: OrdersMatchStatus;
+  readonly unverified_checks: readonly string[];
+}
+
+/** One item row of an order detail. */
+export interface OrdersOrderItem {
+  readonly position: number;
+  readonly description: string;
+  readonly quantity: string;
+  readonly unit_price: string | null;
+  readonly line_total: string | null;
+  readonly item_tax: string | null;
+  readonly returned: boolean;
+}
+
+/** One charge row of an order detail. */
+export interface OrdersOrderCharge {
+  readonly position: number;
+  readonly amount: string;
+  readonly charge_date: string | null;
+}
+
+/** One refund row of an order detail. */
+export interface OrdersOrderRefund {
+  readonly position: number;
+  readonly item_position: number;
+  readonly amount: string;
+  readonly refund_date: string | null;
+}
+
+/** A stored match of a target and a transaction (`orders_match_row`). */
+export interface OrdersMatchRow extends OrdersTarget {
+  readonly transaction_key: string;
+  readonly account: string;
+  readonly transaction_date: string | null;
+  readonly transaction_amount: string;
+  readonly status: "auto" | "manual";
+}
+
+/** A target that needs review (`orders_review_row`). */
+export interface OrdersReviewRow extends OrdersTarget {
+  readonly expected_amount: string;
+  readonly reason: "ambiguous" | "no_candidate" | "refund_date_unknown";
+  readonly candidate_keys: readonly string[];
+}
+
+/** A loaded transaction offered for a manual pair (`orders_candidate_transaction`). */
+export interface OrdersCandidateTransaction {
+  readonly transaction_key: string;
+  readonly account: string;
+  readonly date: string | null;
+  readonly amount: string;
+  readonly payee: string;
+}
+
+/** The detail of one order (`orders_order_detail`). */
+export interface OrdersOrderDetail extends OrdersOrderSummary {
+  readonly subtotal: string | null;
+  readonly tax: string | null;
+  readonly shipping: string | null;
+  readonly fees: string | null;
+  readonly discounts: string | null;
+  readonly charges_complete: boolean;
+  readonly items: readonly OrdersOrderItem[];
+  readonly charges: readonly OrdersOrderCharge[];
+  readonly refunds: readonly OrdersOrderRefund[];
+  readonly matches: readonly OrdersMatchRow[];
+  readonly reviews: readonly OrdersReviewRow[];
+}
+
+/** Result of `orders.match.list`. */
+export interface OrdersMatchListResult {
+  readonly matches: readonly OrdersMatchRow[];
+  readonly reviews: readonly OrdersReviewRow[];
+  readonly candidates: readonly OrdersCandidateTransaction[];
+}
+
 /** One validation issue of the category definition or the family profile. */
 export interface ValidationIssue {
   readonly code: string;
@@ -363,6 +462,27 @@ export interface MethodMap {
     params: { readonly bank_index?: number; readonly excel_index?: number };
     result: { readonly pairs: readonly TransactionPair[] };
   };
+  "orders.get": {
+    params: { readonly retailer: string; readonly order_id: string };
+    result: { readonly order: OrdersOrderDetail };
+  };
+  "orders.list": {
+    params: { readonly match_status?: OrdersMatchStatus };
+    result: { readonly orders: readonly OrdersOrderSummary[] };
+  };
+  "orders.match.list": {
+    params: EmptyParams;
+    result: OrdersMatchListResult;
+  };
+  "orders.match.pair": {
+    params: OrdersTarget & { readonly transaction_key: string };
+    result: { readonly matches: readonly OrdersMatchRow[] };
+  };
+  "orders.match.run": { params: EmptyParams; result: TaskRef };
+  "orders.match.unpair": {
+    params: OrdersTarget;
+    result: { readonly matches: readonly OrdersMatchRow[] };
+  };
   "session.load_excel": { params: { readonly path: string }; result: TaskRef };
   "session.load_qif": {
     params: { readonly path: string; readonly encoding?: string };
@@ -429,6 +549,12 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "match.transactions.pair": true,
   "match.transactions.run": true,
   "match.transactions.unpair": true,
+  "orders.get": true,
+  "orders.list": true,
+  "orders.match.list": true,
+  "orders.match.pair": true,
+  "orders.match.run": true,
+  "orders.match.unpair": true,
   "session.load_excel": true,
   "session.load_qif": true,
   "session.save": true,

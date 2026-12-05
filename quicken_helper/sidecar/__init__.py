@@ -14,6 +14,8 @@ Modules:
     handlers_session: loads, conversion, and save.
     handlers_match: transaction and category matching.
     handlers_settings: settings read and update, and storage status.
+    payloads_orders: param readers and serializers of the orders methods.
+    handlers_orders: order listing and detail, and order matching.
     foundation_services: lazy settings, credential, and storage services.
     dispatcher: envelope validation, method table, and control methods.
     __main__: the process entry point and read loop.

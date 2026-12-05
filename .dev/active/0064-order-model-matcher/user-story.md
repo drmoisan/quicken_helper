@@ -51,21 +51,21 @@ The all-in-one helper epic (#62) needs one retailer-neutral representation of it
 
 ## Acceptance Criteria
 
-- [ ] When I import order data, each order is accepted only when its item totals, subtotal, tax, shipping, fees, discounts, total, and charges agree to the cent; an order whose source omits a value is accepted and shows which checks could not be verified.
-- [ ] When I import the same order data a second time, the import summary reports every order as unchanged, and no order, item, or manual pair is duplicated or lost.
-- [ ] Orders dated before the sync start date (2025-01-01 by default) are skipped at import, are reported in the import summary, and are never matched.
-- [ ] When I run matching, an order charge is paired with a Quicken transaction only when the transaction is a debit of exactly the charge amount dated from the order date through 5 days after, and no other order charge fits that transaction and no other transaction fits that charge.
-- [ ] An order billed as several shipments is paired with several transactions, one per charge.
-- [ ] A refund is paired only with a credit of exactly the refund amount dated from the refund date through 5 days after; a refund without a date is listed for review and not paired.
-- [ ] Every charge or refund the helper cannot pair with certainty is listed for review with its reason (several possible transactions, no possible transaction, or an unknown refund date) and the candidate transactions; the helper never guesses.
-- [ ] A Quicken transaction is never paired with more than one order charge or refund.
-- [ ] Running matching twice on the same orders and transactions gives the same pairs and review list, regardless of the order in which the data was loaded.
-- [ ] I can pair a reviewed charge or refund with a transaction of the exact amount and sign even outside the date window, and the helper refuses a transaction that is already paired, is a transfer, or has a different amount, and tells me why.
-- [ ] When I unpair a pair, the next matching run does not pair the same charge and transaction again, and my manual pairs remain after later matching runs.
-- [ ] Matching without a loaded QIF file, or with a QIF file that has no account block, tells me what is missing before any work starts.
-- [ ] The Orders view lists each order with its date, retailer, order identifier, total, and match status, shows the items, charges, refunds, and pairs of a selected order, and offers "Run matching" with progress and cancellation.
-- [ ] The Orders view shows a Sources area, which states that no order sources are registered until retailer import panels are added by later features.
-- [ ] Every example order, transaction, and identifier in the repository is synthetic, and the repository privacy scan passes.
+- [x] When I import order data, each order is accepted only when its item totals, subtotal, tax, shipping, fees, discounts, total, and charges agree to the cent; an order whose source omits a value is accepted and shows which checks could not be verified.
+- [x] When I import the same order data a second time, the import summary reports every order as unchanged, and no order, item, or manual pair is duplicated or lost.
+- [x] Orders dated before the sync start date (2025-01-01 by default) are skipped at import, are reported in the import summary, and are never matched.
+- [x] When I run matching, an order charge is paired with a Quicken transaction only when the transaction is a debit of exactly the charge amount dated from the order date through 5 days after, and no other order charge fits that transaction and no other transaction fits that charge.
+- [x] An order billed as several shipments is paired with several transactions, one per charge.
+- [x] A refund is paired only with a credit of exactly the refund amount dated from the refund date through 5 days after; a refund without a date is listed for review and not paired.
+- [x] Every charge or refund the helper cannot pair with certainty is listed for review with its reason (several possible transactions, no possible transaction, or an unknown refund date) and the candidate transactions; the helper never guesses.
+- [x] A Quicken transaction is never paired with more than one order charge or refund.
+- [x] Running matching twice on the same orders and transactions gives the same pairs and review list, regardless of the order in which the data was loaded.
+- [x] I can pair a reviewed charge or refund with a transaction of the exact amount and sign even outside the date window, and the helper refuses a transaction that is already paired, is a transfer, or has a different amount, and tells me why.
+- [x] When I unpair a pair, the next matching run does not pair the same charge and transaction again, and my manual pairs remain after later matching runs.
+- [x] Matching without a loaded QIF file, or with a QIF file that has no account block, tells me what is missing before any work starts.
+- [x] The Orders view lists each order with its date, retailer, order identifier, total, and match status, shows the items, charges, refunds, and pairs of a selected order, and offers "Run matching" with progress and cancellation.
+- [x] The Orders view shows a Sources area, which states that no order sources are registered until retailer import panels are added by later features.
+- [x] Every example order, transaction, and identifier in the repository is synthetic, and the repository privacy scan passes.
 
 ## Non-Goals
 

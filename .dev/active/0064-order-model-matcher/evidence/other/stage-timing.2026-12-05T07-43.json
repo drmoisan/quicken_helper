@@ -1,0 +1,12 @@
+[
+  { "stage": "S5_atomic_execution", "attempt": 1, "started_at": "2026-12-04T23:06:28Z", "ended_at": "2026-12-04T23:10:30Z" },
+  { "stage": "S4_atomic_planning_revision", "attempt": 1, "started_at": "2026-12-04T23:10:48Z", "ended_at": "2026-12-04T23:34:00Z" },
+  { "stage": "S5_atomic_execution", "attempt": 2, "started_at": "2026-12-04T23:35:00Z", "ended_at": "2026-12-04T23:50:00Z" },
+  { "stage": "S5_atomic_execution", "attempt": 3, "started_at": "2026-12-05T00:31:00Z", "ended_at": "2026-12-05T00:33:34Z" },
+  { "stage": "S5_atomic_execution", "attempt": 4, "started_at": "2026-12-05T02:14:14Z", "ended_at": "2026-12-05T06:00:00Z" },
+  { "stage": "S6_final_qc", "attempt": 1, "started_at": "2026-12-05T05:30:00Z", "ended_at": "2026-12-05T06:03:00Z" },
+  { "stage": "S7_feature_review", "attempt": 1, "started_at": "2026-12-05T06:06:00Z", "ended_at": "2026-12-05T06:16:00Z" },
+  { "stage": "remediation_cycle_1", "attempt": 1, "started_at": "2026-12-05T06:20:00Z", "ended_at": "2026-12-05T07:30:00Z" },
+  { "stage": "S7_feature_review_delta", "attempt": 1, "started_at": "2026-12-05T07:31:00Z", "ended_at": "2026-12-05T07:38:00Z" },
+  { "stage": "S9_local_qc_gate", "attempt": 1, "started_at": "2026-12-05T07:35:00Z", "ended_at": "2026-12-05T07:43:00Z" }
+]

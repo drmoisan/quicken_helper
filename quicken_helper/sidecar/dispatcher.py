@@ -7,10 +7,10 @@ most one response through the ``MessageWriter``:
 - A value that is not a JSON-RPC 2.0 request object (a batch array included)
   is answered with -32600 (SD17). A request without ``id`` is a client
   notification: it is logged at WARNING and answered with nothing.
-- A method outside the 25 served names (the 16 D3 methods, ``settings.get``,
-  ``settings.update``, ``storage.status``, and the six ``categories.*`` methods)
-  is -32601. While a task is registered, every method except the four control
-  methods is -32007 (SD7).
+- A method outside the 31 served names (the 16 D3 methods, ``settings.get``,
+  ``settings.update``, ``storage.status``, the six ``categories.*`` methods,
+  and the six ``orders.*`` methods) is -32601. While a task is registered,
+  every method except the four control methods is -32007 (SD7).
 - ``RpcError`` from a handler becomes its error response. Any other exception
   is caught at this per-message boundary only, logged with the method name and
   request id, and answered with -32603.
@@ -47,6 +47,7 @@ from quicken_helper.sidecar.framing import (
 )
 from quicken_helper.sidecar.handlers_categories import CATEGORY_HANDLERS
 from quicken_helper.sidecar.handlers_match import MATCH_HANDLERS
+from quicken_helper.sidecar.handlers_orders import ORDERS_HANDLERS
 from quicken_helper.sidecar.handlers_session import SESSION_HANDLERS
 from quicken_helper.sidecar.handlers_settings import SETTINGS_HANDLERS
 from quicken_helper.sidecar.payloads import (
@@ -97,7 +98,7 @@ class Dispatcher:
         shutdown_requested: Set by ``system.shutdown``.
         _context: The handler context.
         _writer: The shared message writer.
-        _handlers: The 25 served methods by name.
+        _handlers: The 31 served methods by name.
     """
 
     def __init__(self, context: HandlerContext, writer: MessageWriter) -> None:
@@ -121,6 +122,7 @@ class Dispatcher:
             **SESSION_HANDLERS,
             **MATCH_HANDLERS,
             **SETTINGS_HANDLERS,
+            **ORDERS_HANDLERS,
             **CATEGORY_HANDLERS,
         }
 

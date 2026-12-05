@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "orders.match.pair",
+  "params": {
+    "retailer": "example-retailer",
+    "order_id": "SYN-ORDER-0001",
+    "target_kind": "charge",
+    "target_position": 0,
+    "transaction_key": "abababababababababababababababababababababababababababababababab"
+  }
+}

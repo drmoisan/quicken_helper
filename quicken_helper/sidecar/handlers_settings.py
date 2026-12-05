@@ -8,6 +8,8 @@ injected ``SidecarServices`` callable, and serializes the result.
   exists but cannot be read.
 - ``settings.update``: ``{"settings"}``; -32602 with ``data.param``
   ``changes.<dotted key>`` for an invalid change; -32003 for a write failure.
+  A successful update drops the cached orders backend, so the next
+  ``orders.*`` request rebuilds it from the current settings and storage.
 - ``storage.status``: the status object; ``refresh`` defaults to ``false``.
 
 The protocol ``settings`` document omits the store's preserved unknown
@@ -138,6 +140,10 @@ def handle_settings_get(context: HandlerContext, params: JsonObject) -> JsonObje
 def handle_settings_update(context: HandlerContext, params: JsonObject) -> JsonObject:
     """Apply a partial change set and return the updated settings.
 
+    After a successful update the cached orders backend is dropped, so the
+    next ``orders.*`` request rebuilds it from the current storage selector and
+    ``orders.sync_start_date``; a failed update keeps it.
+
     Args:
         context: The handler context.
         params: ``{"changes": <settings_changes>}``.
@@ -157,6 +163,12 @@ def handle_settings_update(context: HandlerContext, params: JsonObject) -> JsonO
         raise invalid_param(f"changes.{first.field}", first.reason) from None
     except SettingsIOError as error:
         raise _io_error(error) from None
+    # The cached orders backend holds the storage database and the
+    # orders.sync_start_date read when it was built; dropping it after a
+    # successful update makes the next orders.* request rebuild it from the
+    # current storage selector and settings. A failed update raised above and
+    # keeps the backend, because the stored settings did not change.
+    context.state.drop_orders_backend()
     return {"settings": serialize_settings(snapshot.settings)}
 
 

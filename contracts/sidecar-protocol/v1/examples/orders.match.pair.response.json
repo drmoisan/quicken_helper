@@ -1,0 +1,19 @@
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "matches": [
+      {
+        "retailer": "example-retailer",
+        "order_id": "SYN-ORDER-0001",
+        "target_kind": "charge",
+        "target_position": 0,
+        "transaction_key": "abababababababababababababababababababababababababababababababab",
+        "account": "Card",
+        "transaction_date": "2025-03-04",
+        "transaction_amount": "-40.00",
+        "status": "manual"
+      }
+    ]
+  }
+}
