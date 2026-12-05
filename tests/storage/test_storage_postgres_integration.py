@@ -82,10 +82,10 @@ def engine() -> Iterator[Engine]:
 
 
 def test_postgres_migrations_apply_once(engine: Engine) -> None:
-    """The core and orders migrations apply once on Postgres; a rerun applies nothing.
+    """Every registered migration applies once on Postgres; a rerun applies nothing.
 
-    The run order is core version 1 first, then the orders versions; the applied
-    versions read back sorted, so the orders versions precede core version 1.
+    The run order is core version 1 first, then the downstream packages by name;
+    the applied versions read back sorted, so core version 1 is last.
     """
     # Arrange
     database = Database(engine)
@@ -99,10 +99,12 @@ def test_postgres_migrations_apply_once(engine: Engine) -> None:
     assert database.dialect_name == "postgresql"
     assert [(m.package, m.version) for m in first] == [
         (CORE_PACKAGE, 1),
+        ("quicken_helper.categorization", 1),
         ("quicken_helper.orders", 1),
     ]
     assert second == ()
     assert runner.applied(database) == (
+        SchemaVersion("quicken_helper.categorization", 1),
         SchemaVersion("quicken_helper.orders", 1),
         SchemaVersion(CORE_PACKAGE, 1),
     )
