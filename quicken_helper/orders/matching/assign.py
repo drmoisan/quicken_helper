@@ -201,6 +201,7 @@ def _components(edges: dict[TargetRef, tuple[str, ...]]) -> dict[str, tuple[int,
 
     # Union every target with each of its candidate keys.
     for ref, keys in edges.items():
+        # Join this target's component with the component of each candidate key.
         for key in keys:
             parent[find(ref)] = find(("key", key))
     targets_per_root: dict[object, int] = {}
@@ -210,7 +211,9 @@ def _components(edges: dict[TargetRef, tuple[str, ...]]) -> dict[str, tuple[int,
         if keys:
             root = find(ref)
             targets_per_root[root] = targets_per_root.get(root, 0) + 1
+    # Gather every distinct candidate key across all targets.
     key_set = {key for keys in edges.values() for key in keys}
+    # Count the keys of each component.
     for key in key_set:
         root = find(("key", key))
         keys_per_root[root] = keys_per_root.get(root, 0) + 1

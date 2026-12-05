@@ -351,7 +351,7 @@ Planner decisions recorded for this child; each is decided and binding on the at
 - [x] `OrderSourceAdapter`, `OrderSourceError`, `TransactionSource`, `TransactionLoad`, and `SourceTransaction` are defined as specified, and a test-only fake adapter and fake source satisfy the protocols under Pyright strict.
 - [x] `transaction_key` is a pure function with tests for equal keys under `-12.50` and `-12.5`, distinct keys for each differing field, distinct ordinals for identical tuples, and a 64-character lowercase hexadecimal result.
 - [x] `QifTransactionSource.from_path` reads inline QIF text through a patched `open_for_read` and maps account, account type, date, amount, payee, check number, and transfer status; the sentinel date maps to `None`.
-- [ ] `QifTransactionSource` reports `no_account_block` in `errors` for non-empty QIF text without an `!Account` block, and the QIF parser module is unchanged on the branch.
+- [x] `QifTransactionSource` reports `no_account_block` in `errors` for non-empty QIF text without an `!Account` block, and the QIF parser module is unchanged on the branch.
 - [x] Child 3's tables are registered through child 1's migrations registry, and a test applies the migrations to an in-memory SQLite engine and finds every table and unique constraint of the persistence table.
 - [x] `OrderRepository.upsert` returns `inserted` for a new (`retailer`, `order_id`), `unchanged` with no write and an unchanged `imported_at` for identical content, and `updated` with replaced child rows for changed content; money values read back as equal `Decimal` values.
 - [x] Importing the same adapter output twice through `OrderImportService` yields only `unchanged` outcomes on the second import, and orders before `sync_start` are counted in `skipped_before_start_count` and not written.
@@ -376,13 +376,13 @@ Planner decisions recorded for this child; each is decided and binding on the at
 - [x] Every amount in an order payload is a string matching the `decimal` pattern of `common.schema.json`, including a value whose `str()` form would use an exponent.
 - [x] The count-pinning tests named in the research (`test_contract_completeness`, `test_handshake_lists_sorted_d3_methods`, `test_sidecar_modules_import_no_network_or_schema_module`, `v1-methods.test.ts`, `channels.test.ts`) and the `D3_METHODS` and `LONG_RUNNING` lists are updated to include the new methods and modules, and they pass.
 - [x] `OrdersView` tests with `FakeQuickenHelperApi` show the order table with match status, the detail pane from `orders.get`, a "Run matching" action that starts `orders.match.run` and refreshes the list on `task.finished`, and pair and unpair actions on review rows.
-- [ ] `App` renders `OrdersView` inside `MergeApiProvider`, and `tests/desktop/renderer/app.test.tsx` still observes the same number of status listeners as before the change.
+- [x] `App` renders `OrdersView` inside `MergeApiProvider`, and `tests/desktop/renderer/app.test.tsx` still observes the same number of status listeners as before the change.
 - [x] `ORDER_SOURCES` in `desktop/renderer/orders/sources.ts` is empty, `validateOrderSources` rejects an empty id, a non-kebab-case id, an empty label, and a duplicate id, and `OrdersView` renders one panel per entry of an injected test list and the empty-registry text for the shipped list.
-- [ ] `npm run lint:arch` passes with the new `desktop/renderer/orders/` files.
-- [ ] Every new or modified Python production file meets line >= 85% and branch >= 75% coverage read per file from `artifacts/python/coverage.json`, every new or modified TypeScript production file meets the same thresholds in the Jest per-file gate, and no production file is excluded from measurement.
-- [ ] No runtime dependency is added to `pyproject.toml` or `package.json` by this child.
+- [x] `npm run lint:arch` passes with the new `desktop/renderer/orders/` files.
+- [x] Every new or modified Python production file meets line >= 85% and branch >= 75% coverage read per file from `artifacts/python/coverage.json`, every new or modified TypeScript production file meets the same thresholds in the Jest per-file gate, and no production file is excluded from measurement.
+- [x] No runtime dependency is added to `pyproject.toml` or `package.json` by this child.
 - [ ] The privacy scan (`python -m scripts.privacy.check_private_data`) passes in `range` and `tree` modes on the branch, and no `.qif`, `.csv`, `.db`, or `.sqlite` file is added.
-- [ ] No test creates a temporary file or database file, sleeps, waits on a real timer, opens a network connection, or starts a subprocess.
+- [x] No test creates a temporary file or database file, sleeps, waits on a real timer, opens a network connection, or starts a subprocess.
 
 ## Traceability to Epic Decisions
 

@@ -65,7 +65,7 @@ The all-in-one helper epic (#62) needs one retailer-neutral representation of it
 - [x] Matching without a loaded QIF file, or with a QIF file that has no account block, tells me what is missing before any work starts.
 - [x] The Orders view lists each order with its date, retailer, order identifier, total, and match status, shows the items, charges, refunds, and pairs of a selected order, and offers "Run matching" with progress and cancellation.
 - [x] The Orders view shows a Sources area, which states that no order sources are registered until retailer import panels are added by later features.
-- [ ] Every example order, transaction, and identifier in the repository is synthetic, and the repository privacy scan passes.
+- [x] Every example order, transaction, and identifier in the repository is synthetic, and the repository privacy scan passes.
 
 ## Non-Goals
 

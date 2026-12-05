@@ -1,20 +1,33 @@
-"""Tests of ``quicken_helper.sidecar.handlers_orders`` (the ``orders.*`` methods)."""
+"""Tests of ``quicken_helper.sidecar.handlers_orders`` (the ``orders.*`` methods).
+
+Covers ``orders.list``, ``orders.get``, ``orders.match.run``, the busy check, and
+the orders backend; the manual ``orders.match.list``, ``orders.match.pair``, and
+``orders.match.unpair`` tests are in ``test_sidecar_handlers_orders_match.py``.
+"""
 
 from __future__ import annotations
 
 import dataclasses
 from collections.abc import Iterator
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 import pytest
 from orders_harness import (
+    BEFORE_START,
     FIXED_TIME,
+    O1,
+    O2,
     MemoryBackend,
+    error_of,
+    loaded,
     memory_backend,
     orders_harness,
     qif_txn,
+    ref,
+    run_empty,
     seed,
+    target,
 )
 from sidecar_harness import (
     DispatchHarness,
@@ -24,11 +37,8 @@ from sidecar_harness import (
     make_dispatch_harness,
 )
 
-from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.orders.matching.service import MatchRunSummary, OrderMatchService
-from quicken_helper.orders.matching.targets import TargetRef
-from quicken_helper.orders.qif_source import QifTransactionSource
-from quicken_helper.orders.transactions import SourceTransaction, TransactionSource
+from quicken_helper.orders.transactions import TransactionSource
 from quicken_helper.settings.model import Settings
 from quicken_helper.settings.store import SettingsSnapshot
 from quicken_helper.sidecar import context as sidecar_context
@@ -39,7 +49,6 @@ from quicken_helper.sidecar.context import (
     default_orders_backend,
     default_orders_database,
 )
-from quicken_helper.sidecar.framing import JsonObject
 from quicken_helper.sidecar.tasks import TaskManager
 from quicken_helper.storage.catalog import build_registry
 from quicken_helper.storage.database import create_memory_database
@@ -50,10 +59,8 @@ from quicken_helper.utilities.progress import (
     CancellationToken,
     ProgressReporter,
 )
-from tests.orders.strategies import ORDER_DATE, RETAILER, matching_order
+from tests.orders.strategies import RETAILER, matching_order
 
-O1, O2 = "SYN-ORDER-0001", "SYN-ORDER-0002"
-BEFORE_START = date(2024, 6, 1)
 ORDER_METHODS = [
     "orders.list",
     "orders.get",
@@ -76,37 +83,6 @@ def memory() -> Iterator[MemoryBackend]:
 def backend(memory: MemoryBackend) -> OrdersBackend:
     """Return the in-memory backend."""
     return memory.backend
-
-
-def loaded(qif: list[ITransaction]) -> tuple[SourceTransaction, ...]:
-    """Return the source transactions (with keys) of loaded QIF transactions."""
-    return QifTransactionSource.from_transactions(qif, lines_read=1).read().transactions
-
-
-def target(order_id: str = O1, kind: str = "charge", position: int = 0) -> JsonObject:
-    """Return the target params of the synthetic retailer."""
-    return {
-        "retailer": RETAILER,
-        "order_id": order_id,
-        "target_kind": kind,
-        "target_position": position,
-    }
-
-
-def ref(order_id: str = O1, position: int = 0) -> TargetRef:
-    """Return a charge target of the synthetic retailer."""
-    return TargetRef(RETAILER, order_id, "charge", position)
-
-
-def error_of(answer: JsonObject) -> dict[str, Any]:
-    """Return the error object of a response."""
-    error: dict[str, Any] = answer["error"]
-    return error
-
-
-def run_empty(backend: OrdersBackend) -> None:
-    """Run matching over no transactions, so every unpinned target is reviewed."""
-    backend.service.run(QifTransactionSource.from_transactions([], lines_read=0))
 
 
 def seed_one_per_status(backend: OrdersBackend) -> None:
@@ -383,147 +359,6 @@ def test_match_run_service_error_finishes_with_32603(backend: OrdersBackend) -> 
 
     # Assert
     assert [f["error"]["code"] for f in finished_of(harness.sink)] == [-32603]
-
-
-def test_match_list_returns_matches_reviews_candidates(backend: OrdersBackend) -> None:
-    """Only a dated, unused, non-transfer transaction of a reviewed amount is listed."""
-    # Arrange
-    seed(
-        backend,
-        matching_order(O1, charges=("30.00",)),
-        matching_order(O2, charges=("20.00",)),
-    )
-    qif = [
-        qif_txn("-20.00", ORDER_DATE + timedelta(days=40), payee="Late"),
-        qif_txn("-20.00", payee="Transfer", category="[Savings]"),
-        qif_txn("-20.00", None, payee="Undated"),
-        qif_txn("-30.00", payee="Matched"),
-    ]
-    txns = loaded(qif)
-    harness = orders_harness(backend, qif=qif)
-    harness.context.state.data.qif_stats = None
-    paired = harness.send(
-        "orders.match.pair", {**target(), "transaction_key": txns[3].key}
-    )
-    run_empty(backend)
-
-    # Act
-    answer = harness.send("orders.match.list", {}, request_id=2)
-
-    # Assert
-    result = answer["result"]
-    assert [m["transaction_key"] for m in paired["result"]["matches"]] == [txns[3].key]
-    assert [m["transaction_key"] for m in result["matches"]] == [txns[3].key]
-    assert [
-        (r["order_id"], r["reason"], r["expected_amount"]) for r in result["reviews"]
-    ] == [(O2, "no_candidate", "20.00")]
-    assert [c["transaction_key"] for c in result["candidates"]] == [txns[0].key]
-
-
-def test_match_list_candidates_empty_without_qif(backend: OrdersBackend) -> None:
-    """Without a loaded QIF the candidate list is empty."""
-    # Arrange
-    seed(backend, matching_order(O1, charges=("20.00",)))
-    run_empty(backend)
-
-    # Act
-    answer = orders_harness(backend).send("orders.match.list", {})
-
-    # Assert
-    assert answer["result"]["candidates"] == []
-    assert len(answer["result"]["reviews"]) == 1
-
-
-PAIR_QIF = [
-    qif_txn("-20.00", payee="Good"),
-    qif_txn("-20.00", payee="Transfer", category="[Savings]"),
-    qif_txn("-25.00", payee="Mismatch"),
-    qif_txn("-20.00", payee="Used"),
-]
-
-
-@pytest.mark.parametrize(
-    ("reason", "order_id", "key_index"),
-    [
-        ("unknown_target", "SYN-ORDER-0404", 0),
-        ("order_excluded", "SYN-ORDER-0009", 0),
-        ("target_already_matched", O2, 0),
-        ("unknown_transaction", O1, None),
-        ("transfer_transaction", O1, 1),
-        ("transaction_in_use", O1, 3),
-        ("amount_mismatch", O1, 2),
-    ],
-)
-def test_match_pair_reasons(
-    backend: OrdersBackend, reason: str, order_id: str, key_index: int | None
-) -> None:
-    """Each refused pair is -32602 with its reason."""
-    # Arrange
-    seed(
-        backend,
-        matching_order(O1, charges=("20.00",)),
-        matching_order(O2, charges=("20.00",)),
-        matching_order("SYN-ORDER-0009", charges=("20.00",), order_date=BEFORE_START),
-    )
-    txns = loaded(PAIR_QIF)
-    backend.service.pair(ref(O2), txns[3].key, txns)
-    key = "f" * 64 if key_index is None else txns[key_index].key
-
-    # Act
-    answer = orders_harness(backend, qif=PAIR_QIF).send(
-        "orders.match.pair", {**target(order_id), "transaction_key": key}
-    )
-
-    # Assert
-    assert error_of(answer)["code"] == -32602
-    assert error_of(answer)["data"]["reason"] == reason
-
-
-def test_match_pair_without_qif(backend: OrdersBackend) -> None:
-    """Pairing without a loaded QIF is -32002."""
-    # Act
-    answer = orders_harness(backend).send(
-        "orders.match.pair", {**target(), "transaction_key": "f" * 64}
-    )
-
-    # Assert
-    assert error_of(answer)["code"] == -32002
-
-
-@pytest.mark.parametrize(
-    ("order_id", "reason"),
-    [("SYN-ORDER-0404", "unknown_target"), (O1, "target_not_matched")],
-)
-def test_match_unpair_reasons(
-    backend: OrdersBackend, order_id: str, reason: str
-) -> None:
-    """Unpairing an unknown or unmatched target is -32602 with its reason."""
-    # Arrange
-    seed(backend, matching_order(O1, charges=("20.00",)))
-
-    # Act
-    answer = orders_harness(backend).send("orders.match.unpair", target(order_id))
-
-    # Assert
-    assert error_of(answer)["code"] == -32602
-    assert error_of(answer)["data"] == {"param": "", "reason": reason}
-
-
-def test_match_unpair_returns_matches(backend: OrdersBackend) -> None:
-    """A successful unpair returns the remaining matches and records a rejection."""
-    # Arrange
-    seed(backend, matching_order(O1, charges=("20.00",)))
-    txns = loaded([qif_txn("-20.00")])
-    backend.service.pair(ref(), txns[0].key, txns)
-
-    # Act
-    answer = orders_harness(backend).send("orders.match.unpair", target())
-
-    # Assert
-    assert answer["result"] == {"matches": []}
-    assert [r.transaction_key for r in backend.matches.list_rejections()] == [
-        txns[0].key
-    ]
 
 
 @pytest.mark.parametrize("method", ORDER_METHODS)

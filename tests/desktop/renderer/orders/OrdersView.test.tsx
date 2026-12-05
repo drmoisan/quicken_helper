@@ -6,13 +6,6 @@ import { act, cleanup, screen, within } from "@testing-library/react";
 import { createElement, type ReactElement } from "react";
 
 import type {
-  OrdersMatchListResult,
-  OrdersOrderDetail,
-  OrdersOrderSummary,
-  OrdersReviewRow,
-} from "../../../../desktop/shared/protocol/v1-methods";
-import { OrdersView } from "../../../../desktop/renderer/orders/OrdersView";
-import type {
   OrderSourceEntry,
   OrderSourcePanelProps,
 } from "../../../../desktop/renderer/orders/sources";
@@ -20,154 +13,19 @@ import {
   clickButton,
   createFakeMergeApi,
   regionLines,
-  renderWithApi,
   selectRow,
   settle,
   tableRows,
-  type FakeMergeApi,
 } from "../merge/fakeMergeApi";
+import {
+  detail,
+  emptyMatchList,
+  queueLists,
+  renderOrders,
+  summary,
+} from "./ordersViewFixtures";
 
-const KEY_A = "ab".repeat(32);
-const KEY_B = "cd".repeat(32);
-const KEY_C = "ef".repeat(32);
-
-/** Build an order summary for order `orderId` with match status `status`. */
-function summary(
-  orderId: string,
-  status: OrdersOrderSummary["match_status"],
-): OrdersOrderSummary {
-  return {
-    retailer: "example-retailer",
-    order_id: orderId,
-    order_date: "2025-03-02",
-    total: "40.00",
-    item_count: 1,
-    match_status: status,
-    unverified_checks: [],
-  };
-}
-
-const target = {
-  retailer: "example-retailer",
-  order_id: "SYN-ORDER-0001",
-  target_kind: "charge",
-  target_position: 0,
-} as const;
-
-const match = {
-  ...target,
-  transaction_key: KEY_A,
-  account: "Card",
-  transaction_date: "2025-03-04",
-  transaction_amount: "-40.00",
-  status: "manual",
-} as const;
-
-const detail: OrdersOrderDetail = {
-  ...summary("SYN-ORDER-0001", "matched"),
-  subtotal: "40.00",
-  tax: null,
-  shipping: null,
-  fees: null,
-  discounts: null,
-  charges_complete: true,
-  items: [
-    {
-      position: 0,
-      description: "Synthetic widget",
-      quantity: "1",
-      unit_price: "40.00",
-      line_total: "40.00",
-      item_tax: null,
-      returned: true,
-    },
-  ],
-  charges: [{ position: 0, amount: "40.00", charge_date: null }],
-  refunds: [
-    {
-      position: 0,
-      item_position: 0,
-      amount: "40.00",
-      refund_date: "2025-03-10",
-    },
-  ],
-  matches: [match],
-  reviews: [],
-};
-
-/** Build a review of `kind` 0 of order SYN-ORDER-0002 expecting `amount`. */
-function review(
-  kind: OrdersReviewRow["target_kind"],
-  amount: string,
-): OrdersReviewRow {
-  return {
-    retailer: "example-retailer",
-    order_id: "SYN-ORDER-0002",
-    target_kind: kind,
-    target_position: 0,
-    expected_amount: amount,
-    reason: "no_candidate",
-    candidate_keys: [],
-  };
-}
-
-/** Build a candidate transaction with key `key`, payee `payee`, and `amount`. */
-function candidate(key: string, payee: string, amount: string) {
-  return {
-    transaction_key: key,
-    account: "Checking",
-    date: null,
-    amount,
-    payee,
-  };
-}
-
-const emptyMatchList: OrdersMatchListResult = {
-  matches: [],
-  reviews: [],
-  candidates: [],
-};
-
-const reviewList: OrdersMatchListResult = {
-  matches: [match],
-  reviews: [review("charge", "20.00")],
-  candidates: [
-    candidate(KEY_B, "Synthetic Store", "-20.00"),
-    candidate(KEY_C, "Other Store", "-30.00"),
-  ],
-};
-
-/** Queue one `orders.list` and one `orders.match.list` answer. */
-function queueLists(
-  api: FakeMergeApi,
-  orders: readonly OrdersOrderSummary[] = [],
-  matchList: OrdersMatchListResult = emptyMatchList,
-): void {
-  api.respond("orders.list", { orders });
-  api.respond("orders.match.list", matchList);
-}
-
-/** Render OrdersView over `api` (with injected `sources` when given) and settle. */
-async function renderOrders(
-  api: FakeMergeApi,
-  sources?: readonly OrderSourceEntry[],
-): Promise<void> {
-  renderWithApi(
-    api,
-    sources === undefined
-      ? createElement(OrdersView)
-      : createElement(OrdersView, { sources }),
-  );
-  await settle();
-}
-
-/** The accessible names of the Pair buttons. */
-function pairButtonNames(): string[] {
-  return screen
-    .queryAllByRole("button", { name: /^Pair / })
-    .map((button) => button.textContent);
-}
-
+// The pair and unpair tests of the review list are in OrdersView.pairing.test.tsx.
 describe("OrdersView", () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -370,106 +228,6 @@ describe("OrdersView", () => {
     // Assert
     const region = screen.getByRole("region", { name: "Orders status" });
     expect(within(region).getByRole("alert")).toHaveTextContent("-32603");
-  });
-
-  it("pair offers only candidates with an equal amount", async () => {
-    // Arrange
-    const api = createFakeMergeApi();
-    queueLists(api, [], reviewList);
-
-    // Act
-    await renderOrders(api);
-
-    // Assert
-    expect(pairButtonNames()).toEqual([
-      "Pair SYN-ORDER-0002 charge 0 with Synthetic Store -20.00 on no date",
-    ]);
-  });
-
-  it("pair offers a credit of the expected amount for a refund", async () => {
-    // Arrange
-    const api = createFakeMergeApi();
-    queueLists(api, [], {
-      matches: [],
-      reviews: [review("refund", "20.00")],
-      candidates: [
-        candidate(KEY_B, "Synthetic Store", "-20.00"),
-        candidate(KEY_C, "Synthetic Store", "20.00"),
-      ],
-    });
-
-    // Act
-    await renderOrders(api);
-
-    // Assert
-    expect(pairButtonNames()).toEqual([
-      "Pair SYN-ORDER-0002 refund 0 with Synthetic Store 20.00 on no date",
-    ]);
-  });
-
-  it("pair sends orders.match.pair and refreshes", async () => {
-    // Arrange
-    const api = createFakeMergeApi();
-    queueLists(api, [], reviewList);
-    await renderOrders(api);
-    api.respond("orders.match.pair", { matches: [] });
-    queueLists(api);
-
-    // Act
-    await clickButton(
-      "Pair SYN-ORDER-0002 charge 0 with Synthetic Store -20.00 on no date",
-    );
-
-    // Assert
-    expect(api.paramsOf("orders.match.pair")).toEqual([
-      {
-        retailer: "example-retailer",
-        order_id: "SYN-ORDER-0002",
-        target_kind: "charge",
-        target_position: 0,
-        transaction_key: KEY_B,
-      },
-    ]);
-    expect(api.paramsOf("orders.match.list")).toHaveLength(2);
-    expect(api.paramsOf("orders.list")).toHaveLength(2);
-  });
-
-  it("unpair sends orders.match.unpair and refreshes", async () => {
-    // Arrange
-    const api = createFakeMergeApi();
-    queueLists(api, [], reviewList);
-    await renderOrders(api);
-    api.respond("orders.match.unpair", { matches: [] });
-    queueLists(api);
-
-    // Act
-    await clickButton("Unpair SYN-ORDER-0001 charge 0");
-
-    // Assert
-    expect(api.paramsOf("orders.match.unpair")).toEqual([target]);
-    expect(api.paramsOf("orders.match.list")).toHaveLength(2);
-    expect(api.paramsOf("orders.list")).toHaveLength(2);
-  });
-
-  it("refused pair and unpair calls show an alert and refresh nothing", async () => {
-    // Arrange
-    const api = createFakeMergeApi();
-    queueLists(api, [], reviewList);
-    await renderOrders(api);
-    const refused = { code: -32002, message: "invalid_state" } as const;
-    api.fail("orders.match.unpair", refused);
-    api.fail("orders.match.pair", refused);
-
-    // Act
-    await clickButton("Unpair SYN-ORDER-0001 charge 0");
-    await clickButton(
-      "Pair SYN-ORDER-0002 charge 0 with Synthetic Store -20.00 on no date",
-    );
-
-    // Assert
-    expect(screen.getByRole("alert")).toHaveTextContent("No session loaded.");
-    expect(api.paramsOf("orders.match.pair")).toHaveLength(1);
-    expect(api.paramsOf("orders.list")).toHaveLength(1);
   });
 
   it("renders one panel per injected source and refreshes on onImported", async () => {
