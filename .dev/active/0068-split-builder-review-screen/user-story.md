@@ -67,11 +67,11 @@ All names and amounts in these scenarios are synthetic.
 
 ## Acceptance Criteria
 
-- [ ] For every synthetic matched transaction that reconciles, the split amounts sum exactly to the signed transaction amount and the result does not depend on item input order, verified by `hypothesis` property tests for the sum invariant and for determinism.
+- [x] For every synthetic matched transaction that reconciles, the split amounts sum exactly to the signed transaction amount and the result does not depend on item input order, verified by `hypothesis` property tests for the sum invariant and for determinism.
 - [ ] By default each transaction receives one split per (category, tag) combination with the item names in the memo, shortened by the deterministic rule of SB16 when it exceeds `SPLIT_MEMO_MAX_LENGTH`; with the split-mode setting set to `per_item`, each item receives its own split.
-- [ ] Item tax, residual tax, fees, shipping, bottle deposits, and tips are allocated by the rules SB4 to SB10, leftover cents follow the largest-remainder tie order of SB1, and each rule is covered by a named unit test.
+- [x] Item tax, residual tax, fees, shipping, bottle deposits, and tips are allocated by the rules SB4 to SB10, leftover cents follow the largest-remainder tie order of SB1, and each rule is covered by a named unit test.
 - [ ] A transaction whose order data does not reconcile exactly is flagged with a reason code, receives no splits, and cannot be approved; a reconcilable but uncertain transaction receives splits and is flagged for review.
-- [ ] A refund matched to returned items is split into the returned items' categories and sums exactly to the refund amount.
+- [x] A refund matched to returned items is split into the returned items' categories and sums exactly to the refund amount.
 - [ ] Built splits, item tag overrides, and review state persist through this child's own storage migration and read back as `Decimal`, and re-running the build on unchanged inputs keeps approved rows approved.
 - [ ] The review view lists one row per transaction with flagged rows first, expands a row to its splits and items, approves one row or all unflagged rows, edits an item category through the record-correction API, and edits a split tag, verified by component tests in `jsdom`.
 - [ ] Editing an item category records a manual correction through the child 5 API and rebuilds the row; editing a split tag rebuilds the row and creates no learned rule.
