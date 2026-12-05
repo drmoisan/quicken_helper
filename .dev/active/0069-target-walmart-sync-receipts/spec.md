@@ -782,41 +782,41 @@ Live-site correctness is excluded (D5).
 
 ### Session partitions, windows, and triggers
 
-- [ ] `buildRetailerWindowOptions` returns options with no `preload` key, `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`, `devTools: false`, `show: false`, and the session of the given retailer partition.
+- [x] `buildRetailerWindowOptions` returns options with no `preload` key, `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`, `devTools: false`, `show: false`, and the session of the given retailer partition.
 - [ ] The Target profile names the partition `persist:retailer-target` and the Walmart profile names `persist:retailer-walmart`, and the entry wiring requests each partition from `session.fromPartition` with its profile's name.
-- [ ] The permission request handler and the permission check handler installed on a retailer session deny every permission they are asked about.
-- [ ] The window-open handler of a retailer window returns a deny action for every URL.
-- [ ] The retailer navigation guard allows an `https:` URL whose host is in the profile allowlist and blocks a non-`https:` URL, a host outside the allowlist, and a string that the `URL` class cannot parse.
+- [x] The permission request handler and the permission check handler installed on a retailer session deny every permission they are asked about.
+- [x] The window-open handler of a retailer window returns a deny action for every URL.
+- [x] The retailer navigation guard allows an `https:` URL whose host is in the profile allowlist and blocks a non-`https:` URL, a host outside the allowlist, and a string that the `URL` class cannot parse.
 - [ ] A `start` command from the renderer dispatches `sync_requested` with origin `user` to the named retailer's controller only.
-- [ ] After the sidecar first reports `ready`, the start-up routine dispatches `sync_requested` with origin `startup` for each retailer whose `last_success_at` is not null and for no retailer whose `last_success_at` is null.
-- [ ] The start-up routine dispatches at most once per application run, including after a sidecar restart, and dispatches nothing when the status call fails.
-- [ ] No production module of this feature schedules a sync from a timer: with the fake scheduler advanced while every retailer is `idle`, no `sync_requested` event is dispatched.
+- [x] After the sidecar first reports `ready`, the start-up routine dispatches `sync_requested` with origin `startup` for each retailer whose `last_success_at` is not null and for no retailer whose `last_success_at` is null.
+- [x] The start-up routine dispatches at most once per application run, including after a sidecar restart, and dispatches nothing when the status call fails.
+- [x] No production module of this feature schedules a sync from a timer: with the fake scheduler advanced while every retailer is `idle`, no `sync_requested` event is dispatched.
 
 ### Sync state machine
 
-- [ ] The reducer produces the state and effects listed in the transition table of `## Sync State Machine` for each listed pair of state and event.
-- [ ] The reducer returns the unchanged state and an empty effect list for each pair of state and event that the transition table does not list.
-- [ ] Every transition that changes the state includes a `publish_status` effect.
-- [ ] In `syncing` with origin `user`, `page_classified(login)` yields `login_required` with `windowVisible: true` and a `show_window` effect, and `page_classified(challenge)` or `page_classified(unknown)` yields `challenge_shown` with `windowVisible: true` and a `show_window` effect.
-- [ ] In `syncing` with origin `startup`, `page_classified(login)`, `page_classified(challenge)`, and `page_classified(unknown)` yield the matching paused state with `windowVisible: false` and no `show_window` effect.
-- [ ] In a paused state with `windowVisible: false`, `show_window_requested` sets `windowVisible: true` and emits `show_window`.
-- [ ] In a paused state, `page_classified(order_history)` yields `syncing` and a `hide_window` effect, and no other event moves a paused state to `syncing`.
-- [ ] In a paused state the controller issues no `loadURL`, no input event, and no retry, and advancing the fake scheduler by any duration leaves the paused state unchanged.
-- [ ] A paused Target controller leaves the Walmart controller's state, window, and submissions unchanged, and the reverse.
-- [ ] `settle_timeout` or a final `page_settled` with `captureCount` 0 yields `error(no_expected_payload)`; with `captureCount` of at least 1 it yields phase `submitting` and a `submit` effect.
-- [ ] A -32007 reply to `orders.sync.submit` yields phase `waiting_for_sidecar` and a retry through the injected `Timers`; exhaustion of the attempt limit yields `error(sidecar_unavailable)`.
-- [ ] A -32004 task failure yields `error(unknown_shape)`, and any other submit failure yields `error(sidecar_unavailable)`.
-- [ ] `sync_requested` in `error` starts a new sync, and `cancel_requested` in `syncing` or a paused state yields `idle` with `lastOutcome: cancelled` and a `hide_window` effect.
-- [ ] `classifyPage` returns `challenge` for a challenge path pattern and for status 403 or 429, `login` for a login path pattern and for status 401 on a capture-rule response, `order_history` for an order-history pattern, and `unknown` for an allowlisted host with no matching pattern.
-- [ ] `classifyPage` returns `challenge` when both a challenge signal and a login signal are present, and `login` when both a login signal and an order-history signal are present.
+- [x] The reducer produces the state and effects listed in the transition table of `## Sync State Machine` for each listed pair of state and event.
+- [x] The reducer returns the unchanged state and an empty effect list for each pair of state and event that the transition table does not list.
+- [x] Every transition that changes the state includes a `publish_status` effect.
+- [x] In `syncing` with origin `user`, `page_classified(login)` yields `login_required` with `windowVisible: true` and a `show_window` effect, and `page_classified(challenge)` or `page_classified(unknown)` yields `challenge_shown` with `windowVisible: true` and a `show_window` effect.
+- [x] In `syncing` with origin `startup`, `page_classified(login)`, `page_classified(challenge)`, and `page_classified(unknown)` yield the matching paused state with `windowVisible: false` and no `show_window` effect.
+- [x] In a paused state with `windowVisible: false`, `show_window_requested` sets `windowVisible: true` and emits `show_window`.
+- [x] In a paused state, `page_classified(order_history)` yields `syncing` and a `hide_window` effect, and no other event moves a paused state to `syncing`.
+- [x] In a paused state the controller issues no `loadURL`, no input event, and no retry, and advancing the fake scheduler by any duration leaves the paused state unchanged.
+- [x] A paused Target controller leaves the Walmart controller's state, window, and submissions unchanged, and the reverse.
+- [x] `settle_timeout` or a final `page_settled` with `captureCount` 0 yields `error(no_expected_payload)`; with `captureCount` of at least 1 it yields phase `submitting` and a `submit` effect.
+- [x] A -32007 reply to `orders.sync.submit` yields phase `waiting_for_sidecar` and a retry through the injected `Timers`; exhaustion of the attempt limit yields `error(sidecar_unavailable)`.
+- [x] A -32004 task failure yields `error(unknown_shape)`, and any other submit failure yields `error(sidecar_unavailable)`.
+- [x] `sync_requested` in `error` starts a new sync, and `cancel_requested` in `syncing` or a paused state yields `idle` with `lastOutcome: cancelled` and a `hide_window` effect.
+- [x] `classifyPage` returns `challenge` for a challenge path pattern and for status 403 or 429, `login` for a login path pattern and for status 401 on a capture-rule response, `order_history` for an order-history pattern, and `unknown` for an allowlisted host with no matching pattern.
+- [x] `classifyPage` returns `challenge` when both a challenge signal and a login signal are present, and `login` when both a login signal and an order-history signal are present.
 
 ### Capture
 
-- [ ] The capture filter accepts a response only when host, path pattern, status 200, and MIME type match a capture rule of the profile, and the debugger adapter requests a body only for an accepted response.
-- [ ] The envelope built for an accepted response holds `kind`, `rule`, and `body` and holds no URL, header, or cookie value.
-- [ ] A body above the per-capture cap, or a capture count above the per-submission cap, raises `capture_limit_exceeded`, yields `error(capture_limit_exceeded)`, and sends no `orders.sync.submit` request.
-- [ ] A profile function that reads an order identifier for a URL template rejects a value that does not match `^[A-Za-z0-9-]{1,64}$`, and the rejected value appears in no `load_url` effect.
-- [ ] Retailer profiles pass profile validation: every start URL and URL template is `https:` and its host is in the profile's own allowlist.
+- [x] The capture filter accepts a response only when host, path pattern, status 200, and MIME type match a capture rule of the profile, and the debugger adapter requests a body only for an accepted response.
+- [x] The envelope built for an accepted response holds `kind`, `rule`, and `body` and holds no URL, header, or cookie value.
+- [x] A body above the per-capture cap, or a capture count above the per-submission cap, raises `capture_limit_exceeded`, yields `error(capture_limit_exceeded)`, and sends no `orders.sync.submit` request.
+- [x] A profile function that reads an order identifier for a URL template rejects a value that does not match `^[A-Za-z0-9-]{1,64}$`, and the rejected value appears in no `load_url` effect.
+- [x] Retailer profiles pass profile validation: every start URL and URL template is `https:` and its host is in the profile's own allowlist.
 
 ### Stored login
 
@@ -826,11 +826,11 @@ Live-site correctness is excluded (D5).
 - [x] No result of a renderer-callable method contains a stored user name or password: after `set_login`, the results of `orders.sync.status`, `orders.sync.set_login`, and `orders.sync.clear_login` contain neither synthetic value.
 - [x] `orders.sync.login_secret` returns `{enabled: false}` when `store_password` is off or either value is not stored, and returns the stored user name and password when `store_password` is on and both values are stored.
 - [x] The main-only set contains `orders.sync.submit` and `orders.sync.login_secret`, and a `CHANNEL_INVOKE` call naming either method resolves to a -32601 outcome without reaching the sidecar client.
-- [ ] The login fill inserts text only when the state is `login_required`, the window is visible, the URL is `https:` on an allowlisted host with a login path, and the locator reports a single visible password input in the main document; with any precondition false, `insertText` is not called.
-- [ ] The login fill calls `insertText` with the secret and passes no secret to `executeJavaScript` or `executeJavaScriptInIsolatedWorld`; the locator script text is identical for every secret.
-- [ ] The login fill sends no click, key, or submit input, and runs at most once per entry into `login_required`.
-- [ ] No fill occurs in `challenge_shown`, and a secret that arrives after the state has left `login_required` is discarded without an `insertText` call.
-- [ ] With a log capture attached, the fill path, the submit path, and the stored-login handlers emit no log line that contains the synthetic user name, the synthetic password, or a capture body.
+- [x] The login fill inserts text only when the state is `login_required`, the window is visible, the URL is `https:` on an allowlisted host with a login path, and the locator reports a single visible password input in the main document; with any precondition false, `insertText` is not called.
+- [x] The login fill calls `insertText` with the secret and passes no secret to `executeJavaScript` or `executeJavaScriptInIsolatedWorld`; the locator script text is identical for every secret.
+- [x] The login fill sends no click, key, or submit input, and runs at most once per entry into `login_required`.
+- [x] No fill occurs in `challenge_shown`, and a secret that arrives after the state has left `login_required` is discarded without an `insertText` call.
+- [x] With a log capture attached, the fill path, the submit path, and the stored-login handlers emit no log line that contains the synthetic user name, the synthetic password, or a capture body.
 
 ### Retailer adapters and import
 

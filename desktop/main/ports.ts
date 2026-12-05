@@ -126,6 +126,66 @@ export interface IpcMainLike {
   handle(channel: string, handler: IpcInvokeHandler): void;
 }
 
+/** The part of Electron `webContents.debugger` the retailer capture uses (spec D1). */
+export interface DebuggerLike {
+  attach(protocolVersion?: string): void;
+  detach(): void;
+  isAttached(): boolean;
+  /** Send a DevTools protocol command; resolves with the command result. */
+  sendCommand(
+    method: string,
+    params?: Record<string, unknown>,
+  ): Promise<unknown>;
+  on(
+    event: "message",
+    listener: (event: unknown, method: string, params: unknown) => void,
+  ): unknown;
+  on(
+    event: "detach",
+    listener: (event: unknown, reason: string) => void,
+  ): unknown;
+}
+
+/** The part of a retailer window `webContents` the sync engine uses. */
+export interface RetailerWebContentsLike {
+  readonly debugger: DebuggerLike;
+  loadURL(url: string): Promise<void>;
+  /** The current main-frame URL. */
+  getURL(): string;
+  /** Insert text into the focused element, as typing would. */
+  insertText(text: string): Promise<void>;
+  /** Run constant script source in an isolated world and resolve with its value. */
+  executeJavaScriptInIsolatedWorld(
+    worldId: number,
+    scripts: { code: string }[],
+  ): Promise<unknown>;
+  focus(): void;
+  /** Present on Electron `webContents`; the sync engine never calls it. */
+  sendInputEvent(event: unknown): void;
+}
+
+/** The part of a hidden retailer `BrowserWindow` the sync engine uses. */
+export interface RetailerWindowLike {
+  readonly webContents: RetailerWebContentsLike;
+  show(): void;
+  hide(): void;
+  isVisible(): boolean;
+}
+
+/** The part of an Electron retailer `session` whose permission handlers are set. */
+export interface RetailerSessionLike {
+  setPermissionRequestHandler(
+    handler: (
+      webContents: unknown,
+      permission: string,
+      callback: (granted: boolean) => void,
+    ) => void,
+  ): void;
+  setPermissionCheckHandler(
+    handler: (webContents: unknown, permission: string) => boolean,
+  ): void;
+}
+
 /** File dialogs, implemented over Electron `dialog` for the main window. */
 export interface DialogPort {
   showOpenDialog(

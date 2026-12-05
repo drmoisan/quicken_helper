@@ -99,12 +99,12 @@ match between the retailer profiles and the live sites is a known risk and is no
 
 - [ ] The Target panel and the Walmart panel appear in the Orders source registry, and each shows `idle` with a `Sync now` action before any sync.
 - [ ] Pressing `Sync now` in a retailer panel sends a `start` command for that retailer only, and the panel shows `syncing` when the status arrives.
-- [ ] When a login page is detected in a sync started by the user, that retailer's status becomes `login required` and the retailer window is shown.
-- [ ] While the status is `login required`, the application loads no URL, sends no input, and submits no form in the retailer window.
-- [ ] When the order-history page is reached after the user signs in, the retailer window is hidden and the status returns to `syncing`.
+- [x] When a login page is detected in a sync started by the user, that retailer's status becomes `login required` and the retailer window is shown.
+- [x] While the status is `login required`, the application loads no URL, sends no input, and submits no form in the retailer window.
+- [x] When the order-history page is reached after the user signs in, the retailer window is hidden and the status returns to `syncing`.
 - [ ] After a successful submission the panel shows `idle` with the sync time and the number of imported orders, and the orders are stored through the import service from the sync start date (default `2025-01-01`).
 - [x] A second sync of the same synthetic captures creates no additional order.
-- [ ] A sync of one retailer changes nothing in the other retailer's status, window, or stored data.
+- [x] A sync of one retailer changes nothing in the other retailer's status, window, or stored data.
 - [ ] When the captured payload has an unknown shape, the panel shows `error` with the unknown-shape sentence, no order is imported, and the panel offers `Sync now` again.
 - [ ] The retailer window has no preload bridge, and no status delivered to the panel contains page content, a URL, or a payload value.
 - [ ] A synced order whose items do not add up to its stated subtotal, or whose parts do not add up to its stated total, is not stored while the other orders of the sync are, and the panel lists it with its order identifier, reason, and stated amounts.
@@ -113,28 +113,28 @@ match between the retailer profiles and the live sites is a known risk and is no
 
 - [ ] With nothing stored, the retailer panel shows the stored-login option (the existing `retailers.<id>.store_password` setting) as off for each retailer.
 - [ ] Storing a user name and password in one retailer's panel turns the option on for that retailer only, and the panel never displays the stored password or receives it from the application.
-- [ ] With the option on, the login form is filled once when the retailer window is visible on a login page with a single visible password field, and no sign-in control is activated.
-- [ ] With the option off, or on a page that is not a login page of the retailer's allowlisted host, nothing is inserted.
+- [x] With the option on, the login form is filled once when the retailer window is visible on a login page with a single visible password field, and no sign-in control is activated.
+- [x] With the option off, or on a page that is not a login page of the retailer's allowlisted host, nothing is inserted.
 - [x] Clearing the stored login removes both stored values and turns the option off.
 
 ### Flow 3: challenge pause
 
-- [ ] When a challenge page, an unrecognized page, or a 403 or 429 response is detected in a sync started by the user, that retailer's status becomes `challenge shown` and the retailer window is shown.
-- [ ] While the status is `challenge shown`, the application loads no URL, sends no input, inserts no stored login, and does not retry, for any elapsed time on the fake scheduler.
-- [ ] A page that shows both a challenge signal and a login signal is treated as a challenge.
-- [ ] When the order-history page is reached after the user completes the challenge, the window is hidden and the sync continues from `syncing`.
-- [ ] A challenge pause of one retailer does not stop or delay a sync of the other retailer.
-- [ ] Pressing `Cancel` during a pause, or closing the retailer window, returns the retailer to `idle` with the outcome `cancelled` and imports nothing.
+- [x] When a challenge page, an unrecognized page, or a 403 or 429 response is detected in a sync started by the user, that retailer's status becomes `challenge shown` and the retailer window is shown.
+- [x] While the status is `challenge shown`, the application loads no URL, sends no input, inserts no stored login, and does not retry, for any elapsed time on the fake scheduler.
+- [x] A page that shows both a challenge signal and a login signal is treated as a challenge.
+- [x] When the order-history page is reached after the user completes the challenge, the window is hidden and the sync continues from `syncing`.
+- [x] A challenge pause of one retailer does not stop or delay a sync of the other retailer.
+- [x] Pressing `Cancel` during a pause, or closing the retailer window, returns the retailer to `idle` with the outcome `cancelled` and imports nothing.
 
 ### Flow 4: start-up sync
 
-- [ ] At application start, after the sidecar is ready, a sync starts for each retailer that has a recorded successful sync and for no retailer without one.
-- [ ] A start-up sync whose session is still valid completes without the retailer window being shown.
+- [x] At application start, after the sidecar is ready, a sync starts for each retailer that has a recorded successful sync and for no retailer without one.
+- [x] A start-up sync whose session is still valid completes without the retailer window being shown.
 - [ ] A start-up sync that detects a login page sets the status `login required`, does not show the retailer window, and the panel offers `Show window`.
 - [ ] A start-up sync that detects a challenge sets the status `challenge shown`, does not show the retailer window, and the panel offers `Show window`.
 - [ ] Pressing `Show window` shows the retailer window and leaves the status unchanged.
-- [ ] No sync starts from a timer: with the application idle and the fake scheduler advanced, no sync is requested.
-- [ ] When the sidecar is busy with another task at start-up, the submission waits and is retried, and the panel shows `syncing`.
+- [x] No sync starts from a timer: with the application idle and the fake scheduler advanced, no sync is requested.
+- [x] When the sidecar is busy with another task at start-up, the submission waits and is retried, and the panel shows `syncing`.
 
 ### Flow 5: receipt paste
 
