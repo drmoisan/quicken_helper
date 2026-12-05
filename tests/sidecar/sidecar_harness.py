@@ -317,6 +317,11 @@ D3_METHODS: list[str] = [
     "categories.profile.set",
     "categories.versions.list",
     "convert.run",
+    "grocery.analysis.run",
+    "grocery.lists.correct",
+    "grocery.lists.get",
+    "grocery.overrides.status",
+    "grocery.report.get",
     "match.categories.list",
     "match.categories.pair",
     "match.categories.run",
@@ -345,7 +350,14 @@ D3_METHODS: list[str] = [
 ]
 D3_METHODS.sort()
 # The methods that the probe view and grocery baseline feature adds.
-ADDED_METHODS: tuple[str, ...] = ("probe.run",)
+ADDED_METHODS: tuple[str, ...] = (
+    "probe.run",
+    "grocery.analysis.run",
+    "grocery.report.get",
+    "grocery.lists.get",
+    "grocery.lists.correct",
+    "grocery.overrides.status",
+)
 # A one-account QIF file with one transaction, for the real loader.
 QIF_TEXT = (
     "!Account\nNChecking\nTBank\n^\n!Type:Bank\n"

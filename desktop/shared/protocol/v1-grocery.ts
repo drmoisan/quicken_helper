@@ -57,3 +57,112 @@ export interface GrocerySettingsDocument {
 
 /** A partial change of the `grocery` settings section: every member is optional. */
 export type GrocerySettingsChanges = Partial<GrocerySettingsDocument>;
+
+/** An optional inclusive range of ISO dates (`YYYY-MM-DD`). */
+export interface GroceryDateRange {
+  /** The first date of the range; omitted, the range has no lower bound. */
+  readonly date_from?: string;
+  /** The last date of the range; omitted, the range has no upper bound. */
+  readonly date_to?: string;
+}
+
+/** Parameters of `grocery.analysis.run`. */
+export interface GroceryAnalysisRunParams extends GroceryDateRange {
+  /** Whether stored lines of the range are recomputed; omitted, it is false. */
+  readonly reanalyze?: boolean;
+}
+
+/** The `task.finished` result of `grocery.analysis.run`. */
+export interface GroceryAnalysisFinishedResult {
+  /** `disabled` when the analysis setting is off; nothing was analyzed then. */
+  readonly status: "completed" | "disabled";
+  readonly items_analyzed: number;
+  readonly transactions_analyzed: number;
+  /** The number of analyzed lines that need review. */
+  readonly flagged_count: number;
+  /** The number of transactions whose buckets do not sum to the subtotal. */
+  readonly mismatch_count: number;
+}
+
+/** The classification of a grocery item. */
+export type GroceryClassification = "necessary" | "discretionary";
+
+/** The four bucket amounts of a transaction or a report, as decimal strings. */
+export interface GroceryBuckets {
+  readonly subtotal: string;
+  readonly necessary: string;
+  readonly premium: string;
+  readonly discretionary: string;
+}
+
+/** One analyzed item of a report transaction. */
+export interface GroceryReportItem {
+  readonly description: string;
+  readonly classification: GroceryClassification;
+  /** Whether the classification came from the list file or from a judgment. */
+  readonly source_tag: "List" | "Judgment";
+  /** The origin of the baseline price; null for a discretionary item. */
+  readonly baseline_source: "override" | "bls" | "estimated" | null;
+  /** The review flag and the reason codes of the item. */
+  readonly flags: readonly string[];
+}
+
+/** One transaction row of the grocery report. */
+export interface GroceryReportTransaction extends GroceryBuckets {
+  readonly transaction_key: string;
+  /** The purchase date (`YYYY-MM-DD`). */
+  readonly date: string;
+  readonly merchant: string;
+  /** `mismatch` when the buckets do not sum to the subtotal. */
+  readonly status: "ok" | "mismatch";
+  readonly items: readonly GroceryReportItem[];
+}
+
+/** Result of `grocery.report.get`. */
+export interface GroceryReportResult {
+  /** Sums over `transactions` only. */
+  readonly totals: GroceryBuckets;
+  readonly transactions: readonly GroceryReportTransaction[];
+}
+
+/** One canonical entry of a grocery list with its aliases. */
+export interface GroceryListEntry {
+  readonly canonical: string;
+  readonly aliases: readonly string[];
+}
+
+/** Result of `grocery.lists.get`. */
+export interface GroceryListsResult {
+  /** The version of the active lists; a correction changes it. */
+  readonly version: string;
+  readonly necessary: readonly GroceryListEntry[];
+  readonly discretionary: readonly GroceryListEntry[];
+}
+
+/** Parameters of `grocery.lists.correct`. */
+export interface GroceryCorrectParams {
+  /** The item description being corrected. */
+  readonly description: string;
+  /** The list the description belongs to. */
+  readonly classification: GroceryClassification;
+  /** The entry that receives the description as an alias; omitted, an entry is created. */
+  readonly canonical?: string;
+}
+
+/** Result of `grocery.lists.correct`. */
+export interface GroceryCorrectResult {
+  /** The list version after the correction. */
+  readonly version: string;
+  /** Whether the lists changed. */
+  readonly applied: boolean;
+}
+
+/** Result of `grocery.overrides.status`: the state of the baseline override table. */
+export interface GroceryOverridesResult {
+  readonly path: string;
+  readonly present: boolean;
+  /** False when the table exists and failed validation. */
+  readonly valid: boolean;
+  readonly entry_count: number;
+  readonly errors: readonly string[];
+}

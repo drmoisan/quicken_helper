@@ -21,6 +21,7 @@ import {
 } from "../../../desktop/shared/protocol/v1-methods";
 
 import { categorizeMethodFixtures } from "./categorize-fixtures";
+import { groceryMethodFixtures } from "./grocery-fixtures";
 
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
 // They read committed files only and write nothing.
@@ -247,7 +248,14 @@ const familyProfile: FamilyProfileDocument = {
 // One typed fixture per method: the compiler checks each against MethodMap, and the
 // tests below check each against the method schema.
 /** The methods that the probe view and grocery baseline feature adds. */
-const ADDED_METHODS: readonly string[] = ["probe.run"];
+const ADDED_METHODS: readonly string[] = [
+  "probe.run",
+  "grocery.analysis.run",
+  "grocery.report.get",
+  "grocery.lists.get",
+  "grocery.lists.correct",
+  "grocery.overrides.status",
+];
 
 const methodFixtures: {
   readonly [M in MethodName]: {
@@ -317,6 +325,7 @@ const methodFixtures: {
     },
     result: { task_id: "task-1" },
   },
+  ...groceryMethodFixtures,
   "match.categories.list": {
     params: {},
     result: {
@@ -627,6 +636,7 @@ describe("sidecar protocol v1 contract", () => {
 
     // Assert
     expect(missing).toEqual([]);
+    expect(ADDED_METHODS).toHaveLength(6);
     expect(ADDED_METHODS).toContain("probe.run");
   });
 

@@ -1,0 +1,43 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "totals": {
+      "subtotal": "21.82",
+      "necessary": "15.28",
+      "premium": "2.45",
+      "discretionary": "4.09"
+    },
+    "transactions": [
+      {
+        "transaction_key": "synthetic-transaction-1",
+        "date": "2026-01-05",
+        "merchant": "Synthetic Grocer",
+        "subtotal": "21.82",
+        "necessary": "15.28",
+        "premium": "2.45",
+        "discretionary": "4.09",
+        "status": "ok",
+        "items": [
+          {
+            "description": "Organic Large Eggs 12 ct",
+            "classification": "necessary",
+            "source_tag": "List",
+            "baseline_source": "bls",
+            "flags": []
+          },
+          {
+            "description": "Seasonal Snack Mix",
+            "classification": "discretionary",
+            "source_tag": "Judgment",
+            "baseline_source": null,
+            "flags": [
+              "review",
+              "low_confidence"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

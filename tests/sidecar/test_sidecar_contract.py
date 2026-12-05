@@ -20,6 +20,7 @@ from typing import Any, Protocol, cast
 import pytest
 from categories_fakes import CategoryServicesFactory
 from categorize_harness import ContractCategorizer
+from grocery_handler_support import FakeGroceryService
 from jsonschema import Draft202012Validator, ValidationError
 from orders_harness import memory_backend, seed
 from referencing import Registry
@@ -41,6 +42,7 @@ from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.data_model.q_wrapper import QTransaction
+from quicken_helper.grocery.analysis import GroceryAnalysisService
 from quicken_helper.orders.qif_source import QifTransactionSource
 from quicken_helper.settings.model import DEFAULT_SETTINGS
 from quicken_helper.settings.store import SettingsSnapshot
@@ -73,6 +75,7 @@ CATEGORY_PROFILE: JsonObject = {
 LONG_RUNNING = (
     "categorize.run",
     "convert.run",
+    "grocery.analysis.run",
     "match.categories.run",
     "match.transactions.run",
     "orders.match.run",
@@ -82,6 +85,8 @@ LONG_RUNNING = (
     "session.save",
 )
 NOTIFICATIONS = ("task.finished", "task.progress")
+# The bucket amounts of the grocery report, which cross the protocol as decimals.
+MONEY_FIELDS = ("subtotal", "necessary", "premium", "discretionary")
 
 
 class SchemaValidator(Protocol):
@@ -177,7 +182,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 43
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 48
 
 
 def committing_loader(
@@ -228,6 +233,8 @@ class Session:
         first_key: The transaction key of the first bank row.
         bank: The bank rows that ``a.qif`` loads.
         categorizer: The categorization service and its drive steps.
+        grocery: The recording fake grocery service.
+        next_id: The id of the next request.
     """
 
     def __init__(self, executor: InlineExecutor | QueuedExecutor | None = None) -> None:
@@ -260,6 +267,7 @@ class Session:
         self.first_key = loaded.transactions[0].key
         self.bank = bank
         self.categorizer = ContractCategorizer(self.orders.database)
+        self.grocery = FakeGroceryService()
 
         def load_qif(*args: Any) -> list[ITransaction]:
             """Fail ``bad.qif`` with a parse error; load the bank rows otherwise."""
@@ -299,6 +307,7 @@ class Session:
             open_category_services=CategoryServicesFactory(),
             categorization=self.categorizer.provide,
             run_probe=lambda qdx, qif, out: ("# QDX Probe (synthetic)", []),
+            grocery_service=lambda: cast("GroceryAnalysisService", self.grocery),
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -368,6 +377,14 @@ def drive_all_methods(session: Session) -> None:
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("probe.run", {"qdx_path": "exists"})
+    session.send("grocery.analysis.run", {"date_from": "2026-01-01"})
+    session.send("grocery.report.get", {"date_to": "2026-01-31"})
+    session.send("grocery.lists.get")
+    session.send(
+        "grocery.lists.correct",
+        {"description": "synthetic item", "classification": "necessary"},
+    )
+    session.send("grocery.overrides.status")
     session.send("match.transactions.run", {"min_score": 40})
     session.send("match.transactions.unpair", {"bank_index": 1})
     session.send("match.transactions.list", {"include_reasons": True})
@@ -449,7 +466,63 @@ def test_added_methods_are_in_handshake() -> None:
     # Assert
     methods = session.sink.messages[-1]["result"]["methods"]
     assert set(ADDED_METHODS) <= set(methods)
+    assert len(ADDED_METHODS) == 6
     assert "probe.run" in ADDED_METHODS
+
+
+def money_properties(node: object) -> Iterator[tuple[str, object]]:
+    """Yield ``(name, schema)`` of every property named as a bucket amount under ``node``."""
+    if isinstance(node, dict):
+        mapping = cast("dict[str, Any]", node)
+        properties = cast("dict[str, Any]", mapping.get("properties", {}))
+        # Report the bucket-named properties of this object schema.
+        for name in MONEY_FIELDS:
+            if name in properties:
+                yield name, properties[name]
+        # Descend into every member, so nested rows and items are reached.
+        for value in mapping.values():
+            yield from money_properties(value)
+    elif isinstance(node, list):
+        # A list holds sub-schemas (``allOf``) or plain values; walk each one.
+        for value in cast("list[object]", node):
+            yield from money_properties(value)
+
+
+def test_grocery_money_fields_reference_decimal() -> None:
+    """Every grocery money field is exactly a ``$ref`` to the common decimal (FR-28)."""
+    # Arrange
+    decimal_ref = {"$ref": "../common.schema.json#/$defs/decimal"}
+    # Read the schema of each grocery method this feature adds.
+    schemas = {
+        method: read_json(CONTRACT_ROOT / "methods" / f"{method}.schema.json")
+        for method in ADDED_METHODS
+        if method.startswith("grocery.")
+    }
+    report = schemas["grocery.report.get"]["$defs"]["result"]["properties"]
+    row = report["transactions"]["items"]["properties"]
+
+    # Act
+    # ``grocery.lists.get`` is left out of the walk: its ``necessary`` and
+    # ``discretionary`` members are the two entry lists, not amounts.
+    found = {
+        method: list(money_properties(schema))
+        for method, schema in schemas.items()
+        if method != "grocery.lists.get"
+    }
+
+    # Assert
+    assert len(schemas) == 5
+    assert [report["totals"]["properties"][name] for name in MONEY_FIELDS] == (
+        [decimal_ref] * 4
+    )
+    assert [row[name] for name in MONEY_FIELDS] == [decimal_ref] * 4
+    assert len(found["grocery.report.get"]) == 8
+    # No bucket-named property of any walked schema is a plain string.
+    for method, properties in found.items():
+        assert all(schema == decimal_ref for _, schema in properties), method
+    lists = schemas["grocery.lists.get"]["$defs"]["result"]["properties"]
+    assert lists["necessary"]["type"] == "array"
+    assert lists["discretionary"]["type"] == "array"
 
 
 def test_each_d4_error_response_validates(registry: Registry[Any]) -> None:

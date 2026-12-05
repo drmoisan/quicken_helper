@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/grocery.report.get.schema.json",
+  "title": "grocery.report.get method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "date_from": {
+          "$ref": "../common.schema.json#/$defs/date"
+        },
+        "date_to": {
+          "$ref": "../common.schema.json#/$defs/date"
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "totals": {
+          "type": "object",
+          "properties": {
+            "subtotal": {
+              "$ref": "../common.schema.json#/$defs/decimal"
+            },
+            "necessary": {
+              "$ref": "../common.schema.json#/$defs/decimal"
+            },
+            "premium": {
+              "$ref": "../common.schema.json#/$defs/decimal"
+            },
+            "discretionary": {
+              "$ref": "../common.schema.json#/$defs/decimal"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "subtotal",
+            "necessary",
+            "premium",
+            "discretionary"
+          ]
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "transaction_key": {
+                "type": "string"
+              },
+              "date": {
+                "$ref": "../common.schema.json#/$defs/date"
+              },
+              "merchant": {
+                "type": "string"
+              },
+              "subtotal": {
+                "$ref": "../common.schema.json#/$defs/decimal"
+              },
+              "necessary": {
+                "$ref": "../common.schema.json#/$defs/decimal"
+              },
+              "premium": {
+                "$ref": "../common.schema.json#/$defs/decimal"
+              },
+              "discretionary": {
+                "$ref": "../common.schema.json#/$defs/decimal"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "mismatch"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "classification": {
+                      "enum": [
+                        "necessary",
+                        "discretionary"
+                      ]
+                    },
+                    "source_tag": {
+                      "enum": [
+                        "List",
+                        "Judgment"
+                      ]
+                    },
+                    "baseline_source": {
+                      "enum": [
+                        "override",
+                        "bls",
+                        "estimated",
+                        null
+                      ]
+                    },
+                    "flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "description",
+                    "classification",
+                    "source_tag",
+                    "baseline_source",
+                    "flags"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "transaction_key",
+              "date",
+              "merchant",
+              "subtotal",
+              "necessary",
+              "premium",
+              "discretionary",
+              "status",
+              "items"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "totals",
+        "transactions"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "grocery.report.get"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

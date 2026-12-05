@@ -28,7 +28,12 @@ from grocery_handler_support import (
     grocery_context,
     run_to_finish,
 )
-from sidecar_harness import finished_of, make_handler_context
+from sidecar_harness import (
+    QueuedExecutor,
+    finished_of,
+    make_dispatch_harness,
+    make_handler_context,
+)
 
 from quicken_helper.data_model.q_wrapper import QTransaction
 from quicken_helper.grocery.analysis import GroceryAnalysisService
@@ -551,3 +556,38 @@ def test_grocery_sync_methods_map_os_error_to_32003(method: str) -> None:
     # Assert
     assert caught.value.code == -32003
     assert caught.value.data == {"reason": "PermissionError"}
+
+
+def test_grocery_sync_method_is_busy_while_task_runs() -> None:
+    """While the analysis task is pending, each synchronous grocery method is -32007."""
+    # Arrange
+    service = FakeGroceryService()
+    executor = QueuedExecutor()
+    harness = make_dispatch_harness(
+        SidecarServices(
+            grocery_service=lambda: cast("GroceryAnalysisService", service)
+        ),
+        executor,
+    )
+    started = harness.send("grocery.analysis.run", request_id=1)
+    busy_before = harness.context.tasks.is_busy
+
+    # Act
+    # Each synchronous method is sent with its own request id while the task
+    # stays queued.
+    answers = [
+        harness.send(method, METHOD_PARAMS[method] or None, request_id=index)
+        for index, method in enumerate(SYNC_METHODS, start=2)
+    ]
+
+    # Assert
+    assert started["result"] == {"task_id": "task-1"}
+    assert busy_before is True
+    assert len(answers) == 4
+    # Every answer is the busy error; none carries a result.
+    for answer in answers:
+        assert "result" not in answer
+        assert answer["error"]["code"] == -32007
+        assert answer["error"]["message"] == "busy"
+    assert service.calls == []
+    assert harness.context.tasks.is_busy

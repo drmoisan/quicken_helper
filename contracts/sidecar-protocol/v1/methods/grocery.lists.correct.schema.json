@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/grocery.lists.correct.schema.json",
+  "title": "grocery.lists.correct method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "necessary",
+            "discretionary"
+          ]
+        },
+        "canonical": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "classification"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "applied": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "applied"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "grocery.lists.correct"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

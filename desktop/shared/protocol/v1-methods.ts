@@ -4,6 +4,13 @@
  */
 
 import type {
+  GroceryAnalysisRunParams,
+  GroceryCorrectParams,
+  GroceryCorrectResult,
+  GroceryDateRange,
+  GroceryListsResult,
+  GroceryOverridesResult,
+  GroceryReportResult,
   GrocerySettingsChanges,
   GrocerySettingsDocument,
   ProbeRunParams,
@@ -557,6 +564,20 @@ export interface MethodMap {
     result: TaskRef;
   };
   "convert.run": { params: ConvertRunParams; result: TaskRef };
+  "grocery.analysis.run": { params: GroceryAnalysisRunParams; result: TaskRef };
+  "grocery.lists.correct": {
+    params: GroceryCorrectParams;
+    result: GroceryCorrectResult;
+  };
+  "grocery.lists.get": { params: EmptyParams; result: GroceryListsResult };
+  "grocery.overrides.status": {
+    params: EmptyParams;
+    result: GroceryOverridesResult;
+  };
+  "grocery.report.get": {
+    params: GroceryDateRange;
+    result: GroceryReportResult;
+  };
   "match.categories.list": {
     params: EmptyParams;
     result: {
@@ -683,6 +704,11 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "categorize.rules.list": true,
   "categorize.run": true,
   "convert.run": true,
+  "grocery.analysis.run": true,
+  "grocery.lists.correct": true,
+  "grocery.lists.get": true,
+  "grocery.overrides.status": true,
+  "grocery.report.get": true,
   "match.categories.list": true,
   "match.categories.pair": true,
   "match.categories.run": true,

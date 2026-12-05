@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "result": {
+    "path": "data/grocery/baseline-overrides.json",
+    "present": true,
+    "valid": true,
+    "entry_count": 2,
+    "errors": []
+  }
+}

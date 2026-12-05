@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/grocery.lists.get.schema.json",
+  "title": "grocery.lists.get method",
+  "$defs": {
+    "params": {
+      "$ref": "../common.schema.json#/$defs/empty_params"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "necessary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canonical": {
+                "type": "string"
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "canonical",
+              "aliases"
+            ]
+          }
+        },
+        "discretionary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "canonical": {
+                "type": "string"
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "canonical",
+              "aliases"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "necessary",
+        "discretionary"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "grocery.lists.get"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}
