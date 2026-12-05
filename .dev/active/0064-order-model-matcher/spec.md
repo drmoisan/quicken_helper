@@ -381,7 +381,7 @@ Planner decisions recorded for this child; each is decided and binding on the at
 - [x] `npm run lint:arch` passes with the new `desktop/renderer/orders/` files.
 - [x] Every new or modified Python production file meets line >= 85% and branch >= 75% coverage read per file from `artifacts/python/coverage.json`, every new or modified TypeScript production file meets the same thresholds in the Jest per-file gate, and no production file is excluded from measurement.
 - [x] No runtime dependency is added to `pyproject.toml` or `package.json` by this child.
-- [ ] The privacy scan (`python -m scripts.privacy.check_private_data`) passes in `range` and `tree` modes on the branch, and no `.qif`, `.csv`, `.db`, or `.sqlite` file is added.
+- [x] The privacy scan (`python -m scripts.privacy.check_private_data`) passes in `range` and `tree` modes on the branch, and no `.qif`, `.csv`, `.db`, or `.sqlite` file is added.
 - [x] No test creates a temporary file or database file, sleeps, waits on a real timer, opens a network connection, or starts a subprocess.
 
 ## Traceability to Epic Decisions
