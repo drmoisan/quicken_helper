@@ -545,7 +545,7 @@ Renderer settings panel
 - [x] AC-42: Reload shows a rejection message, the issues, and the unchanged active version when `accepted` is false, and refreshes the version list after every reload.
 - [x] AC-43: The family profile editor adds and removes child rows and celebration-date rows, disables Save while the label pattern or date format check fails, sends `categories.profile.set` with the converted params on Save, and shows the failing path on -32602 and an I/O message on -32003.
 - [x] AC-44: A -32007 response on any settings call shows the busy message and triggers no retry; the settings view registers no sidecar status listener, and the existing `app.test.tsx` and `app.status-banner.test.tsx` expectations pass unchanged.
-- [ ] AC-45: `npm run lint:arch` passes with `desktop/renderer/settings/` importing only renderer and `shared` modules, and `jest.config.cjs` lists every executable settings file in `settingsProductionFiles`.
+- [x] AC-45: `npm run lint:arch` passes with `desktop/renderer/settings/` importing only renderer and `shared` modules, and `jest.config.cjs` lists every executable settings file in `settingsProductionFiles`.
 
 Packaging, privacy, coverage
 
