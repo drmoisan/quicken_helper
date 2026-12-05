@@ -214,17 +214,17 @@ The research section 3.5 example (all values invented) is the reference fixture:
 - [x] A test asserts that each judgment request sent through the `GroceryJudge` adapter carries only `description` and `merchant`.
 - [x] The grocery report view under `desktop/renderer/grocery/` invokes `grocery.analysis.run` on open, displays the subtotal, necessary, premium, and discretionary totals and per-transaction rows with source tags, shows mismatch rows as errors, submits corrections, shows override-table status, and offers no export.
 - [x] The Probe view under `desktop/renderer/probe/` accepts the QDX, data-model, and output paths through text fields and the existing `openFile` and `saveFile` bridge members, displays the report text and the CLI summary lines, shows the missing-QDX error inline, and sends `task.cancel` on Cancel.
-- [ ] Each new or modified Python and TypeScript production file meets the line and branch coverage thresholds stated in `## Coverage Thresholds` of `CLAUDE.md`, read from `artifacts/python/coverage.json` and `artifacts/typescript/coverage/coverage-summary.json`.
-- [ ] No money or price value in `quicken_helper/grocery/`, `handlers_grocery.py`, or `payloads_grocery.py` passes through `float`, and every protocol decimal is emitted in fixed-point form that matches `common.schema.json` `$defs/decimal`.
+- [x] Each new or modified Python and TypeScript production file meets the line and branch coverage thresholds stated in `## Coverage Thresholds` of `CLAUDE.md`, read from `artifacts/python/coverage.json` and `artifacts/typescript/coverage/coverage-summary.json`.
+- [x] No money or price value in `quicken_helper/grocery/`, `handlers_grocery.py`, or `payloads_grocery.py` passes through `float`, and every protocol decimal is emitted in fixed-point form that matches `common.schema.json` `$defs/decimal`.
 - [ ] Every fixture, example, list entry, and override table in the branch is synthetic, the override table and working list file are not committed, and the CI `Privacy scan` job passes. (pending integration CI)
-- [ ] `npm run lint:arch` passes, the preload bridge exposes the same members as before, and no new or modified file exceeds the hard file-size limit.
+- [x] `npm run lint:arch` passes, the preload bridge exposes the same members as before, and no new or modified file exceeds the hard file-size limit.
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests or demos
-- [ ] Behavior matches acceptance criteria on Windows
-- [ ] Tests updated/added (unit and contract)
-- [ ] Edge cases and error handling covered by tests
-- [ ] Docs updated (`.dev/active/0070-probe-view-grocery-baseline/` links)
-- [ ] Logging added per Implementation Strategy
-- [ ] Python and TypeScript toolchain passes completed in the order stated in `CLAUDE.md`
+- [x] Acceptance criteria documented and mapped to tests or demos
+- [x] Behavior matches acceptance criteria on Windows
+- [x] Tests updated/added (unit and contract)
+- [x] Edge cases and error handling covered by tests
+- [x] Docs updated (`.dev/active/0070-probe-view-grocery-baseline/` links)
+- [x] Logging added per Implementation Strategy
+- [x] Python and TypeScript toolchain passes completed in the order stated in `CLAUDE.md`

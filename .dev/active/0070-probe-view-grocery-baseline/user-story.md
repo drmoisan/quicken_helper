@@ -57,7 +57,7 @@ The QDX probe is the only remaining command-line function (`python -m quicken_he
 - [x] Turning off `grocery.analysis_enabled` stops all grocery analysis, and the report view states that analysis is turned off.
 - [x] Only the item description and the merchant name are sent to the LLM for grocery judgment.
 - [x] Bucket amounts are shown as exact decimal values, and no bucket is exported to Quicken; Quicken keeps `Food: Groceries`.
-- [ ] Override prices, the working list file, and any BLS key stay in the user data directory or the credential store, and the repository contains only synthetic examples.
+- [x] Override prices, the working list file, and any BLS key stay in the user data directory or the credential store, and the repository contains only synthetic examples.
 - [x] The sidecar methods added for these views keep `protocol_version` at `1.0` and are covered by schemas, examples, and contract tests on the Python and TypeScript sides.
 
 ## Non-Goals
