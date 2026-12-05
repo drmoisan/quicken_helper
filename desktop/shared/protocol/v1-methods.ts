@@ -134,6 +134,15 @@ export interface RetailerSettingsDocument {
   readonly store_password: boolean;
 }
 
+/** The prices of one model as decimal strings in USD per million tokens. */
+export interface CategorizationPriceEntry {
+  readonly input: string;
+  readonly cache_write_5m: string;
+  readonly cache_write_1h: string;
+  readonly cache_read: string;
+  readonly output: string;
+}
+
 /** The user settings document (`common.schema.json#/$defs/settings`). */
 export interface SettingsDocument {
   readonly schema_version: 1;
@@ -157,7 +166,14 @@ export interface SettingsDocument {
   };
   readonly categorization: {
     readonly model: string | null;
+    readonly price_table: Readonly<Record<string, CategorizationPriceEntry>>;
     readonly confidence_threshold: string;
+    readonly items_per_request: number;
+    readonly max_retries: number;
+    readonly request_timeout_seconds: number;
+    readonly max_tokens: number;
+    readonly effort: "low" | "medium" | "high";
+    readonly cache_ttl: "5m" | "1h";
   };
   readonly splits: { readonly mode: "per_category_tag" | "per_item" };
   readonly grocery: { readonly analysis_enabled: boolean };

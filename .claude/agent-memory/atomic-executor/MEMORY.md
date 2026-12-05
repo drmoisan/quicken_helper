@@ -2,7 +2,7 @@
 - [Unregistered module exec fails](project_unregistered_module_exec_dataclass.md) — module_from_spec without sys.modules breaks dataclass modules (data_session)
 - [Bash gate and fixture naming](project_bash_gate_and_fixture_naming.md) — `S=$(...)` in Bash trips the preimpl gate; no `_` on autouse fixtures; vars() and module-typed tabs avoid suppressions
 - [Coverage compare vs deletions](project_preflight_coverage_compare.md) — percent-drop compare fails when covered code is deleted; no Python plan-validator CLI here
-- [Launcher queue timeout](project_launcher_queue_timeout.md) — launcher exit 75 means another repo holds the suite lock; retry in a bounded loop
+- [Launcher queue timeout](project_launcher_queue_timeout.md) — exit 75 means another repo holds the suite lock; retry inline (a scratch-script launch is denied), in background
 - [QIF round-trip pitfalls](project_qif_round_trip_pitfalls.md) — `L--Split--` emission, account block needed to parse, KeyError vs AssertionError
 - [MSYS path to Python](project_msys_path_to_python.md) — `/c/...` inside a python/pytest argument writes under `C:\c\`; pass `C:/...` form
 - [Jest 100% compare baseline](project_jest_full_coverage_compare.md) — desktop Jest Phase 0 is 100/100, so new TS files must hit 100% to pass `--compare`; no heredocs in worktree Bash
