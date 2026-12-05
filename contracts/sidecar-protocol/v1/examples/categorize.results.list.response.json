@@ -1,0 +1,31 @@
+{
+  "jsonrpc": "2.0",
+  "id": 41,
+  "result": {
+    "transaction_id": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+    "items": [
+      {
+        "item_ref": "example-retailer:SYN-ORDER-0001:item:0",
+        "description": "Synthetic widget",
+        "category": "Example Group: Example Category",
+        "source": "llm",
+        "confidence": 0.92,
+        "flagged": false,
+        "flag_reason": null,
+        "explanation": "Synthetic explanation",
+        "excluded_reason": null
+      },
+      {
+        "item_ref": "example-retailer:SYN-ORDER-0001:item:1",
+        "description": "Synthetic gadget",
+        "category": null,
+        "source": null,
+        "confidence": null,
+        "flagged": true,
+        "flag_reason": "run_stopped",
+        "explanation": "",
+        "excluded_reason": null
+      }
+    ]
+  }
+}

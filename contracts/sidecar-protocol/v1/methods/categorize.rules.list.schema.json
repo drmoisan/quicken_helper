@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/categorize.rules.list.schema.json",
+  "title": "categorize.rules.list method",
+  "$defs": {
+    "params": {
+      "$ref": "../common.schema.json#/$defs/empty_params"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string"
+              },
+              "description_key": {
+                "type": "string"
+              },
+              "merchant_key": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "description_key",
+              "merchant_key",
+              "category",
+              "created_at"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rules"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "categorize.rules.list"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

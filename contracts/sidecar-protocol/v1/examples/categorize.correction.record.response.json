@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "result": {
+    "correction_id": "correction-0001",
+    "rule_id": "rule-0001",
+    "category": "Example Group: Example Category"
+  }
+}

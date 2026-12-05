@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import Column, MetaData, String, Table
 
+from quicken_helper.categorization import migrations as categorization_migrations
 from quicken_helper.orders import migrations as orders_migrations
 from quicken_helper.storage.migrations import (
     CORE_PACKAGE,
@@ -59,6 +60,7 @@ def register(registry: MigrationRegistry) -> None:
 MIGRATION_PROVIDERS: tuple[Callable[[MigrationRegistry], None], ...] = (
     register,
     orders_migrations.register,
+    categorization_migrations.register,
 )
 
 

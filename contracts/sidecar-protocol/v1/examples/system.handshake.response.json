@@ -5,6 +5,12 @@
     "protocol_version": "1.0",
     "sidecar_version": "0.1.0",
     "methods": [
+      "categorize.correction.record",
+      "categorize.cost.summary",
+      "categorize.results.list",
+      "categorize.rules.delete",
+      "categorize.rules.list",
+      "categorize.run",
       "convert.run",
       "match.categories.list",
       "match.categories.pair",

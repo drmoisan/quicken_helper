@@ -2,7 +2,7 @@
 - [Unregistered module exec fails](project_unregistered_module_exec_dataclass.md) — module_from_spec without sys.modules breaks dataclass modules (data_session)
 - [Bash gate and fixture naming](project_bash_gate_and_fixture_naming.md) — `S=$(...)` in Bash trips the preimpl gate; no `_` on autouse fixtures; vars() and module-typed tabs avoid suppressions
 - [Coverage compare vs deletions](project_preflight_coverage_compare.md) — percent-drop compare fails when covered code is deleted; no Python plan-validator CLI here
-- [Launcher queue timeout](project_launcher_queue_timeout.md) — launcher exit 75 means another repo holds the suite lock; retry in a bounded loop
+- [Launcher queue timeout](project_launcher_queue_timeout.md) — exit 75 means another repo holds the suite lock; retry inline (a scratch-script launch is denied), in background
 - [QIF round-trip pitfalls](project_qif_round_trip_pitfalls.md) — `L--Split--` emission, account block needed to parse, KeyError vs AssertionError
 - [MSYS path to Python](project_msys_path_to_python.md) — `/c/...` inside a python/pytest argument writes under `C:\c\`; pass `C:/...` form
 - [Jest 100% compare baseline](project_jest_full_coverage_compare.md) — desktop Jest Phase 0 is 100/100, so new TS files must hit 100% to pass `--compare`; no heredocs in worktree Bash
@@ -13,4 +13,7 @@
 - [Storage catalog registration](project_storage_catalog_registration.md) — table-owning epic children must edit storage/catalog.py MIGRATION_PROVIDERS and its pinned test
 - [Contract Session seeded backend](project_sidecar_contract_session_backend.md) — contract test seeds orders_backend without a factory; dropping it rebuilds from real storage
 - [Fan-in merge pitfalls](project_fan_in_merge_pitfalls.md) — dirty agent-memory blocks merge; contracts JSON not Prettier-formatted; whole-index diff --check hits integration whitespace
+- [Worktree guard and file split](project_worktree_guard_and_file_split.md) — heredoc or git-after-loop Bash is refused in an isolated worktree; one-file plan tasks often need a second file under the 500-line limit
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
+- [Final-QA restart causes](project_final_qa_restart_causes.md) — uncovered closures in a 100% file fail `--compare`; count new-file lines and read spec log levels at task time
+- [Renderer lint and scoped coverage](project_renderer_lint_and_scoped_coverage.md) — module-level effect loaders, property-typed port members, scoped Jest coverage exits 1

@@ -4,7 +4,7 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 31 methods and both
+that every message the dispatcher writes for every method and both
 notifications validates. Services are in-memory fakes, the orders backend runs
 over an in-memory database, and tasks run inline.
 """
@@ -19,6 +19,7 @@ from typing import Any, Protocol, cast
 
 import pytest
 from categories_fakes import CategoryServicesFactory
+from categorize_harness import ContractCategorizer
 from jsonschema import Draft202012Validator, ValidationError
 from orders_harness import memory_backend, seed
 from referencing import Registry
@@ -69,6 +70,7 @@ CATEGORY_PROFILE: JsonObject = {
     "celebration_dates": [{"month": 9, "day": 10}],
 }
 LONG_RUNNING = (
+    "categorize.run",
     "convert.run",
     "match.categories.run",
     "match.transactions.run",
@@ -173,7 +175,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 36
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 42
 
 
 def committing_loader(
@@ -222,6 +224,8 @@ class Session:
         methods: Request id to method name.
         orders: The in-memory orders backend and the database it owns.
         first_key: The transaction key of the first bank row.
+        bank: The bank rows that ``a.qif`` loads.
+        categorizer: The categorization service and its drive steps.
     """
 
     def __init__(self, executor: InlineExecutor | QueuedExecutor | None = None) -> None:
@@ -252,6 +256,8 @@ class Session:
         )
         loaded = QifTransactionSource.from_transactions(bank, lines_read=6).read()
         self.first_key = loaded.transactions[0].key
+        self.bank = bank
+        self.categorizer = ContractCategorizer(self.orders.database)
 
         def load_qif(*args: Any) -> list[ITransaction]:
             """Fail ``bad.qif`` with a parse error; load the bank rows otherwise."""
@@ -289,6 +295,7 @@ class Session:
             ),
             orders_backend=lambda: self.orders.backend,
             open_category_services=CategoryServicesFactory(),
+            categorization=self.categorizer.provide,
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -324,7 +331,7 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 31 methods at least once, in an order that succeeds."""
+    """Send every method at least once, in an order that succeeds."""
     target: JsonObject = {
         "retailer": RETAILER,
         "order_id": ORDER_ID,
@@ -354,6 +361,7 @@ def drive_all_methods(session: Session) -> None:
     session.send("orders.match.list", {})
     session.send("orders.match.unpair", target)
     session.send("orders.match.pair", {**target, "transaction_key": session.first_key})
+    session.categorizer.drive(session.send, session.orders.backend, session.bank)
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("match.transactions.run", {"min_score": 40})
@@ -396,7 +404,7 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 31 methods validates."""
+    """Every response and notification written for every method validates."""
     # Arrange
     session = Session()
 

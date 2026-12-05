@@ -479,14 +479,50 @@
               ],
               "minLength": 1
             },
+            "price_table": {
+              "$ref": "#/$defs/categorization_price_table"
+            },
             "confidence_threshold": {
               "$ref": "#/$defs/decimal"
+            },
+            "items_per_request": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "max_retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "request_timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128000
+            },
+            "effort": {
+              "$ref": "#/$defs/categorization_effort"
+            },
+            "cache_ttl": {
+              "$ref": "#/$defs/categorization_cache_ttl"
             }
           },
           "additionalProperties": false,
           "required": [
             "model",
-            "confidence_threshold"
+            "price_table",
+            "confidence_threshold",
+            "items_per_request",
+            "max_retries",
+            "request_timeout_seconds",
+            "max_tokens",
+            "effort",
+            "cache_ttl"
           ]
         },
         "splits": {
@@ -618,8 +654,37 @@
               ],
               "minLength": 1
             },
+            "price_table": {
+              "$ref": "#/$defs/categorization_price_table"
+            },
             "confidence_threshold": {
               "$ref": "#/$defs/decimal"
+            },
+            "items_per_request": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "max_retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "request_timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128000
+            },
+            "effort": {
+              "$ref": "#/$defs/categorization_effort"
+            },
+            "cache_ttl": {
+              "$ref": "#/$defs/categorization_cache_ttl"
             }
           },
           "additionalProperties": false,
@@ -648,6 +713,55 @@
       },
       "additionalProperties": false,
       "required": []
+    },
+    "categorization_price_entry": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/decimal"
+        },
+        "cache_write_5m": {
+          "$ref": "#/$defs/decimal"
+        },
+        "cache_write_1h": {
+          "$ref": "#/$defs/decimal"
+        },
+        "cache_read": {
+          "$ref": "#/$defs/decimal"
+        },
+        "output": {
+          "$ref": "#/$defs/decimal"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "cache_write_5m",
+        "cache_write_1h",
+        "cache_read",
+        "output"
+      ]
+    },
+    "categorization_price_table": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/categorization_price_entry"
+      }
+    },
+    "categorization_effort": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "categorization_cache_ttl": {
+      "type": "string",
+      "enum": [
+        "5m",
+        "1h"
+      ]
     },
     "date": {
       "type": "string",

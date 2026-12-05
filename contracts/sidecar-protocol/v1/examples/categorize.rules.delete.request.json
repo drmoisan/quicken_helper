@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 44,
+  "method": "categorize.rules.delete",
+  "params": {
+    "rule_id": "rule-0001"
+  }
+}
