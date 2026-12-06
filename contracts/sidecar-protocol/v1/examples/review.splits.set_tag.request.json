@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 65,
+  "method": "review.splits.set_tag",
+  "params": {
+    "transaction_key": "txn-0001",
+    "position": 0,
+    "tag": "Gift"
+  }
+}

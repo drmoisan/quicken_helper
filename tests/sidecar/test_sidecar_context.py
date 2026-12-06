@@ -28,6 +28,9 @@ from quicken_helper.orders.adapters.sync_history import SyncHistoryRepository
 from quicken_helper.sidecar import context
 from quicken_helper.sidecar.context import SidecarServices, SidecarState
 from quicken_helper.sidecar.framing import RpcError
+from quicken_helper.splits.repository import SplitReviewRepository
+from quicken_helper.storage.catalog import build_registry
+from quicken_helper.storage.database import create_memory_database
 from quicken_helper.utilities.progress import NULL_PROGRESS, CancellationToken
 
 # One forwarding case: given the monkeypatch and the call list, patch the
@@ -212,6 +215,23 @@ def test_services_default_to_the_module_functions() -> None:
         context.default_apply_categories_to_excel
     )
     assert services.open_category_services is binding.open_category_services
+    assert services.review_repository is context.default_review_repository
+
+
+def test_default_review_repository_builds_over_orders_database(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The default review repository is built over the orders database."""
+    # Arrange
+    database = create_memory_database(build_registry(), clock=lambda: FIXED_TIME)
+    monkeypatch.setattr(context, "default_orders_database", lambda: database)
+
+    # Act
+    repository = context.default_review_repository()
+    database.engine.dispose()
+
+    # Assert
+    assert isinstance(repository, SplitReviewRepository)
 
 
 def test_order_sync_services_have_production_defaults(

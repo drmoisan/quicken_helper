@@ -22,6 +22,7 @@ import {
 } from "./merge/mergeApi";
 import { MergeView } from "./merge/MergeView";
 import { OrdersView } from "./orders/OrdersView";
+import { ReviewView } from "./review/ReviewView";
 import { SettingsViewHost } from "./settings/SettingsViewHost";
 
 /** Properties of the application root component. */
@@ -81,8 +82,8 @@ function useCategorizePort(): CategorizeApi | null {
 
 /**
  * The application root: a main landmark that holds the page heading and, inside the
- * desktop shell, the sidecar status banner, the Convert, Merge, Orders, and Categorize
- * views, and the settings view.
+ * desktop shell, the sidecar status banner, the Convert, Merge, Orders, Review, and
+ * Categorize views, and the settings view.
  *
  * @param props The component properties.
  * @returns The rendered application root.
@@ -100,6 +101,7 @@ export function App({ title, statusStore }: AppProps): JSX.Element {
         <MergeApiProvider api={mergePort}>
           <MergeView />
           <OrdersView />
+          <ReviewView />
         </MergeApiProvider>
       )}
       {categorizePort === null ? null : <CategorizeView api={categorizePort} />}

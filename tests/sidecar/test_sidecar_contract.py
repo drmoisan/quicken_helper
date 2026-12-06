@@ -4,7 +4,7 @@ The schemas are read from the repository into a ``referencing.Registry`` and
 validated with ``jsonschema`` (a development dependency only). The tests
 check that every example file validates against the schema its name selects,
 that the contract tree is complete for the D3 surface and the D4 codes, and
-that every message the dispatcher writes for all 44 methods and both
+that every message the dispatcher writes for all 51 methods and both
 notifications validates. Services are in-memory fakes, the orders backend runs
 over an in-memory database, and tasks run inline.
 """
@@ -25,6 +25,7 @@ from categorize_harness import ContractCategorizer
 from jsonschema import Draft202012Validator, ValidationError
 from orders_harness import FIXED_TIME, memory_backend, seed
 from referencing import Registry
+from review_harness import ContractReviewer
 from sidecar_harness import (
     CONTRACT_ROOT,
     D3_METHODS,
@@ -83,6 +84,7 @@ LONG_RUNNING = (
     "orders.match.run",
     "orders.receipts.import",
     "orders.sync.submit",
+    "review.splits.build",
     "session.load_excel",
     "session.load_qif",
     "session.save",
@@ -216,7 +218,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 49
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 57
 
 
 def committing_loader(
@@ -291,6 +293,7 @@ class Session:
         store: The in-memory credential store of the stored-login methods.
         bank: The bank rows that ``a.qif`` loads.
         categorizer: The categorization service and its drive steps.
+        reviewer: The review repository and its drive steps.
     """
 
     def __init__(self, executor: InlineExecutor | QueuedExecutor | None = None) -> None:
@@ -324,6 +327,7 @@ class Session:
         self.store = InMemoryCredentialStore()
         self.bank = bank
         self.categorizer = ContractCategorizer(self.orders.database)
+        self.reviewer = ContractReviewer(self.orders.database)
 
         def load_qif(*args: Any) -> list[ITransaction]:
             """Fail ``bad.qif`` with a parse error; load the bank rows otherwise."""
@@ -367,6 +371,7 @@ class Session:
             ),
             import_amazon_export=amazon_import,
             categorization=self.categorizer.provide,
+            review_repository=self.reviewer.provide,
         )
         self.sink = RecordingWriter()
         writer = MessageWriter(self.sink)
@@ -402,7 +407,7 @@ class Session:
 
 
 def drive_all_methods(session: Session) -> None:
-    """Send each of the 44 methods at least once, in an order that succeeds."""
+    """Send each of the 51 methods at least once, in an order that succeeds."""
     target: JsonObject = {
         "retailer": RETAILER,
         "order_id": ORDER_ID,
@@ -467,6 +472,7 @@ def drive_all_methods(session: Session) -> None:
     )
     session.send("orders.amazon.import", {"path": "export.zip"})
     session.categorizer.drive(session.send, session.orders.backend, session.bank)
+    session.reviewer.drive(session.send, session.orders.backend, session.bank)
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("match.transactions.run", {"min_score": 40})
@@ -509,7 +515,7 @@ def message_schema_uri(
 
 
 def test_dispatcher_messages_validate(registry: Registry[Any]) -> None:
-    """Every response and notification written for all 44 methods validates."""
+    """Every response and notification written for all 51 methods validates."""
     # Arrange
     session = Session()
 

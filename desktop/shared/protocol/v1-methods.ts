@@ -35,6 +35,11 @@ export type {
   SyncStatusEntry,
   SyncSubmitParams,
 } from "./v1-order-sync";
+import {
+  REVIEW_METHOD_NAME_RECORD,
+  type ReviewMethodMap,
+  type SplitMode,
+} from "./v1-review";
 
 /** The protocol version the shell sends in `system.handshake`. */
 export const PROTOCOL_VERSION = "1.0";
@@ -208,7 +213,7 @@ export interface SettingsDocument {
     readonly effort: "low" | "medium" | "high";
     readonly cache_ttl: "5m" | "1h";
   };
-  readonly splits: { readonly mode: "per_category_tag" | "per_item" };
+  readonly splits: { readonly mode: SplitMode };
   readonly grocery: { readonly analysis_enabled: boolean };
 }
 
@@ -448,7 +453,7 @@ export interface ProfileSetParams {
 }
 
 /** Every v1 method name mapped to its parameter and result types (D3). */
-export interface MethodMap {
+export interface MethodMap extends ReviewMethodMap {
   "categories.definition.reload": {
     params: EmptyParams;
     result: DefinitionReloadResult;
@@ -679,6 +684,7 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "orders.sync.set_login": true,
   "orders.sync.status": true,
   "orders.sync.submit": true,
+  ...REVIEW_METHOD_NAME_RECORD,
   "session.load_excel": true,
   "session.load_qif": true,
   "session.save": true,

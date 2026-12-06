@@ -80,6 +80,26 @@ describe("App", () => {
     }
   });
 
+  it("renders the Split review view with a region name distinct from the Orders review", async () => {
+    // Arrange
+    const api = new FakeQuickenHelperApi();
+    Reflect.set(window, "quickenHelper", api);
+
+    // Act
+    render(<App title="Quicken Helper" />, { container });
+    await act(flushPromises);
+
+    // Assert
+    const splitReview = screen.getByRole("region", { name: "Split review" });
+    expect(screen.getByRole("main")).toContainElement(splitReview);
+    // Each landmark name occurs once: the only region named "Review" is the Orders section.
+    const ordersReview = screen.getByRole("region", { name: "Review" });
+    expect(screen.getByRole("region", { name: "Orders" })).toContainElement(
+      ordersReview,
+    );
+    expect(api.statusListeners.size).toBe(2);
+  });
+
   it("renders the Categorize view with a fake client", async () => {
     // Arrange
     const api = new FakeQuickenHelperApi();

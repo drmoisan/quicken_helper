@@ -78,6 +78,7 @@ def test_sqlite_default_opens_default_file_and_reports_ready() -> None:
         SchemaVersion("quicken_helper.categorization", 1),
         SchemaVersion("quicken_helper.orders", 1),
         SchemaVersion("quicken_helper.orders.adapters", 1),
+        SchemaVersion("quicken_helper.splits", 1),
         SchemaVersion(CORE_PACKAGE, 1),
     )
     assert status.credential_store == "available"
