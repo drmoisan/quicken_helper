@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/review.settings.set_split_mode.schema.json",
+  "title": "review.settings.set_split_mode method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "split_mode": {
+          "$ref": "../review.schema.json#/$defs/split_mode"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "split_mode"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "split_mode": {
+          "$ref": "../review.schema.json#/$defs/split_mode"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "split_mode"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "review.settings.set_split_mode"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

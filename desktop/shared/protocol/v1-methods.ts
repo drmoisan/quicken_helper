@@ -15,6 +15,11 @@ import type {
   GrocerySettingsDocument,
   ProbeRunParams,
 } from "./v1-grocery";
+import {
+  REVIEW_METHOD_NAME_RECORD,
+  type ReviewMethodMap,
+  type SplitMode,
+} from "./v1-review";
 
 /** The protocol version the shell sends in `system.handshake`. */
 export const PROTOCOL_VERSION = "1.0";
@@ -188,7 +193,7 @@ export interface SettingsDocument {
     readonly effort: "low" | "medium" | "high";
     readonly cache_ttl: "5m" | "1h";
   };
-  readonly splits: { readonly mode: "per_category_tag" | "per_item" };
+  readonly splits: { readonly mode: SplitMode };
   readonly grocery: GrocerySettingsDocument;
 }
 
@@ -510,7 +515,7 @@ export interface CategorizeRunFinishedResult {
 }
 
 /** Every v1 method name mapped to its parameter and result types (D3). */
-export interface MethodMap {
+export interface MethodMap extends ReviewMethodMap {
   "categories.definition.reload": {
     params: EmptyParams;
     result: DefinitionReloadResult;
@@ -618,6 +623,10 @@ export interface MethodMap {
     params: { readonly bank_index?: number; readonly excel_index?: number };
     result: { readonly pairs: readonly TransactionPair[] };
   };
+  "orders.amazon.import": {
+    params: { readonly path: string };
+    result: TaskRef;
+  };
   "orders.get": {
     params: { readonly retailer: string; readonly order_id: string };
     result: { readonly order: OrdersOrderDetail };
@@ -717,6 +726,7 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "match.transactions.pair": true,
   "match.transactions.run": true,
   "match.transactions.unpair": true,
+  "orders.amazon.import": true,
   "orders.get": true,
   "orders.list": true,
   "orders.match.list": true,
@@ -724,6 +734,7 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "orders.match.run": true,
   "orders.match.unpair": true,
   "probe.run": true,
+  ...REVIEW_METHOD_NAME_RECORD,
   "session.load_excel": true,
   "session.load_qif": true,
   "session.save": true,

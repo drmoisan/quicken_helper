@@ -9,11 +9,11 @@ most one response through the ``MessageWriter``:
   notification: it is logged at WARNING and answered with nothing.
 - A method outside the served names (the D3 methods, ``settings.get``,
   ``settings.update``, ``storage.status``, ``probe.run``, and the
-  ``categories.*``, ``orders.*``, ``categorize.*``, and ``grocery.*`` methods:
-  ``grocery.analysis.run``, ``grocery.report.get``, ``grocery.lists.get``,
-  ``grocery.lists.correct``, and ``grocery.overrides.status``) is -32601.
-  While a task is registered, every method except the four control methods is
-  -32007 (SD7).
+  ``categories.*``, ``orders.*``, ``orders.amazon.import``, ``categorize.*``,
+  ``review.*``, and ``grocery.*`` methods: ``grocery.analysis.run``,
+  ``grocery.report.get``, ``grocery.lists.get``, ``grocery.lists.correct``,
+  and ``grocery.overrides.status``) is -32601. While a task is registered,
+  every method except the four control methods is -32007 (SD7).
 - ``RpcError`` from a handler becomes its error response. Any other exception
   is caught at this per-message boundary only, logged with the method name and
   request id, and answered with -32603.
@@ -53,7 +53,9 @@ from quicken_helper.sidecar.handlers_categorize import CATEGORIZE_HANDLERS
 from quicken_helper.sidecar.handlers_grocery import GROCERY_HANDLERS
 from quicken_helper.sidecar.handlers_match import MATCH_HANDLERS
 from quicken_helper.sidecar.handlers_orders import ORDERS_HANDLERS
+from quicken_helper.sidecar.handlers_orders_amazon import AMAZON_ORDER_HANDLERS
 from quicken_helper.sidecar.handlers_probe import PROBE_HANDLERS
+from quicken_helper.sidecar.handlers_review import REVIEW_HANDLERS
 from quicken_helper.sidecar.handlers_session import SESSION_HANDLERS
 from quicken_helper.sidecar.handlers_settings import SETTINGS_HANDLERS
 from quicken_helper.sidecar.payloads import (
@@ -129,8 +131,10 @@ class Dispatcher:
             **MATCH_HANDLERS,
             **SETTINGS_HANDLERS,
             **ORDERS_HANDLERS,
+            **AMAZON_ORDER_HANDLERS,
             **CATEGORY_HANDLERS,
             **CATEGORIZE_HANDLERS,
+            **REVIEW_HANDLERS,
             **PROBE_HANDLERS,
             **GROCERY_HANDLERS,
         }

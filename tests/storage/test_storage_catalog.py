@@ -9,6 +9,7 @@ from sqlalchemy import inspect
 from quicken_helper.categorization import migrations as categorization_migrations
 from quicken_helper.grocery import migrations as grocery_migrations
 from quicken_helper.orders import migrations as orders_migrations
+from quicken_helper.splits import migrations as splits_migrations
 from quicken_helper.storage import catalog
 from quicken_helper.storage.catalog import (
     CORE_PACKAGE,
@@ -35,6 +36,7 @@ def test_build_registry_registers_core_v1() -> None:
         "quicken_helper.categorization",
         "quicken_helper.grocery",
         "quicken_helper.orders",
+        "quicken_helper.splits",
     }
 
 
@@ -58,7 +60,7 @@ def test_core_migration_creates_storage_identity() -> None:
 
 
 def test_migration_providers_is_explicit_tuple() -> None:
-    """The provider list holds the core, orders, categorization, and grocery ``register``."""
+    """The provider list holds every ``register``: core, orders, categorization, splits, grocery."""
     # Arrange / Act
     providers = MIGRATION_PROVIDERS
 
@@ -68,5 +70,6 @@ def test_migration_providers_is_explicit_tuple() -> None:
         catalog.register,
         orders_migrations.register,
         categorization_migrations.register,
+        splits_migrations.register,
         grocery_migrations.register,
     )

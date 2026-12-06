@@ -25,6 +25,7 @@
       "match.transactions.pair",
       "match.transactions.run",
       "match.transactions.unpair",
+      "orders.amazon.import",
       "probe.run",
       "session.load_excel",
       "session.load_qif",

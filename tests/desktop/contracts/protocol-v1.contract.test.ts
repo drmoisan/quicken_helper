@@ -22,6 +22,7 @@ import {
 
 import { categorizeMethodFixtures } from "./categorize-fixtures";
 import { groceryMethodFixtures } from "./grocery-fixtures";
+import { reviewMethodFixtures } from "./reviewFixtures";
 
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
 // They read committed files only and write nothing.
@@ -313,6 +314,7 @@ const methodFixtures: {
     },
   },
   ...categorizeMethodFixtures,
+  ...reviewMethodFixtures,
   "convert.run": {
     params: {
       input_path: "in.qif",
@@ -427,6 +429,10 @@ const methodFixtures: {
     result: { matches: [orderMatch] },
   },
   "orders.match.run": { params: {}, result: { task_id: "task-7" } },
+  "orders.amazon.import": {
+    params: { path: "data/amazon-export.zip" },
+    result: { task_id: "task-8" },
+  },
   "orders.match.unpair": { params: orderTarget, result: { matches: [] } },
   "probe.run": {
     params: {

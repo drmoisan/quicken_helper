@@ -72,6 +72,29 @@ describe("App", () => {
     expect(api.statusListeners.size).toBe(4);
   });
 
+  it("renders the Split review view with a region name distinct from the Orders review", async () => {
+    // Arrange
+    const api = new FakeQuickenHelperApi();
+    Reflect.set(window, "quickenHelper", api);
+
+    // Act
+    render(<App title="Quicken Helper" />, { container });
+    await act(flushPromises);
+
+    // Assert
+    const splitReview = screen.getByRole("region", { name: "Split review" });
+    expect(screen.getByRole("main")).toContainElement(splitReview);
+    // Each landmark name occurs once: the only region named "Review" is the Orders section.
+    const ordersReview = screen.getByRole("region", { name: "Review" });
+    expect(screen.getByRole("region", { name: "Orders" })).toContainElement(
+      ordersReview,
+    );
+    // The Split review view reads status through the shared Merge port, so no listener is
+    // added to the four of the status store and the Convert, QDX Probe, and Grocery Report
+    // views.
+    expect(api.statusListeners.size).toBe(4);
+  });
+
   it("renders the Categorize view with a fake client", async () => {
     // Arrange
     const api = new FakeQuickenHelperApi();

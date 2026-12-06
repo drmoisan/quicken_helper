@@ -141,6 +141,18 @@ const categorizeProductionFiles = [
   "desktop/renderer/categorize/categorizeApi.ts",
 ];
 
+// Production files of the split review (issue 68), each held to both thresholds by an
+// explicit entry.
+const reviewProductionFiles = [
+  "desktop/shared/protocol/v1-review.ts",
+  "desktop/renderer/review/reviewReducer.ts",
+  "desktop/renderer/review/reviewFormat.ts",
+  "desktop/renderer/review/ReviewView.tsx",
+  "desktop/renderer/review/ReviewRow.tsx",
+  "desktop/renderer/review/CategoryEditor.tsx",
+  "desktop/renderer/review/TagEditor.tsx",
+];
+
 // Executable production files of the QDX Probe view (issue 70), each held to both
 // thresholds by an explicit entry. The type-only module
 // desktop/renderer/probe/probeApi.ts has no executable code and no coverage entry.
@@ -168,6 +180,7 @@ const groceryViewProductionFiles = [
 const perFileThresholds = Object.fromEntries(
   [
     ...categorizeProductionFiles,
+    ...reviewProductionFiles,
     ...probeViewProductionFiles,
     ...groceryViewProductionFiles,
     ...shellProductionFiles,

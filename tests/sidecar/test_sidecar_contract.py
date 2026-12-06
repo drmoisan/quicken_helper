@@ -24,6 +24,7 @@ from grocery_handler_support import FakeGroceryService
 from jsonschema import Draft202012Validator, ValidationError
 from orders_harness import memory_backend, seed
 from referencing import Registry
+from review_harness import ContractReviewer
 from sidecar_harness import (
     ADDED_METHODS,
     CONTRACT_ROOT,
@@ -43,6 +44,7 @@ from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.data_model.q_wrapper import QTransaction
 from quicken_helper.grocery.analysis import GroceryAnalysisService
+from quicken_helper.orders.adapters.amazon.adapter import AmazonImportResult
 from quicken_helper.orders.qif_source import QifTransactionSource
 from quicken_helper.settings.model import DEFAULT_SETTINGS
 from quicken_helper.settings.store import SettingsSnapshot
@@ -78,8 +80,10 @@ LONG_RUNNING = (
     "grocery.analysis.run",
     "match.categories.run",
     "match.transactions.run",
+    "orders.amazon.import",
     "orders.match.run",
     "probe.run",
+    "review.splits.build",
     "session.load_excel",
     "session.load_qif",
     "session.save",
@@ -182,7 +186,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 48
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 57
 
 
 def committing_loader(
@@ -210,6 +214,29 @@ def committing_loader(
     return load
 
 
+def amazon_import(
+    path: str, progress: ProgressReporter, token: CancellationToken
+) -> AmazonImportResult:
+    """Fake ``import_amazon_export``: report one file and return fixed counts."""
+    progress.start(1, label="Reading Amazon export")
+    check_cancelled(token)
+    progress.advance()
+    progress.finish()
+    return AmazonImportResult(
+        orders_imported=1,
+        items_imported=2,
+        charges_imported=1,
+        skipped_before_start_count=0,
+        cancelled_row_count=0,
+        orphan_refund_count=0,
+        skipped_non_usd_count=0,
+        flagged_order_count=1,
+        flags={"unshipped_items": 1},
+        ignored_files=("Digital Items.csv",),
+        unrecognized_columns=(),
+    )
+
+
 def output_exists(path: Path) -> bool:
     """Report ``exists`` as present; raise an unexpected error for ``boom``."""
     if path == Path("boom"):
@@ -233,6 +260,7 @@ class Session:
         first_key: The transaction key of the first bank row.
         bank: The bank rows that ``a.qif`` loads.
         categorizer: The categorization service and its drive steps.
+        reviewer: The review repository and its drive steps.
         grocery: The recording fake grocery service.
         next_id: The id of the next request.
     """
@@ -267,6 +295,7 @@ class Session:
         self.first_key = loaded.transactions[0].key
         self.bank = bank
         self.categorizer = ContractCategorizer(self.orders.database)
+        self.reviewer = ContractReviewer(self.orders.database)
         self.grocery = FakeGroceryService()
 
         def load_qif(*args: Any) -> list[ITransaction]:
@@ -305,7 +334,9 @@ class Session:
             ),
             orders_backend=lambda: self.orders.backend,
             open_category_services=CategoryServicesFactory(),
+            import_amazon_export=amazon_import,
             categorization=self.categorizer.provide,
+            review_repository=self.reviewer.provide,
             run_probe=lambda qdx, qif, out: ("# QDX Probe (synthetic)", []),
             grocery_service=lambda: cast("GroceryAnalysisService", self.grocery),
         )
@@ -373,7 +404,9 @@ def drive_all_methods(session: Session) -> None:
     session.send("orders.match.list", {})
     session.send("orders.match.unpair", target)
     session.send("orders.match.pair", {**target, "transaction_key": session.first_key})
+    session.send("orders.amazon.import", {"path": "export.zip"})
     session.categorizer.drive(session.send, session.orders.backend, session.bank)
+    session.reviewer.drive(session.send, session.orders.backend, session.bank)
     session.send("session.load_excel", {"path": "b.xlsx"})
     session.send("convert.run", {"input_path": "a.qif", "output_path": "o.csv"})
     session.send("probe.run", {"qdx_path": "exists"})
