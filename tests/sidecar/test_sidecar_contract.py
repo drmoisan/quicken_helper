@@ -41,6 +41,7 @@ from quicken_helper.controllers.io_service import ParseStats
 from quicken_helper.controllers.task_runner import InlineExecutor, TaskRunner
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.data_model.q_wrapper import QTransaction
+from quicken_helper.orders.adapters.amazon.adapter import AmazonImportResult
 from quicken_helper.orders.qif_source import QifTransactionSource
 from quicken_helper.settings.model import DEFAULT_SETTINGS
 from quicken_helper.settings.store import SettingsSnapshot
@@ -75,6 +76,7 @@ LONG_RUNNING = (
     "convert.run",
     "match.categories.run",
     "match.transactions.run",
+    "orders.amazon.import",
     "orders.match.run",
     "review.splits.build",
     "session.load_excel",
@@ -177,7 +179,7 @@ def test_contract_completeness() -> None:
     # Assert
     assert missing == set()
     assert unexpected == set()
-    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 50
+    assert len(list(CONTRACT_ROOT.rglob("*.schema.json"))) == 51
 
 
 def committing_loader(
@@ -203,6 +205,29 @@ def committing_loader(
         return txns
 
     return load
+
+
+def amazon_import(
+    path: str, progress: ProgressReporter, token: CancellationToken
+) -> AmazonImportResult:
+    """Fake ``import_amazon_export``: report one file and return fixed counts."""
+    progress.start(1, label="Reading Amazon export")
+    check_cancelled(token)
+    progress.advance()
+    progress.finish()
+    return AmazonImportResult(
+        orders_imported=1,
+        items_imported=2,
+        charges_imported=1,
+        skipped_before_start_count=0,
+        cancelled_row_count=0,
+        orphan_refund_count=0,
+        skipped_non_usd_count=0,
+        flagged_order_count=1,
+        flags={"unshipped_items": 1},
+        ignored_files=("Digital Items.csv",),
+        unrecognized_columns=(),
+    )
 
 
 def output_exists(path: Path) -> bool:
@@ -299,6 +324,7 @@ class Session:
             ),
             orders_backend=lambda: self.orders.backend,
             open_category_services=CategoryServicesFactory(),
+            import_amazon_export=amazon_import,
             categorization=self.categorizer.provide,
             review_repository=self.reviewer.provide,
         )
@@ -366,6 +392,7 @@ def drive_all_methods(session: Session) -> None:
     session.send("orders.match.list", {})
     session.send("orders.match.unpair", target)
     session.send("orders.match.pair", {**target, "transaction_key": session.first_key})
+    session.send("orders.amazon.import", {"path": "export.zip"})
     session.categorizer.drive(session.send, session.orders.backend, session.bank)
     session.reviewer.drive(session.send, session.orders.backend, session.bank)
     session.send("session.load_excel", {"path": "b.xlsx"})

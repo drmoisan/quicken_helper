@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { AmazonImportPanel } from "./amazon/AmazonImportPanel";
+
 /** Properties every order source panel receives. */
 export interface OrderSourcePanelProps {
   /** Called after the panel has imported orders, so the Orders view refreshes its list. */
@@ -62,7 +64,7 @@ export function validateOrderSources(
   return entries;
 }
 
-/** The registered order sources; the shipped list is empty. */
-export const ORDER_SOURCES: readonly OrderSourceEntry[] = validateOrderSources(
-  [],
-);
+/** The registered order sources: the Amazon export import (E14). */
+export const ORDER_SOURCES: readonly OrderSourceEntry[] = validateOrderSources([
+  { id: "amazon", label: "Amazon export", Panel: AmazonImportPanel },
+]);

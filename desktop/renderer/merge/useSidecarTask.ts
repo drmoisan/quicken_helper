@@ -18,6 +18,7 @@ export type TaskMethod =
   | "match.transactions.run"
   | "match.categories.run"
   | "orders.match.run"
+  | "orders.amazon.import"
   | "review.splits.build";
 
 /** How a task ended: its result, or the error of a failed or cancelled task. */

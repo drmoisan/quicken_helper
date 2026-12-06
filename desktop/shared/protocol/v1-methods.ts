@@ -597,6 +597,10 @@ export interface MethodMap extends ReviewMethodMap {
     params: { readonly bank_index?: number; readonly excel_index?: number };
     result: { readonly pairs: readonly TransactionPair[] };
   };
+  "orders.amazon.import": {
+    params: { readonly path: string };
+    result: TaskRef;
+  };
   "orders.get": {
     params: { readonly retailer: string; readonly order_id: string };
     result: { readonly order: OrdersOrderDetail };
@@ -690,6 +694,7 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "match.transactions.pair": true,
   "match.transactions.run": true,
   "match.transactions.unpair": true,
+  "orders.amazon.import": true,
   "orders.get": true,
   "orders.list": true,
   "orders.match.list": true,

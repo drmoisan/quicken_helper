@@ -327,6 +327,7 @@ D3_METHODS: list[str] = [
     "match.transactions.pair",
     "match.transactions.run",
     "match.transactions.unpair",
+    "orders.amazon.import",
     "orders.get",
     "orders.list",
     "orders.match.list",
