@@ -1,0 +1,43 @@
+{
+  "jsonrpc": "2.0",
+  "id": 62,
+  "result": {
+    "row": {
+      "transaction_key": "txn-0001",
+      "date": "2025-03-04",
+      "payee": "Example Store",
+      "amount": "-42.10",
+      "review_state": "approved",
+      "flag_reasons": [],
+      "splits": [
+        {
+          "position": 0,
+          "category": "Groceries",
+          "tag": "",
+          "memo": "Example Widget; Example Gadget",
+          "amount": "-42.10",
+          "item_keys": [
+            "example-retailer:SYN-ORDER-0001:item:0",
+            "example-retailer:SYN-ORDER-0001:item:1"
+          ]
+        }
+      ],
+      "items": [
+        {
+          "item_key": "example-retailer:SYN-ORDER-0001:item:0",
+          "description": "Example Widget",
+          "category": "Groceries",
+          "amount": "-30.00",
+          "flags": []
+        },
+        {
+          "item_key": "example-retailer:SYN-ORDER-0001:item:1",
+          "description": "Example Gadget",
+          "category": "Groceries",
+          "amount": "-12.10",
+          "flags": []
+        }
+      ]
+    }
+  }
+}

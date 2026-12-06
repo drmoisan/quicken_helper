@@ -3,15 +3,30 @@ import path from "node:path";
 
 import Ajv2020 from "ajv/dist/2020";
 
-import { RENDERER_METHOD_ALLOWLIST } from "../../../desktop/shared/ipc/channels";
+import {
+  MAIN_ONLY_METHODS,
+  RENDERER_METHOD_ALLOWLIST,
+} from "../../../desktop/shared/ipc/channels";
 import { isJsonObject } from "../../../desktop/shared/protocol/json-rpc";
 import {
   METHOD_NAMES,
+  type DefinitionVersionActive,
+  type FamilyProfileDocument,
   type MethodMap,
   type MethodName,
   type NotificationMap,
   type NotificationName,
+  type OrdersMatchRow,
+  type OrdersOrderSummary,
+  type OrdersReviewRow,
+  type SettingsDocument,
+  type ValidationResultDocument,
 } from "../../../desktop/shared/protocol/v1-methods";
+import { orderSyncFixtures } from "./order-sync-fixtures";
+
+import { categorizeMethodFixtures } from "./categorize-fixtures";
+import { groceryMethodFixtures } from "./grocery-fixtures";
+import { reviewMethodFixtures } from "./reviewFixtures";
 
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
 // They read committed files only and write nothing.
@@ -132,14 +147,178 @@ const transaction = {
   paired_index: null,
 } as const;
 
+const settingsDocument: SettingsDocument = {
+  schema_version: 1,
+  storage: {
+    engine: "sqlite",
+    sqlite_path: null,
+    postgres: {
+      host: "127.0.0.1",
+      port: 55432,
+      database: "quicken_helper",
+      user: "quicken_helper",
+      connect_timeout_seconds: 5,
+    },
+    database_id: null,
+  },
+  orders: { sync_start_date: "2025-01-01" },
+  retailers: {
+    amazon: { store_password: false },
+    target: { store_password: false },
+    walmart: { store_password: false },
+  },
+  categorization: {
+    model: null,
+    price_table: {
+      "synthetic-model-1": {
+        input: "8",
+        cache_write_5m: "10",
+        cache_write_1h: "16",
+        cache_read: "0.20",
+        output: "40",
+      },
+    },
+    confidence_threshold: "0.7",
+    items_per_request: 25,
+    max_retries: 2,
+    request_timeout_seconds: 300,
+    max_tokens: 16000,
+    effort: "high",
+    cache_ttl: "5m",
+  },
+  splits: { mode: "per_category_tag" },
+  grocery: {
+    analysis_enabled: true,
+    lists_path: null,
+    overrides_path: null,
+    price_sources: { bls: { enabled: true, area_code: "0000" } },
+    price_cache_refresh_days: 7,
+  },
+};
+
+// Synthetic orders payloads shared by the orders fixtures below.
+const orderTarget = {
+  retailer: "example-retailer",
+  order_id: "SYN-ORDER-0001",
+  target_kind: "charge",
+  target_position: 0,
+} as const;
+
+const orderSummary: OrdersOrderSummary = {
+  retailer: "example-retailer",
+  order_id: "SYN-ORDER-0001",
+  order_date: "2025-03-02",
+  total: "40.00",
+  item_count: 1,
+  match_status: "matched",
+  unverified_checks: ["charges_total"],
+};
+
+const orderMatch: OrdersMatchRow = {
+  ...orderTarget,
+  transaction_key: "ab".repeat(32),
+  account: "Card",
+  transaction_date: "2025-03-04",
+  transaction_amount: "-40.00",
+  status: "manual",
+};
+
+const orderReview: OrdersReviewRow = {
+  ...orderTarget,
+  target_kind: "refund",
+  expected_amount: "40.00",
+  reason: "ambiguous",
+  candidate_keys: ["cd".repeat(32), "ef".repeat(32)],
+};
+
+const activeVersion: DefinitionVersionActive = {
+  content_hash: "a".repeat(64),
+  recorded_at: "2025-06-01T12:00:00+00:00",
+  category_count: 82,
+  group_count: 18,
+  source: "history",
+};
+
+const validResult: ValidationResultDocument = { valid: true, issues: [] };
+
+const familyProfile: FamilyProfileDocument = {
+  schema_version: 1,
+  children: [
+    { label: "child-1", gender: "female", birth_date: "2016-03-14" },
+    { label: "child-2", gender: "unspecified", birth_date: "2020-02-29" },
+  ],
+  celebration_dates: [{ month: 9, day: 10 }],
+};
+
 // One typed fixture per method: the compiler checks each against MethodMap, and the
 // tests below check each against the method schema.
+/** The methods that the probe view and grocery baseline feature adds. */
+const ADDED_METHODS: readonly string[] = [
+  "probe.run",
+  "grocery.analysis.run",
+  "grocery.report.get",
+  "grocery.lists.get",
+  "grocery.lists.correct",
+  "grocery.overrides.status",
+];
+
 const methodFixtures: {
   readonly [M in MethodName]: {
     readonly params: MethodMap[M]["params"];
     readonly result: MethodMap[M]["result"];
   };
 } = {
+  "categories.definition.reload": {
+    params: {},
+    result: {
+      accepted: false,
+      active: activeVersion,
+      validation: {
+        valid: false,
+        issues: [
+          {
+            code: "missing_date_rule_target",
+            element_path: "/MECECategories",
+            reason: "target category is missing",
+          },
+        ],
+      },
+    },
+  },
+  "categories.definition.status": {
+    params: {},
+    result: {
+      active: activeVersion,
+      working_copy_path:
+        "C:/Users/user/AppData/Roaming/quicken_helper/categories-definition.xml",
+      last_validation: validResult,
+    },
+  },
+  "categories.definition.validation": { params: {}, result: validResult },
+  "categories.profile.get": {
+    params: {},
+    result: { profile: familyProfile, validation: validResult },
+  },
+  "categories.profile.set": {
+    params: { profile: familyProfile },
+    result: { profile: familyProfile },
+  },
+  "categories.versions.list": {
+    params: {},
+    result: {
+      versions: [
+        {
+          content_hash: "b".repeat(64),
+          recorded_at: "2025-05-20T08:30:00.123456+00:00",
+          category_count: 82,
+          group_count: 18,
+          source: "shipped_default",
+        },
+      ],
+    },
+  },
+  ...categorizeMethodFixtures,
+  ...reviewMethodFixtures,
   "convert.run": {
     params: {
       input_path: "in.qif",
@@ -152,6 +331,7 @@ const methodFixtures: {
     },
     result: { task_id: "task-1" },
   },
+  ...groceryMethodFixtures,
   "match.categories.list": {
     params: {},
     result: {
@@ -192,6 +372,81 @@ const methodFixtures: {
     params: { bank_index: 0 },
     result: { pairs: [] },
   },
+  "orders.get": {
+    params: { retailer: "example-retailer", order_id: "SYN-ORDER-0001" },
+    result: {
+      order: {
+        ...orderSummary,
+        subtotal: "40.00",
+        tax: null,
+        shipping: "0.00",
+        fees: null,
+        discounts: null,
+        charges_complete: true,
+        items: [
+          {
+            position: 0,
+            description: "Synthetic widget",
+            quantity: "1",
+            unit_price: "40.00",
+            line_total: "40.00",
+            item_tax: null,
+            returned: false,
+          },
+        ],
+        charges: [{ position: 0, amount: "40.00", charge_date: null }],
+        refunds: [
+          {
+            position: 0,
+            item_position: 0,
+            amount: "40.00",
+            refund_date: "2025-03-10",
+          },
+        ],
+        matches: [orderMatch],
+        reviews: [orderReview],
+      },
+    },
+  },
+  "orders.list": {
+    params: { match_status: "matched" },
+    result: { orders: [orderSummary] },
+  },
+  "orders.match.list": {
+    params: {},
+    result: {
+      matches: [orderMatch],
+      reviews: [orderReview],
+      candidates: [
+        {
+          transaction_key: "cd".repeat(32),
+          account: "Checking",
+          date: null,
+          amount: "40.00",
+          payee: "Synthetic Store",
+        },
+      ],
+    },
+  },
+  "orders.match.pair": {
+    params: { ...orderTarget, transaction_key: "ab".repeat(32) },
+    result: { matches: [orderMatch] },
+  },
+  "orders.match.run": { params: {}, result: { task_id: "task-7" } },
+  "orders.amazon.import": {
+    params: { path: "data/amazon-export.zip" },
+    result: { task_id: "task-8" },
+  },
+  "orders.match.unpair": { params: orderTarget, result: { matches: [] } },
+  ...orderSyncFixtures,
+  "probe.run": {
+    params: {
+      qdx_path: "in.qdx",
+      data_model_path: "in.qif",
+      out_path: "out/report.txt",
+    },
+    result: { task_id: "task-1" },
+  },
   "session.load_excel": {
     params: { path: "book.xlsx" },
     result: { task_id: "task-4" },
@@ -207,6 +462,29 @@ const methodFixtures: {
       overwrite: true,
     },
     result: { task_id: "task-6" },
+  },
+  "settings.get": {
+    params: {},
+    result: { settings: settingsDocument, source: "defaults", errors: [] },
+  },
+  "settings.update": {
+    params: {
+      changes: {
+        storage: { postgres: { port: 55433 } },
+        retailers: { amazon: { store_password: true } },
+      },
+    },
+    result: { settings: settingsDocument },
+  },
+  "storage.status": {
+    params: { refresh: false },
+    result: {
+      engine: "sqlite",
+      state: "ready",
+      detail: null,
+      schema_versions: [{ package: "quicken_helper.storage", version: 1 }],
+      credential_store: "available",
+    },
   },
   "system.handshake": {
     params: { protocol_version: "1.0", client_name: "quicken-helper-desktop" },
@@ -360,10 +638,23 @@ describe("sidecar protocol v1 contract", () => {
     expect(methodMapKeys).toEqual(schemaMethods);
   });
 
-  it("renderer allowlist equals method map keys minus system methods", () => {
+  it("added methods are a subset of METHOD_NAMES", () => {
+    // Arrange
+    const names: readonly string[] = METHOD_NAMES;
+
+    // Act
+    const missing = ADDED_METHODS.filter((name) => !names.includes(name));
+
+    // Assert
+    expect(missing).toEqual([]);
+    expect(ADDED_METHODS).toHaveLength(6);
+    expect(ADDED_METHODS).toContain("probe.run");
+  });
+
+  it("renderer allowlist equals method map keys minus main-only methods", () => {
     // Arrange
     const expected = METHOD_NAMES.filter(
-      (name) => !name.startsWith("system."),
+      (name) => !MAIN_ONLY_METHODS.has(name),
     ).sort();
 
     // Act
@@ -371,7 +662,14 @@ describe("sidecar protocol v1 contract", () => {
 
     // Assert
     expect(allowlist).toEqual(expected);
-    expect(allowlist).toHaveLength(METHOD_NAMES.length - 3);
+    expect(allowlist).toHaveLength(METHOD_NAMES.length - 5);
+    expect([...MAIN_ONLY_METHODS].sort()).toEqual([
+      "orders.sync.login_secret",
+      "orders.sync.submit",
+      "system.handshake",
+      "system.ping",
+      "system.shutdown",
+    ]);
   });
 
   it("session.save finished_result types transfers_skipped", () => {

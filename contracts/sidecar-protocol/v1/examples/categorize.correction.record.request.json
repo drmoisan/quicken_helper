@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "method": "categorize.correction.record",
+  "params": {
+    "item_ref": "example-retailer:SYN-ORDER-0001:item:0",
+    "category": "Example Group: Example Category"
+  }
+}

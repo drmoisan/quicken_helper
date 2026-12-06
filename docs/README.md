@@ -22,6 +22,7 @@ For day-to-day development commands and local tooling, see [developer-tooling.md
 
   * **Convert** view – QIF ⇄ CSV (Quicken Windows/Mac profiles included).
   * **Merge** views – Excel↔QIF transaction and category matching with normalization helpers.
+  * **Orders** view – retailer orders with their match status, order detail, matching of orders to loaded QIF transactions, and manual pair and unpair.
 * **QDX probe CLI** – `python -m quicken_helper.legacy.qdx_probe` inspects QDX/QIF artifacts for diagnostics (see [QDX Probe](#qdx-probe)).
 * **QIF emission** back from the model (round‑trip capable for supported constructs).
 * **Test suites** (`pytest` and Jest) following the repository's unit test policy (independent, isolated, deterministic tests with clear failure messages).
@@ -42,6 +43,7 @@ quicken_helper/
     qif_parsers_emitters/         # QIF parser/emitter (parse_qif, emit)
   legacy/
     qdx_probe.py                  # QDX probe command-line tool
+  orders/                         # Order model, source adapters, persistence, and matching
   sidecar/                        # JSON-RPC sidecar started by the desktop shell
   utilities/
     csv_profiles.py               # Quicken Windows/Mac CSV schema helpers
@@ -49,7 +51,7 @@ quicken_helper/
 desktop/
   main/                           # Electron main process (sidecar lifecycle, IPC)
   preload/                        # Sandboxed preload bridge
-  renderer/                       # React renderer (Convert and Merge views)
+  renderer/                       # React renderer (Convert, Merge, and Orders views)
   shared/                         # Types shared by the layers
 
 tests/                            # Pytest suite (Python) and tests/desktop (Jest)

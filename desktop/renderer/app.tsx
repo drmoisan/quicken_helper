@@ -8,14 +8,24 @@ import {
   createSidecarStatusStore,
   type SidecarStatusStore,
 } from "./api/sidecar-status-store";
+import {
+  createCategorizeApi,
+  type CategorizeApi,
+} from "./categorize/categorizeApi";
+import { CategorizeView } from "./categorize/CategorizeView";
 import { SidecarStatusBanner } from "./components/sidecar-status-banner";
 import { ConvertViewHost } from "./convert/ConvertViewHost";
+import { GroceryReportHost } from "./grocery/GroceryReportHost";
 import {
   createMergeApi,
   MergeApiProvider,
   type MergeApi,
 } from "./merge/mergeApi";
 import { MergeView } from "./merge/MergeView";
+import { OrdersView } from "./orders/OrdersView";
+import { ProbeViewHost } from "./probe/ProbeViewHost";
+import { ReviewView } from "./review/ReviewView";
+import { SettingsViewHost } from "./settings/SettingsViewHost";
 
 /** Properties of the application root component. */
 export interface AppProps {
@@ -60,8 +70,22 @@ function useMergePort(store: SidecarStatusStore | null): MergeApi | null {
 }
 
 /**
+ * Return the Categorize port over the preload bridge, or null outside the desktop shell.
+ * The port is built once per mount and registers no listener.
+ */
+function useCategorizePort(): CategorizeApi | null {
+  const [port] = useState<CategorizeApi | null>(() =>
+    hasQuickenHelperApi(window)
+      ? createCategorizeApi(getQuickenHelperApi(window))
+      : null,
+  );
+  return port;
+}
+
+/**
  * The application root: a main landmark that holds the page heading and, inside the
- * desktop shell, the sidecar status banner and the Merge view.
+ * desktop shell, the sidecar status banner, the Convert, QDX Probe, Merge, Orders,
+ * Review, Categorize, and Grocery Report views, and the settings view.
  *
  * @param props The component properties.
  * @returns The rendered application root.
@@ -69,16 +93,23 @@ function useMergePort(store: SidecarStatusStore | null): MergeApi | null {
 export function App({ title, statusStore }: AppProps): JSX.Element {
   const store = useStatusStore(statusStore);
   const mergePort = useMergePort(store);
+  const categorizePort = useCategorizePort();
   return (
     <main>
       <h1>{title}</h1>
       {store === null ? null : <SidecarStatusBanner store={store} />}
       <ConvertViewHost />
+      <ProbeViewHost />
       {mergePort === null ? null : (
         <MergeApiProvider api={mergePort}>
           <MergeView />
+          <OrdersView />
+          <ReviewView />
         </MergeApiProvider>
       )}
+      {categorizePort === null ? null : <CategorizeView api={categorizePort} />}
+      <GroceryReportHost />
+      <SettingsViewHost />
     </main>
   );
 }

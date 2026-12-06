@@ -36,7 +36,9 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
+from categorize_methods import CATEGORIZE_METHODS
 from referencing import Registry, Resource
+from review_methods import REVIEW_METHODS
 
 from quicken_helper.controllers.category_match_session import CategoryMatchSession
 from quicken_helper.controllers.data_session import DataSession
@@ -306,9 +308,22 @@ def finished_of(sink: RecordingWriter) -> list[dict[str, Any]]:
     return [m["params"] for m in sink.messages if m.get("method") == "task.finished"]
 
 
-# The 16 D3 request methods, sorted as system.handshake reports them.
+# The 57 request methods, sorted as system.handshake reports them.
 D3_METHODS: list[str] = [
+    *CATEGORIZE_METHODS,
+    *REVIEW_METHODS,
+    "categories.definition.reload",
+    "categories.definition.status",
+    "categories.definition.validation",
+    "categories.profile.get",
+    "categories.profile.set",
+    "categories.versions.list",
     "convert.run",
+    "grocery.analysis.run",
+    "grocery.lists.correct",
+    "grocery.lists.get",
+    "grocery.overrides.status",
+    "grocery.report.get",
     "match.categories.list",
     "match.categories.pair",
     "match.categories.run",
@@ -317,14 +332,41 @@ D3_METHODS: list[str] = [
     "match.transactions.pair",
     "match.transactions.run",
     "match.transactions.unpair",
+    "orders.amazon.import",
+    "orders.get",
+    "orders.list",
+    "orders.match.list",
+    "orders.match.pair",
+    "orders.match.run",
+    "orders.match.unpair",
+    "orders.receipts.import",
+    "orders.sync.clear_login",
+    "orders.sync.login_secret",
+    "orders.sync.set_login",
+    "orders.sync.status",
+    "orders.sync.submit",
+    "probe.run",
     "session.load_excel",
     "session.load_qif",
     "session.save",
+    "settings.get",
+    "settings.update",
+    "storage.status",
     "system.handshake",
     "system.ping",
     "system.shutdown",
     "task.cancel",
 ]
+D3_METHODS.sort()
+# The methods that the probe view and grocery baseline feature adds.
+ADDED_METHODS: tuple[str, ...] = (
+    "probe.run",
+    "grocery.analysis.run",
+    "grocery.report.get",
+    "grocery.lists.get",
+    "grocery.lists.correct",
+    "grocery.overrides.status",
+)
 # A one-account QIF file with one transaction, for the real loader.
 QIF_TEXT = (
     "!Account\nNChecking\nTBank\n^\n!Type:Bank\n"

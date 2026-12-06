@@ -1,0 +1,92 @@
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "result": {
+    "settings": {
+      "schema_version": 1,
+      "storage": {
+        "engine": "sqlite",
+        "sqlite_path": null,
+        "postgres": {
+          "host": "127.0.0.1",
+          "port": 55432,
+          "database": "quicken_helper",
+          "user": "quicken_helper",
+          "connect_timeout_seconds": 5
+        },
+        "database_id": null
+      },
+      "orders": {
+        "sync_start_date": "2025-01-01"
+      },
+      "retailers": {
+        "amazon": {
+          "store_password": false
+        },
+        "target": {
+          "store_password": false
+        },
+        "walmart": {
+          "store_password": false
+        }
+      },
+      "categorization": {
+        "model": null,
+        "price_table": {
+          "claude-fable-5-2": {
+            "input": "8",
+            "cache_write_5m": "10",
+            "cache_write_1h": "16",
+            "cache_read": "0.20",
+            "output": "40"
+          },
+          "claude-opus-5-5": {
+            "input": "4",
+            "cache_write_5m": "5",
+            "cache_write_1h": "8",
+            "cache_read": "0.20",
+            "output": "20"
+          },
+          "claude-sonnet-5-5": {
+            "input": "2",
+            "cache_write_5m": "2.50",
+            "cache_write_1h": "4",
+            "cache_read": "0.10",
+            "output": "10"
+          },
+          "claude-haiku-5-5": {
+            "input": "0.10",
+            "cache_write_5m": "0.125",
+            "cache_write_1h": "0.20",
+            "cache_read": "0.01",
+            "output": "0.50"
+          }
+        },
+        "confidence_threshold": "0.7",
+        "items_per_request": 25,
+        "max_retries": 2,
+        "request_timeout_seconds": 300,
+        "max_tokens": 16000,
+        "effort": "high",
+        "cache_ttl": "5m"
+      },
+      "splits": {
+        "mode": "per_category_tag"
+      },
+      "grocery": {
+        "analysis_enabled": true,
+        "lists_path": null,
+        "overrides_path": null,
+        "price_sources": {
+          "bls": {
+            "enabled": true,
+            "area_code": "0000"
+          }
+        },
+        "price_cache_refresh_days": 7
+      }
+    },
+    "source": "defaults",
+    "errors": []
+  }
+}

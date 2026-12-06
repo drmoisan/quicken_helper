@@ -1,0 +1,19 @@
+# Child 1 binding (A1 to A7)
+
+Timestamp: 2026-12-04T23-32
+Command: read .dev/active/0063-storage-settings-foundation/spec.md, quicken_helper/settings/, quicken_helper/storage/ (README.md, catalog.py, migrations.py, database.py, engines.py, selection.py), quicken_helper/sidecar/foundation_services.py, tests/storage/test_storage_postgres_integration.py; grep of pyproject.toml for sqlalchemy
+EXIT_CODE: 0
+Output Summary: child 1 is present on the integration branch; `sqlalchemy = "^2.1"` is a main dependency in pyproject.toml. One symbol per assumption:
+
+| ID | Assumed shape | Actual symbol |
+|---|---|---|
+| A1 | data directory as a Path | `quicken_helper.settings.paths.resolve_data_dir(environ)` (precedence: override, `QUICKEN_HELPER_DATA_DIR`, `%APPDATA%/quicken_helper`, XDG or home fallback); called with `os.environ`. |
+| A2 | SQLAlchemy Engine of the active engine | No module-level engine provider exists. The active database is `StorageSelector.database()` (`quicken_helper.storage.selection`), a `quicken_helper.storage.database.Database` whose `.engine` is the Engine. The process-wide selector is `quicken_helper.sidecar.foundation_services.default_foundation().selector()`. `binding.py` reaches it lazily through that function and passes `Database.engine` to `CategoryVersionRepository`. |
+| A3 | ordered migration registry and record type | `quicken_helper.storage.migrations.MigrationRegistry` (`register_package(package, depends_on=...)`, `register(Migration)`) and record type `Migration(package, version, description, upgrade)`; providers are listed in `quicken_helper.storage.catalog.MIGRATION_PROVIDERS`, read by `build_registry()`. |
+| A5 | in-memory test engine | `create_engine("sqlite+pysqlite://", poolclass=StaticPool)` (child 1's own form is `quicken_helper.storage.engines.create_memory_engine()`, same driver and pool). |
+| A6 | Postgres integration engine fixture | Module-local fixture `engine` in `tests/storage/test_storage_postgres_integration.py`: `create_engine(os.environ["QUICKEN_HELPER_TEST_POSTGRES_URL"])`, module skipped when the variable is unset, `pytestmark = pytest.mark.integration`. The categories Postgres test uses the same variable and pattern in its own fixture. |
+| A7 | sidecar wiring | Child 1 wires storage into the sidecar through `FoundationServices` (`quicken_helper/sidecar/foundation_services.py`) and the `SidecarServices` fields `read_settings`, `update_settings`, `storage_status`. This child adds `SidecarServices.open_category_services` as planned. |
+
+Binding consequences (recorded for review):
+- Migration registration: `StorageSelector` applies `build_registry()` at every probe, and `MigrationRunner.apply` refuses a database that holds a version the registry lacks (`SchemaAheadError`). Recording the categories migration in `schema_migrations` from `binding.py` without a `MIGRATION_PROVIDERS` entry would make the next probe fail. `catalog.py` is outside this child's file set, so `binding.py` provides `register_category_migrations(registry)` (the provider function the child-1 README describes, ready to be listed in `MIGRATION_PROVIDERS`) and `open_category_services` runs the idempotent `upgrade(connection)` (`checkfirst`) directly in one `Database.transaction()`. Follow-up for the epic: add `binding.register_category_migrations` to `MIGRATION_PROVIDERS` in `quicken_helper/storage/catalog.py`.
+- AC-40 scan scope: child 1's own sidecar modules `quicken_helper/sidecar/foundation_services.py`, `handlers_settings.py`, and `context.py` (under `TYPE_CHECKING`) import `quicken_helper.settings` or `quicken_helper.storage`. The binding test therefore scans `quicken_helper/categories/` and the sidecar modules this child adds (`handlers_categories.py`, `payloads_categories.py`); a scan of every file under `quicken_helper/sidecar/` cannot pass on the integration branch.

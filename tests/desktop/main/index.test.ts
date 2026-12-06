@@ -5,18 +5,76 @@ import type { BrowserWindowConstructorOptions } from "electron";
 
 import { FakeChildProcess } from "../support/fake-child-process";
 import { FakeIpcMain, fakeEvent } from "../support/fake-ipc-main";
+import { FakeRetailerWebContents } from "../support/fake-retailer-window";
 import { flushPromises } from "../support/fake-scheduler";
+import { handshakeResult } from "../support/lifecycle-harness";
+import {
+  buildRetailerWindowOptions,
+  denyPermissionCheck,
+  denyPermissionRequest,
+} from "../../../desktop/main/retailers/retailer-window-options";
 import { buildWindowOptions } from "../../../desktop/main/window-options";
 import {
   CHANNEL_GET_STATUS,
   CHANNEL_INVOKE,
   CHANNEL_NOTIFICATION,
   CHANNEL_OPEN_FILE,
+  CHANNEL_RETAILER_SYNC,
+  CHANNEL_RETAILER_SYNC_STATUS,
   CHANNEL_SAVE_FILE,
   CHANNEL_STATUS,
 } from "../../../desktop/shared/ipc/channels";
 
 type Listener = (...args: unknown[]) => void;
+
+/** A fake retailer session that records its permission handlers. */
+interface FakeSession {
+  readonly partition: string;
+  readonly setPermissionRequestHandler: jest.Mock<
+    undefined,
+    [PermissionRequestHandler]
+  >;
+  readonly setPermissionCheckHandler: jest.Mock<
+    undefined,
+    [PermissionCheckHandler]
+  >;
+}
+
+type PermissionRequestHandler = (
+  webContents: unknown,
+  permission: string,
+  callback: (granted: boolean) => void,
+) => void;
+type PermissionCheckHandler = (
+  webContents: unknown,
+  permission: string,
+) => boolean;
+
+/** Retailer `webContents` that also records `on` listeners and the window-open handler. */
+class MockRetailerContents extends FakeRetailerWebContents {
+  readonly listeners = new Map<string, Listener[]>();
+  readonly setWindowOpenHandler = jest.fn<undefined, [() => unknown]>();
+
+  on(event: string, listener: Listener): this {
+    this.listeners.set(event, [...(this.listeners.get(event) ?? []), listener]);
+    return this;
+  }
+
+  /** Call every listener of `event` with `args`. */
+  fire(event: string, ...args: unknown[]): void {
+    for (const listener of this.listeners.get(event) ?? []) {
+      listener(...args);
+    }
+  }
+}
+
+/** One hidden retailer window the entry created. */
+interface RetailerWindowRecord {
+  readonly options: BrowserWindowConstructorOptions;
+  readonly contents: MockRetailerContents;
+  readonly windowListeners: Map<string, Listener>;
+  readonly hide: jest.Mock<undefined, []>;
+}
 interface OpenResult {
   canceled: boolean;
   filePaths: string[];
@@ -43,6 +101,8 @@ interface EntryFakes {
   readonly ipcMain: FakeIpcMain;
   readonly spawn: jest.Mock<FakeChildProcess, unknown[]>;
   readonly children: FakeChildProcess[];
+  readonly sessions: FakeSession[];
+  readonly retailerWindows: RetailerWindowRecord[];
   /** The value the mocked `app.isPackaged` returns. */
   isPackaged: boolean;
   window: unknown;
@@ -83,6 +143,8 @@ function createFakes(): EntryFakes {
       return child;
     }),
     children,
+    sessions: [],
+    retailerWindows: [],
     isPackaged: false,
     window: undefined,
     resolveReady,
@@ -92,12 +154,38 @@ function createFakes(): EntryFakes {
 
 /** The mocked `electron` module; every member reads the current fakes. */
 function mockElectronModule(): unknown {
+  // The main window is the one with a preload script; every other window is a retailer
+  // window and is recorded separately with its own fake contents.
   class FakeBrowserWindow {
-    readonly webContents = mockFakes.webContents;
+    readonly webContents: EntryFakes["webContents"] | MockRetailerContents;
+    readonly hide = jest.fn<undefined, []>();
+    readonly show = jest.fn<undefined, []>();
+    private readonly windowListeners = new Map<string, Listener>();
 
     constructor(options: BrowserWindowConstructorOptions) {
+      if (options.webPreferences?.preload === undefined) {
+        const contents = new MockRetailerContents();
+        this.webContents = contents;
+        mockFakes.retailerWindows.push({
+          options,
+          contents,
+          windowListeners: this.windowListeners,
+          hide: this.hide,
+        });
+        return;
+      }
+      this.webContents = mockFakes.webContents;
       mockFakes.windowOptions.push(options);
       mockFakes.window = this;
+    }
+
+    isVisible(): boolean {
+      return false;
+    }
+
+    on(event: string, listener: Listener): this {
+      this.windowListeners.set(event, listener);
+      return this;
     }
 
     loadFile(filePath: string): Promise<void> {
@@ -105,6 +193,23 @@ function mockElectronModule(): unknown {
     }
   }
   return {
+    session: {
+      fromPartition: (partition: string): FakeSession => {
+        const created: FakeSession = {
+          partition,
+          setPermissionRequestHandler: jest.fn<
+            undefined,
+            [PermissionRequestHandler]
+          >(),
+          setPermissionCheckHandler: jest.fn<
+            undefined,
+            [PermissionCheckHandler]
+          >(),
+        };
+        mockFakes.sessions.push(created);
+        return created;
+      },
+    },
     app: {
       getAppPath: () => "/app",
       getPath: (name: string) => path.join("/user-data", name),
@@ -276,6 +381,7 @@ describe("desktop main entry", () => {
       CHANNEL_GET_STATUS,
       CHANNEL_OPEN_FILE,
       CHANNEL_SAVE_FILE,
+      CHANNEL_RETAILER_SYNC,
     ].sort();
 
     // Act
@@ -348,6 +454,195 @@ describe("desktop main entry", () => {
     expect(quitBeforeExit).toBe(0);
     expect(mockFakes.quit).toHaveBeenCalledTimes(1);
     expect(second).not.toHaveBeenCalled();
+  });
+
+  it("requests each retailer partition by its profile name", async () => {
+    // Arrange
+    const expected = ["persist:retailer-target", "persist:retailer-walmart"];
+
+    // Act
+    await loadEntry({ ready: true });
+
+    // Assert
+    expect(mockFakes.sessions.map((created) => created.partition)).toEqual(
+      expected,
+    );
+  });
+
+  it("creates retailer windows hidden with buildRetailerWindowOptions and no preload", async () => {
+    // Arrange
+    const expectedCount = 2;
+
+    // Act
+    await loadEntry({ ready: true });
+
+    // Assert
+    expect(mockFakes.retailerWindows).toHaveLength(expectedCount);
+    expect(mockFakes.retailerWindows.map((record) => record.options)).toEqual(
+      mockFakes.sessions.map((created) => buildRetailerWindowOptions(created)),
+    );
+    for (const record of mockFakes.retailerWindows) {
+      expect(record.options.show).toBe(false);
+      expect(record.options.webPreferences).not.toHaveProperty("preload");
+    }
+  });
+
+  it("installs the deny permission handlers and the window-open denial on each retailer", async () => {
+    // Arrange
+    await loadEntry({ ready: true });
+
+    // Act
+    const openHandlers = mockFakes.retailerWindows.map(
+      (record) => record.contents.setWindowOpenHandler.mock.calls.at(0)?.[0],
+    );
+
+    // Assert
+    // The entry loads in an isolated module registry, so its handlers are compared with
+    // the deny functions by name and by their answers.
+    expect(mockFakes.sessions).toHaveLength(2);
+    for (const created of mockFakes.sessions) {
+      const request = created.setPermissionRequestHandler.mock.calls.at(0)?.[0];
+      const check = created.setPermissionCheckHandler.mock.calls.at(0)?.[0];
+      const callback = jest.fn<undefined, [boolean]>();
+      request?.(undefined, "media", callback);
+      expect(request?.name).toBe(denyPermissionRequest.name);
+      expect(check?.name).toBe(denyPermissionCheck.name);
+      expect(callback.mock.calls).toEqual([[false]]);
+      expect(check?.(undefined, "geolocation")).toBe(false);
+    }
+    expect(openHandlers.map((handler) => handler?.())).toEqual([
+      { action: "deny" },
+      { action: "deny" },
+    ]);
+  });
+
+  it("blocks a retailer navigation outside the allowlist on navigate and redirect", async () => {
+    // Arrange: a running sync, so the blocked navigation ends it with an error status.
+    await loadEntry({ ready: true });
+    const contents = mockFakes.retailerWindows.at(0)?.contents;
+    const navigate = { preventDefault: jest.fn() };
+    const redirect = { preventDefault: jest.fn() };
+    await mockFakes.ipcMain.invoke(
+      CHANNEL_RETAILER_SYNC,
+      fakeEvent(mockFakes.webContents, indexUrl),
+      { action: "start", retailer: "target" },
+    );
+    await flushPromises();
+
+    // Act
+    contents?.fire("will-navigate", navigate, "https://blocked.invalid/");
+    contents?.fire("will-redirect", redirect, "http://blocked.invalid/");
+
+    // Assert
+    expect(navigate.preventDefault).toHaveBeenCalledTimes(1);
+    expect(redirect.preventDefault).toHaveBeenCalledTimes(1);
+    expect(mockFakes.webContents.send).toHaveBeenCalledWith(
+      CHANNEL_RETAILER_SYNC_STATUS,
+      { retailer: "target", state: "error", reason: "navigation_blocked" },
+    );
+  });
+
+  it("reports a stopped page load of a retailer window to its controller", async () => {
+    // Arrange: a running sync whose start page finished loading with no capture.
+    await loadEntry({ ready: true });
+    const contents = mockFakes.retailerWindows.at(1)?.contents;
+    await mockFakes.ipcMain.invoke(
+      CHANNEL_RETAILER_SYNC,
+      fakeEvent(mockFakes.webContents, indexUrl),
+      { action: "start", retailer: "walmart" },
+    );
+    await flushPromises();
+    const sendsBefore = mockFakes.webContents.send.mock.calls.length;
+
+    // Act
+    contents?.fire("did-stop-loading");
+
+    // Assert: the classified page changes the walmart status, which is sent again.
+    expect(mockFakes.webContents.send.mock.calls.length).toBeGreaterThan(
+      sendsBefore,
+    );
+    expect(mockFakes.webContents.send).toHaveBeenLastCalledWith(
+      CHANNEL_RETAILER_SYNC_STATUS,
+      expect.objectContaining({ retailer: "walmart" }),
+    );
+  });
+
+  it("sends a retailer status to the main window when a sync starts", async () => {
+    // Arrange
+    await loadEntry({ ready: true });
+    const event = fakeEvent(mockFakes.webContents, indexUrl);
+
+    // Act
+    const outcome = await mockFakes.ipcMain.invoke(
+      CHANNEL_RETAILER_SYNC,
+      event,
+      { action: "start", retailer: "walmart" },
+    );
+    await flushPromises();
+
+    // Assert
+    expect(outcome).toMatchObject({
+      ok: true,
+      result: { retailer: "walmart", state: "syncing" },
+    });
+    expect(mockFakes.webContents.send).toHaveBeenCalledWith(
+      CHANNEL_RETAILER_SYNC_STATUS,
+      expect.objectContaining({ retailer: "walmart", state: "syncing" }),
+    );
+    expect(mockFakes.retailerWindows.at(1)?.contents.loadedUrls).toHaveLength(
+      1,
+    );
+  });
+
+  it("closing a retailer window hides it and cancels, except during the quit sequence", async () => {
+    // Arrange
+    await loadEntry({ ready: true });
+    const record = mockFakes.retailerWindows.at(0);
+    const close = record?.windowListeners.get("close");
+    const userClose = { preventDefault: jest.fn() };
+    const quitClose = { preventDefault: jest.fn() };
+
+    // Act
+    close?.(userClose);
+    emitBeforeQuit();
+    close?.(quitClose);
+
+    // Assert
+    expect(userClose.preventDefault).toHaveBeenCalledTimes(1);
+    expect(record?.hide).toHaveBeenCalledTimes(1);
+    expect(quitClose.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("starts a startup sync for a retailer with a recorded success once the sidecar is ready", async () => {
+    // Arrange
+    await loadEntry({ ready: true });
+    const child = mockFakes.children.at(0);
+
+    // Act
+    child?.respond("system.handshake", handshakeResult());
+    await flushPromises();
+    child?.respond("orders.sync.status", {
+      retailers: [
+        { retailer: "target", last_success_at: "2026-01-15T10:00:00Z" },
+        { retailer: "walmart", last_success_at: null },
+      ],
+    });
+    await flushPromises();
+
+    // Assert
+    expect(child?.methods).toContain("orders.sync.status");
+    expect(mockFakes.webContents.send).toHaveBeenCalledWith(
+      CHANNEL_RETAILER_SYNC_STATUS,
+      expect.objectContaining({
+        retailer: "target",
+        state: "syncing",
+        origin: "startup",
+      }),
+    );
+    expect(mockFakes.webContents.send).not.toHaveBeenCalledWith(
+      CHANNEL_RETAILER_SYNC_STATUS,
+      expect.objectContaining({ retailer: "walmart" }),
+    );
   });
 
   it("does not hold a quit before the window is ready", async () => {

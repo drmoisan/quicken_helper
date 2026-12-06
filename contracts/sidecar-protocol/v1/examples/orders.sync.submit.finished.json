@@ -1,0 +1,32 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "retailer": "target",
+      "orders_parsed": 2,
+      "orders_created": 1,
+      "orders_updated": 0,
+      "orders_unchanged": 0,
+      "orders_before_start_date": 0,
+      "orders_not_imported": 1,
+      "not_imported": [
+        {
+          "order_identifier": "SYN-ORDER-0002",
+          "reason": "items_subtotal",
+          "flags": [],
+          "stated": {
+            "subtotal": "9.00",
+            "tax": "0.50",
+            "shipping": "0.00",
+            "fees": null,
+            "discounts": null,
+            "total": "9.50"
+          }
+        }
+      ]
+    }
+  }
+}

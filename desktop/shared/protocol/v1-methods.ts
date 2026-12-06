@@ -1,7 +1,57 @@
 /**
  * Hand-written TypeScript types of the sidecar protocol v1 (epic decision D2). The contract
  * tests under tests/desktop/contracts pin these types to contracts/sidecar-protocol/v1.
+ * The types of the `categorize.*` methods (v1-categorize.ts) and of the order sync and
+ * receipt methods (v1-order-sync.ts) live in sibling modules and are re-exported here, so
+ * this module remains the single import surface of the protocol.
  */
+
+import type {
+  CategorizeCostSummaryResult,
+  CategorizeItemResult,
+  CategorizeRule,
+} from "./v1-categorize";
+import type {
+  GroceryAnalysisRunParams,
+  GroceryCorrectParams,
+  GroceryCorrectResult,
+  GroceryDateRange,
+  GroceryListsResult,
+  GroceryOverridesResult,
+  GroceryReportResult,
+  GrocerySettingsChanges,
+  GrocerySettingsDocument,
+  ProbeRunParams,
+} from "./v1-grocery";
+import type {
+  ReceiptImportParams,
+  RetailerParams,
+  SyncStatusEntry,
+  SyncSubmitParams,
+} from "./v1-order-sync";
+
+export type {
+  CategorizeCostSummaryResult,
+  CategorizeItemResult,
+  CategorizeRule,
+  CategorizeRunCost,
+  CategorizeRunFinishedResult,
+  CategorizeRunStatus,
+  CategorizeTokenUsage,
+} from "./v1-categorize";
+export type {
+  NotImportedEntry,
+  ReceiptImportParams,
+  SyncCounts,
+  SyncRetailer,
+  SyncStatusEntry,
+  SyncSubmitParams,
+} from "./v1-order-sync";
+import {
+  REVIEW_METHOD_NAME_RECORD,
+  type ReviewMethodMap,
+  type SplitMode,
+} from "./v1-review";
 
 /** The protocol version the shell sends in `system.handshake`. */
 export const PROTOCOL_VERSION = "1.0";
@@ -126,9 +176,363 @@ export interface ConvertRunParams {
   readonly overwrite?: boolean;
 }
 
+/** The storage engine named by the settings and the storage status. */
+export type StorageEngine = "sqlite" | "postgres";
+
+/** The per-retailer settings of one retailer. */
+export interface RetailerSettingsDocument {
+  readonly store_password: boolean;
+}
+
+/** The prices of one model as decimal strings in USD per million tokens. */
+export interface CategorizationPriceEntry {
+  readonly input: string;
+  readonly cache_write_5m: string;
+  readonly cache_write_1h: string;
+  readonly cache_read: string;
+  readonly output: string;
+}
+
+/** The user settings document (`common.schema.json#/$defs/settings`). */
+export interface SettingsDocument {
+  readonly schema_version: 1;
+  readonly storage: {
+    readonly engine: StorageEngine;
+    readonly sqlite_path: string | null;
+    readonly postgres: {
+      readonly host: string;
+      readonly port: number;
+      readonly database: string;
+      readonly user: string;
+      readonly connect_timeout_seconds: number;
+    };
+    readonly database_id: string | null;
+  };
+  readonly orders: { readonly sync_start_date: string };
+  readonly retailers: {
+    readonly amazon: RetailerSettingsDocument;
+    readonly target: RetailerSettingsDocument;
+    readonly walmart: RetailerSettingsDocument;
+  };
+  readonly categorization: {
+    readonly model: string | null;
+    readonly price_table: Readonly<Record<string, CategorizationPriceEntry>>;
+    readonly confidence_threshold: string;
+    readonly items_per_request: number;
+    readonly max_retries: number;
+    readonly request_timeout_seconds: number;
+    readonly max_tokens: number;
+    readonly effort: "low" | "medium" | "high";
+    readonly cache_ttl: "5m" | "1h";
+  };
+  readonly splits: { readonly mode: SplitMode };
+  readonly grocery: GrocerySettingsDocument;
+}
+
+/** A partial settings change set: every section and field is optional. */
+export interface SettingsChanges {
+  readonly schema_version?: 1;
+  readonly storage?: {
+    readonly engine?: StorageEngine;
+    readonly sqlite_path?: string | null;
+    readonly postgres?: Partial<SettingsDocument["storage"]["postgres"]>;
+    readonly database_id?: string | null;
+  };
+  readonly orders?: Partial<SettingsDocument["orders"]>;
+  readonly retailers?: {
+    readonly amazon?: Partial<RetailerSettingsDocument>;
+    readonly target?: Partial<RetailerSettingsDocument>;
+    readonly walmart?: Partial<RetailerSettingsDocument>;
+  };
+  readonly categorization?: Partial<SettingsDocument["categorization"]>;
+  readonly splits?: Partial<SettingsDocument["splits"]>;
+  readonly grocery?: GrocerySettingsChanges;
+}
+
+/** Result of `settings.get`. */
+export interface SettingsGetResult {
+  readonly settings: SettingsDocument;
+  readonly source: "file" | "defaults" | "invalid_file";
+  readonly errors: readonly {
+    readonly field: string;
+    readonly reason: string;
+  }[];
+}
+
+/** Parameters of `settings.update`. */
+export interface SettingsUpdateParams {
+  readonly changes: SettingsChanges;
+}
+
+/** Result of `settings.update`. */
+export interface SettingsUpdateResult {
+  readonly settings: SettingsDocument;
+}
+
+/** Parameters of `storage.status`. */
+export interface StorageStatusParams {
+  readonly refresh?: boolean;
+}
+
+/** Result of `storage.status`. */
+export interface StorageStatusResult {
+  readonly engine: StorageEngine;
+  readonly state:
+    | "not_initialized"
+    | "ready"
+    | "unavailable"
+    | "schema_ahead"
+    | "identity_mismatch";
+  readonly detail: string | null;
+  readonly schema_versions: readonly {
+    readonly package: string;
+    readonly version: number;
+  }[];
+  readonly credential_store: "available" | "unavailable";
+}
+
+/** The derived match status of an order (`orders_match_status`). */
+export type OrdersMatchStatus =
+  "matched" | "partial" | "review" | "unmatched" | "excluded";
+
+/** The kind of a match target (`orders_target_kind`). */
+export type OrdersTargetKind = "charge" | "refund" | "implied";
+
+/** The four fields that identify a match target. */
+export interface OrdersTarget {
+  readonly retailer: string;
+  readonly order_id: string;
+  readonly target_kind: OrdersTargetKind;
+  readonly target_position: number;
+}
+
+/** One order row of `orders.list` (`orders_order_summary`). */
+export interface OrdersOrderSummary {
+  readonly retailer: string;
+  readonly order_id: string;
+  readonly order_date: string;
+  readonly total: string | null;
+  readonly item_count: number;
+  readonly match_status: OrdersMatchStatus;
+  readonly unverified_checks: readonly string[];
+}
+
+/** One item row of an order detail. */
+export interface OrdersOrderItem {
+  readonly position: number;
+  readonly description: string;
+  readonly quantity: string;
+  readonly unit_price: string | null;
+  readonly line_total: string | null;
+  readonly item_tax: string | null;
+  readonly returned: boolean;
+}
+
+/** One charge row of an order detail. */
+export interface OrdersOrderCharge {
+  readonly position: number;
+  readonly amount: string;
+  readonly charge_date: string | null;
+}
+
+/** One refund row of an order detail. */
+export interface OrdersOrderRefund {
+  readonly position: number;
+  readonly item_position: number;
+  readonly amount: string;
+  readonly refund_date: string | null;
+}
+
+/** A stored match of a target and a transaction (`orders_match_row`). */
+export interface OrdersMatchRow extends OrdersTarget {
+  readonly transaction_key: string;
+  readonly account: string;
+  readonly transaction_date: string | null;
+  readonly transaction_amount: string;
+  readonly status: "auto" | "manual";
+}
+
+/** A target that needs review (`orders_review_row`). */
+export interface OrdersReviewRow extends OrdersTarget {
+  readonly expected_amount: string;
+  readonly reason: "ambiguous" | "no_candidate" | "refund_date_unknown";
+  readonly candidate_keys: readonly string[];
+}
+
+/** A loaded transaction offered for a manual pair (`orders_candidate_transaction`). */
+export interface OrdersCandidateTransaction {
+  readonly transaction_key: string;
+  readonly account: string;
+  readonly date: string | null;
+  readonly amount: string;
+  readonly payee: string;
+}
+
+/** The detail of one order (`orders_order_detail`). */
+export interface OrdersOrderDetail extends OrdersOrderSummary {
+  readonly subtotal: string | null;
+  readonly tax: string | null;
+  readonly shipping: string | null;
+  readonly fees: string | null;
+  readonly discounts: string | null;
+  readonly charges_complete: boolean;
+  readonly items: readonly OrdersOrderItem[];
+  readonly charges: readonly OrdersOrderCharge[];
+  readonly refunds: readonly OrdersOrderRefund[];
+  readonly matches: readonly OrdersMatchRow[];
+  readonly reviews: readonly OrdersReviewRow[];
+}
+
+/** Result of `orders.match.list`. */
+export interface OrdersMatchListResult {
+  readonly matches: readonly OrdersMatchRow[];
+  readonly reviews: readonly OrdersReviewRow[];
+  readonly candidates: readonly OrdersCandidateTransaction[];
+}
+
+/** One validation issue of the category definition or the family profile. */
+export interface ValidationIssue {
+  readonly code: string;
+  readonly element_path: string;
+  readonly reason: string;
+}
+
+/** A validation result (`common.schema.json#/$defs/validation_result`). */
+export interface ValidationResultDocument {
+  readonly valid: boolean;
+  readonly issues: readonly ValidationIssue[];
+}
+
+/** A recorded category definition version (no XML text). */
+export interface DefinitionVersion {
+  readonly content_hash: string;
+  readonly recorded_at: string;
+  readonly category_count: number;
+  readonly group_count: number;
+  readonly source: "working_copy" | "shipped_default";
+}
+
+/** The active category definition; it may come from the stored history. */
+export interface DefinitionVersionActive extends Omit<
+  DefinitionVersion,
+  "source"
+> {
+  readonly source: "working_copy" | "history" | "shipped_default";
+}
+
+/** The local family profile document (`common.schema.json#/$defs/family_profile`). */
+export interface FamilyProfileDocument {
+  readonly schema_version: 1;
+  readonly children: readonly {
+    readonly label: string;
+    readonly gender: "female" | "male" | "unspecified";
+    readonly birth_date: string;
+  }[];
+  readonly celebration_dates: readonly {
+    readonly month: number;
+    readonly day: number;
+  }[];
+}
+
+/** Result of `categories.definition.status`. */
+export interface DefinitionStatusResult {
+  readonly active: DefinitionVersionActive;
+  readonly working_copy_path: string;
+  readonly last_validation: ValidationResultDocument;
+}
+
+/** Result of `categories.definition.reload`. */
+export interface DefinitionReloadResult {
+  readonly accepted: boolean;
+  readonly active: DefinitionVersionActive;
+  readonly validation: ValidationResultDocument;
+}
+
+/** Result of `categories.versions.list`, newest first. */
+export interface VersionsListResult {
+  readonly versions: readonly DefinitionVersion[];
+}
+
+/** Result of `categories.profile.get`. */
+export interface ProfileGetResult {
+  readonly profile: FamilyProfileDocument;
+  readonly validation: ValidationResultDocument;
+}
+
+/** Parameters and result of `categories.profile.set`. */
+export interface ProfileSetParams {
+  readonly profile: FamilyProfileDocument;
+}
+
 /** Every v1 method name mapped to its parameter and result types (D3). */
-export interface MethodMap {
+export interface MethodMap extends ReviewMethodMap {
+  "categories.definition.reload": {
+    params: EmptyParams;
+    result: DefinitionReloadResult;
+  };
+  "categories.definition.status": {
+    params: EmptyParams;
+    result: DefinitionStatusResult;
+  };
+  "categories.definition.validation": {
+    params: EmptyParams;
+    result: ValidationResultDocument;
+  };
+  "categories.profile.get": { params: EmptyParams; result: ProfileGetResult };
+  "categories.profile.set": {
+    params: ProfileSetParams;
+    result: ProfileSetParams;
+  };
+  "categories.versions.list": {
+    params: EmptyParams;
+    result: VersionsListResult;
+  };
+  "categorize.correction.record": {
+    params: { readonly item_ref: string; readonly category: string };
+    result: {
+      readonly correction_id: string;
+      readonly rule_id: string;
+      readonly category: string;
+    };
+  };
+  "categorize.cost.summary": {
+    params: { readonly limit?: number };
+    result: CategorizeCostSummaryResult;
+  };
+  "categorize.results.list": {
+    params: { readonly transaction_id: string };
+    result: {
+      readonly transaction_id: string;
+      readonly items: readonly CategorizeItemResult[];
+    };
+  };
+  "categorize.rules.delete": {
+    params: { readonly rule_id: string };
+    result: { readonly deleted: true };
+  };
+  "categorize.rules.list": {
+    params: EmptyParams;
+    result: { readonly rules: readonly CategorizeRule[] };
+  };
+  "categorize.run": {
+    params: { readonly transaction_ids?: readonly string[] };
+    result: TaskRef;
+  };
   "convert.run": { params: ConvertRunParams; result: TaskRef };
+  "grocery.analysis.run": { params: GroceryAnalysisRunParams; result: TaskRef };
+  "grocery.lists.correct": {
+    params: GroceryCorrectParams;
+    result: GroceryCorrectResult;
+  };
+  "grocery.lists.get": { params: EmptyParams; result: GroceryListsResult };
+  "grocery.overrides.status": {
+    params: EmptyParams;
+    result: GroceryOverridesResult;
+  };
+  "grocery.report.get": {
+    params: GroceryDateRange;
+    result: GroceryReportResult;
+  };
   "match.categories.list": {
     params: EmptyParams;
     result: {
@@ -169,6 +573,59 @@ export interface MethodMap {
     params: { readonly bank_index?: number; readonly excel_index?: number };
     result: { readonly pairs: readonly TransactionPair[] };
   };
+  "orders.amazon.import": {
+    params: { readonly path: string };
+    result: TaskRef;
+  };
+  "orders.get": {
+    params: { readonly retailer: string; readonly order_id: string };
+    result: { readonly order: OrdersOrderDetail };
+  };
+  "orders.list": {
+    params: { readonly match_status?: OrdersMatchStatus };
+    result: { readonly orders: readonly OrdersOrderSummary[] };
+  };
+  "orders.match.list": {
+    params: EmptyParams;
+    result: OrdersMatchListResult;
+  };
+  "orders.match.pair": {
+    params: OrdersTarget & { readonly transaction_key: string };
+    result: { readonly matches: readonly OrdersMatchRow[] };
+  };
+  "orders.match.run": { params: EmptyParams; result: TaskRef };
+  "orders.match.unpair": {
+    params: OrdersTarget;
+    result: { readonly matches: readonly OrdersMatchRow[] };
+  };
+  "orders.receipts.import": { params: ReceiptImportParams; result: TaskRef };
+  "orders.sync.clear_login": {
+    params: RetailerParams;
+    result: { readonly cleared: true };
+  };
+  "orders.sync.login_secret": {
+    params: RetailerParams;
+    result:
+      | { readonly enabled: false }
+      | {
+          readonly enabled: true;
+          readonly username: string;
+          readonly password: string;
+        };
+  };
+  "orders.sync.set_login": {
+    params: RetailerParams & {
+      readonly username: string;
+      readonly password: string;
+    };
+    result: { readonly stored: true };
+  };
+  "orders.sync.status": {
+    params: EmptyParams;
+    result: { readonly retailers: readonly SyncStatusEntry[] };
+  };
+  "orders.sync.submit": { params: SyncSubmitParams; result: TaskRef };
+  "probe.run": { params: ProbeRunParams; result: TaskRef };
   "session.load_excel": { params: { readonly path: string }; result: TaskRef };
   "session.load_qif": {
     params: { readonly path: string; readonly encoding?: string };
@@ -182,6 +639,15 @@ export interface MethodMap {
       readonly overwrite?: boolean;
     };
     result: TaskRef;
+  };
+  "settings.get": { params: EmptyParams; result: SettingsGetResult };
+  "settings.update": {
+    params: SettingsUpdateParams;
+    result: SettingsUpdateResult;
+  };
+  "storage.status": {
+    params: StorageStatusParams;
+    result: StorageStatusResult;
   };
   "system.handshake": {
     params: {
@@ -211,7 +677,24 @@ export type MethodName = keyof MethodMap;
 // A record keyed by every method name: the compiler rejects it when a MethodMap key is
 // missing or an unknown key is present, so METHOD_NAMES always equals the MethodMap keys.
 const methodNameRecord: Readonly<Record<MethodName, true>> = {
+  "categories.definition.reload": true,
+  "categories.definition.status": true,
+  "categories.definition.validation": true,
+  "categories.profile.get": true,
+  "categories.profile.set": true,
+  "categories.versions.list": true,
+  "categorize.correction.record": true,
+  "categorize.cost.summary": true,
+  "categorize.results.list": true,
+  "categorize.rules.delete": true,
+  "categorize.rules.list": true,
+  "categorize.run": true,
   "convert.run": true,
+  "grocery.analysis.run": true,
+  "grocery.lists.correct": true,
+  "grocery.lists.get": true,
+  "grocery.overrides.status": true,
+  "grocery.report.get": true,
   "match.categories.list": true,
   "match.categories.pair": true,
   "match.categories.run": true,
@@ -220,9 +703,27 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "match.transactions.pair": true,
   "match.transactions.run": true,
   "match.transactions.unpair": true,
+  "orders.amazon.import": true,
+  "orders.get": true,
+  "orders.list": true,
+  "orders.match.list": true,
+  "orders.match.pair": true,
+  "orders.match.run": true,
+  "orders.match.unpair": true,
+  "orders.receipts.import": true,
+  "orders.sync.clear_login": true,
+  "orders.sync.login_secret": true,
+  "orders.sync.set_login": true,
+  "orders.sync.status": true,
+  "orders.sync.submit": true,
+  "probe.run": true,
+  ...REVIEW_METHOD_NAME_RECORD,
   "session.load_excel": true,
   "session.load_qif": true,
   "session.save": true,
+  "settings.get": true,
+  "settings.update": true,
+  "storage.status": true,
   "system.handshake": true,
   "system.ping": true,
   "system.shutdown": true,

@@ -7,7 +7,14 @@ most one response through the ``MessageWriter``:
 - A value that is not a JSON-RPC 2.0 request object (a batch array included)
   is answered with -32600 (SD17). A request without ``id`` is a client
   notification: it is logged at WARNING and answered with nothing.
-- A method outside the 16 D3 names is -32601. While a task is registered,
+- A method outside the 57 served names (the 16 D3 methods, ``settings.get``,
+  ``settings.update``, ``storage.status``, the six ``categories.*`` methods,
+  the six ``orders.*`` methods, the five ``orders.sync.*`` methods,
+  ``orders.receipts.import``, ``orders.amazon.import``, the six
+  ``categorize.*`` methods, the seven ``review.*`` methods, ``probe.run``,
+  and the five ``grocery.*`` methods: ``grocery.analysis.run``,
+  ``grocery.report.get``, ``grocery.lists.get``, ``grocery.lists.correct``,
+  and ``grocery.overrides.status``) is -32601. While a task is registered,
   every method except the four control methods is -32007 (SD7).
 - ``RpcError`` from a handler becomes its error response. Any other exception
   is caught at this per-message boundary only, logged with the method name and
@@ -43,13 +50,23 @@ from quicken_helper.sidecar.framing import (
     error_response,
     response,
 )
+from quicken_helper.sidecar.handlers_categories import CATEGORY_HANDLERS
+from quicken_helper.sidecar.handlers_categorize import CATEGORIZE_HANDLERS
+from quicken_helper.sidecar.handlers_grocery import GROCERY_HANDLERS
 from quicken_helper.sidecar.handlers_match import MATCH_HANDLERS
+from quicken_helper.sidecar.handlers_orders import ORDERS_HANDLERS
+from quicken_helper.sidecar.handlers_orders_amazon import AMAZON_ORDER_HANDLERS
+from quicken_helper.sidecar.handlers_probe import PROBE_HANDLERS
+from quicken_helper.sidecar.handlers_review import REVIEW_HANDLERS
 from quicken_helper.sidecar.handlers_session import SESSION_HANDLERS
+from quicken_helper.sidecar.handlers_settings import SETTINGS_HANDLERS
+from quicken_helper.sidecar.order_sync_handlers import ORDER_SYNC_HANDLERS
 from quicken_helper.sidecar.payloads import (
     read_handshake_params,
     read_no_params,
     read_task_id,
 )
+from quicken_helper.sidecar.receipt_handlers import RECEIPT_HANDLERS
 from quicken_helper.sidecar.tasks import DeferredStart
 
 log = logging.getLogger(__name__)
@@ -93,7 +110,7 @@ class Dispatcher:
         shutdown_requested: Set by ``system.shutdown``.
         _context: The handler context.
         _writer: The shared message writer.
-        _handlers: The 16 D3 methods by name.
+        _handlers: The 57 served methods by name.
     """
 
     def __init__(self, context: HandlerContext, writer: MessageWriter) -> None:
@@ -116,6 +133,16 @@ class Dispatcher:
             "task.cancel": self._cancel,
             **SESSION_HANDLERS,
             **MATCH_HANDLERS,
+            **SETTINGS_HANDLERS,
+            **ORDERS_HANDLERS,
+            **AMAZON_ORDER_HANDLERS,
+            **CATEGORY_HANDLERS,
+            **ORDER_SYNC_HANDLERS,
+            **RECEIPT_HANDLERS,
+            **CATEGORIZE_HANDLERS,
+            **REVIEW_HANDLERS,
+            **PROBE_HANDLERS,
+            **GROCERY_HANDLERS,
         }
 
     @property

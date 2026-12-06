@@ -143,7 +143,10 @@ export class JsonRpcClient implements RequestSender {
     try {
       message = JSON.parse(line);
     } catch {
-      this.deps.logger.warn("Dropped a malformed sidecar line.", { line });
+      // Only the length is logged: a line can hold a login secret (risk K8).
+      this.deps.logger.warn("Dropped a malformed sidecar line.", {
+        length: line.length,
+      });
       return;
     }
     // Responses settle a pending request, notifications go to listeners, and any other
@@ -156,7 +159,7 @@ export class JsonRpcClient implements RequestSender {
       }
     } else {
       this.deps.logger.warn("Dropped an unrecognized sidecar message.", {
-        line,
+        length: line.length,
       });
     }
   }

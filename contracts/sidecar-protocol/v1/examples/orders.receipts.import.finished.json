@@ -1,0 +1,65 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "status": "not_imported",
+      "stored": false,
+      "flags": [
+        "unreconciled"
+      ],
+      "order_identifier": "receipt-381117f1f1286022",
+      "line_count": 6,
+      "item_count": 1,
+      "lines": [
+        {
+          "number": 1,
+          "text": "EXAMPLE MARKET",
+          "kind": "other"
+        },
+        {
+          "number": 2,
+          "text": "2026-01-15",
+          "kind": "other"
+        },
+        {
+          "number": 3,
+          "text": "Example Widget 6 PK 4.00",
+          "kind": "item"
+        },
+        {
+          "number": 4,
+          "text": "SUBTOTAL 4.50",
+          "kind": "subtotal"
+        },
+        {
+          "number": 5,
+          "text": "TAX 0.25",
+          "kind": "tax"
+        },
+        {
+          "number": 6,
+          "text": "TOTAL 4.25",
+          "kind": "total"
+        }
+      ],
+      "not_imported": {
+        "order_identifier": "receipt-381117f1f1286022",
+        "reason": "receipt_flagged",
+        "flags": [
+          "unreconciled"
+        ],
+        "stated": {
+          "subtotal": "4.50",
+          "tax": "0.25",
+          "shipping": null,
+          "fees": "0",
+          "discounts": "0",
+          "total": "4.25"
+        }
+      }
+    }
+  }
+}

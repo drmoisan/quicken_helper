@@ -35,6 +35,8 @@ function bridgeWithDialogs(
     getStatus: fake.getStatus,
     openFile,
     saveFile,
+    retailerSync: fake.retailerSync,
+    onRetailerSyncStatus: fake.onRetailerSyncStatus,
   };
   return { bridge, openFile, saveFile };
 }

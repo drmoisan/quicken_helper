@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 64,
+  "method": "review.items.set_category",
+  "params": {
+    "transaction_key": "txn-0001",
+    "item_key": "example-retailer:SYN-ORDER-0001:item:0",
+    "category": "Groceries"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "issue": 70,
+  "note": "Wall-clock stage times of the orchestrator run, including queueing. The merge stage is not captured.",
+  "stage_timing": [
+    { "stage": "S5_atomic_execution", "attempt": 1, "started_at": "2026-12-05T13:42:00Z", "ended_at": "2026-12-05T22:12:00Z" },
+    { "stage": "S5_atomic_execution", "attempt": 2, "started_at": "2026-12-05T22:12:25Z", "ended_at": "2026-12-05T23:47:00Z" },
+    { "stage": "S6_final_qc", "attempt": 1, "started_at": "2026-12-05T23:50:00Z", "ended_at": "2026-12-05T23:56:00Z" },
+    { "stage": "S7_feature_review", "attempt": 1, "started_at": "2026-12-05T23:58:00Z", "ended_at": "2026-12-06T02:21:00Z" },
+    { "stage": "S9_local_qc_gate", "attempt": 1, "started_at": "2026-12-06T02:16:00Z", "ended_at": "2026-12-06T02:21:00Z" }
+  ]
+}

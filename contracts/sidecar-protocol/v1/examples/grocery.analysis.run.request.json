@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "grocery.analysis.run",
+  "params": {
+    "date_from": "2026-01-01",
+    "date_to": "2026-01-31",
+    "reanalyze": false
+  }
+}

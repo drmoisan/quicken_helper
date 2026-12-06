@@ -15,6 +15,7 @@ import logging
 from pathlib import Path
 
 import pytest
+from categories_fakes import CategoryServicesFactory
 from sidecar_harness import (
     D3_METHODS,
     QIF_TEXT,
@@ -40,7 +41,7 @@ from quicken_helper.sidecar.framing import (
 
 
 def test_handshake_lists_sorted_d3_methods() -> None:
-    """The handshake reports version 1.0, the package version, and the 16 sorted D3 names."""
+    """The handshake reports version 1.0, the package version, and the 57 sorted names."""
     # Arrange
     harness = make_dispatch_harness()
 
@@ -52,6 +53,27 @@ def test_handshake_lists_sorted_d3_methods() -> None:
     assert result["protocol_version"] == "1.0"
     assert isinstance(result["sidecar_version"], str) and result["sidecar_version"]
     assert result["methods"] == D3_METHODS
+
+
+def test_handshake_lists_categorize_methods() -> None:
+    """The handshake lists the six ``categorize.*`` methods under protocol 1.0."""
+    # Arrange
+    harness = make_dispatch_harness()
+
+    # Act
+    answer = harness.send("system.handshake", {"protocol_version": "1.0"})
+
+    # Assert
+    result = answer["result"]
+    assert result["protocol_version"] == "1.0"
+    assert {
+        "categorize.correction.record",
+        "categorize.cost.summary",
+        "categorize.results.list",
+        "categorize.rules.delete",
+        "categorize.rules.list",
+        "categorize.run",
+    } <= set(result["methods"])
 
 
 def test_handshake_major_mismatch_returns_32001() -> None:
@@ -308,6 +330,59 @@ def test_busy_rejects_long_running_and_session_methods() -> None:
     # Assert
     assert [a["error"]["code"] for a in answers] == [-32007] * len(BUSY_REQUESTS)
     assert {a["error"]["message"] for a in answers} == {"busy"}
+
+
+CATEGORY_REQUESTS: list[tuple[str, JsonObject | None]] = [
+    ("categories.definition.status", None),
+    ("categories.definition.reload", None),
+    ("categories.definition.validation", None),
+    ("categories.versions.list", None),
+    ("categories.profile.get", None),
+    ("categories.profile.set", {"profile": {"schema_version": 1}}),
+]
+
+
+def test_categories_methods_busy_while_task_runs() -> None:
+    """Each of the six categories methods returns -32007 while a task runs."""
+    # Arrange
+    factory = CategoryServicesFactory()
+    services = SidecarServices(
+        load_qif=qif_loader_returning(bank_rows()[:1], ParseStats()),
+        open_category_services=factory,
+    )
+    harness = make_dispatch_harness(services, QueuedExecutor())
+    harness.send("session.load_qif", {"path": "a.qif"}, request_id=100)
+
+    # Act
+    # Send each categories method once with a distinct id while the load is held.
+    answers = [
+        harness.send(method, params, request_id=i)
+        for i, (method, params) in enumerate(CATEGORY_REQUESTS)
+    ]
+
+    # Assert
+    assert [a["error"]["code"] for a in answers] == [-32007] * len(CATEGORY_REQUESTS)
+    assert factory.calls == 0
+
+
+def test_handshake_and_shutdown_construct_no_category_services() -> None:
+    """Handshake, ping, and shutdown never call the category services factory."""
+    # Arrange
+    factory = CategoryServicesFactory()
+    harness = make_dispatch_harness(SidecarServices(open_category_services=factory))
+
+    # Act
+    harness.send("system.handshake", {"protocol_version": "1.0"}, 1)
+    harness.send("system.ping", None, 2)
+    harness.send("system.shutdown", None, 3)
+    built_before = factory.calls
+    harness.send("categories.definition.status", None, 4)
+    harness.send("categories.versions.list", None, 5)
+
+    # Assert
+    assert built_before == 0
+    assert harness.context.state.categories is not None
+    assert factory.calls == 1
 
 
 def test_control_methods_served_while_busy() -> None:

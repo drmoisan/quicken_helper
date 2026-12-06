@@ -2,11 +2,30 @@
 - [Unregistered module exec fails](project_unregistered_module_exec_dataclass.md) — module_from_spec without sys.modules breaks dataclass modules (data_session)
 - [Bash gate and fixture naming](project_bash_gate_and_fixture_naming.md) — `S=$(...)` in Bash trips the preimpl gate; no `_` on autouse fixtures; vars() and module-typed tabs avoid suppressions
 - [Coverage compare vs deletions](project_preflight_coverage_compare.md) — percent-drop compare fails when covered code is deleted; no Python plan-validator CLI here
-- [Launcher queue timeout](project_launcher_queue_timeout.md) — launcher exit 75 means another repo holds the suite lock; retry in a bounded loop
+- [Launcher queue timeout](project_launcher_queue_timeout.md) — exit 75 means another repo holds the suite lock; retry inline (a scratch-script launch is denied), in background
 - [QIF round-trip pitfalls](project_qif_round_trip_pitfalls.md) — `L--Split--` emission, account block needed to parse, KeyError vs AssertionError
 - [MSYS path to Python](project_msys_path_to_python.md) — `/c/...` inside a python/pytest argument writes under `C:\c\`; pass `C:/...` form
 - [Jest 100% compare baseline](project_jest_full_coverage_compare.md) — desktop Jest Phase 0 is 100/100, so new TS files must hit 100% to pass `--compare`; no heredocs in worktree Bash
 - [Commenting rule on touched code](project_commenting_rule_touched_code.md) — add docstrings/loop comments to edited legacy functions in the edit task, or self-review restarts final QA
 - [Desktop toolchain routes](project_desktop_toolchain_routes.md) — `format` rewrites (use `format:check`); launcher defaults; git rm leaves __pycache__
 - [Packaging and hook pitfalls](project_packaging_and_hook_pitfalls.md) — pyinstaller needs a python marker; no pytest in SCRATCH scripts; git loops go in a script
+- [HEAD anchor vs phase commits](project_remediation_head_anchor_vs_phase_commits.md) — remediation scope diffs on HEAD go empty after per-phase commits; use CYCLE_BASE
+- [Storage catalog registration](project_storage_catalog_registration.md) — table-owning epic children must edit storage/catalog.py MIGRATION_PROVIDERS and its pinned test
+- [Contract Session seeded backend](project_sidecar_contract_session_backend.md) — contract test seeds orders_backend without a factory; dropping it rebuilds from real storage
+- [Fan-in merge pitfalls](project_fan_in_merge_pitfalls.md) — dirty agent-memory blocks merge; contracts JSON not Prettier-formatted; whole-index diff --check hits integration whitespace
+- [Order model has no review flags](project_order_model_no_review_flags.md) — child 3 Order rejects unreconciled totals and stores no flags; #69 stopped at P0-T4
+- [ORDER_SOURCES default consumers](project_order_sources_default_consumers.md) — shipping a source panel breaks OrdersView/App tests that render the default registry
+- [pypdf and S106 pitfalls](project_pypdf_and_s106_pitfalls.md) — pypdf logs input bytes for non-PDF data; S106 on `password=` test keywords
+- [pytest dir after file collapse](project_pytest_dir_after_file_collapse.md) — a file listed before its directory makes pytest skip the rest of that directory; list dirs first
+- [jsdom and renderer test pitfalls](project_jsdom_and_renderer_test_pitfalls.md) — no TextEncoder in jsdom; spy members trip unbound-method; partial coverage hits clock.ts
+- [Worktree guard and file split](project_worktree_guard_and_file_split.md) — heredoc or git-after-loop Bash is refused in an isolated worktree; one-file plan tasks often need a second file under the 500-line limit
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
+- [Final-QA restart causes](project_final_qa_restart_causes.md) — uncovered closures in a 100% file fail `--compare`; count new-file lines and read spec log levels at task time
+- [Sidecar module count pin](project_sidecar_module_count_pin.md) — test_sidecar_main pins the sidecar/*.py count; new sidecar modules must update it
+- [Pytest basename collision](project_pytest_basename_collision.md) — no `__init__.py` in tests/, so new test basenames must be unique; prefix with the package
+- [Record lookup lint, session trailer](project_record_lookup_lint_and_session_trailer.md) — Map over label Records avoids object-injection warnings; no Claude-Session trailer; unique region names
+- [Renderer lint and scoped coverage](project_renderer_lint_and_scoped_coverage.md) — module-level effect loaders, property-typed port members, scoped Jest coverage exits 1
+- [Test purity hook and urllib](project_test_purity_hook_urllib.md) — test text `urllib.request` is refused; Bash gate refuses `${PIPESTATUS[0]}`
+- [Grocery wiring test pitfalls](project_grocery_wiring_test_pitfalls.md) — return adapters from a public compose function; inject a file store; multi-line python -c is a silent no-op
+- [Integration-sync merge pins](project_integration_sync_merge_pins.md) — provider position, listener count, and file count pins merge cleanly but wrong; `node --check jest.config.cjs` is refused
+- [App request-order tests](project_app_request_order_tests.md) — same-step fake bridge answers hide cross-view order defects; deliver one answer per act step

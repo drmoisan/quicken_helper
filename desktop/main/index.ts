@@ -1,23 +1,43 @@
 /**
  * Electron main-process entry: thin wiring of the tested modules (decision 7). It builds
- * the window, the sidecar lifecycle, the IPC handlers, and the notification forwarder, and
- * runs the quit sequence of decision 17. Logic lives in the imported modules.
+ * the window, the sidecar lifecycle, the IPC handlers, the notification forwarder, and the
+ * hidden retailer windows with their sync controllers and start-up sync, and runs the quit
+ * sequence of decision 17. Logic lives in the imported modules.
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, session } from "electron";
 
+import type { SyncRetailer } from "../shared/protocol/v1-methods";
 import { createConsoleLogger } from "./console-logger";
 import { createFileDialogs } from "./dialog-adapter";
 import { registerIpcHandlers } from "./ipc-handlers";
+import type { JsonRpcClient } from "./json-rpc-client";
 import { createNotificationForwarder } from "./notification-forwarder";
 import type { SidecarCommandResolution } from "./ports";
 import { resolveInterpreter } from "./python-command";
+import type { RetailerProfile } from "./retailers/retailer-profile";
+import {
+  buildRetailerWindowOptions,
+  createRetailerNavigationGuard,
+  denyPermissionCheck,
+  denyPermissionRequest,
+} from "./retailers/retailer-window-options";
+import { createStartupSync } from "./retailers/startup-sync";
+import {
+  createSyncController,
+  type SyncController,
+} from "./retailers/sync-controller";
+import { TARGET_PROFILE } from "./retailers/target-profile";
+import { WALMART_PROFILE } from "./retailers/walmart-profile";
 import { resolveSidecarCommand } from "./sidecar-command";
-import { SidecarLifecycle } from "./sidecar-lifecycle";
+import {
+  DEFAULT_LIFECYCLE_CONFIG,
+  SidecarLifecycle,
+} from "./sidecar-lifecycle";
 import { systemClock } from "./system-clock";
 import { systemTimers } from "./system-timers";
 import {
@@ -71,6 +91,58 @@ function resolveLaunchCommand(): SidecarCommandResolution {
   };
 }
 
+/**
+ * Create the hidden window of one retailer in its own session partition, apply the
+ * security settings of spec rules S1 to S4, and create its sync controller (rule S7: the
+ * Electron values are created here and passed to the controller as ports).
+ */
+function createRetailerSync(
+  profile: RetailerProfile,
+  client: JsonRpcClient,
+  publish: (status: SyncController["status"]) => void,
+): SyncController {
+  const retailerSession = session.fromPartition(profile.partition);
+  retailerSession.setPermissionRequestHandler(denyPermissionRequest);
+  retailerSession.setPermissionCheckHandler(denyPermissionCheck);
+  const retailerWindow = new BrowserWindow(
+    buildRetailerWindowOptions(retailerSession),
+  );
+  const contents = retailerWindow.webContents;
+  contents.setWindowOpenHandler(denyWindowOpen);
+  const controller = createSyncController({
+    profile,
+    window: retailerWindow,
+    sender: client,
+    onNotification: client.onNotification.bind(client),
+    timers: systemTimers,
+    clock: systemClock,
+    logger,
+    publish,
+    // The fill reads `orders.sync.login_secret` and inserts nothing when the opt-in is
+    // off or no login is stored, so the fill is offered on every login page.
+    isFillOffered: () => true,
+  });
+  const guard = createRetailerNavigationGuard(profile, () => {
+    controller.dispatch({ type: "navigation_blocked" });
+  });
+  contents.on("will-navigate", guard);
+  contents.on("will-redirect", guard);
+  contents.on("did-stop-loading", () => {
+    controller.pageStoppedLoading();
+  });
+  // Closing the window by the user hides it and reports `window_closed`, so the session
+  // and the controller stay usable; during the quit sequence the window closes.
+  retailerWindow.on("close", (event) => {
+    if (quitting) {
+      return;
+    }
+    event.preventDefault();
+    retailerWindow.hide();
+    controller.dispatch({ type: "window_closed" });
+  });
+  return controller;
+}
+
 /** Create the main window and start the sidecar once Electron is ready. */
 function onReady(): void {
   const window = new BrowserWindow(buildWindowOptions(preloadPath));
@@ -84,10 +156,36 @@ function onReady(): void {
       spawn(command, [...args], { ...options, env: sidecarEnv }),
     timers: systemTimers,
     logger,
-    onStatus: forwarder.forwardStatus,
+    // Statuses arrive only after `sidecar.start()` below, when `startup` exists.
+    onStatus: (status) => {
+      forwarder.forwardStatus(status);
+      startup.onSidecarStatus(status);
+    },
   });
   lifecycle = sidecar;
   sidecar.client.onNotification(forwarder.forwardNotification);
+  const createFor = (profile: RetailerProfile): SyncController =>
+    createRetailerSync(
+      profile,
+      sidecar.client,
+      forwarder.forwardRetailerSyncStatus,
+    );
+  const retailerControllers: Readonly<Record<SyncRetailer, SyncController>> = {
+    target: createFor(TARGET_PROFILE),
+    walmart: createFor(WALMART_PROFILE),
+  };
+  const startup = createStartupSync({
+    requestStatus: () =>
+      sidecar.client.request(
+        "orders.sync.status",
+        {},
+        { timeoutMs: DEFAULT_LIFECYCLE_CONFIG.requestTimeoutMs },
+      ),
+    dispatch: (retailer, event) => {
+      const { [retailer]: controller } = retailerControllers;
+      controller.dispatch(event);
+    },
+  });
   registerIpcHandlers({
     ipcMain,
     isTrustedSender: (event) =>
@@ -98,6 +196,7 @@ function onReady(): void {
       showOpenDialog: (request) => dialog.showOpenDialog(window, request),
       showSaveDialog: (request) => dialog.showSaveDialog(window, request),
     }),
+    retailerControllers,
   });
   void window.loadFile(indexPath);
   sidecar.start();

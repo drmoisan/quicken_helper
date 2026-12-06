@@ -25,8 +25,10 @@ describe("desktop preload entry", () => {
       "getStatus",
       "invoke",
       "onNotification",
+      "onRetailerSyncStatus",
       "onStatus",
       "openFile",
+      "retailerSync",
       "saveFile",
     ];
 

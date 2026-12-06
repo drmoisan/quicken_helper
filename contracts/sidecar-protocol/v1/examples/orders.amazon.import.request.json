@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 28,
+  "method": "orders.amazon.import",
+  "params": {
+    "path": "data/amazon-export.zip"
+  }
+}

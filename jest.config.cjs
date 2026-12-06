@@ -110,11 +110,112 @@ const mergeProductionFiles = [
   "desktop/renderer/merge/useSidecarTask.ts",
 ];
 
+// Production files of the Orders view (issue 64), each held to both thresholds by an
+// explicit entry.
+const ordersProductionFiles = [
+  "desktop/renderer/orders/OrdersView.tsx",
+  "desktop/renderer/orders/ordersFormat.ts",
+  "desktop/renderer/orders/ordersReducer.ts",
+  "desktop/renderer/orders/sources.ts",
+];
+
+// Executable production files of the settings view (issue 67), each held to both
+// thresholds by an explicit entry. The type-only module
+// desktop/renderer/settings/settingsApi.ts has no executable code and no coverage entry.
+const settingsProductionFiles = [
+  "desktop/renderer/settings/DefinitionStatusPanel.tsx",
+  "desktop/renderer/settings/FamilyProfileEditor.tsx",
+  "desktop/renderer/settings/SettingsView.tsx",
+  "desktop/renderer/settings/SettingsViewHost.tsx",
+  "desktop/renderer/settings/familyProfileForm.ts",
+  "desktop/renderer/settings/settingsApiAdapter.ts",
+  "desktop/renderer/settings/settingsState.ts",
+];
+
+// Executable production files of the retailer sync and receipt import (issue 69), each
+// held to both thresholds by an explicit entry.
+const retailerSyncProductionFiles = [
+  "desktop/main/retailers/capture-filter.ts",
+  "desktop/main/retailers/debugger-capture.ts",
+  "desktop/main/retailers/login-fill.ts",
+  "desktop/main/retailers/page-classifier.ts",
+  "desktop/main/retailers/retailer-profile.ts",
+  "desktop/main/retailers/retailer-window-options.ts",
+  "desktop/main/retailers/startup-sync.ts",
+  "desktop/main/retailers/submit-queue.ts",
+  "desktop/main/retailers/sync-controller.ts",
+  "desktop/main/retailers/target-profile.ts",
+  "desktop/main/retailers/walmart-profile.ts",
+  "desktop/renderer/orders/receipts/ReceiptImportPanel.tsx",
+  "desktop/renderer/orders/receipts/receiptImportParams.ts",
+  "desktop/renderer/orders/receipts/receiptImportState.ts",
+  "desktop/renderer/orders/retailer-sync/RetailerSyncPanel.tsx",
+  "desktop/renderer/orders/retailer-sync/StoredLoginForm.tsx",
+  "desktop/renderer/orders/retailer-sync/retailerSyncView.ts",
+  "desktop/renderer/orders/retailer-sync/useRetailerSync.ts",
+  "desktop/renderer/orders/target/TargetSyncPanel.tsx",
+  "desktop/renderer/orders/walmart/WalmartSyncPanel.tsx",
+  "desktop/shared/retailer-sync/sync-command.ts",
+  "desktop/shared/retailer-sync/sync-state.ts",
+];
+
+// Production files of the Categorize view (issue 66), each held to both thresholds by an
+// explicit entry.
+const categorizeProductionFiles = [
+  "desktop/renderer/categorize/CategorizeView.tsx",
+  "desktop/renderer/categorize/CostSummary.tsx",
+  "desktop/renderer/categorize/LearnedRulesList.tsx",
+  "desktop/renderer/categorize/categorizeApi.ts",
+];
+
+// Production files of the split review (issue 68), each held to both thresholds by an
+// explicit entry.
+const reviewProductionFiles = [
+  "desktop/shared/protocol/v1-review.ts",
+  "desktop/renderer/review/reviewReducer.ts",
+  "desktop/renderer/review/reviewFormat.ts",
+  "desktop/renderer/review/ReviewView.tsx",
+  "desktop/renderer/review/ReviewRow.tsx",
+  "desktop/renderer/review/CategoryEditor.tsx",
+  "desktop/renderer/review/TagEditor.tsx",
+];
+
+// Executable production files of the QDX Probe view (issue 70), each held to both
+// thresholds by an explicit entry. The type-only module
+// desktop/renderer/probe/probeApi.ts has no executable code and no coverage entry.
+const probeViewProductionFiles = [
+  "desktop/renderer/probe/ProbeView.tsx",
+  "desktop/renderer/probe/ProbeViewHost.tsx",
+  "desktop/renderer/probe/probeApiAdapter.ts",
+  "desktop/renderer/probe/probeParams.ts",
+  "desktop/renderer/probe/probeState.ts",
+];
+
+// Executable production files of the grocery report view (issue 70), each held to both
+// thresholds by an explicit entry. The type-only module
+// desktop/renderer/grocery/groceryApi.ts has no executable code and no coverage entry.
+const groceryViewProductionFiles = [
+  "desktop/renderer/grocery/GroceryReportHost.tsx",
+  "desktop/renderer/grocery/GroceryReportView.tsx",
+  "desktop/renderer/grocery/GroceryTransactionRows.tsx",
+  "desktop/renderer/grocery/OverrideStatusPanel.tsx",
+  "desktop/renderer/grocery/groceryApiAdapter.ts",
+  "desktop/renderer/grocery/groceryResults.ts",
+  "desktop/renderer/grocery/groceryState.ts",
+];
+
 const perFileThresholds = Object.fromEntries(
   [
+    ...categorizeProductionFiles,
+    ...reviewProductionFiles,
+    ...probeViewProductionFiles,
+    ...groceryViewProductionFiles,
     ...shellProductionFiles,
     ...convertViewProductionFiles,
     ...mergeProductionFiles,
+    ...ordersProductionFiles,
+    ...settingsProductionFiles,
+    ...retailerSyncProductionFiles,
   ].map((file) => [
     `./${file}`,
     { lines: lineThreshold, branches: branchThreshold },

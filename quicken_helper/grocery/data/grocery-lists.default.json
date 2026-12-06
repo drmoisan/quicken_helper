@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "necessary": [
+    {"canonical": "bacon", "aliases": []},
+    {
+      "canonical": "eggs",
+      "aliases": ["egg"],
+      "baseline": {"bls_item": "708111", "unit": "dozen"}
+    },
+    {"canonical": "lettuce", "aliases": []},
+    {"canonical": "bell peppers", "aliases": ["bell pepper"]},
+    {"canonical": "romaine hearts", "aliases": ["romaine"]},
+    {"canonical": "baby-cut carrots", "aliases": ["baby carrots", "carrots"]},
+    {"canonical": "cucumber", "aliases": ["cucumbers"]},
+    {"canonical": "black bean soup", "aliases": []},
+    {"canonical": "pinto beans", "aliases": []},
+    {
+      "canonical": "grape tomatoes",
+      "aliases": [],
+      "baseline": {
+        "equivalent": "tomatoes, field grown",
+        "bls_item": "712311",
+        "unit": "lb"
+      }
+    },
+    {"canonical": "whole wheat bread", "aliases": ["wheat bread"]},
+    {
+      "canonical": "chicken nuggets",
+      "aliases": [],
+      "baseline": {
+        "equivalent": "chicken breast, boneless",
+        "bls_item": "FF1101",
+        "unit": "lb"
+      }
+    },
+    {"canonical": "hot dog buns", "aliases": []},
+    {"canonical": "hamburger buns", "aliases": []},
+    {
+      "canonical": "beef burger patties",
+      "aliases": ["burger patties"],
+      "baseline": {
+        "equivalent": "ground beef 80/20",
+        "bls_item": "703112",
+        "unit": "lb"
+      }
+    }
+  ],
+  "discretionary": [
+    {
+      "canonical": "soda and soft drinks",
+      "aliases": ["soda", "soft drink", "soft drinks", "cola"]
+    },
+    {"canonical": "candy", "aliases": ["candy bar", "chocolate bar"]},
+    {"canonical": "chips", "aliases": ["potato chips", "tortilla chips"]},
+    {"canonical": "desserts", "aliases": ["dessert", "ice cream", "cookies", "cake"]},
+    {
+      "canonical": "sweetened breakfast cereals",
+      "aliases": ["sweetened cereal", "frosted cereal"]
+    },
+    {
+      "canonical": "non-essential frozen snacks",
+      "aliases": ["frozen snack", "frozen snacks"]
+    },
+    {"canonical": "boxed muffin mix", "aliases": ["muffin mix"]},
+    {"canonical": "sweetened rice cereal", "aliases": []}
+  ],
+  "modifiers": ["organic"],
+  "premium_brands": [],
+  "deposit_patterns": ["bottle deposit", "container deposit", "bottle dep", "crv"]
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/orders.sync.set_login.schema.json",
+  "title": "orders.sync.set_login method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "enum": [
+            "target",
+            "walmart"
+          ]
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "username",
+        "password"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "stored": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "stored"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "orders.sync.set_login"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

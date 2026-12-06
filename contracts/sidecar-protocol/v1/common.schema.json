@@ -368,6 +368,1140 @@
       "properties": {},
       "additionalProperties": false,
       "required": []
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/storage_engine"
+            },
+            "sqlite_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "postgres": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                },
+                "database": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "user": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "connect_timeout_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "host",
+                "port",
+                "database",
+                "user",
+                "connect_timeout_seconds"
+              ]
+            },
+            "database_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "sqlite_path",
+            "postgres",
+            "database_id"
+          ]
+        },
+        "orders": {
+          "type": "object",
+          "properties": {
+            "sync_start_date": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sync_start_date"
+          ]
+        },
+        "retailers": {
+          "type": "object",
+          "properties": {
+            "amazon": {
+              "$ref": "#/$defs/retailer_settings"
+            },
+            "target": {
+              "$ref": "#/$defs/retailer_settings"
+            },
+            "walmart": {
+              "$ref": "#/$defs/retailer_settings"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "amazon",
+            "target",
+            "walmart"
+          ]
+        },
+        "categorization": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "price_table": {
+              "$ref": "#/$defs/categorization_price_table"
+            },
+            "confidence_threshold": {
+              "$ref": "#/$defs/decimal"
+            },
+            "items_per_request": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "max_retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "request_timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128000
+            },
+            "effort": {
+              "$ref": "#/$defs/categorization_effort"
+            },
+            "cache_ttl": {
+              "$ref": "#/$defs/categorization_cache_ttl"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "price_table",
+            "confidence_threshold",
+            "items_per_request",
+            "max_retries",
+            "request_timeout_seconds",
+            "max_tokens",
+            "effort",
+            "cache_ttl"
+          ]
+        },
+        "splits": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "$ref": "#/$defs/splits_mode"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        },
+        "grocery": {
+          "type": "object",
+          "properties": {
+            "analysis_enabled": {
+              "type": "boolean"
+            },
+            "lists_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overrides_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "price_sources": {
+              "type": "object",
+              "properties": {
+                "bls": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "area_code": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": []
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            },
+            "price_cache_refresh_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "analysis_enabled"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "storage",
+        "orders",
+        "retailers",
+        "categorization",
+        "splits",
+        "grocery"
+      ]
+    },
+    "settings_changes": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "$ref": "#/$defs/storage_engine"
+            },
+            "sqlite_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "postgres": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                },
+                "database": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "user": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "connect_timeout_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            },
+            "database_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "orders": {
+          "type": "object",
+          "properties": {
+            "sync_start_date": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "retailers": {
+          "type": "object",
+          "properties": {
+            "amazon": {
+              "$ref": "#/$defs/retailer_settings_changes"
+            },
+            "target": {
+              "$ref": "#/$defs/retailer_settings_changes"
+            },
+            "walmart": {
+              "$ref": "#/$defs/retailer_settings_changes"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "categorization": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "price_table": {
+              "$ref": "#/$defs/categorization_price_table"
+            },
+            "confidence_threshold": {
+              "$ref": "#/$defs/decimal"
+            },
+            "items_per_request": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "max_retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "request_timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128000
+            },
+            "effort": {
+              "$ref": "#/$defs/categorization_effort"
+            },
+            "cache_ttl": {
+              "$ref": "#/$defs/categorization_cache_ttl"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "splits": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "$ref": "#/$defs/splits_mode"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "grocery": {
+          "type": "object",
+          "properties": {
+            "analysis_enabled": {
+              "type": "boolean"
+            },
+            "lists_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "overrides_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "price_sources": {
+              "type": "object",
+              "properties": {
+                "bls": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "area_code": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": []
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            },
+            "price_cache_refresh_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "categorization_price_entry": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/decimal"
+        },
+        "cache_write_5m": {
+          "$ref": "#/$defs/decimal"
+        },
+        "cache_write_1h": {
+          "$ref": "#/$defs/decimal"
+        },
+        "cache_read": {
+          "$ref": "#/$defs/decimal"
+        },
+        "output": {
+          "$ref": "#/$defs/decimal"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "cache_write_5m",
+        "cache_write_1h",
+        "cache_read",
+        "output"
+      ]
+    },
+    "categorization_price_table": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/categorization_price_entry"
+      }
+    },
+    "categorization_effort": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "categorization_cache_ttl": {
+      "type": "string",
+      "enum": [
+        "5m",
+        "1h"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "storage_engine": {
+      "type": "string",
+      "enum": [
+        "sqlite",
+        "postgres"
+      ]
+    },
+    "splits_mode": {
+      "type": "string",
+      "enum": [
+        "per_category_tag",
+        "per_item"
+      ]
+    },
+    "retailer_settings": {
+      "type": "object",
+      "properties": {
+        "store_password": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "store_password"
+      ]
+    },
+    "retailer_settings_changes": {
+      "type": "object",
+      "properties": {
+        "store_password": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "settings_error": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "reason"
+      ]
+    },
+    "storage_state": {
+      "type": "string",
+      "enum": [
+        "not_initialized",
+        "ready",
+        "unavailable",
+        "schema_ahead",
+        "identity_mismatch"
+      ]
+    },
+    "schema_version_entry": {
+      "type": "object",
+      "properties": {
+        "package": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "version"
+      ]
+    },
+    "storage_status": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "$ref": "#/$defs/storage_engine"
+        },
+        "state": {
+          "$ref": "#/$defs/storage_state"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/schema_version_entry"
+          }
+        },
+        "credential_store": {
+          "type": "string",
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "state",
+        "detail",
+        "schema_versions",
+        "credential_store"
+      ]
+    },
+    "decimal_or_null": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/decimal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "orders_target_kind": {
+      "type": "string",
+      "enum": [
+        "charge",
+        "refund",
+        "implied"
+      ]
+    },
+    "orders_match_status": {
+      "type": "string",
+      "enum": [
+        "matched",
+        "partial",
+        "review",
+        "unmatched",
+        "excluded"
+      ]
+    },
+    "orders_transaction_key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "orders_order_summary": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "order_date": {
+          "$ref": "#/$defs/date"
+        },
+        "total": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "match_status": {
+          "$ref": "#/$defs/orders_match_status"
+        },
+        "unverified_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "order_date",
+        "total",
+        "item_count",
+        "match_status",
+        "unverified_checks"
+      ]
+    },
+    "orders_order_detail": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "order_date": {
+          "$ref": "#/$defs/date"
+        },
+        "total": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "match_status": {
+          "$ref": "#/$defs/orders_match_status"
+        },
+        "unverified_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subtotal": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "tax": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "shipping": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "fees": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "discounts": {
+          "$ref": "#/$defs/decimal_or_null"
+        },
+        "charges_complete": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/index"
+              },
+              "description": {
+                "type": "string"
+              },
+              "quantity": {
+                "$ref": "#/$defs/decimal"
+              },
+              "unit_price": {
+                "$ref": "#/$defs/decimal_or_null"
+              },
+              "line_total": {
+                "$ref": "#/$defs/decimal_or_null"
+              },
+              "item_tax": {
+                "$ref": "#/$defs/decimal_or_null"
+              },
+              "returned": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "description",
+              "quantity",
+              "unit_price",
+              "line_total",
+              "item_tax",
+              "returned"
+            ]
+          }
+        },
+        "charges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/index"
+              },
+              "amount": {
+                "$ref": "#/$defs/decimal"
+              },
+              "charge_date": {
+                "$ref": "#/$defs/date_or_null"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "amount",
+              "charge_date"
+            ]
+          }
+        },
+        "refunds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/index"
+              },
+              "item_position": {
+                "$ref": "#/$defs/index"
+              },
+              "amount": {
+                "$ref": "#/$defs/decimal"
+              },
+              "refund_date": {
+                "$ref": "#/$defs/date_or_null"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "item_position",
+              "amount",
+              "refund_date"
+            ]
+          }
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orders_match_row"
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orders_review_row"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "order_date",
+        "total",
+        "item_count",
+        "match_status",
+        "unverified_checks",
+        "subtotal",
+        "tax",
+        "shipping",
+        "fees",
+        "discounts",
+        "charges_complete",
+        "items",
+        "charges",
+        "refunds",
+        "matches",
+        "reviews"
+      ]
+    },
+    "orders_match_row": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "target_kind": {
+          "$ref": "#/$defs/orders_target_kind"
+        },
+        "target_position": {
+          "$ref": "#/$defs/index"
+        },
+        "transaction_key": {
+          "$ref": "#/$defs/orders_transaction_key"
+        },
+        "account": {
+          "type": "string"
+        },
+        "transaction_date": {
+          "$ref": "#/$defs/date_or_null"
+        },
+        "transaction_amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "target_kind",
+        "target_position",
+        "transaction_key",
+        "account",
+        "transaction_date",
+        "transaction_amount",
+        "status"
+      ]
+    },
+    "orders_review_row": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "target_kind": {
+          "$ref": "#/$defs/orders_target_kind"
+        },
+        "target_position": {
+          "$ref": "#/$defs/index"
+        },
+        "expected_amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "ambiguous",
+            "no_candidate",
+            "refund_date_unknown"
+          ]
+        },
+        "candidate_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orders_transaction_key"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer",
+        "order_id",
+        "target_kind",
+        "target_position",
+        "expected_amount",
+        "reason",
+        "candidate_keys"
+      ]
+    },
+    "orders_candidate_transaction": {
+      "type": "object",
+      "properties": {
+        "transaction_key": {
+          "$ref": "#/$defs/orders_transaction_key"
+        },
+        "account": {
+          "type": "string"
+        },
+        "date": {
+          "$ref": "#/$defs/date_or_null"
+        },
+        "amount": {
+          "$ref": "#/$defs/decimal"
+        },
+        "payee": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "transaction_key",
+        "account",
+        "date",
+        "amount",
+        "payee"
+      ]
+    },
+    "validation_issue": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "element_path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "element_path",
+        "reason"
+      ]
+    },
+    "validation_result": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/validation_issue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "issues"
+      ]
+    },
+    "definition_version": {
+      "type": "object",
+      "properties": {
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "category_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "working_copy",
+            "shipped_default"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content_hash",
+        "recorded_at",
+        "category_count",
+        "group_count",
+        "source"
+      ]
+    },
+    "definition_version_active": {
+      "type": "object",
+      "properties": {
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "category_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "working_copy",
+            "history",
+            "shipped_default"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content_hash",
+        "recorded_at",
+        "category_count",
+        "group_count",
+        "source"
+      ]
+    },
+    "family_profile": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "^child-[1-9][0-9]{0,2}$"
+              },
+              "gender": {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male",
+                  "unspecified"
+                ]
+              },
+              "birth_date": {
+                "$ref": "#/$defs/date"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "gender",
+              "birth_date"
+            ]
+          }
+        },
+        "celebration_dates": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "day": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "month",
+              "day"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "children",
+        "celebration_dates"
+      ]
     }
   }
 }
