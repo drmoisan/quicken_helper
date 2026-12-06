@@ -26,12 +26,12 @@ describe("order source registry", () => {
     jest.resetAllMocks();
   });
 
-  it("ORDER_SOURCES ships empty", () => {
+  it("ORDER_SOURCES ships one entry, the Amazon source", () => {
     // Act
-    const shipped = ORDER_SOURCES;
+    const shipped = ORDER_SOURCES.map((source) => source.id);
 
     // Assert
-    expect(shipped).toEqual([]);
+    expect(shipped).toEqual(["amazon"]);
   });
 
   it("returns valid entries unchanged", () => {

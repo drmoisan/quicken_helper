@@ -9,8 +9,9 @@ most one response through the ``MessageWriter``:
   notification: it is logged at WARNING and answered with nothing.
 - A method outside the served names (the D3 methods, ``settings.get``,
   ``settings.update``, ``storage.status``, and the ``categories.*``,
-  ``orders.*``, and ``categorize.*`` methods) is -32601. While a task is
-  registered, every method except the four control methods is -32007 (SD7).
+  ``orders.*``, ``orders.amazon.import``, and ``categorize.*`` methods) is
+  -32601. While a task is registered, every method except the four
+  control methods is -32007 (SD7).
 - ``RpcError`` from a handler becomes its error response. Any other exception
   is caught at this per-message boundary only, logged with the method name and
   request id, and answered with -32603.
@@ -49,6 +50,7 @@ from quicken_helper.sidecar.handlers_categories import CATEGORY_HANDLERS
 from quicken_helper.sidecar.handlers_categorize import CATEGORIZE_HANDLERS
 from quicken_helper.sidecar.handlers_match import MATCH_HANDLERS
 from quicken_helper.sidecar.handlers_orders import ORDERS_HANDLERS
+from quicken_helper.sidecar.handlers_orders_amazon import AMAZON_ORDER_HANDLERS
 from quicken_helper.sidecar.handlers_session import SESSION_HANDLERS
 from quicken_helper.sidecar.handlers_settings import SETTINGS_HANDLERS
 from quicken_helper.sidecar.payloads import (
@@ -124,6 +126,7 @@ class Dispatcher:
             **MATCH_HANDLERS,
             **SETTINGS_HANDLERS,
             **ORDERS_HANDLERS,
+            **AMAZON_ORDER_HANDLERS,
             **CATEGORY_HANDLERS,
             **CATEGORIZE_HANDLERS,
         }

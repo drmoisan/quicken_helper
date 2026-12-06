@@ -17,22 +17,22 @@ Amazon purchases appear in Quicken as single transactions that often cover sever
 ## Proposed Behavior
 
 - A new `OrderSourceAdapter` implementation under `quicken_helper/orders/adapters/amazon/` reads the official Amazon account-data export, selected by the user as a ZIP archive or as an extracted folder, and parses its order-history CSV files plus the return and refund files when the export contains them.
-- Each row maps into the E6 model: `Order`, `OrderItem` (description, quantity, unit price, line total, item tax, returned flag), `OrderCharge` per shipment or payment amount, and refunds linked to the returned item. Amounts parse to `Decimal` exactly; a currency other than USD is flagged.
+- Each row maps into the E6 model: `Order`, `OrderItem` (description, quantity, unit price, line total, item tax, returned flag), `OrderCharge` per shipment or payment amount, and refunds linked to the returned item. Amounts parse to `Decimal` exactly; an order in a currency other than USD is skipped and counted (spec PD-10).
 - Orders dated before the sync start date setting (default 2025-01-01, decisions E3 and E6) are skipped.
 - Import runs through the idempotent import service of child 3, so re-importing the same export creates no duplicates.
-- Malformed files or unexpected columns fail fast with a precise error and no partial write.
+- Malformed files or unexpected columns fail fast with a precise error, raised while the export is read and before any order is written. A failure or cancellation during saving may leave earlier orders saved (per-order transactions of the child 3 import service, owner directive OD-24); re-importing the same export repairs it.
 - An additive sidecar method (decision E12, `protocol_version` stays `1.0`) imports an export as a long-running task with progress and cancellation, with schema, example, and contract tests on both sides.
 - The renderer registers an Amazon import panel in `desktop/renderer/orders/sources.ts` with its own component files (decision E14), using the existing preload file-dialog bridge.
 
 ## Acceptance Criteria (early draft)
 
 - [ ] The Amazon adapter implements `OrderSourceAdapter` and reads a ZIP archive or an extracted folder of the official export.
-- [ ] Every documented order-history column used by the mapping parses into the E6 model with exact `Decimal` amounts; non-USD currency is flagged.
+- [ ] Every documented order-history column used by the mapping parses into the E6 model with exact `Decimal` amounts; non-USD orders are skipped and counted.
 - [ ] Per-shipment or per-payment amounts map to `OrderCharge` entries, several per order where the export lists several.
 - [ ] Returned and refunded items are marked and linked to their refunds when the export carries return and refund files.
 - [ ] Orders before the sync start date setting are skipped.
 - [ ] Re-importing the same export is idempotent through the child 3 import service.
-- [ ] Malformed or unexpected columns fail fast with a precise error and no partial write.
+- [ ] Malformed or unexpected columns fail fast with a precise error before any order is written; an interrupted import is repaired by re-importing the same export.
 - [ ] An additive sidecar method imports an export as a long-running task with progress and cancellation, with schema, example, and contract tests on both sides.
 - [ ] An Amazon import panel is registered in the Orders view source registry and uses the existing file-dialog bridge.
 - [ ] All fixtures are synthetic and held as in-memory bytes; no temporary files.

@@ -15,6 +15,9 @@
   orders. Each successful ``settings.update`` drops the cached backend
   (``SidecarState.drop_orders_backend``), so the next ``orders.*`` request
   builds it again from the current storage selector and settings.
+- ``default_import_amazon_export``: the production import of
+  ``orders.amazon.import``; it builds its own order repository and reads the
+  sync start date from the settings on each call.
 - ``default_categorization_service``: the production default of
   ``SidecarServices.categorization``. Its module-level import of the Claude
   adapter loads the adapter module when the sidecar starts.
@@ -43,6 +46,15 @@ from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
 from quicken_helper.data_model.excel import ExcelTransaction
 from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.orders.adapters.amazon.adapter import (
+    AmazonImportResult,
+    import_amazon_export,
+)
+from quicken_helper.orders.adapters.amazon.source import (
+    DirectoryExportSource,
+    ExportSource,
+    ZipExportSource,
+)
 from quicken_helper.orders.match_repository import MatchRepository
 from quicken_helper.orders.matching.service import OrderMatchService
 from quicken_helper.orders.repository import OrderRepository
@@ -248,6 +260,69 @@ def default_orders_backend(
     )
 
 
+def amazon_export_source(path: str) -> ExportSource:
+    """Return the export source of a ZIP archive or an extracted folder path.
+
+    Args:
+        path: The ``orders.amazon.import`` path.
+
+    Returns:
+        ExportSource: A ZIP source for a ``.zip`` path (case-insensitive),
+        otherwise a folder source.
+    """
+    # The suffix decides without touching the file system; a missing file or
+    # folder then surfaces as OSError from the read.
+    if path.lower().endswith(".zip"):
+        return ZipExportSource(path)
+    return DirectoryExportSource(path)
+
+
+def default_import_amazon_export(
+    path: str,
+    progress: ProgressReporter,
+    cancellation: CancellationToken,
+    *,
+    read_settings: Callable[[], SettingsSnapshot] = default_read_settings,
+    database: Callable[[], Database] = default_orders_database,
+    clock: Callable[[], datetime] = default_orders_clock,
+    run_import: Callable[..., AmazonImportResult] = import_amazon_export,
+) -> AmazonImportResult:
+    """Import one Amazon export into the storage database (``orders.amazon.import``).
+
+    The sync start date is read from the settings at call time and passed to
+    the orchestrating function, which imports through the unchanged import
+    service with one transaction per order (PD-11).
+
+    Args:
+        path: The ZIP archive or folder of the export.
+        progress: The task's progress reporter.
+        cancellation: The task's cancellation token.
+        read_settings: Returns the settings; ``orders.sync_start_date`` is the
+            start date.
+        database: Returns the storage database.
+        clock: The ``imported_at`` clock of the order repository.
+        run_import: The orchestrating function; ``import_amazon_export``.
+
+    Returns:
+        AmazonImportResult: The import counts and names.
+
+    Raises:
+        StorageUnavailableError: When storage is not ready.
+        OSError: When the export cannot be read.
+        AmazonExportError: For a defect in the export.
+        OperationCancelledError: When the token is cancelled.
+    """
+    sync_start = read_settings().settings.orders.sync_start_date
+    repository = OrderRepository(database(), clock=clock)
+    return run_import(
+        amazon_export_source(path),
+        repository=repository,
+        sync_start=sync_start,
+        progress=progress,
+        cancellation=cancellation,
+    )
+
+
 def default_categorization_service() -> CategorizationService:
     """Build a categorization service over ``default_foundation()`` (D15).
 
@@ -312,6 +387,9 @@ class SidecarServices:
         open_category_services: Builds the category services on the first
             ``categories.*`` call; the default is
             ``binding.open_category_services``.
+        import_amazon_export: ``(path, progress, token)`` Amazon export import
+            (``orders.amazon.import``); the default is
+            ``default_import_amazon_export``.
         categorization: Returns a ``CategorizationService`` for the
             ``categorize.*`` handlers; the default builds one lazily and
             performs no I/O.
@@ -350,6 +428,9 @@ class SidecarServices:
     storage_status: Callable[[bool], StorageStatus] = default_storage_status
     orders_backend: Callable[[], OrdersBackend] = default_orders_backend
     open_category_services: Callable[[], CategoryServices] = open_category_services
+    import_amazon_export: Callable[
+        [str, ProgressReporter, CancellationToken], AmazonImportResult
+    ] = default_import_amazon_export
     categorization: Callable[[], CategorizationService] = default_categorization_service
 
 

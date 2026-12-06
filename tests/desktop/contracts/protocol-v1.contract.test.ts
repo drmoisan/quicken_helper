@@ -409,6 +409,10 @@ const methodFixtures: {
     result: { matches: [orderMatch] },
   },
   "orders.match.run": { params: {}, result: { task_id: "task-7" } },
+  "orders.amazon.import": {
+    params: { path: "data/amazon-export.zip" },
+    result: { task_id: "task-8" },
+  },
   "orders.match.unpair": { params: orderTarget, result: { matches: [] } },
   "session.load_excel": {
     params: { path: "book.xlsx" },
