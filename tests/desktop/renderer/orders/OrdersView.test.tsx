@@ -103,6 +103,57 @@ describe("OrdersView", () => {
     );
   });
 
+  it("shows unit price and item tax on each item line", async () => {
+    // Arrange
+    const api = createFakeMergeApi();
+    queueLists(api, [summary("SYN-ORDER-0001", "matched")]);
+    await renderOrders(api);
+    const [firstItem] = detail.items;
+    api.respond("orders.get", {
+      order: {
+        ...detail,
+        items: [{ ...firstItem, unit_price: "12.34", item_tax: "0.99" }],
+      },
+    });
+
+    // Act
+    selectRow("Order list", 0);
+    await settle();
+
+    // Assert
+    const items = screen.getByRole("list", { name: "Items" });
+    expect(
+      within(items).getByText("unit price 12.34, item tax 0.99"),
+    ).toBeInTheDocument();
+    expect(
+      within(items).getByText("Synthetic widget: 1 for 40.00"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows Not stated for a null unit price and item tax", async () => {
+    // Arrange
+    const api = createFakeMergeApi();
+    queueLists(api, [summary("SYN-ORDER-0001", "matched")]);
+    await renderOrders(api);
+    const [firstItem] = detail.items;
+    api.respond("orders.get", {
+      order: {
+        ...detail,
+        items: [{ ...firstItem, unit_price: null, item_tax: null }],
+      },
+    });
+
+    // Act
+    selectRow("Order list", 0);
+    await settle();
+
+    // Assert
+    const items = screen.getByRole("list", { name: "Items" });
+    expect(
+      within(items).getByText("unit price Not stated, item tax Not stated"),
+    ).toBeInTheDocument();
+  });
+
   it("run matching starts orders.match.run and refreshes the list on task.finished", async () => {
     // Arrange
     const api = createFakeMergeApi();
