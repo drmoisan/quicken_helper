@@ -6,6 +6,9 @@
 - [QIF round-trip pitfalls](project_qif_round_trip_pitfalls.md) — `L--Split--` emission, account block needed to parse, KeyError vs AssertionError
 - [MSYS path to Python](project_msys_path_to_python.md) — `/c/...` inside a python/pytest argument writes under `C:\c\`; pass `C:/...` form
 - [Jest 100% compare baseline](project_jest_full_coverage_compare.md) — desktop Jest Phase 0 is 100/100, so new TS files must hit 100% to pass `--compare`; no heredocs in worktree Bash
+- [Preflight state-machine rows](project_preflight_state_machine_rows.md) — test each source state of "any"/multi-state rows and guards, and composed-module wiring, in round one
+- [Progress-hook preflight traps](project_progress_hook_preflight_traps.md) — kwargs stubs across expect-fail, QIF account block, per-rule tests, auto_match local registry
+- [Hypothesis storage writes](project_hypothesis_storage_writes.md) — constants cache and charmap write .hypothesis/ even with database=None; Glob misses it
 - [Commenting rule on touched code](project_commenting_rule_touched_code.md) — add docstrings/loop comments to edited legacy functions in the edit task, or self-review restarts final QA
 - [Desktop toolchain routes](project_desktop_toolchain_routes.md) — `format` rewrites (use `format:check`); launcher defaults; git rm leaves __pycache__
 - [Packaging and hook pitfalls](project_packaging_and_hook_pitfalls.md) — pyinstaller needs a python marker; no pytest in SCRATCH scripts; git loops go in a script
@@ -19,6 +22,13 @@
 - [pytest dir after file collapse](project_pytest_dir_after_file_collapse.md) — a file listed before its directory makes pytest skip the rest of that directory; list dirs first
 - [jsdom and renderer test pitfalls](project_jsdom_and_renderer_test_pitfalls.md) — no TextEncoder in jsdom; spy members trip unbound-method; partial coverage hits clock.ts
 - [Worktree guard and file split](project_worktree_guard_and_file_split.md) — heredoc or git-after-loop Bash is refused in an isolated worktree; one-file plan tasks often need a second file under the 500-line limit
+- [git grep -P on Windows](project_git_grep_pcre_windows.md) — misses backslash and inline-flag patterns; count with a SCRATCH Python script, values never printed
+- [Poetry argv and module size](project_poetry_argv_and_module_size.md) — poetry run truncates multi-line args; 500-line module targets vs docstring rule
+- [Privacy scan vs uncommitted files](project_privacy_scan_uncommitted.md) — range/tree modes skip untracked files; no-commit runs pass vacuously
+- [Protocol contract coupling](project_protocol_contract_coupling.md) — method schemas and TS METHOD_NAMES in one task; Jest selection coverage exits non-zero; no role status in views
+- [Epic child preflight traps](project_epic_child_preflight_traps.md) — BASE must anchor on the integration branch; test_sidecar_main pins sidecar module count
+- [Pytest base-name collision](project_pytest_basename_collision.md) — tests/ has no __init__.py; duplicate test base names fail full-run collection
+- [Epic resume gate target-mixed](project_epic_resume_gate_target_mixed.md) — executor launched from epic main session can't edit child code; relaunch via child orchestrator
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
 - [Final-QA restart causes](project_final_qa_restart_causes.md) — uncovered closures in a 100% file fail `--compare`; count new-file lines and read spec log levels at task time
 - [Sidecar module count pin](project_sidecar_module_count_pin.md) — test_sidecar_main pins the sidecar/*.py count; new sidecar modules must update it

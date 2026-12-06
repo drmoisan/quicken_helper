@@ -1,4 +1,8 @@
 - [Owner pause directive](feedback_owner_pause_directive.md) — honor owner pause with user_requested_stop; stop hook keeps blocking; check elapsed time before assuming a stall
 - [Commit memory before final review](project_commit_memory_before_final_review.md) — concurrent review: agent-memory commits after PASS make the head stale
 - [No trailer key in commit prose](feedback_commit_message_no_trailer_key.md) — never write the forbidden trailer key in a commit body; grep checks match prose
+- [Preparation halt vs stop hook](project_preparation_halt_stop_hook.md) — halted preparation keeps failing the stop hook; keep validator_failed, do not falsify
+- [Preparation resume traps](project_preparation_resume_traps.md) — literal git paths for merge gate, delegation_receipts key set, missing dev_tools/templates
 - [Prepared epic child checkpoint](project_prepared_epic_child_checkpoint.md) — first checkpoint write of a prepared child needs lifecycle_ready, issue_adoption, and preparation-run receipts
+- [Preparation checkpoint gates](preparation_checkpoint_gates.md) — lifecycle_ready and receipt shape needed in prep runs; new_potential_entry receipt gap
+- [Preparation potential-entry receipt](project_preparation_potential_entry_receipt.md) — epic-planner pre-commits entries, so the new_potential_entry receipt is unsatisfiable; also set lifecycle_ready before preflight

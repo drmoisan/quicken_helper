@@ -9,4 +9,6 @@ The desktop TypeScript suite (`tests/desktop`) had a 100% line and 100% branch P
 
 **Why:** issue 46 first final pass failed the compare at 99.83/98.65 and needed a restart.
 
+A selection Jest run with bare `--coverage` fails: the `jest.config.cjs` glob threshold covers every `desktop/` file, so always pair it with `--collectCoverageFrom=<file>`. `tests/desktop/renderer/merge/mergeSourceScan.test.ts` reads Merge sources by path, so a "test files that import" selection rule misses it; flag at preflight (issue 58).
+
 **How to apply:** while writing each task's tests, run the selection with `--coverage --collectCoverageFrom=<file>` and close every uncovered branch before the phase gate. In the isolated worktree, write helper scripts with the Write tool into SCRATCH instead of Bash heredocs, and run `git` commands one per call. See [[coverage-compare-vs-deletions]].

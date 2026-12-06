@@ -1,0 +1,1 @@
+- [Preparation delegation gaps](project_preparation_delegation_gaps.md) — fan-in and removal gates, round-2 preflight halts, resume pattern, gate limits in child worktrees

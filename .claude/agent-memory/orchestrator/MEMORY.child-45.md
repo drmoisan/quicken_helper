@@ -1,0 +1,1 @@
+- [Epic child potential-entry receipt gap](project_epic_child_potential_entry_receipt.md) — planner-authored potential entries leave the completion hook unsatisfiable
