@@ -354,13 +354,72 @@ def test_eligibility_is_built_by_classify_item_for_a_loaded_transaction() -> Non
     assert handle.purchase_date == ORDER_DATE
 
 
-def test_eligibility_is_none_without_a_loaded_transaction() -> None:
-    """With no loaded transaction the item is returned without a handle."""
+def test_eligibility_is_built_from_the_stored_result_without_a_loaded_transaction() -> (
+    None
+):
+    """With no loaded transaction the stored result gives the handle."""
+    # Arrange
+    storage = make_storage()
+    storage.add_order(make_order("SYN-0001", make_item("Synthetic apples")))
+    storage.match("SYN-0001", "key-1")
+    storage.categorize("SYN-0001", 0)
+
+    # Act
+    items = storage.source().grocery_items(None, None, {})
+
+    # Assert
+    assert len(items) == 1
+    handle = items[0].eligibility
+    assert isinstance(handle, GroceryEligibility)
+    assert isinstance(handle.item, EligibleItem)
+    assert handle.item.item_ref == "example-grocer:SYN-0001:item:0"
+    assert handle.item.description == "Synthetic apples"
+    assert handle.item.merchant == RETAILER
+    assert handle.purchase_date == ORDER_DATE
+
+
+def test_eligibility_is_none_for_a_stored_exclusion() -> None:
+    """A stored exclusion gives no handle, even for an item corrected to groceries."""
     # Arrange
     storage = make_storage()
     storage.add_order(make_order("SYN-0001"))
     storage.match("SYN-0001", "key-1")
-    storage.categorize("SYN-0001", 0)
+    reference = item_ref(RETAILER, "SYN-0001", 0)
+    storage.categorization.save_item_results(
+        [
+            ItemResult(
+                reference,
+                VERSION_ONE,
+                "run-synthetic-1",
+                "key-1",
+                excluded_reason="transfer",
+            )
+        ]
+    )
+    storage.categorization.record_correction(
+        reference, "Synthetic apples", RETAILER, GROCERY_CATEGORY
+    )
+
+    # Act
+    items = storage.source().grocery_items(None, None, {})
+
+    # Assert
+    assert len(items) == 1
+    assert items[0].eligibility is None
+
+
+def test_eligibility_is_none_for_a_correction_without_a_stored_result() -> None:
+    """A corrected item without a stored result and a loaded transaction has no handle."""
+    # Arrange
+    storage = make_storage()
+    storage.add_order(make_order("SYN-0001"))
+    storage.match("SYN-0001", "key-1")
+    storage.categorization.record_correction(
+        item_ref(RETAILER, "SYN-0001", 0),
+        "Synthetic apples",
+        RETAILER,
+        GROCERY_CATEGORY,
+    )
 
     # Act
     items = storage.source().grocery_items(None, None, {})
@@ -386,8 +445,8 @@ def test_eligibility_is_none_when_classify_item_excludes() -> None:
     assert items[0].eligibility is None
 
 
-def test_eligibility_is_none_for_a_foreign_mapping_value() -> None:
-    """A mapping value that is no transaction gives no handle."""
+def test_foreign_mapping_value_counts_as_not_loaded() -> None:
+    """A mapping value that is no transaction leaves the stored result in charge."""
     # Arrange
     storage = make_storage()
     storage.add_order(make_order("SYN-0001"))
@@ -399,7 +458,9 @@ def test_eligibility_is_none_for_a_foreign_mapping_value() -> None:
 
     # Assert
     assert len(items) == 1
-    assert items[0].eligibility is None
+    handle = items[0].eligibility
+    assert isinstance(handle, GroceryEligibility)
+    assert handle.item.item_ref == "example-grocer:SYN-0001:item:0"
 
 
 def test_construction_calls_no_accessor() -> None:

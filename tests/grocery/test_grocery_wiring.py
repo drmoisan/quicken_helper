@@ -32,7 +32,7 @@ from quicken_helper.grocery.item_source import (
     OrdersGroceryItemSource,
 )
 from quicken_helper.grocery.judge import ClaudeGroceryJudge
-from quicken_helper.grocery.lists_store import FileGroceryListStore
+from quicken_helper.grocery.lists_store import BACKUP_SUFFIX, FileGroceryListStore
 from quicken_helper.grocery.model import GroceryClass, JudgmentRequest
 from quicken_helper.grocery.overrides import OverrideTable
 from quicken_helper.grocery.repository import SqlGroceryRepository
@@ -184,7 +184,11 @@ def test_service_operations_run_through_the_adapters(database: Database) -> None
     assert list(report.transactions) == []
     assert lists.error is None
     assert reloaded.version == lists.version
-    assert {path for path, _ in accessors.files.writes} == {lists_path}
+    # The working list file and its backup are the only written files.
+    assert {path for path, _ in accessors.files.writes} == {
+        lists_path,
+        lists_path.with_name(lists_path.name + BACKUP_SUFFIX),
+    }
     assert Path(status.path) == overrides_path
     assert status.present is False
     assert "category_services" in accessors.calls

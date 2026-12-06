@@ -2,8 +2,10 @@
 
 ``FileGroceryListStore`` implements the ``GroceryListStore`` port over
 injected read, write, and exists seams, so the module opens no file itself
-except the shipped default list, which it reads as a package resource. Log
-records carry neither the list path nor any item description.
+except the shipped default list, which it reads as a package resource. The
+last valid text of the working file is kept in a backup file beside it, so
+that an invalid edit never replaces the user's lists with the shipped
+default. Log records carry neither the list path nor any item description.
 """
 
 from __future__ import annotations
@@ -19,9 +21,13 @@ from quicken_helper.grocery.list_schema import (
 )
 from quicken_helper.grocery.model import GroceryLists, LoadedLists
 
-__all__ = ["FileGroceryListStore", "read_default_text"]
+__all__ = ["BACKUP_SUFFIX", "FileGroceryListStore", "read_default_text"]
 
 _LOGGER = logging.getLogger(__name__)
+
+# Suffix of the backup file that holds the last valid text of the working
+# list file; the backup lies beside the working file.
+BACKUP_SUFFIX = ".last-valid"
 
 _DEFAULT_RESOURCE = ("data", "grocery-lists.default.json")
 
@@ -47,13 +53,19 @@ class FileGroceryListStore:
     Nothing is read or written at construction.
 
     Flow of ``load``: when no file exists at the path, the default resource
-    is written there (first use). The file text is validated; a valid file
-    becomes the active copy. An invalid file is rejected: the previous valid
-    copy stays active (the shipped default when no file was valid yet in this
-    process) and the validation error is returned for the result flags.
+    is written there (first use). The file text is validated; the text of a
+    valid file is kept in the backup file beside it (the path plus
+    ``BACKUP_SUFFIX``). An invalid file is rejected: the lists of the backup
+    stay active (the shipped default when no valid backup exists) and the
+    validation error is returned for the result flags.
 
-    Side effects: writes the working file on first use and on ``save``; logs
-    one ``warning`` per rejected load.
+    Invariants: the store keeps no state between calls, so the last valid
+    lists survive a new store instance and a new process; the backup always
+    holds text that passed validation when it was written.
+
+    Side effects: writes the working file on first use and on ``save``;
+    writes the backup file after a valid load whose text differs from the
+    backup and on ``save``; logs one ``warning`` per rejected file.
     """
 
     def __init__(
@@ -82,18 +94,18 @@ class FileGroceryListStore:
         self._write_text = write_text
         self._exists = exists
         self._default_text = default_text
-        self._active: GroceryLists | None = None
 
     def load(self) -> LoadedLists:
         """Return the active lists, copying the default file on first use.
 
         Returns:
             LoadedLists: The lists of a valid file; for an invalid file, the
-            previous valid copy and the validation error.
+            last valid lists and the validation error.
 
         Side effects:
-            Writes the default text when no working file exists; logs a
-            warning when the file is rejected.
+            Writes the default text when no working file exists; writes the
+            backup when the valid text differs from it; logs a warning when
+            the file is rejected.
         """
         path = self._path()
         if self._exists(path):
@@ -108,23 +120,42 @@ class FileGroceryListStore:
                 "Grocery list file failed validation; the previous valid "
                 "copy stays active."
             )
-            return LoadedLists(lists=self._previous_valid(), error=str(error))
-        self._active = lists
+            return LoadedLists(lists=self._last_valid(path), error=str(error))
+        backup = path + BACKUP_SUFFIX
+        # Keep the valid text as the backup; an unchanged backup is not
+        # written again, so a load of an unchanged file writes nothing.
+        if not self._exists(backup) or self._read_text(backup) != text:
+            self._write_text(backup, text)
         return LoadedLists(lists=lists)
 
-    def _previous_valid(self) -> GroceryLists:
-        """Return the copy that stays active when the file is rejected.
+    def _last_valid(self, path: str) -> GroceryLists:
+        """Return the lists that stay active when the working file is rejected.
+
+        Args:
+            path: The location of the working list file.
 
         Returns:
-            GroceryLists: The last lists that loaded or were saved in this
-            process, or the shipped default when there is none.
+            GroceryLists: The lists of the backup file when it exists and is
+            valid; otherwise the shipped default.
+
+        Side effects:
+            Logs a warning when the backup file is rejected.
         """
-        if self._active is None:
-            self._active = parse_lists_text(self._default_text())
-        return self._active
+        backup = path + BACKUP_SUFFIX
+        if self._exists(backup):
+            try:
+                return parse_lists_text(self._read_text(backup))
+            except ListValidationError:
+                # The backup was edited or damaged outside the application;
+                # the shipped default is the only remaining valid copy.
+                _LOGGER.warning(
+                    "Grocery list backup failed validation; the default list "
+                    "is used."
+                )
+        return parse_lists_text(self._default_text())
 
     def save(self, lists: GroceryLists) -> None:
-        """Write ``lists`` as the working list file and make them active.
+        """Write ``lists`` as the working list file and as the backup.
 
         Args:
             lists: The lists to store.
@@ -133,7 +164,9 @@ class FileGroceryListStore:
             None
 
         Side effects:
-            Writes the file through the write seam.
+            Writes both files through the write seam.
         """
-        self._write_text(self._path(), lists_to_text(lists))
-        self._active = lists
+        path = self._path()
+        text = lists_to_text(lists)
+        self._write_text(path, text)
+        self._write_text(path + BACKUP_SUFFIX, text)

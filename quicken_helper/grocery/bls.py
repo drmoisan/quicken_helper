@@ -3,10 +3,13 @@
 ``BlsPriceSource`` is a ``BaselinePriceSource`` over the public BLS time
 series API. It calls API v1 without a key and API v2 only when a key is
 configured; a key is never required. Published values are cached through the
-``GroceryRepository`` port, and a cached period is requested again only after
-the configured number of days. A transport error, a malformed reply, or a
-reply with no usable period falls back to the cache and then to no result,
-which the baseline chain turns into ``estimated``.
+``GroceryRepository`` port. A cached purchase month is requested again only
+after the configured number of days. A cached earlier month answers for a
+later purchase month only while a checked-month marker of that purchase month
+is younger than the same number of days; the marker records that a request
+found no value for the purchase month. A transport error, a malformed reply,
+or a reply with no usable period falls back to the cache and then to no
+result, which the baseline chain turns into ``estimated``.
 
 Every published ``value`` string is parsed directly into ``Decimal``. Log
 records carry no price and no API key.
@@ -33,6 +36,7 @@ from quicken_helper.grocery.model import (
 from quicken_helper.grocery.ports import GroceryRepository
 
 __all__ = [
+    "CHECKED_SOURCE_NAME",
     "SOURCE_NAME",
     "V1_URL",
     "V2_URL",
@@ -45,12 +49,18 @@ __all__ = [
 _LOGGER = logging.getLogger(__name__)
 
 SOURCE_NAME = "bls"
+# Source name of the checked-month markers in the price cache. A marker is
+# keyed by the series and the purchase year and month; its value is not a
+# price and is never returned as one.
+CHECKED_SOURCE_NAME = "bls_checked"
 V1_URL = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 V2_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 
 _SUCCEEDED = "REQUEST_SUCCEEDED"
 _MONTH_PERIOD = re.compile(r"M(0[1-9]|1[0-2])")
 _VALUE = re.compile(r"[0-9]+(\.[0-9]+)?")
+# A marker row needs a value for its column; zero states that it is no price.
+_MARKER_VALUE = Decimal(0)
 
 
 class UrlOpener(Protocol):
@@ -152,14 +162,24 @@ class BlsPriceSource:
     an opener and a clock; call ``lookup`` once per item. Nothing is read at
     construction.
 
-    Flow of ``lookup``: skip when disabled or unmapped; use the best cached
-    period at or before the purchase month when it is younger than the
-    refresh age; otherwise request the series, cache the selected period,
-    and return it; on any failure return the cached period, or ``None``.
+    Flow of ``lookup``: skip when disabled or unmapped; answer from the cache
+    without a request when the cached purchase month is younger than the
+    refresh age, or when a checked-month marker of the purchase month is
+    younger than the refresh age and an earlier month is cached; otherwise
+    request the series, cache the selected period, write the marker when the
+    selected period is earlier than the purchase month, and return the
+    period; on any failure return the latest cached month at or before the
+    purchase month, or ``None``.
 
-    Side effects: one HTTPS request per stale or missing series period, one
-    cache upsert per fetched value, and one ``warning`` log record per
-    failed request.
+    Invariants: a cached earlier month never answers for a purchase month
+    without a marker of that month, so a value published later is requested;
+    a marker is stored under ``CHECKED_SOURCE_NAME`` and is never returned
+    as a price; a failed request writes no marker.
+
+    Side effects: one HTTPS request per lookup that the cache cannot answer,
+    one cache upsert per fetched value, one marker upsert per request that
+    found no value for the purchase month, and one ``warning`` log record
+    per failed request.
     """
 
     def __init__(
@@ -197,6 +217,9 @@ class BlsPriceSource:
             BaselinePrice | None: The price with source ``bls`` and its
             published period, or ``None`` when the source is disabled, the
             item is unmapped, or no value could be obtained.
+
+        Side effects:
+            At most one request, one cache upsert, and one marker upsert.
         """
         config = self._config()
         if not config.enabled or query.bls_item is None or query.unit is None:
@@ -205,9 +228,16 @@ class BlsPriceSource:
         wanted = (query.purchase_date.year, query.purchase_date.month)
         cached = self._best_cached(series_id, wanted)
         now = self._clock()
-        # A cache entry is stale when its age is at least the refresh setting.
-        if cached is not None and now - cached.fetched_at < timedelta(
-            days=config.refresh_days
+        refresh = timedelta(days=config.refresh_days)
+        # The cache answers without a request in two cases, each limited by
+        # the refresh age: the purchase month itself is cached, or a request
+        # already showed that the purchase month is not published (marker),
+        # so the latest earlier month is the best available value. A cached
+        # earlier month without a marker is not enough, because the purchase
+        # month may have been published since that month was fetched.
+        if cached is not None and (
+            (_period_key(cached) == wanted and now - cached.fetched_at < refresh)
+            or self._checked_recently(series_id, wanted, now, refresh)
         ):
             return _price_of(cached)
         try:
@@ -226,7 +256,50 @@ class BlsPriceSource:
             )
             return None if cached is None else _price_of(cached)
         self._repository.put_cached_price(entry)
+        # The reply held no value for the purchase month: record the check,
+        # so that the items of this month do not cause one request each
+        # inside the refresh age.
+        if _period_key(entry) < wanted:
+            self._repository.put_cached_price(
+                PriceCacheEntry(
+                    source=CHECKED_SOURCE_NAME,
+                    series_id=series_id,
+                    area_code=config.area_code,
+                    year=wanted[0],
+                    period=f"M{wanted[1]:02d}",
+                    value=_MARKER_VALUE,
+                    unit=query.unit,
+                    fetched_at=now,
+                )
+            )
         return _price_of(entry)
+
+    def _checked_recently(
+        self,
+        series_id: str,
+        wanted: tuple[int, int],
+        now: datetime,
+        refresh: timedelta,
+    ) -> bool:
+        """Return whether a fresh checked-month marker exists for the month.
+
+        Args:
+            series_id: Series identifier.
+            wanted: Purchase year and month.
+            now: The clock time of the lookup.
+            refresh: Age at which a marker is no longer used.
+
+        Returns:
+            bool: ``True`` when a request made less than ``refresh`` ago
+            found no value for the purchase month.
+        """
+        # Index the markers of the series by their year and period code.
+        markers = {
+            (entry.year, entry.period): entry
+            for entry in self._repository.cached_prices(CHECKED_SOURCE_NAME, series_id)
+        }
+        marker = markers.get((wanted[0], f"M{wanted[1]:02d}"))
+        return marker is not None and now - marker.fetched_at < refresh
 
     def _best_cached(
         self, series_id: str, wanted: tuple[int, int]
@@ -239,7 +312,9 @@ class BlsPriceSource:
 
         Returns:
             PriceCacheEntry | None: The purchase month when cached, else the
-            latest earlier cached month, else ``None``.
+            latest earlier cached month, else ``None``. Only entries of
+            ``SOURCE_NAME`` are read, so a checked-month marker is never
+            returned.
         """
         best: PriceCacheEntry | None = None
         best_key = (0, 0)
@@ -306,6 +381,18 @@ class BlsPriceSource:
             unit=unit,
             fetched_at=now,
         )
+
+
+def _period_key(entry: PriceCacheEntry) -> tuple[int, int]:
+    """Return the year and month of a monthly cache entry.
+
+    Args:
+        entry: A cache entry whose period is a month code such as ``M01``.
+
+    Returns:
+        tuple[int, int]: Year and month, comparable with a purchase month.
+    """
+    return entry.year, int(entry.period[1:])
 
 
 def _price_of(entry: PriceCacheEntry) -> BaselinePrice:

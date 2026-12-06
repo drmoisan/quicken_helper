@@ -140,15 +140,36 @@ class FakeRepository:
         default_factory=list[GroceryCorrection]
     )
 
+    delete_calls: list[tuple[str, ...]] = field(default_factory=list[tuple[str, ...]])
+
     def store_transaction(
         self, summary: TransactionSummary, lines: Sequence[GroceryLine]
     ) -> None:
-        """Record the call and upsert the summary and its lines."""
+        """Record the call and replace the summary and lines of its key."""
         self.store_calls.append((summary, tuple(lines)))
         self.summaries[summary.transaction_key] = summary
+        kept = {(line.order_key, line.item_sequence) for line in lines}
+        # Remove the stored lines of the transaction key that the new line
+        # set no longer holds, as the real repository does.
+        for key, stored in list(self.lines.items()):
+            if stored.transaction_key == summary.transaction_key and key not in kept:
+                del self.lines[key]
         # Upsert each line under its order key and item sequence.
         for line in lines:
             self.lines[(line.order_key, line.item_sequence)] = line
+
+    def delete_transactions(self, transaction_keys: Sequence[str]) -> None:
+        """Record the call and remove the summaries and lines of the keys."""
+        self.delete_calls.append(tuple(transaction_keys))
+        # Remove the summary of each key; a key without one is ignored.
+        for transaction_key in transaction_keys:
+            self.summaries.pop(transaction_key, None)
+        # Keep only the lines of the other transaction keys.
+        self.lines = {
+            key: line
+            for key, line in self.lines.items()
+            if line.transaction_key not in transaction_keys
+        }
 
     def item_lines(self) -> Sequence[GroceryLine]:
         """Return the stored lines."""

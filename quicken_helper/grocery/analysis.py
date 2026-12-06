@@ -13,7 +13,7 @@ Log records carry counts only: no description, amount, or path.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from types import MappingProxyType
@@ -21,7 +21,11 @@ from types import MappingProxyType
 from quicken_helper.grocery.baseline import BaselineResolver
 from quicken_helper.grocery.buckets import check_transaction
 from quicken_helper.grocery.line_analysis import OrderAnalyzer, orders_of
-from quicken_helper.grocery.lists import apply_correction, list_version
+from quicken_helper.grocery.lists import (
+    CorrectionError,
+    apply_correction,
+    list_version,
+)
 from quicken_helper.grocery.model import (
     REVIEW_FLAG,
     STATUS_MISMATCH,
@@ -121,6 +125,82 @@ def _never_cancelled() -> None:
     """Do nothing (the default cancellation check)."""
 
 
+_Group = list[tuple[GroceryItem, GroceryLine, bool]]
+
+
+def _transactions_to_store(
+    by_transaction: Mapping[str, _Group],
+    rows: Sequence[GroceryLine],
+    summaries: Sequence[TransactionSummary],
+) -> list[_Group]:
+    """Return the transactions whose stored state differs from their lines.
+
+    Args:
+        by_transaction: Per transaction key, the current items with their
+            lines and whether each line was computed in this run.
+        rows: Every stored item row, of any list version.
+        summaries: Every stored summary row.
+
+    Returns:
+        list[_Group]: The groups to store, in the order of ``by_transaction``.
+        A group is left out only when every line was reused, the stored row
+        keys of its transaction key equal its current line keys, and its
+        summary is stored.
+    """
+    stored_keys: dict[str, set[tuple[str, int]]] = {}
+    # Collect the stored row keys of each transaction key.
+    for row in rows:
+        stored_keys.setdefault(row.transaction_key, set()).add(
+            (row.order_key, row.item_sequence)
+        )
+    # The transaction keys that have a stored summary.
+    summarized = {summary.transaction_key for summary in summaries}
+    pending: list[_Group] = []
+    # Keep each transaction that has a new line, a stored row its current
+    # line set no longer holds (an item that left the grocery set), or no
+    # stored summary.
+    for transaction_key, group in by_transaction.items():
+        current = {(line.order_key, line.item_sequence) for _, line, _ in group}
+        if (
+            any(fresh for _, _, fresh in group)
+            or stored_keys.get(transaction_key, set()) != current
+            or transaction_key not in summarized
+        ):
+            pending.append(group)
+    return pending
+
+
+def _unsupported_transactions(
+    summaries: Sequence[TransactionSummary],
+    by_transaction: Mapping[str, _Group],
+    *,
+    date_from: date | None,
+    date_to: date | None,
+) -> list[str]:
+    """Return the stored transaction keys that no current item supports.
+
+    Args:
+        summaries: Every stored summary row.
+        by_transaction: The current analyzable items per transaction key.
+        date_from: Inclusive start of the analyzed range, or ``None``.
+        date_to: Inclusive end of the analyzed range, or ``None``.
+
+    Returns:
+        list[str]: The transaction keys of the summaries whose purchase date
+        lies in the analyzed range and whose key has no current line. A
+        summary outside the range is kept, because the item source was not
+        asked for its items.
+    """
+    # Keep the in-range summaries without a current line.
+    return [
+        summary.transaction_key
+        for summary in summaries
+        if summary.transaction_key not in by_transaction
+        and (date_from is None or summary.purchase_date >= date_from)
+        and (date_to is None or summary.purchase_date <= date_to)
+    ]
+
+
 class GroceryAnalysisService:
     """Runs the grocery analysis and serves its report and list operations.
 
@@ -136,11 +216,15 @@ class GroceryAnalysisService:
     Flow of ``run``: stop when disabled; load the lists; read the items; drop
     returned items and items without a line total; per order, in item
     sequence, reuse the stored line of the current list version or classify
-    the item; resolve deposits; build the lines; then, per transaction, check
-    the partition and store the summary with its lines in one call.
+    the item; resolve deposits; build the lines; then, per transaction whose
+    stored state differs from its current lines, check the partition and
+    store the summary with its complete lines in one call; last, remove the
+    stored transactions of the analyzed range that no current item supports.
 
     Invariants: a line is tagged ``List`` or ``Judgment`` exactly once; a
-    repeated run over the same inputs stores identical rows.
+    repeated run over the same inputs stores identical rows; after a run, the
+    stored rows and summaries of the analyzed range describe the current item
+    set. A bounded run stores a transaction from its in-range items only.
 
     Side effects: judgment requests, price lookups, repository writes, list
     file writes on ``correct``, and log records with counts.
@@ -201,13 +285,18 @@ class GroceryAnalysisService:
                 the item source.
             progress: Receives (transactions stored, transactions to store).
             check_cancelled: Raises to stop the run; called before each
-                transaction is stored.
+                transaction is stored and once before the stored
+                transactions without a current item are removed.
 
         Returns:
             AnalysisResult: The counts of the run, or status ``disabled``.
 
         Side effects:
-            Judgment requests, price lookups, and repository writes.
+            Judgment requests, price lookups, and repository writes: one
+            store call per transaction whose stored state differs from its
+            current lines, and at most one delete call for the stored
+            transactions of the range that no current item supports. The log
+            records the removed count only.
         """
         if not self._enabled():
             _LOGGER.info("Grocery analysis is disabled; nothing was analyzed.")
@@ -222,10 +311,12 @@ class GroceryAnalysisService:
         lists = loaded.lists
         version = list_version(lists)
         items = self._item_source.grocery_items(date_from, date_to, transactions)
+        rows = self._repository.item_lines()
+        summaries = self._repository.transaction_summaries()
         stored: dict[tuple[str, int], GroceryLine] = {}
         if not reanalyze:
             # Index the reusable rows: only rows of the current list version.
-            for row in self._repository.item_lines():
+            for row in rows:
                 if row.list_version == version:
                     stored[(row.order_key, row.item_sequence)] = row
         orders, missing = orders_of(items)
@@ -239,12 +330,10 @@ class GroceryAnalysisService:
                 order_items, lists, version, stored
             ):
                 by_transaction.setdefault(entry[0].transaction_key, []).append(entry)
-        # A transaction whose lines were all reused is already stored.
-        pending = [
-            group
-            for group in by_transaction.values()
-            if any(fresh for _, _, fresh in group)
-        ]
+        # A transaction is stored again unless its stored state already
+        # equals its current lines (every line reused, the same row keys,
+        # and a stored summary).
+        pending = _transactions_to_store(by_transaction, rows, summaries)
         analyzed = flagged = mismatches = estimated = 0
         # Check and store each transaction; one call holds summary and lines.
         for done, group in enumerate(pending, start=1):
@@ -270,6 +359,20 @@ class GroceryAnalysisService:
             )
             mismatches += int(buckets.status == STATUS_MISMATCH)
             progress(done, len(pending))
+        check_cancelled()
+        # Remove the stored transactions of the analyzed range that no
+        # current item supports (an unpaired order, or an order paired with
+        # another transaction); the report would otherwise still count them.
+        stale = _unsupported_transactions(
+            summaries, by_transaction, date_from=date_from, date_to=date_to
+        )
+        if stale:
+            self._repository.delete_transactions(stale)
+            _LOGGER.info(
+                "Grocery analysis removed %d stored transaction(s) without a "
+                "current item.",
+                len(stale),
+            )
         if estimated:
             _LOGGER.warning(
                 "Grocery analysis valued %d line(s) at price paid (estimated).",
@@ -338,12 +441,24 @@ class GroceryAnalysisService:
             whether the lists changed.
 
         Raises:
-            CorrectionError: When the correction cannot be applied.
+            CorrectionError: When the correction cannot be applied, or when
+                the working list file is invalid; in the second case nothing
+                is saved and no correction row is recorded.
 
         Side effects:
             Saves the lists and records one correction row.
         """
-        lists = self._list_store.load().lists
+        loaded = self._list_store.load()
+        # While the working file is invalid the loaded lists are the last
+        # valid copy; saving a correction would overwrite the user's file
+        # with that copy, so the correction is refused until the file is
+        # valid again (FR-17).
+        if loaded.error is not None:
+            raise CorrectionError(
+                "the working list file failed validation; a correction is "
+                "saved only when the list file is valid"
+            )
+        lists = loaded.lists
         normalized = normalize_description(
             description, modifiers=lists.modifiers, premium_brands=lists.premium_brands
         )

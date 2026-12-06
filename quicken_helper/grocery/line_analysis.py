@@ -3,7 +3,10 @@
 ``OrderAnalyzer`` turns the items of one order into stored lines: it reuses a
 stored line of the current list version or classifies the item (deposit
 pattern, then list, then judgment), resolves deposits, prices a necessary
-item through the baseline chain, and partitions the line total. It is pure
+item through the baseline chain, and partitions the line total. A stored line
+is not reused when it belongs to another transaction key, when it is a
+low-confidence judgment, or when it is a deposit whose order has a
+non-deposit item that is analyzed again. It is pure
 application logic over injected ports and was split from ``analysis.py`` to
 keep both modules small.
 """
@@ -87,6 +90,10 @@ class OrderAnalyzer:
     the judgment cache), and the baseline resolver; call ``analyze_order``
     once per order with the items in item sequence.
 
+    Invariants: a low-confidence judgment line is never reused, so an item
+    that received the fallback is judged again by the next run; a reused
+    deposit line always follows reused non-deposit lines of its order.
+
     Side effects: judgment requests, judgment cache reads and writes, and
     price lookups. It stores no line.
     """
@@ -126,16 +133,21 @@ class OrderAnalyzer:
                 sequence.
             lists: The active lists.
             version: Version of ``lists``.
-            stored: Reusable stored lines by order key and item sequence.
+            stored: Stored lines of the current list version by order key and
+                item sequence; ``_reusable_lines`` decides which are reused.
 
         Returns:
             list[tuple[GroceryItem, GroceryLine, bool]]: Per item, the item,
             its line, and whether the line was computed in this run.
+
+        Side effects:
+            Judgment requests, judgment cache reads and writes, and price
+            lookups for the items that are not reused.
         """
+        reusable = self._reusable_lines(items, lists, stored)
         candidates: list[_Candidate] = []
         # Reuse the stored line of an item, or classify the item now.
-        for item, actual in items:
-            reused = stored.get((item.order_key, item.item_sequence))
+        for (item, actual), reused in zip(items, reusable, strict=True):
             if reused is not None:
                 candidates.append(_Candidate(item=item, actual=actual, stored=reused))
             else:
@@ -169,6 +181,64 @@ class OrderAnalyzer:
                 line = self._build_line(candidate, outcome, version)
                 result.append((candidate.item, line, True))
         return result
+
+    def _reusable_lines(
+        self,
+        items: Sequence[tuple[GroceryItem, Decimal]],
+        lists: GroceryLists,
+        stored: Mapping[tuple[str, int], GroceryLine],
+    ) -> list[GroceryLine | None]:
+        """Return, per item of one order, the stored line that is reused.
+
+        Args:
+            items: The items of the order with their line totals.
+            lists: The active lists; their deposit patterns tell whether an
+                item without a reusable line is a deposit.
+            stored: Stored lines of the current list version by order key
+                and item sequence.
+
+        Returns:
+            list[GroceryLine | None]: Aligned with ``items``: the reused
+            line, or ``None`` for an item that is analyzed in this run.
+        """
+        reusable: list[GroceryLine | None] = []
+        every_purchase_reused = True
+        # First pass: decide the reuse of each item on its own, and note
+        # whether a non-deposit item of the order is analyzed again.
+        for item, _ in items:
+            line = stored.get((item.order_key, item.item_sequence))
+            # Three stored lines are not reused. A line of another
+            # transaction key belongs to an earlier pairing of the order and
+            # must move to the current transaction. A ``Judgment`` line with
+            # the low-confidence flag is the fallback or an unsure model
+            # answer; ``_classify`` keeps both out of the judgment cache so
+            # that a later run asks again, and the stored line must not
+            # answer in its place.
+            if line is not None and (
+                line.transaction_key != item.transaction_key
+                or (
+                    line.class_source is ClassSource.JUDGMENT
+                    and FLAG_LOW_CONFIDENCE in line.flags
+                )
+            ):
+                line = None
+            reusable.append(line)
+            is_deposit_item = (
+                is_deposit(item.description, lists.deposit_patterns)
+                if line is None
+                else line.is_deposit
+            )
+            if line is None and not is_deposit_item:
+                every_purchase_reused = False
+        if every_purchase_reused:
+            return reusable
+        # Second pass: a deposit inherits the class of the preceding item of
+        # its order. When one of those items is analyzed again, its class
+        # can change, so every stored deposit line of the order is computed
+        # again from the classes of this run.
+        return [
+            None if line is not None and line.is_deposit else line for line in reusable
+        ]
 
     def _classify(
         self, item: GroceryItem, actual: Decimal, lists: GroceryLists, version: str
@@ -216,7 +286,9 @@ class OrderAnalyzer:
                 description=item.description, merchant=item.merchant
             )
             judgment = self._judge.judge(request, item.eligibility)
-            # A low-confidence answer is not cached, so a later run asks again.
+            # A low-confidence answer (the fallback or an unsure model answer)
+            # is not cached, and ``_reusable_lines`` does not reuse its
+            # stored line, so a later run asks again.
             if not judgment.low_confidence:
                 self._repository.put_judgment(
                     normalized, item.merchant, version, judgment

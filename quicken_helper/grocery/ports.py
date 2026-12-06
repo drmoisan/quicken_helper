@@ -98,14 +98,30 @@ class GroceryRepository(Protocol):
     def store_transaction(
         self, summary: TransactionSummary, lines: Sequence[GroceryLine]
     ) -> None:
-        """Upsert the item rows and the summary row of one transaction key.
+        """Replace the item rows and the summary row of one transaction key.
 
         Args:
             summary: The summary row, keyed by transaction key.
-            lines: The item rows, keyed by order key and item sequence.
+            lines: The complete item rows of the transaction, keyed by order
+                key and item sequence.
 
         Returns:
-            None. Both parts are stored by this one operation.
+            None. The rows and the summary are upserted, and the stored item
+            rows of the summary's transaction key that are absent from
+            ``lines`` are removed, all by this one operation.
+        """
+        ...
+
+    def delete_transactions(self, transaction_keys: Sequence[str]) -> None:
+        """Remove the summary rows and the item rows of transaction keys.
+
+        Args:
+            transaction_keys: The transaction keys to remove; an empty
+                sequence writes nothing.
+
+        Returns:
+            None. The summaries and the item rows of the keys are removed by
+            this one operation.
         """
         ...
 

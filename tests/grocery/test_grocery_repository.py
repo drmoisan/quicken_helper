@@ -231,8 +231,11 @@ def test_item_upsert_keyed_by_order_key_and_sequence(
     )
     replacement = make_line(1, actual="9.00", necessary="8.00")
 
-    # Act
-    repository.store_transaction(make_summary(), [replacement])
+    # Act: the store holds the full line set of the transaction key.
+    repository.store_transaction(
+        make_summary(),
+        [make_line(0), replacement, make_line(0, order_key=other_order)],
+    )
     stored = {
         (line.order_key, line.item_sequence): line for line in repository.item_lines()
     }
@@ -358,6 +361,113 @@ def test_store_transaction_is_atomic(repository: SqlGroceryRepository) -> None:
     assert isinstance(caught.value.orig, InvalidMoneyValueError)
     assert repository.item_lines() == ()
     assert repository.transaction_summaries() == ()
+
+
+def _keys(repository: SqlGroceryRepository) -> list[tuple[str, int, str]]:
+    """Return order key, item sequence, and transaction key of each stored row."""
+    # Read every stored row in its storage order.
+    return [
+        (line.order_key, line.item_sequence, line.transaction_key)
+        for line in repository.item_lines()
+    ]
+
+
+def test_store_transaction_removes_rows_absent_from_the_new_line_set(
+    repository: SqlGroceryRepository,
+) -> None:
+    """A second store with one of two lines leaves one row of the transaction."""
+    # Arrange
+    repository.store_transaction(make_summary(), [make_line(0), make_line(1)])
+
+    # Act
+    repository.store_transaction(make_summary(), [make_line(1)])
+
+    # Assert
+    assert _keys(repository) == [(ORDER_KEY, 1, "txn-0001")]
+    assert len(repository.transaction_summaries()) == 1
+
+
+def test_store_transaction_keeps_rows_of_other_transactions(
+    repository: SqlGroceryRepository,
+) -> None:
+    """A store removes no row that belongs to another transaction key."""
+    # Arrange
+    other_order = "example-retailer:SYN-ORDER-0002"
+    other_line = replace(
+        make_line(0, order_key=other_order), transaction_key="txn-0002"
+    )
+    repository.store_transaction(make_summary(), [make_line(0), make_line(1)])
+    repository.store_transaction(make_summary(transaction_key="txn-0002"), [other_line])
+
+    # Act
+    repository.store_transaction(make_summary(), [make_line(0)])
+
+    # Assert
+    assert _keys(repository) == [
+        (ORDER_KEY, 0, "txn-0001"),
+        (other_order, 0, "txn-0002"),
+    ]
+
+
+def test_failed_store_keeps_the_previous_rows(
+    repository: SqlGroceryRepository,
+) -> None:
+    """A store that fails removes none of the rows of the earlier store."""
+    # Arrange
+    repository.store_transaction(make_summary(), [make_line(0), make_line(1)])
+
+    # Act
+    with pytest.raises(StatementError) as caught:
+        repository.store_transaction(make_summary(subtotal="1.005"), [make_line(1)])
+
+    # Assert
+    assert isinstance(caught.value.orig, InvalidMoneyValueError)
+    assert _keys(repository) == [(ORDER_KEY, 0, "txn-0001"), (ORDER_KEY, 1, "txn-0001")]
+    assert repository.transaction_summaries() == (make_summary(),)
+
+
+def test_delete_transactions_removes_summaries_and_rows(
+    repository: SqlGroceryRepository,
+) -> None:
+    """Deleting one of two keys leaves the summary and rows of the other key."""
+    # Arrange
+    other_order = "example-retailer:SYN-ORDER-0002"
+    other_line = replace(
+        make_line(0, order_key=other_order), transaction_key="txn-0002"
+    )
+    other_summary = make_summary(transaction_key="txn-0002")
+    repository.store_transaction(make_summary(), [make_line(0), make_line(1)])
+    repository.store_transaction(other_summary, [other_line])
+
+    # Act
+    repository.delete_transactions(["txn-0001"])
+
+    # Assert
+    assert _keys(repository) == [(other_order, 0, "txn-0002")]
+    assert repository.transaction_summaries() == (other_summary,)
+
+
+def test_delete_transactions_with_no_key_writes_nothing(database: Database) -> None:
+    """An empty key sequence opens no transaction and removes nothing."""
+    # Arrange
+    calls: list[int] = []
+
+    def accessor() -> Database:
+        """Record the call and return the database."""
+        calls.append(1)
+        return database
+
+    repository = SqlGroceryRepository(accessor, clock=lambda: FIXED_TIME)
+    repository.store_transaction(make_summary(), [make_line(0)])
+    calls_before = len(calls)
+
+    # Act
+    repository.delete_transactions([])
+
+    # Assert
+    assert len(calls) == calls_before
+    assert len(repository.item_lines()) == 1
+    assert len(repository.transaction_summaries()) == 1
 
 
 def test_repository_construction_does_not_call_database(database: Database) -> None:

@@ -18,6 +18,7 @@ import pytest
 
 from quicken_helper.grocery import bls
 from quicken_helper.grocery.bls import (
+    CHECKED_SOURCE_NAME,
     V1_URL,
     V2_URL,
     BlsConfig,
@@ -215,7 +216,12 @@ def test_purchase_month_absent_selects_latest_earlier_month() -> None:
     assert price is not None
     assert price.unit_price == Decimal("4.120")
     assert price.period == "2025-12"
-    assert list(held.prices) == [("bls", _SERIES, 2025, "M12")]
+    # The cache holds the selected month and the marker of the purchase month.
+    assert list(held.prices) == [
+        ("bls", _SERIES, 2025, "M12"),
+        (CHECKED_SOURCE_NAME, _SERIES, 2026, "M01"),
+    ]
+    assert CHECKED_SOURCE_NAME == "bls_checked"
 
 
 def test_fetched_value_is_written_to_cache() -> None:
@@ -259,12 +265,12 @@ def test_cache_refresh_boundary(age_days: int, requests: int) -> None:
     assert price.unit_price == (Decimal("3.989") if requests else Decimal("3.500"))
 
 
-def test_fresh_earlier_month_is_used_without_request() -> None:
-    """A fresh earlier month serves a purchase month that is not cached."""
+def test_fresh_earlier_month_without_marker_is_requested() -> None:
+    """A fresh earlier month does not answer a purchase month without a marker."""
     # Arrange
     repository = FakeRepository()
     # Cache an earlier month, an older month, a later month, and an annual
-    # average; only the latest month at or before the purchase is eligible.
+    # average; none of them is the purchase month and no marker exists.
     for value, year, period in (
         ("4.120", 2025, "M12"),
         ("4.010", 2025, "M11"),
@@ -281,9 +287,109 @@ def test_fresh_earlier_month_is_used_without_request() -> None:
     price = source.lookup(_EGGS)
 
     # Assert
-    assert opener.urls == []
+    assert len(opener.urls) == 1
+    assert price is not None
+    assert (price.unit_price, price.period) == (Decimal("3.989"), "2026-01")
+
+
+def _marker(*, age_days: int) -> PriceCacheEntry:
+    """Return the checked-month marker of the January 2026 purchase month."""
+    return PriceCacheEntry(
+        source=CHECKED_SOURCE_NAME,
+        series_id=_SERIES,
+        area_code="0000",
+        year=2026,
+        period="M01",
+        value=Decimal(0),
+        unit="dozen",
+        fetched_at=_NOW - timedelta(days=age_days),
+    )
+
+
+def test_cached_earlier_month_does_not_answer_a_later_published_month() -> None:
+    """Two purchase months of one series each get their own published value."""
+    # Arrange
+    opener = _Opener(body=_payload(("2026", "M01", "3.00"), ("2026", "M03", "4.00")))
+    source, _ = _source(opener, now=datetime(2026, 4, 10, 12, 0, tzinfo=UTC))
+    march = BaselineQuery(
+        name="eggs", bls_item="708111", unit="dozen", purchase_date=date(2026, 3, 15)
+    )
+
+    # Act
+    january_price = source.lookup(_EGGS)
+    march_price = source.lookup(march)
+
+    # Assert
+    assert january_price is not None
+    assert march_price is not None
+    assert (january_price.period, january_price.unit_price) == (
+        "2026-01",
+        Decimal("3.00"),
+    )
+    assert (march_price.period, march_price.unit_price) == ("2026-03", Decimal("4.00"))
+    assert len(opener.urls) == 2
+
+
+def test_unpublished_purchase_month_requests_once_inside_refresh_age() -> None:
+    """An unpublished purchase month is requested once per refresh age."""
+    # Arrange
+    opener = _Opener(body=_payload(("2025", "M12", "4.120")))
+    repository = FakeRepository()
+    first, _ = _source(opener, repository)
+    second, _ = _source(opener, repository)
+    later, _ = _source(
+        opener, repository, now=_NOW + timedelta(days=BlsConfig().refresh_days)
+    )
+
+    # Act
+    prices = [first.lookup(_EGGS), second.lookup(_EGGS), first.lookup(_EGGS)]
+    requests_inside_refresh_age = len(opener.urls)
+    later_price = later.lookup(_EGGS)
+
+    # Assert
+    # Every lookup returned the latest earlier published month.
+    assert [None if price is None else price.period for price in prices] == [
+        "2025-12",
+        "2025-12",
+        "2025-12",
+    ]
+    assert requests_inside_refresh_age == 1
+    assert later_price is not None
+    assert later_price.period == "2025-12"
+    assert len(opener.urls) == 2
+
+
+def test_marker_without_cached_month_is_requested() -> None:
+    """A fresh marker alone answers nothing; the series is requested."""
+    # Arrange
+    repository = FakeRepository()
+    repository.put_cached_price(_marker(age_days=1))
+    opener = _Opener()
+    source, _ = _source(opener, repository)
+
+    # Act
+    price = source.lookup(_EGGS)
+
+    # Assert
+    assert len(opener.urls) == 1
+    assert price is not None
+    assert (price.unit_price, price.period) == (Decimal("3.989"), "2026-01")
+
+
+def test_failed_request_writes_no_marker() -> None:
+    """A failed request leaves the cache without a marker and uses the cache."""
+    # Arrange
+    repository = FakeRepository()
+    repository.put_cached_price(_cached("4.120", age_days=1, year=2025, period="M12"))
+    source, _ = _source(_Opener(error=_http_error()), repository)
+
+    # Act
+    price = source.lookup(_EGGS)
+
+    # Assert
     assert price is not None
     assert (price.unit_price, price.period) == (Decimal("4.120"), "2025-12")
+    assert list(repository.prices) == [("bls", _SERIES, 2025, "M12")]
 
 
 def _succeeded(results: object) -> bytes:

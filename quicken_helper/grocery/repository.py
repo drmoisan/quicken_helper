@@ -9,8 +9,11 @@ callable is not caught and reaches the caller of the operation.
 Writes go through ``quicken_helper.storage.upsert.upsert``. Item rows are
 keyed by order key plus item sequence and summary rows by transaction key, so
 a repeated analysis replaces rows instead of adding them. The item rows and
-the summary row of one transaction are written inside one transaction block:
-either all of them are stored or none is.
+the summary row of one transaction are written inside one transaction block,
+together with the removal of the stored item rows of that transaction key
+that the new line set no longer holds: either all of it is applied or none.
+``delete_transactions`` removes the summaries and item rows of transaction
+keys that no current item supports.
 
 Every timestamp comes from the injected ``clock`` and is stored as ISO 8601
 UTC text. Flags are stored as a JSON array of text in the ``flags`` column.
@@ -24,7 +27,7 @@ from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import TYPE_CHECKING, cast
 
-from sqlalchemy import MetaData, insert, select
+from sqlalchemy import MetaData, delete, insert, select
 
 from quicken_helper.grocery.migrations import (
     PACK_SCALE,
@@ -178,8 +181,8 @@ class SqlGroceryRepository:
     Nothing is read, and the callable is not called, at construction.
 
     Flow: each operation calls the database callable, opens one transaction,
-    and reads or writes its table (``store_transaction`` writes two tables in
-    that one transaction).
+    and reads or writes its table (``store_transaction`` and
+    ``delete_transactions`` write two tables in that one transaction).
 
     Invariants: at most one item row per order key and item sequence, one
     summary row per transaction key, one cached price per source, series,
@@ -215,11 +218,12 @@ class SqlGroceryRepository:
     def store_transaction(
         self, summary: TransactionSummary, lines: Sequence[GroceryLine]
     ) -> None:
-        """Upsert the item rows and the summary row of one transaction key.
+        """Replace the item rows and the summary row of one transaction key.
 
         Args:
             summary: The summary row, keyed by transaction key.
-            lines: The item rows, keyed by order key and item sequence.
+            lines: The complete item rows of the transaction, keyed by order
+                key and item sequence.
 
         Returns:
             None
@@ -229,8 +233,10 @@ class SqlGroceryRepository:
                 column exactly; its ``orig`` is the ``InvalidMoneyValueError``.
 
         Side effects:
-            One transaction holds both writes, so a failure stores neither
-            the lines nor the summary.
+            One transaction holds the removal of the stored item rows of the
+            transaction key that are absent from ``lines`` and both upserts,
+            so a failure removes nothing and stores neither the lines nor the
+            summary.
         """
         analyzed_at = self._now_text()
         # One row per line; the buckets are flattened into their columns.
@@ -276,9 +282,46 @@ class SqlGroceryRepository:
             "status": summary.buckets.status,
             "analyzed_at": analyzed_at,
         }
+        kept = {(line.order_key, line.item_sequence) for line in lines}
+        stored_keys = select(_ITEMS.c.order_key, _ITEMS.c.item_sequence).where(
+            _ITEMS.c.transaction_key == summary.transaction_key
+        )
         with self._database().transaction() as connection:
+            # Remove the stored rows of this transaction that the new line
+            # set no longer holds (an item that left the grocery set), so the
+            # stored rows and the summary describe the same lines.
+            for order_key, item_sequence in connection.execute(stored_keys).all():
+                if (order_key, item_sequence) not in kept:
+                    connection.execute(
+                        delete(_ITEMS).where(
+                            _ITEMS.c.order_key == order_key,
+                            _ITEMS.c.item_sequence == item_sequence,
+                        )
+                    )
             upsert(connection, _ITEMS, item_rows, key_columns=_ITEM_KEY)
             upsert(connection, _SUMMARIES, [summary_row], key_columns=_SUMMARY_KEY)
+
+    def delete_transactions(self, transaction_keys: Sequence[str]) -> None:
+        """Remove the summary rows and the item rows of transaction keys.
+
+        Args:
+            transaction_keys: The transaction keys to remove.
+
+        Returns:
+            None
+
+        Side effects:
+            One transaction holds both deletes; an empty sequence opens no
+            transaction and writes nothing.
+        """
+        if not transaction_keys:
+            return
+        keys = list(transaction_keys)
+        with self._database().transaction() as connection:
+            connection.execute(delete(_ITEMS).where(_ITEMS.c.transaction_key.in_(keys)))
+            connection.execute(
+                delete(_SUMMARIES).where(_SUMMARIES.c.transaction_key.in_(keys))
+            )
 
     def item_lines(self) -> Sequence[GroceryLine]:
         """Return every stored item row, by order key and item sequence."""

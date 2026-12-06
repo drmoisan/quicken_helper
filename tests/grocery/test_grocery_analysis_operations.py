@@ -8,7 +8,13 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from quicken_helper.grocery.lists import apply_correction, list_version
+import pytest
+
+from quicken_helper.grocery.lists import (
+    CorrectionError,
+    apply_correction,
+    list_version,
+)
 from quicken_helper.grocery.model import (
     ClassSource,
     GroceryClass,
@@ -48,6 +54,24 @@ def test_correct_saves_list_and_records_correction() -> None:
     assert outcome.applied
     assert outcome.version == list_version(expected)
     assert outcome.version != list_version(default_lists())
+
+
+def test_correct_is_refused_while_the_list_file_is_invalid() -> None:
+    """With an invalid list file a correction is refused and nothing is written."""
+    # Arrange
+    run = harness(error="schema_version must be 1")
+
+    # Act / Assert
+    with pytest.raises(CorrectionError, match="list file") as raised:
+        run.service.correct(
+            description="Synthetic Widget Snack",
+            classification=GroceryClass.NECESSARY,
+        )
+    assert run.store.saved == []
+    assert run.repository.correction_rows == []
+    # The message holds neither the item text nor the validation detail.
+    assert "Synthetic Widget Snack" not in str(raised.value)
+    assert "schema_version" not in str(raised.value)
 
 
 def test_correction_then_run_tags_list() -> None:

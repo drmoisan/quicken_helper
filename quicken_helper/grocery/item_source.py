@@ -16,6 +16,11 @@ order yields no item, and every item of an order carries the transaction of
 its lowest-position charge or implied target. The join to the categorizer
 results is made here, on the item reference. This module imports no order
 import service, constructs no transaction, and edits no upstream state.
+
+The eligibility handle of an item comes from ``classify_item`` when the
+matched transaction is loaded, and otherwise from the stored categorizer
+result of the item through ``eligible_from_stored_result``, so that an
+analysis started without a loaded QIF can still ask for a judgment.
 """
 
 from __future__ import annotations
@@ -29,12 +34,14 @@ from quicken_helper.categorization.exclusion import (
     CandidateItem,
     EligibleItem,
     classify_item,
+    eligible_from_stored_result,
 )
 from quicken_helper.categorization.matched_items import item_ref, matched_items
 from quicken_helper.data_model.interfaces import ITransaction
 from quicken_helper.grocery.model import GroceryItem
 
 if TYPE_CHECKING:
+    from quicken_helper.categorization.records import ItemResult
     from quicken_helper.categorization.repository import CategorizationRepository
     from quicken_helper.orders.match_repository import MatchRepository
     from quicken_helper.orders.model import Order, OrderItem
@@ -58,7 +65,9 @@ class GroceryEligibility:
 
     Attributes:
         item: The upstream eligible item, produced by ``classify_item`` from
-            the real matched transaction.
+            the loaded matched transaction, or by
+            ``eligible_from_stored_result`` from the stored categorizer
+            result when the transaction is not loaded.
         purchase_date: The order date of the item.
     """
 
@@ -86,26 +95,46 @@ def _eligibility(
     candidate: CandidateItem,
     purchase_date: date,
     transaction: object | None,
+    stored_result: ItemResult | None,
 ) -> GroceryEligibility | None:
-    """Build the eligibility handle of one item from its loaded transaction.
+    """Build the eligibility handle of one item.
 
     Args:
         candidate: The item before exclusion.
         purchase_date: The order date.
-        transaction: The loaded transaction of the item's transaction key, or
-            ``None`` when it is not loaded.
+        transaction: The value of the loaded-transactions mapping for the
+            item's transaction key, or ``None`` when the key is absent.
+        stored_result: The stored categorizer result of the item for the
+            active definition version, or ``None`` when there is none.
 
     Returns:
-        GroceryEligibility | None: The handle when the transaction is loaded
-        and ``classify_item`` returns an eligible item; otherwise ``None``
-        (no loaded transaction, a transfer, or income).
+        GroceryEligibility | None: The handle of an eligible item; ``None``
+        when the live decision excludes the item, when the stored result
+        records an exclusion, or when the transaction is not loaded and no
+        result is stored.
     """
-    if not isinstance(transaction, ITransaction):
+    eligible: EligibleItem | None
+    # Source of the decision. A loaded transaction gives the live
+    # ``classify_item`` decision, which governs: an excluded outcome gives no
+    # handle and the stored result is not consulted. Without a loaded
+    # transaction (no QIF is loaded when the view starts the analysis, or
+    # the mapping value is no transaction) the stored categorizer result
+    # stands in, because upstream stored it only after ``classify_item`` ran
+    # on the real transaction.
+    if isinstance(transaction, ITransaction):
+        decision = classify_item(candidate, transaction, _NO_INCOME_CATEGORIES)
+        eligible = decision if isinstance(decision, EligibleItem) else None
+    elif stored_result is None:
+        eligible = None
+    else:
+        eligible = eligible_from_stored_result(
+            candidate,
+            result_item_ref=stored_result.item_ref,
+            excluded_reason=stored_result.excluded_reason,
+        )
+    if eligible is None:
         return None
-    result = classify_item(candidate, transaction, _NO_INCOME_CATEGORIES)
-    if not isinstance(result, EligibleItem):
-        return None
-    return GroceryEligibility(item=result, purchase_date=purchase_date)
+    return GroceryEligibility(item=eligible, purchase_date=purchase_date)
 
 
 class OrdersGroceryItemSource:
@@ -170,7 +199,8 @@ class OrdersGroceryItemSource:
             date_from: Inclusive start date, or ``None`` for no lower bound.
             date_to: Inclusive end date, or ``None`` for no upper bound.
             transactions: The loaded transactions by transaction key; an item
-                whose key is absent gets no eligibility handle.
+                whose key is absent gets its eligibility handle from its
+                stored categorizer result, if it has one.
 
         Returns:
             Sequence[GroceryItem]: The items, each with its transaction key.
@@ -183,8 +213,8 @@ class OrdersGroceryItemSource:
         categorization = self._categorization()
         results = categorization.item_results(self._definition_version())
         corrections = categorization.corrections()
-        # Stored category of each item reference for the active version.
-        stored = {result.item_ref: result.category for result in results}
+        # Stored result of each item reference for the active version.
+        stored = {result.item_ref: result for result in results}
         located: dict[str, tuple[Order, int, OrderItem]] = {}
         # Index every order item by its reference, so that a matched item
         # finds its order and position without parsing the reference text.
@@ -200,8 +230,11 @@ class OrdersGroceryItemSource:
             if candidate.is_refund:
                 continue
             reference = candidate.item_ref
-            # A manual correction overrides the stored result of its item.
-            category = corrections.get(reference, stored.get(reference))
+            stored_result = stored.get(reference)
+            # A manual correction overrides the stored category of its item.
+            category = corrections.get(
+                reference, None if stored_result is None else stored_result.category
+            )
             order, position, order_item = located[reference]
             if category != GROCERY_CATEGORY or not _in_range(
                 order.order_date, date_from, date_to
@@ -223,6 +256,7 @@ class OrdersGroceryItemSource:
                         candidate,
                         order.order_date,
                         transactions.get(matched.transaction_id),
+                        stored_result,
                     ),
                 )
             )
