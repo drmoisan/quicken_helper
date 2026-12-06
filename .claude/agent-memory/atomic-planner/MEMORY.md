@@ -1,1 +1,6 @@
 - [Plan design traps](feedback_plan_design_traps.md) — coverage %, Pyright tests-first, purity Greps, migration providers, count pins, order invariants (report and skip)
+- [Plan design traps](feedback_plan_design_traps.md) — coverage % with shrinking files, Pyright in tests-first tasks, purity Greps, hidden method-count pins, missing audit templates
+- [Plan design traps](feedback_plan_design_traps.md) — coverage non-regression, Pyright in tests-first tasks, purity Greps, poetry add vs [project], missing audit templates, protocol parity in one task
+- [Plan design traps](feedback_plan_design_traps.md) — percentage non-regression, Pyright in tests-first tasks, purity Greps, privacy scan sees tracked files only, hidden count pins
+- [Plan design traps](feedback_plan_design_traps.md) — coverage-percentage drops, tests-first Pyright, purity Greps, bare --cov G4, App listener counts, contract-registration coupling
+- [Plan design traps](feedback_plan_design_traps.md) — coverage % with shrinking files, Pyright in tests-first tasks, purity Greps, staged review templates, sidecar count pins

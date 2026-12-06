@@ -1,0 +1,1 @@
+- [Epic run quirks](project_epic_run_quirks.md) — trunk is main not master; EpicWave CLI rejects YAML manifest; required max_parallel_features
