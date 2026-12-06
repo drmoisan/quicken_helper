@@ -39,7 +39,7 @@ Amazon purchases appear in Quicken as single transactions that often cover sever
 ## Acceptance Criteria
 
 - [x] I can choose an Amazon export ZIP in the Amazon import panel of the Orders view, and the import also works when the export sits inside one nested ZIP or is given as an extracted folder through the sidecar method.
-- [ ] After an import, each Amazon order shows its items with description, quantity, unit price, line total, and item tax, with every amount exact to the cent.
+- [x] After an import, each Amazon order shows its items with description, quantity, unit price, line total, and item tax, with every amount exact to the cent.
 - [x] An order shipped in several shipments shows one charge per shipment, and orders with unshipped items are flagged.
 - [x] Orders in a currency other than USD are not imported and not converted; the result reports how many were skipped.
 - [x] Items I returned are marked returned and linked to their refunds when the export includes return and refund files; refunds that cannot be linked to one item are flagged.
