@@ -93,6 +93,7 @@ function OrderDetail({ detail }: OrderDetailProps): JSX.Element {
         {detail.items.map((item) => (
           <li key={item.position}>
             {`${item.description}: ${item.quantity} for ${amountText(item.line_total)}`}
+            <span>{` unit price ${amountText(item.unit_price)}, item tax ${amountText(item.item_tax)}`}</span>
           </li>
         ))}
       </ul>

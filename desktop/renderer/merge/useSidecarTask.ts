@@ -18,7 +18,8 @@ export type TaskMethod =
   | "match.transactions.run"
   | "match.categories.run"
   | "orders.match.run"
-  | "orders.receipts.import";
+  | "orders.receipts.import"
+  | "orders.amazon.import";
 
 /** How a task ended: its result, or the error of a failed or cancelled task. */
 export type TaskOutcome =

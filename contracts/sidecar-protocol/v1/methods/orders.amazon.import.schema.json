@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/orders.amazon.import.schema.json",
+  "title": "orders.amazon.import method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ]
+    },
+    "result": {
+      "$ref": "../common.schema.json#/$defs/task_ref"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "orders.amazon.import"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "finished_result": {
+      "type": "object",
+      "properties": {
+        "orders_imported": {
+          "$ref": "#/$defs/count"
+        },
+        "items_imported": {
+          "$ref": "#/$defs/count"
+        },
+        "charges_imported": {
+          "$ref": "#/$defs/count"
+        },
+        "skipped_before_start_count": {
+          "$ref": "#/$defs/count"
+        },
+        "cancelled_row_count": {
+          "$ref": "#/$defs/count"
+        },
+        "orphan_refund_count": {
+          "$ref": "#/$defs/count"
+        },
+        "skipped_non_usd_count": {
+          "$ref": "#/$defs/count"
+        },
+        "flagged_order_count": {
+          "$ref": "#/$defs/count"
+        },
+        "flags": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "amount_reconciliation",
+              "partial_gift_payment",
+              "refund_unlinked",
+              "unshipped_items"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          }
+        },
+        "ignored_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unrecognized_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "orders_imported",
+        "items_imported",
+        "charges_imported",
+        "skipped_before_start_count",
+        "cancelled_row_count",
+        "orphan_refund_count",
+        "skipped_non_usd_count",
+        "flagged_order_count",
+        "flags",
+        "ignored_files",
+        "unrecognized_columns"
+      ]
+    },
+    "finished": {
+      "allOf": [
+        {
+          "$ref": "../notifications/task.finished.schema.json"
+        }
+      ],
+      "properties": {
+        "params": {
+          "properties": {
+            "outcome": {
+              "const": "succeeded"
+            },
+            "result": {
+              "$ref": "#/$defs/finished_result"
+            }
+          }
+        }
+      }
+    }
+  }
+}

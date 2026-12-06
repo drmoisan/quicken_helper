@@ -70,9 +70,9 @@ describe("v1-methods", () => {
     ]);
   });
 
-  it("METHOD_NAMES lists the forty-three v1 methods", () => {
+  it("METHOD_NAMES lists the forty-four v1 methods", () => {
     // Arrange
-    const expectedCount = 43;
+    const expectedCount = 44;
 
     // Act
     const names = [...METHOD_NAMES];
@@ -83,6 +83,7 @@ describe("v1-methods", () => {
     expect(names).toContain("task.cancel");
     expect(names).toEqual(
       expect.arrayContaining([
+        "orders.amazon.import",
         "orders.receipts.import",
         "orders.sync.clear_login",
         "orders.sync.login_secret",

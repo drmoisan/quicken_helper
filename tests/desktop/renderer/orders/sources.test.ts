@@ -34,6 +34,14 @@ describe("order source registry", () => {
     expect(validated).toBe(ORDER_SOURCES);
   });
 
+  it("ORDER_SOURCES ships the Amazon, Target, Walmart, and receipt sources", () => {
+    // Act
+    const shipped = ORDER_SOURCES.map((source) => source.id);
+
+    // Assert
+    expect(shipped).toEqual(["amazon", "target", "walmart", "receipt"]);
+  });
+
   it("returns valid entries unchanged", () => {
     // Arrange
     const entries = [entry("example-export"), entry("second-source-2")];
