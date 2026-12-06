@@ -1,0 +1,8 @@
+[
+  { "stage": "S5_atomic_execution", "attempt": 1, "started_at": "2026-12-05T09:05:26Z", "ended_at": "2026-12-05T09:21:00Z" },
+  { "stage": "S4_atomic_planning", "attempt": 1, "started_at": "2026-12-05T13:16:43Z", "ended_at": "2026-12-05T13:46:31Z" },
+  { "stage": "S5_atomic_execution", "attempt": 2, "started_at": "2026-12-05T13:46:31Z", "ended_at": "2026-12-06T00:27:19Z" },
+  { "stage": "S7_feature_review", "attempt": 1, "started_at": "2026-12-06T00:27:19Z", "ended_at": "2026-12-06T00:28:35Z" },
+  { "stage": "S7_feature_review", "attempt": 2, "started_at": "2026-12-06T00:31:23Z", "ended_at": "2026-12-06T00:45:58Z" },
+  { "stage": "S9_local_qc_gate", "attempt": 1, "started_at": "2026-12-06T00:45:58Z", "ended_at": null }
+]
