@@ -846,7 +846,7 @@ Live-site correctness is excluded (D5).
 - [x] Submitting the same synthetic captures twice against an in-memory store creates no additional order: the second result reports `orders_created` 0.
 - [x] A successful submission writes `last_success_at` equal to `captured_at`, its counts, and its not-imported entries, and clears the error columns; a failed submission writes the error code, reason, and rule and leaves `last_success_at` unchanged; `orders.sync.status` returns the stored not-imported entries in `last_result`.
 - [x] The Target, Walmart, and receipt adapters satisfy the `OrderSourceAdapter` protocol under Pyright strict mode and a runtime protocol check.
-- [ ] A synthetic Target order and a synthetic Walmart order whose stated totals include a tip, a bag fee, and a bottle deposit map those amounts into `Order.fees` per P8, pass every construction check, and are stored; an order whose payload has no fee-type key has `fees` `None`, and no other amount differs from the fixture.
+- [x] A synthetic Target order and a synthetic Walmart order whose stated totals include a tip, a bag fee, and a bottle deposit map those amounts into `Order.fees` per P8, pass every construction check, and are stored; an order whose payload has no fee-type key has `fees` `None`, and no other amount differs from the fixture.
 
 ### Receipt parsing
 
@@ -871,7 +871,7 @@ Live-site correctness is excluded (D5).
 - [x] A receipt with any flag (including `merchant_missing` and `date_missing`), or whose mapped order fails a construction check, returns status `not_imported` and `stored: false`, stores no order, and carries one not-imported entry whose reason is `receipt_flagged` with the receipt's flags, or the failed check name with an empty `flags` list, and whose stated amounts are the receipt's stated subtotal, tax, fees, discounts, and total.
 - [x] Importing the same receipt text twice yields the same `order_identifier`, which is `receipt-` followed by 16 hexadecimal digits, and creates no additional order.
 - [x] A source scan of `quicken_helper/orders/adapters/` finds no `float` call or `float` annotation, and every amount field of the parser results is a `Decimal` instance.
-- [ ] The story receipt (deposit outside the stated subtotal) and synthetic receipts with a deposit inside the stated subtotal, a bag fee, a tip, and a discount line each map to an `Order` that passes every construction check and is stored; for the story receipt the order has `subtotal` `6.00`, `tax` `0.25`, `fees` `0.10`, `discounts` `0`, and `total` `6.35`.
+- [x] The story receipt (deposit outside the stated subtotal) and synthetic receipts with a deposit inside the stated subtotal, a bag fee, a tip, and a discount line each map to an `Order` that passes every construction check and is stored; for the story receipt the order has `subtotal` `6.00`, `tax` `0.25`, `fees` `0.10`, `discounts` `0`, and `total` `6.35`.
 
 ### Receipt input and PDF
 
@@ -915,25 +915,25 @@ Live-site correctness is excluded (D5).
 
 ### Privacy and quality
 
-- [ ] Every fixture and example added by this feature uses synthetic values only, and no fixture request names a real retailer host (test over the fixture and example files that every host ends in `.invalid` or `.example`).
-- [ ] Every production file added or modified by this feature has line coverage of at least 85% and branch coverage of at least 75% in the coverage output of its language.
+- [x] Every fixture and example added by this feature uses synthetic values only, and no fixture request names a real retailer host (test over the fixture and example files that every host ends in `.invalid` or `.example`).
+- [x] Every production file added or modified by this feature has line coverage of at least 85% and branch coverage of at least 75% in the coverage output of its language.
 
 ## Definition of Done
 
-- [ ] Every acceptance criterion of this file and of `user-story.md` is checked off with evidence
-- [ ] Python toolchain passes in one pass (Black, Ruff, Pyright with 0 errors, pytest)
-- [ ] TypeScript toolchain passes in one pass (format, lint, typecheck, `lint:arch`, Jest with coverage, `build:renderer`)
+- [x] Every acceptance criterion of this file and of `user-story.md` is checked off with evidence
+- [x] Python toolchain passes in one pass (Black, Ruff, Pyright with 0 errors, pytest)
+- [x] TypeScript toolchain passes in one pass (format, lint, typecheck, `lint:arch`, Jest with coverage, `build:renderer`)
 - [x] `pypdf` is listed under `[tool.poetry.dependencies]`, `poetry.lock` is regenerated, and `poetry check --lock` passes
 - [ ] The `Desktop packaging smoke` CI job passes on the pull request head with `pypdf` bundled (pending integration CI)
 - [ ] The `Privacy scan` CI job passes on the pull request head (pending integration CI)
 - [ ] The pull request body states the `pypdf` dependency, its licence, and its reason (E13), and carries no session link
-- [ ] The merged child 1 and child 3 interfaces were re-read and every adapted name is recorded in the plan
-- [ ] Literal counts in the contract tests equal the values read from the tree at execution time, recorded under `evidence/qa-gates/`
+- [x] The merged child 1 and child 3 interfaces were re-read and every adapted name is recorded in the plan
+- [x] Literal counts in the contract tests equal the values read from the tree at execution time, recorded under `evidence/qa-gates/`
 - [ ] The known risk K1 is stated in the pull request body
-- [ ] Evidence is written under `.dev/active/0069-target-walmart-sync-receipts/evidence/<kind>/`
+- [x] Evidence is written under `.dev/active/0069-target-walmart-sync-receipts/evidence/<kind>/`
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Unit coverage of payload parsers, receipt parser and reconciliation, and the sync state machine with fakes
+- [x] Unit coverage of payload parsers, receipt parser and reconciliation, and the sync state machine with fakes
 - [x] Contract tests for the new sidecar methods on both sides
 - [x] Renderer panel tests for each status

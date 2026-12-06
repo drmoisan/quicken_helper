@@ -169,6 +169,22 @@ def test_merchant_or_date_missing_is_reported_not_built(text: str, flag: str) ->
     assert adapter.retailer in {"EXAMPLE MARKET", "unknown-merchant"}
 
 
+def test_receipt_without_total_line_reports_null_stated_total() -> None:
+    """A receipt with no ``total`` line is reported with a null stated total."""
+    # Arrange
+    adapter = adapter_for(HEADER + "Example Widget 4.00\nSUBTOTAL 4.00")
+
+    # Act
+    orders = adapter.read()
+
+    # Assert
+    assert orders == ()
+    (entry,) = adapter.not_imported
+    assert entry.reason == "receipt_flagged"
+    assert entry.stated.subtotal == Decimal("4.00")
+    assert entry.stated.total is None
+
+
 def test_zero_total_receipt_reports_positivity() -> None:
     """A reconciled receipt with a zero total fails ``positivity`` on the charge."""
     # Arrange

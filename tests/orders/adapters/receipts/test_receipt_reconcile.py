@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+import pytest
 from hypothesis import given, strategies as st
 
 from quicken_helper.orders.adapters.receipts.lines import (
@@ -31,6 +32,16 @@ STORY = (
     "EXAMPLE MARKET\n2026-01-15\nExample Widget 6 PK 4.00\nExample Soda 2.00\n"
     "2 @ 1.00\nBOTTLE DEP 0.10\nSUBTOTAL 6.00\nTAX 0.25\nTOTAL 6.35"
 )
+
+
+def test_kind_sum_rejects_money_line_without_amount() -> None:
+    """A money-kind line without an amount is a programming error, not a zero."""
+    # Arrange
+    lines = (ReceiptLine(number=1, text="TAX", kind=LineKind.TAX, amount=None),)
+
+    # Act / Assert
+    with pytest.raises(ValueError, match="line 1 has no amount"):
+        kind_sum(lines, LineKind.TAX)
 
 
 def test_single_passing_interpretation_is_accepted() -> None:

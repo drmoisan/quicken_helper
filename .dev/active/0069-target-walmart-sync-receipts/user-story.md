@@ -139,10 +139,10 @@ match between the retailer profiles and the live sites is a known risk and is no
 ### Flow 5: receipt paste
 
 - [x] The receipt panel appears in the Orders source registry with a text area, a PDF file input, a merchant field, a purchase-date field, and an `Import` action.
-- [ ] Importing the synthetic receipt above returns status `imported` with no flag, nine numbered lines whose texts equal the pasted lines, merchant `EXAMPLE MARKET`, and purchase date `2026-01-15`.
-- [ ] In that result, `Example Widget 6 PK` has quantity 1 and line total `4.00`; `Example Soda` has quantity 2, unit price `1.00`, and line total `2.00`; and `BOTTLE DEP 0.10` is a separate deposit line linked to the `Example Soda` line.
+- [x] Importing the synthetic receipt above returns status `imported` with no flag, nine numbered lines whose texts equal the pasted lines, merchant `EXAMPLE MARKET`, and purchase date `2026-01-15`.
+- [x] In that result, `Example Widget 6 PK` has quantity 1 and line total `4.00`; `Example Soda` has quantity 2, unit price `1.00`, and line total `2.00`; and `BOTTLE DEP 0.10` is a separate deposit line linked to the `Example Soda` line.
 - [x] In that result, the stored order has subtotal `6.00`, tax `0.25`, fees `0.10` (the bottle deposit, which lies outside the stated subtotal), and total `6.35`, the order passes every construction check, and every amount is an exact decimal.
-- [ ] A merchant or purchase date entered in the panel fields replaces the value read from the receipt text.
+- [x] A merchant or purchase date entered in the panel fields replaces the value read from the receipt text.
 - [x] Importing the same text a second time creates no additional order.
 - [x] Pasted text above the text cap is rejected with the reason `too_large` and nothing is imported.
 
@@ -154,9 +154,9 @@ match between the retailer profiles and the live sites is a known risk and is no
 
 ### Flow 7: receipt that is not imported
 
-- [ ] Changing `SUBTOTAL 6.00` to `SUBTOTAL 6.50` in the synthetic receipt returns status `not_imported` with the flag `unreconciled`, every line, quantity 1 on every item, and stated subtotal `6.50`, tax `0.25`, and total `6.35`, and stores no order.
-- [ ] A receipt in which a standalone count marker fits the item above and the item below returns status `not_imported` with the flag `ambiguous`.
-- [ ] A receipt with no subtotal line or no total line returns status `not_imported` with `subtotal_missing` or `total_missing`.
+- [x] Changing `SUBTOTAL 6.00` to `SUBTOTAL 6.50` in the synthetic receipt returns status `not_imported` with the flag `unreconciled`, every line, quantity 1 on every item, and stated subtotal `6.50`, tax `0.25`, and total `6.35`, and stores no order.
+- [x] A receipt in which a standalone count marker fits the item above and the item below returns status `not_imported` with the flag `ambiguous`.
+- [x] A receipt with no subtotal line or no total line returns status `not_imported` with `subtotal_missing` or `total_missing`.
 - [x] No receipt with a flag is stored, whether or not it has a merchant and a date; a receipt with no merchant or no date in the text or the fields returns `not_imported` with `merchant_missing` or `date_missing`.
 - [x] The `not_imported` view of the panel shows the reason, each flag, the stated amounts, and every numbered line with its kind, and no dialog or prompt is opened at any step of an import.
 

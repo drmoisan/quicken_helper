@@ -102,6 +102,69 @@ def test_text_import_stores_story_order(memory: MemoryBackend) -> None:
         Decimal("0.10"),
         Decimal("6.35"),
     )
+    assert order.order_date == date(2026, 1, 15)
+    assert [
+        (item.description, item.quantity, item.unit_price, item.line_total)
+        for item in order.items
+    ] == [
+        ("Example Widget 6 PK", Decimal("1"), Decimal("4.00"), Decimal("4.00")),
+        ("Example Soda", Decimal("2"), Decimal("1.00"), Decimal("2.00")),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("body", "subtotal", "fees", "discounts"),
+    [
+        (
+            "Example Soda 2.00\nDEPOSIT 0.10\nSUBTOTAL 2.10\nTAX 0.20\nTOTAL 2.30",
+            "2.10",
+            "0",
+            "0",
+        ),
+        (
+            "Example Widget 4.00\nSUBTOTAL 4.00\nBAG FEE 0.10\nTOTAL 4.10",
+            "4.00",
+            "0.10",
+            "0",
+        ),
+        (
+            "Example Widget 4.00\nSUBTOTAL 4.00\nTIP 1.00\nTOTAL 5.00",
+            "4.00",
+            "1.00",
+            "0",
+        ),
+        (
+            "Example Widget 4.00\nCOUPON 0.50\nSUBTOTAL 3.50\nTOTAL 3.50",
+            "4.00",
+            "0",
+            "0.50",
+        ),
+    ],
+    ids=["deposit_inside", "bag_fee", "tip", "discount_line"],
+)
+def test_legitimate_receipts_are_imported_and_stored(
+    memory: MemoryBackend, body: str, subtotal: str, fees: str, discounts: str
+) -> None:
+    """Deposit-inside, bag fee, tip, and discount receipts are each stored (R9)."""
+    # Arrange
+    params = text_source("EXAMPLE MARKET\n2026-01-15\n" + body)
+
+    # Act
+    result = run_import(memory.backend, params)["result"]
+
+    # Assert
+    assert (result["status"], result["stored"], result["flags"]) == (
+        "imported",
+        True,
+        [],
+    )
+    (order,) = memory.backend.orders.list_orders()
+    assert (order.subtotal, order.fees, order.discounts) == (
+        Decimal(subtotal),
+        Decimal(fees),
+        Decimal(discounts),
+    )
+    assert order.unverified_checks == ()
 
 
 def test_same_text_twice_creates_no_additional_order(memory: MemoryBackend) -> None:
@@ -177,6 +240,36 @@ def test_flagged_receipt_is_not_imported_and_reported(memory: MemoryBackend) -> 
             "total": "6.35",
         },
     }
+    assert memory.backend.orders.list_orders() == ()
+
+
+@pytest.mark.parametrize(
+    ("body", "flag"),
+    [
+        (
+            "Example Soda 2.00\n2 @ 1.00\nExample Juice 2.00\nSUBTOTAL 4.00\nTOTAL 4.00",
+            "ambiguous",
+        ),
+        ("Example Widget 4.00\nTOTAL 4.00", "subtotal_missing"),
+        ("Example Widget 4.00\nSUBTOTAL 4.00", "total_missing"),
+    ],
+)
+def test_ambiguous_or_missing_line_receipt_is_not_imported(
+    memory: MemoryBackend, body: str, flag: str
+) -> None:
+    """Ambiguous, subtotal-missing, and total-missing receipts store no order."""
+    # Arrange
+    params = text_source("EXAMPLE MARKET\n2026-01-15\n" + body)
+
+    # Act
+    result = run_import(memory.backend, params)["result"]
+
+    # Assert
+    assert (result["status"], result["stored"], result["flags"]) == (
+        "not_imported",
+        False,
+        [flag],
+    )
     assert memory.backend.orders.list_orders() == ()
 
 
