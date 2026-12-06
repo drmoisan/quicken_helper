@@ -10,7 +10,7 @@ import {
 import { callMethod, useMergeApi, type MergeApi } from "./mergeApi";
 import type { TaskResult } from "./rowFormat";
 
-/** The long-running methods the Merge views start. */
+/** The long-running methods the Merge views and the Orders source panels start. */
 export type TaskMethod =
   | "session.load_qif"
   | "session.load_excel"
@@ -18,6 +18,7 @@ export type TaskMethod =
   | "match.transactions.run"
   | "match.categories.run"
   | "orders.match.run"
+  | "orders.receipts.import"
   | "orders.amazon.import"
   | "review.splits.build";
 

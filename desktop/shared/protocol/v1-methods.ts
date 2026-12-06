@@ -1,8 +1,16 @@
 /**
  * Hand-written TypeScript types of the sidecar protocol v1 (epic decision D2). The contract
  * tests under tests/desktop/contracts pin these types to contracts/sidecar-protocol/v1.
+ * The types of the `categorize.*` methods (v1-categorize.ts) and of the order sync and
+ * receipt methods (v1-order-sync.ts) live in sibling modules and are re-exported here, so
+ * this module remains the single import surface of the protocol.
  */
 
+import type {
+  CategorizeCostSummaryResult,
+  CategorizeItemResult,
+  CategorizeRule,
+} from "./v1-categorize";
 import type {
   GroceryAnalysisRunParams,
   GroceryCorrectParams,
@@ -15,6 +23,30 @@ import type {
   GrocerySettingsDocument,
   ProbeRunParams,
 } from "./v1-grocery";
+import type {
+  ReceiptImportParams,
+  RetailerParams,
+  SyncStatusEntry,
+  SyncSubmitParams,
+} from "./v1-order-sync";
+
+export type {
+  CategorizeCostSummaryResult,
+  CategorizeItemResult,
+  CategorizeRule,
+  CategorizeRunCost,
+  CategorizeRunFinishedResult,
+  CategorizeRunStatus,
+  CategorizeTokenUsage,
+} from "./v1-categorize";
+export type {
+  NotImportedEntry,
+  ReceiptImportParams,
+  SyncCounts,
+  SyncRetailer,
+  SyncStatusEntry,
+  SyncSubmitParams,
+} from "./v1-order-sync";
 import {
   REVIEW_METHOD_NAME_RECORD,
   type ReviewMethodMap,
@@ -432,88 +464,6 @@ export interface ProfileSetParams {
   readonly profile: FamilyProfileDocument;
 }
 
-/** Token counts of categorization requests. */
-export interface CategorizeTokenUsage {
-  readonly input_tokens: number;
-  readonly output_tokens: number;
-  readonly cache_creation_input_tokens: number;
-  readonly cache_read_input_tokens: number;
-}
-
-/** How a categorization run ended. */
-export type CategorizeRunStatus =
-  | "completed"
-  | "cancelled"
-  | "api_key_missing"
-  | "api_key_rejected"
-  | "spend_limit_reached"
-  | "service_unavailable"
-  | "request_rejected";
-
-/** One item of a `categorize.results.list` result. */
-export interface CategorizeItemResult {
-  readonly item_ref: string;
-  readonly description: string;
-  readonly category: string | null;
-  readonly source:
-    | "manual"
-    | "rule"
-    | "date_rule"
-    | "cache"
-    | "llm"
-    | "refund_inherited"
-    | null;
-  readonly confidence: number | null;
-  readonly flagged: boolean;
-  readonly flag_reason: string | null;
-  readonly explanation: string;
-  readonly excluded_reason: "transfer" | "income" | null;
-}
-
-/** One learned rule of a `categorize.rules.list` result. */
-export interface CategorizeRule {
-  readonly rule_id: string;
-  readonly description_key: string;
-  readonly merchant_key: string;
-  readonly category: string;
-  readonly created_at: string;
-}
-
-/** One run of a `categorize.cost.summary` result; `cost` is a decimal string or null. */
-export interface CategorizeRunCost {
-  readonly run_id: string;
-  readonly started_at: string;
-  readonly finished_at: string;
-  readonly status: CategorizeRunStatus;
-  readonly model_id: string;
-  readonly usage: CategorizeTokenUsage;
-  readonly cost: string | null;
-}
-
-/** Result of `categorize.cost.summary`: the newest runs and the totals of every run. */
-export interface CategorizeCostSummaryResult {
-  readonly runs: readonly CategorizeRunCost[];
-  readonly total: CategorizeTokenUsage & {
-    readonly cost: string | null;
-    readonly unpriced_run_count: number;
-  };
-}
-
-/** Result object of the `task.finished` notification of `categorize.run`. */
-export interface CategorizeRunFinishedResult {
-  readonly run_id: string;
-  readonly status: CategorizeRunStatus;
-  readonly items_total: number;
-  readonly decided: Readonly<
-    Record<"manual" | "rule" | "date_rule" | "cache" | "llm", number>
-  >;
-  readonly flagged: number;
-  readonly excluded: Readonly<
-    Record<"transfer" | "income" | "refund_inherited", number>
-  >;
-  readonly usage: CategorizeTokenUsage & { readonly cost: string | null };
-}
-
 /** Every v1 method name mapped to its parameter and result types (D3). */
 export interface MethodMap extends ReviewMethodMap {
   "categories.definition.reload": {
@@ -648,6 +598,33 @@ export interface MethodMap extends ReviewMethodMap {
     params: OrdersTarget;
     result: { readonly matches: readonly OrdersMatchRow[] };
   };
+  "orders.receipts.import": { params: ReceiptImportParams; result: TaskRef };
+  "orders.sync.clear_login": {
+    params: RetailerParams;
+    result: { readonly cleared: true };
+  };
+  "orders.sync.login_secret": {
+    params: RetailerParams;
+    result:
+      | { readonly enabled: false }
+      | {
+          readonly enabled: true;
+          readonly username: string;
+          readonly password: string;
+        };
+  };
+  "orders.sync.set_login": {
+    params: RetailerParams & {
+      readonly username: string;
+      readonly password: string;
+    };
+    result: { readonly stored: true };
+  };
+  "orders.sync.status": {
+    params: EmptyParams;
+    result: { readonly retailers: readonly SyncStatusEntry[] };
+  };
+  "orders.sync.submit": { params: SyncSubmitParams; result: TaskRef };
   "probe.run": { params: ProbeRunParams; result: TaskRef };
   "session.load_excel": { params: { readonly path: string }; result: TaskRef };
   "session.load_qif": {
@@ -733,6 +710,12 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "orders.match.pair": true,
   "orders.match.run": true,
   "orders.match.unpair": true,
+  "orders.receipts.import": true,
+  "orders.sync.clear_login": true,
+  "orders.sync.login_secret": true,
+  "orders.sync.set_login": true,
+  "orders.sync.status": true,
+  "orders.sync.submit": true,
   "probe.run": true,
   ...REVIEW_METHOD_NAME_RECORD,
   "session.load_excel": true,

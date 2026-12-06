@@ -78,8 +78,8 @@ def test_grocery_migration_changes_no_other_table() -> None:
     """The grocery migration adds its five tables and alters no order table."""
     # Arrange
     without_grocery = MigrationRegistry()
-    # Populate a registry from the four providers that precede the grocery one.
-    for provider in MIGRATION_PROVIDERS[:4]:
+    # Populate a registry from the five providers that precede the grocery one.
+    for provider in MIGRATION_PROVIDERS[:5]:
         provider(without_grocery)
 
     # Act
@@ -91,7 +91,7 @@ def test_grocery_migration_changes_no_other_table() -> None:
     partial.dispose()
 
     # Assert
-    assert MIGRATION_PROVIDERS[4] is migrations.register
+    assert MIGRATION_PROVIDERS[5] is migrations.register
     assert full_tables - partial_tables == GROCERY_TABLES
     assert partial_tables - full_tables == set()
     assert full_columns == partial_columns

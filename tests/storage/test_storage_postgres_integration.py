@@ -102,6 +102,7 @@ def test_postgres_migrations_apply_once(engine: Engine) -> None:
         ("quicken_helper.categorization", 1),
         ("quicken_helper.grocery", 1),
         ("quicken_helper.orders", 1),
+        ("quicken_helper.orders.adapters", 1),
         ("quicken_helper.splits", 1),
     ]
     assert second == ()
@@ -109,6 +110,7 @@ def test_postgres_migrations_apply_once(engine: Engine) -> None:
         SchemaVersion("quicken_helper.categorization", 1),
         SchemaVersion("quicken_helper.grocery", 1),
         SchemaVersion("quicken_helper.orders", 1),
+        SchemaVersion("quicken_helper.orders.adapters", 1),
         SchemaVersion("quicken_helper.splits", 1),
         SchemaVersion(CORE_PACKAGE, 1),
     )

@@ -136,14 +136,17 @@ describe("JsonRpcClient", () => {
     client.handleLine('{"jsonrpc":"2.0","result":{}}');
 
     // Assert
+    // Only the line length is logged, never the line text (risk K8).
     expect(logger.warn).toHaveBeenCalledWith(
       "Dropped a malformed sidecar line.",
-      { line },
+      { length: line.length },
     );
     expect(logger.warn).toHaveBeenCalledWith(
       "Dropped an unrecognized sidecar message.",
-      { line: '{"jsonrpc":"2.0","result":{}}' },
+      { length: '{"jsonrpc":"2.0","result":{}}'.length },
     );
+    expect(JSON.stringify(logger.warn.mock.calls)).not.toContain("not json");
+    expect(JSON.stringify(logger.warn.mock.calls)).not.toContain("result");
   });
 
   it("logs unknown ids at warn and drops them", () => {

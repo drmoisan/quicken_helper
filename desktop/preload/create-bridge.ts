@@ -9,10 +9,18 @@ import {
   CHANNEL_INVOKE,
   CHANNEL_NOTIFICATION,
   CHANNEL_OPEN_FILE,
+  CHANNEL_RETAILER_SYNC,
+  CHANNEL_RETAILER_SYNC_STATUS,
   CHANNEL_SAVE_FILE,
   CHANNEL_STATUS,
 } from "../shared/ipc/channels";
 import { isJsonObject } from "../shared/protocol/json-rpc";
+import {
+  isRetailerSyncCommand,
+  isRetailerSyncStatus,
+  type RetailerSyncCommand,
+  type RetailerSyncStatus,
+} from "../shared/retailer-sync/sync-command";
 
 /**
  * A listener as `ipcRenderer.on` calls it: the IPC event, which the bridge never passes
@@ -136,8 +144,34 @@ function subscribe<T>(
 }
 
 /**
+ * Send a retailer sync command. A command that fails the shape guard rejects before any IPC
+ * call; a reply that is not an outcome, or a successful outcome whose result is not a
+ * status, rejects; a failed outcome resolves unchanged so the renderer can read its code.
+ */
+async function sendRetailerSync(
+  ipc: BridgeIpc,
+  command: RetailerSyncCommand,
+): Promise<InvokeOutcome<RetailerSyncStatus>> {
+  // The renderer is untrusted input to the bridge, so the type does not prove the shape.
+  if (!isRetailerSyncCommand(command)) {
+    throw new Error(`${CHANNEL_RETAILER_SYNC} rejected a malformed command.`);
+  }
+  const outcome = await ipc.invoke(CHANNEL_RETAILER_SYNC, command);
+  if (!isInvokeOutcome(outcome)) {
+    throw new Error(`${CHANNEL_RETAILER_SYNC} returned a malformed reply.`);
+  }
+  if (!outcome.ok) {
+    return outcome;
+  }
+  if (!isRetailerSyncStatus(outcome.result)) {
+    throw new Error(`${CHANNEL_RETAILER_SYNC} returned a malformed result.`);
+  }
+  return { ok: true, result: outcome.result };
+}
+
+/**
  * Create the `window.quickenHelper` object over `ipcRenderer` (decision 7). It has exactly
- * six members and passes no IPC event or Electron object to the renderer.
+ * eight members and passes no IPC event or Electron object to the renderer.
  *
  * @param ipc The `ipcRenderer` port.
  * @returns The bridge API.
@@ -160,5 +194,13 @@ export function createBridge(ipc: BridgeIpc): QuickenHelperApi {
       invokeAndUnwrap(ipc, CHANNEL_OPEN_FILE, isPathListOrNull, options),
     saveFile: (options) =>
       invokeAndUnwrap(ipc, CHANNEL_SAVE_FILE, isPathOrNull, options),
+    retailerSync: (command) => sendRetailerSync(ipc, command),
+    onRetailerSyncStatus: (listener) =>
+      subscribe(
+        ipc,
+        CHANNEL_RETAILER_SYNC_STATUS,
+        isRetailerSyncStatus,
+        listener,
+      ),
   };
 }

@@ -1,4 +1,8 @@
 import type { NotificationMap } from "../protocol/v1-methods";
+import type {
+  RetailerSyncCommand,
+  RetailerSyncStatus,
+} from "../retailer-sync/sync-command";
 import type { RendererMethod } from "./channels";
 
 /** The error part of a failed InvokeOutcome; codes are D4 codes. */
@@ -96,4 +100,12 @@ export interface QuickenHelperApi {
   getStatus(): Promise<SidecarStatus>;
   openFile(options: OpenFileOptions): Promise<string[] | null>;
   saveFile(options: SaveFileOptions): Promise<string | null>;
+  /** Send a retailer sync command; resolves to the retailer's status after the command. */
+  retailerSync(
+    command: RetailerSyncCommand,
+  ): Promise<InvokeOutcome<RetailerSyncStatus>>;
+  /** Listen for retailer sync status changes; the returned function unsubscribes. */
+  onRetailerSyncStatus(
+    listener: (status: RetailerSyncStatus) => void,
+  ): () => void;
 }

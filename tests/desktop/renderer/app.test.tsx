@@ -2,11 +2,12 @@
  * @jest-environment jsdom
  */
 import "@testing-library/jest-dom";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 
 import { FakeQuickenHelperApi } from "../support/fake-quicken-helper-api";
 import { flushPromises } from "../support/fake-scheduler";
 import { App } from "../../../desktop/renderer/app";
+import { ORDER_SOURCES } from "../../../desktop/renderer/orders/sources";
 
 describe("App", () => {
   let container: HTMLElement;
@@ -68,8 +69,17 @@ describe("App", () => {
     const orders = screen.getByRole("region", { name: "Orders" });
     expect(screen.getByRole("main")).toContainElement(orders);
     // The Orders view reads status through the shared Merge port, so no listener is added
-    // to the four of the status store and the Convert, QDX Probe, and Grocery Report views.
+    // to the four of the status store and the Convert, QDX Probe, and Grocery Report views;
+    // the retailer panels subscribe through onRetailerSyncStatus instead, and the receipt
+    // panel invokes nothing at mount.
     expect(api.statusListeners.size).toBe(4);
+    const sources = screen.getByRole("region", { name: "Sources" });
+    for (const id of ["target", "walmart", "receipt"]) {
+      const label = ORDER_SOURCES.find((entry) => entry.id === id)?.label ?? id;
+      expect(
+        within(sources).getByRole("region", { name: label }),
+      ).toBeVisible();
+    }
   });
 
   it("renders the Split review view with a region name distinct from the Orders review", async () => {

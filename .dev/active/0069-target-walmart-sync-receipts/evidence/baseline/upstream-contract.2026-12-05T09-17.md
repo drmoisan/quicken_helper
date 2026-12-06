@@ -1,0 +1,46 @@
+# Upstream Contract Map ([P0-T4])
+
+Timestamp: 2026-12-05T09-17
+Command: Read and Grep of the merged child 1 and child 3 modules on branch feature/target-walmart-sync-receipts-69 (BASE = merge base of origin/epic/all-in-one-helper-integration and HEAD, equal to HEAD at the start of execution); git ls-files and git grep for literal counts; Grep of node_modules/electron/electron.d.ts
+EXIT_CODE: 0
+Output Summary: Two rows are `premise_falsified` (review-flag field; import of an order whose amounts do not reconcile). Child 1 exposes no credential write sidecar method. No sidecar log line records a param value. `## Stop Conditions` applies; see `evidence/other/execution-stop.2026-12-05T09-17.md`.
+
+## Assumed Names (spec `## Upstream Contract Assumptions`)
+
+| Assumed name | Merged name and module | Signature or shape | Status |
+|---|---|---|---|
+| `Order`, `OrderItem`, `OrderCharge` | `Order`, `OrderItem`, `OrderCharge` (and `OrderRefund`) in `quicken_helper/orders/model.py` | Frozen keyword-only dataclasses. `Order(retailer, order_id, order_date, items, charges, refunds, subtotal, tax, shipping, fees, discounts, total, charges_complete)`; `unverified_checks` computed. `OrderItem(description, quantity, unit_price, line_total, item_tax, returned=False)`. `OrderCharge(amount, charge_date)`. `Order.__post_init__` runs `evaluate_order` of `quicken_helper/orders/invariants.py`: identity, finite, positivity (quantity and charge amount > 0, every other amount >= 0), `item_line_total` (quantity * unit_price == line_total), `items_subtotal` (sum of line totals == subtotal), `order_total` (subtotal + tax + shipping + fees - discounts == total), `charges_total`; the first violation raises `OrderInvariantError`. A check with an omitted operand is recorded as unverified instead. | adapted (names as assumed; invariant behavior see the falsified rows) |
+| `OrderSourceAdapter` protocol | `OrderSourceAdapter` in `quicken_helper/orders/adapter.py` | Input is given at construction; property `retailer -> str`; `read(*, progress=NULL_PROGRESS, cancellation=None) -> Sequence[Order]`. Errors: `OrderSourceError(detail)` for input in the wrong format, `OrderInvariantError` from model construction. Returns orders only; no review flags. | adapted (input at construction, not a `read` argument) |
+| Idempotent import service | `OrderImportService` in `quicken_helper/orders/import_service.py` | `OrderImportService(repository: OrderRepository, *, sync_start: date)`; `import_from(adapter, *, progress, cancellation) -> ImportSummary`. Count fields: `read_count`, `inserted_count`, `updated_count`, `unchanged_count`, `skipped_before_start_count`. The service itself skips orders dated before `sync_start`. Atomicity: not atomic per call; each order is upserted in its own transaction, and earlier orders stay committed when a later order fails. No parameter for review flags. | adapted for counts and start-date skip (receipts need `sync_start=date.min`); atomicity differs from the assumption |
+| Review-flag field on a stored order | none. `Order` has no flag field; the `orders` table (`quicken_helper/orders/schema.py`) has no flag column (columns: retailer, order_id, order_date, the six amounts, charges_complete, unverified_checks, content_hash, imported_at); the import service accepts no flags. `order_match_reviews` holds match reviews only (reasons `ambiguous`, `no_candidate`, `refund_date_unknown`), keyed to match targets. | n/a | premise_falsified |
+| Import of an order whose amounts do not reconcile, with amounts unchanged | `Order` construction raises `OrderInvariantError` (`items_subtotal` or `order_total`) when the stated subtotal or total differs from the stated parts and every operand is present. | n/a | premise_falsified |
+| Deposit link or deposit attribute | none | n/a | adapted: spec fallback (separate item whose description names the linked line number) |
+| Discount field | `Order.discounts: Decimal | None` (non-negative, subtracted from the total) | n/a | as assumed (field exists; the negative-item fallback is not needed and is rejected by the positivity check) |
+| Tip field | none; `Order.fees` is one scalar, so a fee entry labelled `tip` cannot be represented | n/a | adapted only with loss: a tip can be added into `fees`, without its label |
+| Sync start date setting | `Settings.orders.sync_start_date` in `quicken_helper/settings/model.py` (`OrdersSettings`), default `date(2025, 1, 1)`; read in the sidecar through `SidecarServices.read_settings().settings.orders.sync_start_date` (`quicken_helper/sidecar/context.py`) | `date` | adapted (name) |
+| Typed settings accessor for a per-retailer boolean | `retailer_settings(settings, retailer_id) -> RetailerSettings` with the single field `store_password: bool = False`; settings key `retailers.<id>.store_password`; written through `settings.update` (`quicken_helper/sidecar/handlers_settings.py`). `RetailerId` is `Literal["amazon", "target", "walmart"]`. | n/a | adapted: the opt-in is `retailers.<id>.store_password`, not `retailer_sync.<id>.password_fill_enabled` |
+| `CredentialStore` and its fake | `CredentialStore` protocol and `InMemoryCredentialStore(unavailable=False)` in `quicken_helper/credentials/store.py`; key `CredentialKey(service, username)`; `retailer_password_key(retailer_id) -> CredentialKey("quicken_helper/retailer/<id>", "password")`; errors `CredentialStoreUnavailableError`, `CredentialPolicyError`; `set_retailer_password(store, settings, retailer_id, secret)` and `apply_retailer_password_policy(store, previous, current)` in `quicken_helper/credentials/policy.py` (turning the opt-in off deletes the stored password). | get/set/delete by `CredentialKey` | adapted: service form `quicken_helper/retailer/<id>`; the fixed key label is `password`; no fixed key for a user name exists |
+| Sidecar methods that write a retailer credential and the opt-in | none. Registered methods (handlers modules): categories.*, match.*, orders.list, orders.get, orders.match.*, session.*, convert.run, settings.get, settings.update, storage.status, system.*, task.cancel. The opt-in can be set through `settings.update`; no method writes a credential. | n/a | child 1 exposes no credential write methods: the six-method set applies (`orders.sync.set_login` and `orders.sync.clear_login` are added) |
+| Migration registration | `MIGRATION_PROVIDERS` in `quicken_helper/storage/catalog.py` lists one `register(registry: MigrationRegistry)` per package (`register`, `orders_migrations.register`); a new table needs a new provider entry in that tuple, which is outside the `### Staging` feature paths, and `tests/storage/test_storage_catalog.py` pins the tuple | `Migration(package, version, description, fn(connection))` | adapted with a scope note (edit of `quicken_helper/storage/catalog.py` and its pinned test is required at [P2-T4]) |
+| `orders.*` method names taken | `orders.list`, `orders.get`, `orders.match.run`, `orders.match.list`, `orders.match.pair`, `orders.match.unpair` | n/a | no collision with `orders.sync.*` or `orders.receipts.*` |
+| `desktop/renderer/orders/sources.ts` entries | `ORDER_SOURCES: readonly OrderSourceEntry[] = validateOrderSources([])`; entry `{ id, label, Panel }` where `Panel: (props: OrderSourcePanelProps) => ReactElement` and `OrderSourcePanelProps = { onImported: () => void }`; ids are lowercase kebab-case and unique | n/a | adapted (`label`, not `title`; the shipped list is empty) |
+
+## Literal Counts (current tree)
+
+| Literal | Location | Current value |
+|---|---|---|
+| Schema file total | `tests/sidecar/test_sidecar_contract.py` `test_contract_completeness` (`*.schema.json` under `contracts/sidecar-protocol/v1/`) | 36 (36 tracked schema files) |
+| `D3_METHODS` length | `tests/sidecar/sidecar_harness.py` | 31 |
+| `expectedCount` | `tests/desktop/shared/protocol/v1-methods.test.ts` `METHOD_NAMES lists the thirty-one v1 methods` | 31 |
+| Allowlist length | `tests/desktop/shared/ipc/channels.test.ts` | 28; `tests/desktop/contracts/protocol-v1.contract.test.ts` asserts `METHOD_NAMES.length - 3` |
+| Sidecar module count | `tests/sidecar/test_sidecar_main.py` | 15 |
+| Bridge member count | `tests/desktop/preload/create-bridge.test.ts` `exposes exactly the six members` | 6 |
+| Renderer-to-main channel count | `tests/desktop/main/ipc-handlers.test.ts` `registers exactly the four renderer-to-main channels` | 4 |
+
+## Other Items
+
+| Item | Result |
+|---|---|
+| `tests/orders/` package-marker convention | No `__init__.py` exists under `tests/` (rootdir-based collection); `tests/orders/` holds `conftest.py` and helper modules; new test basenames must be unique repository-wide. |
+| Request logging of params in `quicken_helper/sidecar/` (risk K10) | Grep of `log.`/`LOGGER.` calls: `__main__.py` logs start, stop, end of input, and an invalid log-level env value; `dispatcher.py` logs a client notification's method name and an unexpected error with method and id; `foundation_services.py` logs the storage state; `tasks.py` logs an unexpected task exception with `exc_info`. No line logs a param value. |
+| Electron type declarations (risk K11) | `node_modules/electron/electron.d.ts` declares `debugger: Debugger`, `insertText(`, `executeJavaScriptInIsolatedWorld(`, `setPermissionRequestHandler(`, and `setPermissionCheckHandler(`: all present. |

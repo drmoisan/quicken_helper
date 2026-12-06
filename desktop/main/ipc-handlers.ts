@@ -3,15 +3,29 @@ import {
   CHANNEL_GET_STATUS,
   CHANNEL_INVOKE,
   CHANNEL_OPEN_FILE,
+  CHANNEL_RETAILER_SYNC,
   CHANNEL_SAVE_FILE,
   isAllowedMethod,
 } from "../shared/ipc/channels";
 import { isJsonObject } from "../shared/protocol/json-rpc";
-import { ErrorCode } from "../shared/protocol/v1-methods";
+import { ErrorCode, type SyncRetailer } from "../shared/protocol/v1-methods";
+import {
+  isRetailerSyncCommand,
+  type RetailerSyncCommand,
+  type RetailerSyncStatus,
+  type SyncAction,
+} from "../shared/retailer-sync/sync-command";
+import type { SyncEvent } from "../shared/retailer-sync/sync-state";
 import type { FileDialogs } from "./dialog-adapter";
 import { errorOutcome, type RequestSender } from "./json-rpc-client";
 import type { IpcInvokeEventLike, IpcMainLike } from "./ports";
 import { DEFAULT_LIFECYCLE_CONFIG } from "./sidecar-lifecycle";
+
+/** The part of a retailer sync controller that the IPC handler drives. */
+export interface RetailerSyncControl {
+  dispatch(event: SyncEvent): void;
+  readonly status: RetailerSyncStatus;
+}
 
 /** Collaborators of registerIpcHandlers. */
 export interface IpcHandlerDeps {
@@ -21,8 +35,38 @@ export interface IpcHandlerDeps {
   readonly client: RequestSender;
   readonly lifecycle: { getStatus(): SidecarStatus };
   readonly dialogs: FileDialogs;
+  /** The sync controller of each retailer. */
+  readonly retailerControllers: Readonly<
+    Record<SyncRetailer, RetailerSyncControl>
+  >;
   /** Timeout of renderer requests; defaults to `DEFAULT_LIFECYCLE_CONFIG.requestTimeoutMs`. */
   readonly requestTimeoutMs?: number;
+}
+
+/** The controller event of each command action; `get_status` changes nothing. */
+const ACTION_EVENTS: ReadonlyMap<SyncAction, SyncEvent> = new Map<
+  SyncAction,
+  SyncEvent
+>([
+  ["start", { type: "sync_requested", origin: "user" }],
+  ["cancel", { type: "cancel_requested" }],
+  ["show_window", { type: "show_window_requested" }],
+]);
+
+/**
+ * Apply a validated sync command to its retailer's controller and return the status after
+ * the command. Only the named retailer's controller is touched.
+ */
+function applyRetailerCommand(
+  controllers: Readonly<Record<SyncRetailer, RetailerSyncControl>>,
+  command: RetailerSyncCommand,
+): InvokeOutcome<RetailerSyncStatus> {
+  const controller = controllers[command.retailer];
+  const event = ACTION_EVENTS.get(command.action);
+  if (event !== undefined) {
+    controller.dispatch(event);
+  }
+  return { ok: true, result: controller.status };
 }
 
 /** The states in which the sidecar accepts renderer requests. */
@@ -63,14 +107,17 @@ async function runDialog<T>(
 }
 
 /**
- * Register the handlers of exactly the four renderer-to-main channels (decision 18).
+ * Register the handlers of exactly the five renderer-to-main channels (decision 18 and the
+ * retailer sync channel).
  *
  * Every handler checks the sender first and resolves to an InvokeOutcome. CHANNEL_INVOKE
  * then checks, in order, the method allowlist (-32601), that params are a JSON object
  * (-32602), and that the sidecar is ready or degraded (-32002), before it forwards the
- * request and returns the client outcome unchanged.
+ * request and returns the client outcome unchanged. CHANNEL_RETAILER_SYNC checks the
+ * command shape (-32602) before it drives the named retailer's controller.
  *
- * @param deps The ipcMain, sender check, request client, lifecycle, dialogs, and timeout.
+ * @param deps The ipcMain, sender check, request client, lifecycle, dialogs, retailer
+ *   controllers, and timeout.
  */
 export function registerIpcHandlers(deps: IpcHandlerDeps): void {
   const timeoutMs =
@@ -129,6 +176,22 @@ export function registerIpcHandlers(deps: IpcHandlerDeps): void {
         return errorOutcome(ErrorCode.invalidParams);
       }
       return runDialog(() => deps.dialogs.saveFile(options));
+    }),
+  );
+
+  deps.ipcMain.handle(CHANNEL_RETAILER_SYNC, (event, command) =>
+    settle(() => {
+      // Spec rule S5: the sender is checked before the payload, so a retailer window's
+      // contents never reach a controller.
+      if (!deps.isTrustedSender(event)) {
+        return Promise.resolve(untrusted());
+      }
+      if (!isRetailerSyncCommand(command)) {
+        return Promise.resolve(errorOutcome(ErrorCode.invalidParams));
+      }
+      return Promise.resolve(
+        applyRetailerCommand(deps.retailerControllers, command),
+      );
     }),
   );
 }

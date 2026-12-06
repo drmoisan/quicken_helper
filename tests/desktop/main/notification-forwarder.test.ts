@@ -1,6 +1,7 @@
 import { createNotificationForwarder } from "../../../desktop/main/notification-forwarder";
 import {
   CHANNEL_NOTIFICATION,
+  CHANNEL_RETAILER_SYNC_STATUS,
   CHANNEL_STATUS,
 } from "../../../desktop/shared/ipc/channels";
 
@@ -72,6 +73,27 @@ describe("createNotificationForwarder", () => {
       state: "degraded",
       missedPings: 1,
     });
+  });
+
+  it("forwards a retailer sync status on CHANNEL_RETAILER_SYNC_STATUS", () => {
+    // Arrange
+    const target = createTarget();
+    const forwarder = createNotificationForwarder(target);
+    const status = {
+      retailer: "target",
+      state: "error",
+      reason: "load_failed",
+    } as const;
+
+    // Act
+    forwarder.forwardRetailerSyncStatus(status);
+    target.destroyed = true;
+    forwarder.forwardRetailerSyncStatus(status);
+
+    // Assert
+    expect(target.send.mock.calls).toEqual([
+      [CHANNEL_RETAILER_SYNC_STATUS, status],
+    ]);
   });
 
   it("drops sends once the window is destroyed", () => {

@@ -26,12 +26,20 @@ describe("order source registry", () => {
     jest.resetAllMocks();
   });
 
-  it("ORDER_SOURCES ships one entry, the Amazon source", () => {
+  it("ORDER_SOURCES is a validated registry", () => {
+    // Act
+    const validated = validateOrderSources(ORDER_SOURCES);
+
+    // Assert
+    expect(validated).toBe(ORDER_SOURCES);
+  });
+
+  it("ORDER_SOURCES ships the Amazon, Target, Walmart, and receipt sources", () => {
     // Act
     const shipped = ORDER_SOURCES.map((source) => source.id);
 
     // Assert
-    expect(shipped).toEqual(["amazon"]);
+    expect(shipped).toEqual(["amazon", "target", "walmart", "receipt"]);
   });
 
   it("returns valid entries unchanged", () => {
