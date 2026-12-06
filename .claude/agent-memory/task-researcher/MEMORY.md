@@ -1,4 +1,8 @@
 - [Destination harness gaps](project_destination_harness_gaps.md) — quicken_helper lacks scripts/ and harness CI; coverage hook reads artifacts/python/lcov.info
 - [Default branch is master](project_default_branch_master.md) — dependabot.yml, schedule, dispatch only work from default `master`; trunk is `main`
 - [Coverage margin](project_coverage_branch_margin.md) — floors 85%/75% since #32; per-modified-file gate binds; read lcov per touched file before planning
+- [QIF sources](reference_qif_sources.md) — quicken.com/community 403; reachable QIF docs lack tag and memo-limit facts
+- [CI Postgres runners](reference_ci_postgres_runners.md) — windows-latest has PG17 stopped/disabled, no PG16; service containers Linux-only
+- [Claude API facts 2026-12](reference_claude_api_2026_12.md) — fable-5-2 default; forced tool_choice 400 on top models; use output_config.format
+- [Price source fetchability](reference_price_source_fetchability.md) — BLS docs and ap.item readable via WebFetch; Kroger portal returns empty
 - [No clock tool](project_researcher_no_clock.md) — task-researcher cannot read UTC time; flag research filename stamps for orchestrator rename

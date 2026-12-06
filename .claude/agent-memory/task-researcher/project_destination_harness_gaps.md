@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-quicken_helper receives the orchestration harness by push-down (Claude packs core, powershell, python; no CI pushed down). As of 2026-12-02 (issue #22) it has no `scripts/` tree, so skill references to `scripts/dev_tools/validate_orchestration_artifacts.py` and `scripts/powershell/PoshQC/` do not resolve here.
+quicken_helper receives the orchestration harness by push-down (Claude packs core, powershell, python; no CI pushed down). As of 2026-12-03 its `scripts/` tree holds only `scripts/privacy/` (privacy scanner, CI job `Privacy scan`), so skill references to `scripts/dev_tools/validate_orchestration_artifacts.py` and `scripts/powershell/PoshQC/` do not resolve here.
 
 **Why:** Skills and the execution-environment brief describe the harness source repository; much of it does not apply to this destination.
 
