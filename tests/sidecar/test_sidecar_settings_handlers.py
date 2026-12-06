@@ -430,3 +430,52 @@ def test_settings_schemas_enforce_closed_objects_and_partial_changes() -> None:
 
     # Assert
     assert results == (True, False, False, False, True, False)
+
+
+def test_grocery_settings_schema_is_closed_and_partial() -> None:
+    """Both ``grocery`` schema objects admit the new keys and reject unknown ones."""
+    # Arrange
+    registry = load_schema_registry()
+    common = "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/common.schema.json"
+
+    def validator(name: str) -> SchemaValidator:
+        """Return a validator of ``common.schema.json#/$defs/<name>``."""
+        return cast(
+            "SchemaValidator",
+            Draft202012Validator(
+                {"$ref": f"{common}#/$defs/{name}"}, registry=registry
+            ),
+        )
+
+    settings = validator("settings")
+    changes = validator("settings_changes")
+    document = serialize_settings(DEFAULT_SETTINGS)
+    grocery = cast("dict[str, object]", document["grocery"])
+    unknown_key = {**document, "grocery": {**grocery, "synthetic_extra": 1}}
+    unknown_bls_key = {
+        **document,
+        "grocery": {
+            **grocery,
+            "price_sources": {"bls": {"enabled": True, "synthetic_extra": 1}},
+        },
+    }
+    area_code_only = {"grocery": {"price_sources": {"bls": {"area_code": "S100"}}}}
+
+    # Act
+    results = (
+        settings.is_valid(document),
+        settings.is_valid(unknown_key),
+        settings.is_valid(unknown_bls_key),
+        changes.is_valid(area_code_only),
+        changes.is_valid({"grocery": {"synthetic_extra": 1}}),
+    )
+
+    # Assert
+    assert set(grocery) == {
+        "analysis_enabled",
+        "lists_path",
+        "overrides_path",
+        "price_sources",
+        "price_cache_refresh_days",
+    }
+    assert results == (True, False, False, True, False)

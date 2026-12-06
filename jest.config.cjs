@@ -180,10 +180,36 @@ const reviewProductionFiles = [
   "desktop/renderer/review/TagEditor.tsx",
 ];
 
+// Executable production files of the QDX Probe view (issue 70), each held to both
+// thresholds by an explicit entry. The type-only module
+// desktop/renderer/probe/probeApi.ts has no executable code and no coverage entry.
+const probeViewProductionFiles = [
+  "desktop/renderer/probe/ProbeView.tsx",
+  "desktop/renderer/probe/ProbeViewHost.tsx",
+  "desktop/renderer/probe/probeApiAdapter.ts",
+  "desktop/renderer/probe/probeParams.ts",
+  "desktop/renderer/probe/probeState.ts",
+];
+
+// Executable production files of the grocery report view (issue 70), each held to both
+// thresholds by an explicit entry. The type-only module
+// desktop/renderer/grocery/groceryApi.ts has no executable code and no coverage entry.
+const groceryViewProductionFiles = [
+  "desktop/renderer/grocery/GroceryReportHost.tsx",
+  "desktop/renderer/grocery/GroceryReportView.tsx",
+  "desktop/renderer/grocery/GroceryTransactionRows.tsx",
+  "desktop/renderer/grocery/OverrideStatusPanel.tsx",
+  "desktop/renderer/grocery/groceryApiAdapter.ts",
+  "desktop/renderer/grocery/groceryResults.ts",
+  "desktop/renderer/grocery/groceryState.ts",
+];
+
 const perFileThresholds = Object.fromEntries(
   [
     ...categorizeProductionFiles,
     ...reviewProductionFiles,
+    ...probeViewProductionFiles,
+    ...groceryViewProductionFiles,
     ...shellProductionFiles,
     ...convertViewProductionFiles,
     ...mergeProductionFiles,

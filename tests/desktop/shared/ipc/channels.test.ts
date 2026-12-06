@@ -53,7 +53,7 @@ describe("ipc channels", () => {
     const results = methods.map((method) => isAllowedMethod(method));
 
     // Assert
-    expect(methods).toHaveLength(46);
+    expect(methods).toHaveLength(52);
     expect(results.every((result) => result)).toBe(true);
   });
 

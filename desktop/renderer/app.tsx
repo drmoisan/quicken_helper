@@ -15,6 +15,7 @@ import {
 import { CategorizeView } from "./categorize/CategorizeView";
 import { SidecarStatusBanner } from "./components/sidecar-status-banner";
 import { ConvertViewHost } from "./convert/ConvertViewHost";
+import { GroceryReportHost } from "./grocery/GroceryReportHost";
 import {
   createMergeApi,
   MergeApiProvider,
@@ -22,6 +23,7 @@ import {
 } from "./merge/mergeApi";
 import { MergeView } from "./merge/MergeView";
 import { OrdersView } from "./orders/OrdersView";
+import { ProbeViewHost } from "./probe/ProbeViewHost";
 import { ReviewView } from "./review/ReviewView";
 import { SettingsViewHost } from "./settings/SettingsViewHost";
 
@@ -82,8 +84,8 @@ function useCategorizePort(): CategorizeApi | null {
 
 /**
  * The application root: a main landmark that holds the page heading and, inside the
- * desktop shell, the sidecar status banner, the Convert, Merge, Orders, Review, and
- * Categorize views, and the settings view.
+ * desktop shell, the sidecar status banner, the Convert, QDX Probe, Merge, Orders,
+ * Review, Categorize, and Grocery Report views, and the settings view.
  *
  * @param props The component properties.
  * @returns The rendered application root.
@@ -97,6 +99,7 @@ export function App({ title, statusStore }: AppProps): JSX.Element {
       <h1>{title}</h1>
       {store === null ? null : <SidecarStatusBanner store={store} />}
       <ConvertViewHost />
+      <ProbeViewHost />
       {mergePort === null ? null : (
         <MergeApiProvider api={mergePort}>
           <MergeView />
@@ -105,6 +108,7 @@ export function App({ title, statusStore }: AppProps): JSX.Element {
         </MergeApiProvider>
       )}
       {categorizePort === null ? null : <CategorizeView api={categorizePort} />}
+      <GroceryReportHost />
       <SettingsViewHost />
     </main>
   );

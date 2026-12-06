@@ -10,9 +10,12 @@ pipeline. It returns, in this order:
    to the model and inherits the returned item's category;
 5. ``EligibleItem`` otherwise.
 
-Only ``classify_item`` constructs ``EligibleItem``; any other construction
-raises, so a request builder that accepts only ``EligibleItem`` cannot receive
-an excluded item.
+``classify_item`` is the first constructor of ``EligibleItem``. The second
+constructor is ``eligible_from_stored_result``, which builds the item from the
+stored categorizer result of an item when its matched transaction is not
+loaded; that result exists only because ``classify_item`` already ran on the
+real transaction. Any other construction raises, so a request builder that
+accepts only ``EligibleItem`` cannot receive an excluded item.
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ __all__ = [
     "ItemClass",
     "RefundItem",
     "classify_item",
+    "eligible_from_stored_result",
     "income_category_names",
 ]
 
@@ -103,7 +107,8 @@ class RefundItem:
 class EligibleItem:
     """An item that passed exclusion and may be sent to the model.
 
-    Instances come from ``classify_item`` only; the constructor needs the
+    Instances come from ``classify_item`` and from
+    ``eligible_from_stored_result`` only; the constructor needs the
     module-private construction token and raises without it.
 
     Attributes:
@@ -179,6 +184,44 @@ def classify_item(
     # Rule 4: a linked refund is resolved from its returned item, never sent.
     if item.returned_item_ref is not None:
         return RefundItem(item.item_ref, item.returned_item_ref)
+    return EligibleItem(
+        item.item_ref, item.description, item.merchant, _CONSTRUCTION_TOKEN
+    )
+
+
+def eligible_from_stored_result(
+    item: CandidateItem,
+    *,
+    result_item_ref: str,
+    excluded_reason: str | None,
+) -> EligibleItem | None:
+    """Build the eligible item of a stored categorizer result.
+
+    Premise: the categorization run stores a result row for an item only
+    after ``classify_item`` ran on the real matched transaction of that item,
+    and it records an exclusion (transfer or income) in the ``excluded_reason``
+    of the row. A stored row without an exclusion reason therefore states
+    that the item passed exclusion, and the item may be sent to the model
+    without the transaction being loaded again.
+
+    Args:
+        item: The item the caller wants to send.
+        result_item_ref: The item reference of the stored result row.
+        excluded_reason: The ``excluded_reason`` of the stored result row;
+            ``None`` when the row records no exclusion.
+
+    Returns:
+        EligibleItem | None: The eligible item with the reference,
+        description, and merchant of ``item``; ``None`` when the row belongs
+        to another item, records an exclusion, or ``item`` is a refund (a
+        refund is resolved from its returned item and is never sent).
+    """
+    if (
+        result_item_ref != item.item_ref
+        or excluded_reason is not None
+        or item.is_refund
+    ):
+        return None
     return EligibleItem(
         item.item_ref, item.description, item.merchant, _CONSTRUCTION_TOKEN
     )

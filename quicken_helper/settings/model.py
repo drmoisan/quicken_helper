@@ -118,9 +118,22 @@ class GrocerySettings:
 
     Attributes:
         analysis_enabled: Whether grocery analysis runs.
+        lists_path: Path of the working grocery list file, or ``None`` for
+            the data-directory default.
+        overrides_path: Path of the baseline override table, or ``None`` for
+            the data-directory default.
+        bls_enabled: Whether the BLS average-price source is used.
+        bls_area_code: The BLS area code of the price series.
+        price_cache_refresh_days: Age in days at which a cached price is
+            requested again, 1 to 365.
     """
 
     analysis_enabled: bool = True
+    lists_path: str | None = None
+    overrides_path: str | None = None
+    bls_enabled: bool = True
+    bls_area_code: str = "0000"
+    price_cache_refresh_days: int = 7
 
 
 @dataclass(frozen=True)

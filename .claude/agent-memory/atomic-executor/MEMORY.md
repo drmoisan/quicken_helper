@@ -25,3 +25,7 @@
 - [Pytest basename collision](project_pytest_basename_collision.md) — no `__init__.py` in tests/, so new test basenames must be unique; prefix with the package
 - [Record lookup lint, session trailer](project_record_lookup_lint_and_session_trailer.md) — Map over label Records avoids object-injection warnings; no Claude-Session trailer; unique region names
 - [Renderer lint and scoped coverage](project_renderer_lint_and_scoped_coverage.md) — module-level effect loaders, property-typed port members, scoped Jest coverage exits 1
+- [Test purity hook and urllib](project_test_purity_hook_urllib.md) — test text `urllib.request` is refused; Bash gate refuses `${PIPESTATUS[0]}`
+- [Grocery wiring test pitfalls](project_grocery_wiring_test_pitfalls.md) — return adapters from a public compose function; inject a file store; multi-line python -c is a silent no-op
+- [Integration-sync merge pins](project_integration_sync_merge_pins.md) — provider position, listener count, and file count pins merge cleanly but wrong; `node --check jest.config.cjs` is refused
+- [App request-order tests](project_app_request_order_tests.md) — same-step fake bridge answers hide cross-view order defects; deliver one answer per act step

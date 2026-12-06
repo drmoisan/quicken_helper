@@ -70,9 +70,9 @@ describe("v1-methods", () => {
     ]);
   });
 
-  it("METHOD_NAMES lists the fifty-one v1 methods", () => {
+  it("METHOD_NAMES lists the fifty-seven v1 methods", () => {
     // Arrange
-    const expectedCount = 51;
+    const expectedCount = 57;
 
     // Act
     const names = [...METHOD_NAMES];

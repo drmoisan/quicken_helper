@@ -100,6 +100,7 @@ def test_postgres_migrations_apply_once(engine: Engine) -> None:
     assert [(m.package, m.version) for m in first] == [
         (CORE_PACKAGE, 1),
         ("quicken_helper.categorization", 1),
+        ("quicken_helper.grocery", 1),
         ("quicken_helper.orders", 1),
         ("quicken_helper.orders.adapters", 1),
         ("quicken_helper.splits", 1),
@@ -107,6 +108,7 @@ def test_postgres_migrations_apply_once(engine: Engine) -> None:
     assert second == ()
     assert runner.applied(database) == (
         SchemaVersion("quicken_helper.categorization", 1),
+        SchemaVersion("quicken_helper.grocery", 1),
         SchemaVersion("quicken_helper.orders", 1),
         SchemaVersion("quicken_helper.orders.adapters", 1),
         SchemaVersion("quicken_helper.splits", 1),

@@ -49,8 +49,9 @@ describe("App status banner", () => {
     view.unmount();
 
     // Assert
-    // One listener for the banner store and one for the mounted Convert view.
-    expect(listenersWhileMounted).toBe(2);
+    // One listener for the banner store and one each for the mounted Convert, QDX Probe,
+    // and Grocery Report views.
+    expect(listenersWhileMounted).toBe(4);
     expect(api.statusListeners.size).toBe(0);
   });
 

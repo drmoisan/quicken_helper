@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "status": "completed",
+      "items_analyzed": 5,
+      "transactions_analyzed": 1,
+      "flagged_count": 1,
+      "mismatch_count": 0
+    }
+  }
+}

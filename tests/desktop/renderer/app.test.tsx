@@ -51,8 +51,9 @@ describe("App", () => {
     expect(screen.getByRole("tab", { name: "Transactions" })).toBeVisible();
     expect(screen.getByRole("tab", { name: "Categories" })).toBeDisabled();
     // One listener is the status store that the banner and the Merge port share (MD19);
-    // the other belongs to the Convert view's adapter, which the root also renders.
-    expect(api.statusListeners.size).toBe(2);
+    // the other three belong to the adapters of the Convert, QDX Probe, and Grocery
+    // Report views, which the root also renders.
+    expect(api.statusListeners.size).toBe(4);
   });
 
   it("renders the Orders view inside the Merge provider", async () => {
@@ -67,10 +68,11 @@ describe("App", () => {
     // Assert
     const orders = screen.getByRole("region", { name: "Orders" });
     expect(screen.getByRole("main")).toContainElement(orders);
-    // The Orders view reads status through the shared Merge port, so no listener is added;
+    // The Orders view reads status through the shared Merge port, so no listener is added
+    // to the four of the status store and the Convert, QDX Probe, and Grocery Report views;
     // the retailer panels subscribe through onRetailerSyncStatus instead, and the receipt
     // panel invokes nothing at mount.
-    expect(api.statusListeners.size).toBe(2);
+    expect(api.statusListeners.size).toBe(4);
     const sources = screen.getByRole("region", { name: "Sources" });
     for (const id of ["target", "walmart", "receipt"]) {
       const label = ORDER_SOURCES.find((entry) => entry.id === id)?.label ?? id;
@@ -97,7 +99,10 @@ describe("App", () => {
     expect(screen.getByRole("region", { name: "Orders" })).toContainElement(
       ordersReview,
     );
-    expect(api.statusListeners.size).toBe(2);
+    // The Split review view reads status through the shared Merge port, so no listener is
+    // added to the four of the status store and the Convert, QDX Probe, and Grocery Report
+    // views.
+    expect(api.statusListeners.size).toBe(4);
   });
 
   it("renders the Categorize view with a fake client", async () => {
@@ -116,7 +121,27 @@ describe("App", () => {
     const methods = api.invoke.mock.calls.map(([method]) => method);
     expect(methods).toContain("categorize.rules.list");
     expect(methods).toContain("categorize.cost.summary");
-    // The Categorize port registers no listener, so the count is unchanged.
-    expect(api.statusListeners.size).toBe(2);
+    // The Categorize port registers no listener, so the count stays at the four of the
+    // status store and the Convert, QDX Probe, and Grocery Report views.
+    expect(api.statusListeners.size).toBe(4);
+  });
+
+  it("renders the Probe and Grocery Report views with a fake client", async () => {
+    // Arrange
+    const api = new FakeQuickenHelperApi();
+    Reflect.set(window, "quickenHelper", api);
+
+    // Act
+    render(<App title="Quicken Helper" />, { container });
+    await act(flushPromises);
+
+    // Assert
+    const main = screen.getByRole("main");
+    expect(main).toContainElement(
+      screen.getByRole("region", { name: "QDX Probe" }),
+    );
+    expect(main).toContainElement(
+      screen.getByRole("region", { name: "Grocery Report" }),
+    );
   });
 });

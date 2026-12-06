@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "probe.run",
+  "params": {
+    "qdx_path": "data/sample.qdx",
+    "data_model_path": "data/sample.qif",
+    "out_path": "data/probe/report.txt"
+  }
+}

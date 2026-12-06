@@ -12,6 +12,18 @@ import type {
   CategorizeRule,
 } from "./v1-categorize";
 import type {
+  GroceryAnalysisRunParams,
+  GroceryCorrectParams,
+  GroceryCorrectResult,
+  GroceryDateRange,
+  GroceryListsResult,
+  GroceryOverridesResult,
+  GroceryReportResult,
+  GrocerySettingsChanges,
+  GrocerySettingsDocument,
+  ProbeRunParams,
+} from "./v1-grocery";
+import type {
   ReceiptImportParams,
   RetailerParams,
   SyncStatusEntry,
@@ -214,7 +226,7 @@ export interface SettingsDocument {
     readonly cache_ttl: "5m" | "1h";
   };
   readonly splits: { readonly mode: SplitMode };
-  readonly grocery: { readonly analysis_enabled: boolean };
+  readonly grocery: GrocerySettingsDocument;
 }
 
 /** A partial settings change set: every section and field is optional. */
@@ -234,7 +246,7 @@ export interface SettingsChanges {
   };
   readonly categorization?: Partial<SettingsDocument["categorization"]>;
   readonly splits?: Partial<SettingsDocument["splits"]>;
-  readonly grocery?: Partial<SettingsDocument["grocery"]>;
+  readonly grocery?: GrocerySettingsChanges;
 }
 
 /** Result of `settings.get`. */
@@ -507,6 +519,20 @@ export interface MethodMap extends ReviewMethodMap {
     result: TaskRef;
   };
   "convert.run": { params: ConvertRunParams; result: TaskRef };
+  "grocery.analysis.run": { params: GroceryAnalysisRunParams; result: TaskRef };
+  "grocery.lists.correct": {
+    params: GroceryCorrectParams;
+    result: GroceryCorrectResult;
+  };
+  "grocery.lists.get": { params: EmptyParams; result: GroceryListsResult };
+  "grocery.overrides.status": {
+    params: EmptyParams;
+    result: GroceryOverridesResult;
+  };
+  "grocery.report.get": {
+    params: GroceryDateRange;
+    result: GroceryReportResult;
+  };
   "match.categories.list": {
     params: EmptyParams;
     result: {
@@ -599,6 +625,7 @@ export interface MethodMap extends ReviewMethodMap {
     result: { readonly retailers: readonly SyncStatusEntry[] };
   };
   "orders.sync.submit": { params: SyncSubmitParams; result: TaskRef };
+  "probe.run": { params: ProbeRunParams; result: TaskRef };
   "session.load_excel": { params: { readonly path: string }; result: TaskRef };
   "session.load_qif": {
     params: { readonly path: string; readonly encoding?: string };
@@ -663,6 +690,11 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "categorize.rules.list": true,
   "categorize.run": true,
   "convert.run": true,
+  "grocery.analysis.run": true,
+  "grocery.lists.correct": true,
+  "grocery.lists.get": true,
+  "grocery.overrides.status": true,
+  "grocery.report.get": true,
   "match.categories.list": true,
   "match.categories.pair": true,
   "match.categories.run": true,
@@ -684,6 +716,7 @@ const methodNameRecord: Readonly<Record<MethodName, true>> = {
   "orders.sync.set_login": true,
   "orders.sync.status": true,
   "orders.sync.submit": true,
+  "probe.run": true,
   ...REVIEW_METHOD_NAME_RECORD,
   "session.load_excel": true,
   "session.load_qif": true,

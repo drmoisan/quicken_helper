@@ -11,6 +11,7 @@ from quicken_helper.categorization.exclusion import (
     ExclusionReason,
     RefundItem,
     classify_item,
+    eligible_from_stored_result,
     income_category_names,
 )
 from quicken_helper.data_model.q_wrapper.q_category import QCategory
@@ -125,6 +126,69 @@ def test_direct_eligible_item_construction_raises() -> None:
         EligibleItem("ref", "Synthetic widget", MERCHANT)
     with pytest.raises(TypeError, match="classify_item"):
         EligibleItem("ref", "Synthetic widget", MERCHANT, object())
+
+
+def test_stored_result_without_exclusion_gives_an_eligible_item() -> None:
+    """A stored result of the item without an exclusion gives the eligible item."""
+    # Arrange
+    item = candidate(description="Building blocks set")
+
+    # Act
+    result = eligible_from_stored_result(
+        item, result_item_ref=item.item_ref, excluded_reason=None
+    )
+
+    # Assert
+    assert isinstance(result, EligibleItem)
+    assert (result.item_ref, result.description, result.merchant) == (
+        item.item_ref,
+        "Building blocks set",
+        MERCHANT,
+    )
+    assert result == eligible(description="Building blocks set")
+
+
+@pytest.mark.parametrize("reason", ["transfer", "income"])
+def test_stored_result_with_exclusion_reason_gives_none(reason: str) -> None:
+    """A stored result that records an exclusion gives no eligible item."""
+    # Arrange
+    item = candidate()
+
+    # Act
+    result = eligible_from_stored_result(
+        item, result_item_ref=item.item_ref, excluded_reason=reason
+    )
+
+    # Assert
+    assert result is None
+
+
+def test_stored_result_of_another_item_gives_none() -> None:
+    """A stored result whose reference is another item gives no eligible item."""
+    # Arrange
+    item = candidate(0)
+
+    # Act
+    result = eligible_from_stored_result(
+        item, result_item_ref=candidate(1).item_ref, excluded_reason=None
+    )
+
+    # Assert
+    assert result is None
+
+
+def test_stored_result_for_a_refund_candidate_gives_none() -> None:
+    """A refund candidate gives no eligible item, even with a stored result."""
+    # Arrange
+    refund = refund_candidate()
+
+    # Act
+    result = eligible_from_stored_result(
+        refund, result_item_ref=refund.item_ref, excluded_reason=None
+    )
+
+    # Assert
+    assert result is None
 
 
 def test_income_category_names_keeps_only_income_categories() -> None:

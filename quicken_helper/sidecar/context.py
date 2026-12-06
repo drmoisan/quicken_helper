@@ -46,6 +46,9 @@ from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
 from quicken_helper.data_model.excel import ExcelTransaction
 from quicken_helper.data_model.interfaces import ITransaction
+from quicken_helper.grocery.analysis import GroceryAnalysisService
+from quicken_helper.grocery.wiring import default_grocery_service
+from quicken_helper.legacy import qdx_probe
 from quicken_helper.orders.adapters.amazon.adapter import (
     AmazonImportResult,
     import_amazon_export,
@@ -443,6 +446,13 @@ class SidecarServices:
             performs no I/O.
         review_repository: Builds the split review repository for one
             ``review.*`` request.
+        run_probe: ``(qdx, data_model, out)`` QDX probe run of ``probe.run``;
+            returns the report text and the artifact paths written. The
+            default is ``quicken_helper.legacy.qdx_probe.run_probe``.
+        grocery_service: Returns a ``GroceryAnalysisService`` for the
+            ``grocery.*`` handlers; the default is
+            ``quicken_helper.grocery.wiring.default_grocery_service``, which
+            builds one lazily and performs no I/O.
     """
 
     load_qif: Callable[
@@ -485,6 +495,10 @@ class SidecarServices:
     ] = default_import_amazon_export
     categorization: Callable[[], CategorizationService] = default_categorization_service
     review_repository: Callable[[], SplitReviewRepository] = default_review_repository
+    run_probe: Callable[[Path, Path | None, Path | None], tuple[str, list[Path]]] = (
+        qdx_probe.run_probe
+    )
+    grocery_service: Callable[[], GroceryAnalysisService] = default_grocery_service
 
 
 def _invalid_state(required: str) -> RpcError:

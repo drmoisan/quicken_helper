@@ -25,6 +25,7 @@ import {
 import { orderSyncFixtures } from "./order-sync-fixtures";
 
 import { categorizeMethodFixtures } from "./categorize-fixtures";
+import { groceryMethodFixtures } from "./grocery-fixtures";
 import { reviewMethodFixtures } from "./reviewFixtures";
 
 // Contract tests pin the hand-written protocol types to the committed v1 schemas (D2).
@@ -186,7 +187,13 @@ const settingsDocument: SettingsDocument = {
     cache_ttl: "5m",
   },
   splits: { mode: "per_category_tag" },
-  grocery: { analysis_enabled: true },
+  grocery: {
+    analysis_enabled: true,
+    lists_path: null,
+    overrides_path: null,
+    price_sources: { bls: { enabled: true, area_code: "0000" } },
+    price_cache_refresh_days: 7,
+  },
 };
 
 // Synthetic orders payloads shared by the orders fixtures below.
@@ -245,6 +252,16 @@ const familyProfile: FamilyProfileDocument = {
 
 // One typed fixture per method: the compiler checks each against MethodMap, and the
 // tests below check each against the method schema.
+/** The methods that the probe view and grocery baseline feature adds. */
+const ADDED_METHODS: readonly string[] = [
+  "probe.run",
+  "grocery.analysis.run",
+  "grocery.report.get",
+  "grocery.lists.get",
+  "grocery.lists.correct",
+  "grocery.overrides.status",
+];
+
 const methodFixtures: {
   readonly [M in MethodName]: {
     readonly params: MethodMap[M]["params"];
@@ -314,6 +331,7 @@ const methodFixtures: {
     },
     result: { task_id: "task-1" },
   },
+  ...groceryMethodFixtures,
   "match.categories.list": {
     params: {},
     result: {
@@ -421,6 +439,14 @@ const methodFixtures: {
   },
   "orders.match.unpair": { params: orderTarget, result: { matches: [] } },
   ...orderSyncFixtures,
+  "probe.run": {
+    params: {
+      qdx_path: "in.qdx",
+      data_model_path: "in.qif",
+      out_path: "out/report.txt",
+    },
+    result: { task_id: "task-1" },
+  },
   "session.load_excel": {
     params: { path: "book.xlsx" },
     result: { task_id: "task-4" },
@@ -610,6 +636,19 @@ describe("sidecar protocol v1 contract", () => {
 
     // Assert
     expect(methodMapKeys).toEqual(schemaMethods);
+  });
+
+  it("added methods are a subset of METHOD_NAMES", () => {
+    // Arrange
+    const names: readonly string[] = METHOD_NAMES;
+
+    // Act
+    const missing = ADDED_METHODS.filter((name) => !names.includes(name));
+
+    // Assert
+    expect(missing).toEqual([]);
+    expect(ADDED_METHODS).toHaveLength(6);
+    expect(ADDED_METHODS).toContain("probe.run");
   });
 
   it("renderer allowlist equals method map keys minus main-only methods", () => {

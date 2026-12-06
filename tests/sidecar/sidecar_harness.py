@@ -308,7 +308,7 @@ def finished_of(sink: RecordingWriter) -> list[dict[str, Any]]:
     return [m["params"] for m in sink.messages if m.get("method") == "task.finished"]
 
 
-# The 51 request methods, sorted as system.handshake reports them.
+# The 57 request methods, sorted as system.handshake reports them.
 D3_METHODS: list[str] = [
     *CATEGORIZE_METHODS,
     *REVIEW_METHODS,
@@ -319,6 +319,11 @@ D3_METHODS: list[str] = [
     "categories.profile.set",
     "categories.versions.list",
     "convert.run",
+    "grocery.analysis.run",
+    "grocery.lists.correct",
+    "grocery.lists.get",
+    "grocery.overrides.status",
+    "grocery.report.get",
     "match.categories.list",
     "match.categories.pair",
     "match.categories.run",
@@ -340,6 +345,7 @@ D3_METHODS: list[str] = [
     "orders.sync.set_login",
     "orders.sync.status",
     "orders.sync.submit",
+    "probe.run",
     "session.load_excel",
     "session.load_qif",
     "session.save",
@@ -352,6 +358,15 @@ D3_METHODS: list[str] = [
     "task.cancel",
 ]
 D3_METHODS.sort()
+# The methods that the probe view and grocery baseline feature adds.
+ADDED_METHODS: tuple[str, ...] = (
+    "probe.run",
+    "grocery.analysis.run",
+    "grocery.report.get",
+    "grocery.lists.get",
+    "grocery.lists.correct",
+    "grocery.overrides.status",
+)
 # A one-account QIF file with one transaction, for the real loader.
 QIF_TEXT = (
     "!Account\nNChecking\nTBank\n^\n!Type:Bank\n"
