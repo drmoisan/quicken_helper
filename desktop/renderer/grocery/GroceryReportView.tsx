@@ -107,9 +107,11 @@ function useGroceryEvents(api: GroceryApi, dispatch: Dispatch): void {
 }
 
 /**
- * Send one request per counter value of the state. The report and the override status
- * are requested before the analysis is started, so the sidecar answers them with the
- * stored results before the analysis task makes it busy.
+ * Send one request per counter value of the state. The reducer counts the analysis
+ * request only after the report request and the override status request of the open
+ * were both answered, so the analysis task cannot make the sidecar busy while a
+ * start-up read of this view or of an earlier view is unanswered. A busy answer to the
+ * analysis start is counted again when a task ends.
  */
 function useGroceryRequests(
   api: GroceryApi,
@@ -197,6 +199,7 @@ export function GroceryReportView({
     analysis: state.analysisRequests,
   });
 
+  // The `opening` and `waiting` phases show neither the analyzing text nor an alert.
   const analyzing = state.phase === "starting" || state.phase === "running";
   const statusText = describeStatus(state.status);
   const onCorrect = (

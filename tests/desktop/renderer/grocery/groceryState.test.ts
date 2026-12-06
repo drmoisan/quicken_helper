@@ -38,8 +38,40 @@ function finished(
 const READY: GroceryAction = { type: "status_changed", status: "ready" };
 const STARTED: GroceryAction = { type: "analysis_started", taskId: "task-1" };
 const BUSY = { code: -32007, message: "busy" };
+const STORAGE_ERROR = { code: -32002, message: "storage is not available" };
+const REPORT_LOADED: GroceryAction = { type: "report_loaded", report: REPORT };
+const OVERRIDES_LOADED: GroceryAction = {
+  type: "overrides_loaded",
+  overrides: OVERRIDES,
+};
+/** The view after the first ready status: both start-up reads are requested. */
 const OPENED = groceryReducer(INITIAL_STATE, READY);
-const RUNNING = groceryReducer(OPENED, STARTED);
+/** The view after both start-up reads were answered: the analysis start is requested. */
+const STARTING = run(OPENED, REPORT_LOADED, OVERRIDES_LOADED);
+const RUNNING = groceryReducer(STARTING, STARTED);
+
+/** The three answers of the report read: a result, an error, and a busy answer. */
+const REPORT_ANSWERS: readonly GroceryAction[] = [
+  REPORT_LOADED,
+  { type: "report_failed", error: STORAGE_ERROR },
+  { type: "report_failed", error: BUSY },
+];
+/** The three answers of the override status read. */
+const OVERRIDES_ANSWERS: readonly GroceryAction[] = [
+  OVERRIDES_LOADED,
+  { type: "overrides_failed", error: STORAGE_ERROR },
+  { type: "overrides_failed", error: BUSY },
+];
+/** Every pair of one report answer and one override status answer, in both orders. */
+const ANSWER_PAIRS: readonly (readonly [GroceryAction, GroceryAction])[] =
+  REPORT_ANSWERS.flatMap((report) =>
+    OVERRIDES_ANSWERS.flatMap(
+      (overrides): (readonly [GroceryAction, GroceryAction])[] => [
+        [report, overrides],
+        [overrides, report],
+      ],
+    ),
+  );
 
 describe("groceryReducer analysis start and finish", () => {
   it("opens once on the first ready status", () => {
@@ -52,12 +84,89 @@ describe("groceryReducer analysis start and finish", () => {
 
     // Assert
     expect(INITIAL_STATE.analysisRequests).toBe(0);
-    expect(OPENED.phase).toBe("starting");
-    expect(OPENED.analysisRequests).toBe(1);
+    expect(OPENED.phase).toBe("opening");
+    expect(OPENED.analysisRequests).toBe(0);
     expect(OPENED.reportRequests).toBe(1);
     expect(OPENED.overridesRequests).toBe(1);
-    expect(again.analysisRequests).toBe(1);
+    expect(again.phase).toBe("opening");
+    expect(again.reportRequests).toBe(1);
     expect(again.status).toBe("ready");
+  });
+
+  it("starts the analysis only after both start-up reads are answered", () => {
+    // Arrange / Act
+    const afterFirst = ANSWER_PAIRS.map(([first]) =>
+      groceryReducer(OPENED, first),
+    );
+    const afterBoth = ANSWER_PAIRS.map(([first, second]) =>
+      run(OPENED, first, second),
+    );
+
+    // Assert
+    expect(ANSWER_PAIRS).toHaveLength(18);
+    expect(afterFirst.map((state) => state.phase)).toEqual(
+      ANSWER_PAIRS.map(() => "opening"),
+    );
+    expect(afterFirst.map((state) => state.analysisRequests)).toEqual(
+      ANSWER_PAIRS.map(() => 0),
+    );
+    expect(afterBoth.map((state) => state.phase)).toEqual(
+      ANSWER_PAIRS.map(() => "starting"),
+    );
+    expect(afterBoth.map((state) => state.analysisRequests)).toEqual(
+      ANSWER_PAIRS.map(() => 1),
+    );
+  });
+
+  it("a later report answer starts no second analysis", () => {
+    // Arrange / Act
+    const whileStarting = groceryReducer(STARTING, REPORT_LOADED);
+    const whileRunning = run(
+      RUNNING,
+      { type: "report_failed", error: BUSY },
+      OVERRIDES_LOADED,
+    );
+
+    // Assert
+    expect(whileStarting.phase).toBe("starting");
+    expect(whileStarting.analysisRequests).toBe(1);
+    expect(whileRunning.phase).toBe("running");
+    expect(whileRunning.analysisRequests).toBe(1);
+  });
+
+  it("waits after a busy analysis start and starts again when a task ends", () => {
+    // Arrange
+    const waiting = groceryReducer(STARTING, {
+      type: "analysis_rejected",
+      error: BUSY,
+    });
+
+    // Act
+    const restarted = groceryReducer(waiting, finished("task-9", "succeeded"));
+    const running = groceryReducer(restarted, STARTED);
+
+    // Assert
+    expect(waiting.phase).toBe("waiting");
+    expect(waiting.errorText).toBeNull();
+    expect(waiting.analysisRequests).toBe(1);
+    expect(restarted.phase).toBe("starting");
+    expect(restarted.analysisRequests).toBe(2);
+    expect(restarted.reportRequests).toBe(1);
+    expect(running.phase).toBe("running");
+  });
+
+  it("replays a buffered task end into the waiting phase", () => {
+    // Arrange / Act
+    const restarted = run(STARTING, finished("task-9", "succeeded"), {
+      type: "analysis_rejected",
+      error: BUSY,
+    });
+
+    // Assert
+    expect(restarted.phase).toBe("starting");
+    expect(restarted.buffered).toEqual([]);
+    expect(restarted.analysisRequests).toBe(2);
+    expect(restarted.errorText).toBeNull();
   });
 
   it("runs the started task and completes with its summary", () => {
@@ -128,7 +237,7 @@ describe("groceryReducer analysis start and finish", () => {
   it("replays a task end that arrived before the task id", () => {
     // Arrange / Act
     const done = run(
-      OPENED,
+      STARTING,
       finished("task-1", "succeeded", { result: SUMMARY }),
       STARTED,
     );
@@ -141,16 +250,19 @@ describe("groceryReducer analysis start and finish", () => {
 
   it("fails when the request is rejected and ignores a late response", () => {
     // Arrange
-    const rejected: GroceryAction = { type: "analysis_rejected", error: BUSY };
+    const rejected: GroceryAction = {
+      type: "analysis_rejected",
+      error: STORAGE_ERROR,
+    };
 
     // Act
-    const failed = groceryReducer(OPENED, rejected);
+    const failed = groceryReducer(STARTING, rejected);
     const lateRejection = groceryReducer(RUNNING, rejected);
     const lateStart = groceryReducer(failed, STARTED);
 
     // Assert
     expect(failed.phase).toBe("failed");
-    expect(failed.errorText).toBe(BUSY_TEXT);
+    expect(failed.errorText).toBe("storage is not available");
     expect(lateRejection).toBe(RUNNING);
     expect(lateStart).toBe(failed);
   });

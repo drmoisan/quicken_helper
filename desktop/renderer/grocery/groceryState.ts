@@ -33,9 +33,20 @@ export const CORRECTION_UNCHANGED_TEXT =
 
 const CODE_BUSY = -32007;
 
-/** The states of the analysis the view starts on open. */
+/**
+ * The states of the analysis the view starts on open. `opening` lasts from the first
+ * ready status until both start-up reads are answered; `waiting` lasts from a busy
+ * answer to the analysis start until another task ends.
+ */
 export type AnalysisPhase =
-  "idle" | "starting" | "running" | "completed" | "disabled" | "failed";
+  | "idle"
+  | "opening"
+  | "starting"
+  | "waiting"
+  | "running"
+  | "completed"
+  | "disabled"
+  | "failed";
 
 /** The whole state of the grocery report view. */
 export interface GroceryState {
@@ -45,8 +56,15 @@ export interface GroceryState {
   /** Task ends that arrived before the `grocery.analysis.run` response named the task. */
   readonly buffered: readonly GroceryTaskFinished[];
   readonly summary: GroceryAnalysisFinishedResult | null;
-  /** Incremented once, when the view opens with a ready sidecar; the view starts one analysis per value. */
+  /**
+   * Incremented when both start-up reads are answered, and again when a task ends after
+   * a busy answer to the analysis start; the view sends one start request per value.
+   */
   readonly analysisRequests: number;
+  /** True when the first report request of the view was answered (result, error, or -32007). */
+  readonly reportAnswered: boolean;
+  /** True when the first override status request of the view was answered. */
+  readonly overridesAnswered: boolean;
   /** Incremented per report request to send; the view sends one request per value. */
   readonly reportRequests: number;
   /** True when a report request was answered -32007 and waits for the running task. */
@@ -88,6 +106,8 @@ export const INITIAL_STATE: GroceryState = {
   buffered: [],
   summary: null,
   analysisRequests: 0,
+  reportAnswered: false,
+  overridesAnswered: false,
   reportRequests: 0,
   reportWaiting: false,
   report: null,
@@ -142,6 +162,17 @@ function applyTaskFinished(
   if (state.phase === "starting") {
     return { ...state, buffered: [...state.buffered, finished] };
   }
+  if (state.phase === "waiting") {
+    // The task that made the sidecar busy ended, so the analysis start is sent again.
+    return releaseWaiting(
+      {
+        ...state,
+        phase: "starting",
+        analysisRequests: state.analysisRequests + 1,
+      },
+      false,
+    );
+  }
   if (state.phase !== "running" || finished.taskId !== state.taskId) {
     // Another task ended: the sidecar is free again, so waiting requests are sent.
     return releaseWaiting(state, false);
@@ -190,18 +221,63 @@ function leaveStarting(
   return result;
 }
 
+/**
+ * Record the first answer of a start-up read. The analysis is started only when both
+ * start-up reads were answered, so that its task cannot make the sidecar busy while a
+ * read of this view, or of a view that opened before it, is still unanswered.
+ *
+ * @param state The state after the answer itself was applied.
+ * @param answered The start-up read that was answered.
+ * @returns The state with the answer recorded; `starting` with one analysis request when both are recorded.
+ */
+function recordStartupAnswer(
+  state: GroceryState,
+  answered: "reportAnswered" | "overridesAnswered",
+): GroceryState {
+  const next: GroceryState = { ...state, [answered]: true };
+  if (
+    next.phase !== "opening" ||
+    !next.reportAnswered ||
+    !next.overridesAnswered
+  ) {
+    return next;
+  }
+  return {
+    ...next,
+    phase: "starting",
+    analysisRequests: next.analysisRequests + 1,
+  };
+}
+
+/** Handle `analysis_rejected`: wait for a task end after a busy answer; otherwise fail. */
+function applyAnalysisRejected(
+  state: GroceryState,
+  error: GroceryError,
+): GroceryState {
+  if (state.phase !== "starting") {
+    return state;
+  }
+  // A busy answer is not an error: the start is sent again when a task ends.
+  return error.code === CODE_BUSY
+    ? leaveStarting(state, { phase: "waiting" })
+    : leaveStarting(state, {
+        phase: "failed",
+        errorText: describeError(error),
+      });
+}
+
 /** Handle `status_changed`: open the view on the first ready status; fail a running analysis on fatal. */
 function applyStatus(
   state: GroceryState,
   status: GroceryServiceStatus,
 ): GroceryState {
   if (status === "ready" && state.phase === "idle") {
-    // The view opens once: one analysis, one report request, one override status request.
+    // The view opens once: one report request and one override status request. The
+    // analysis is started when both are answered.
     return {
       ...state,
       status,
-      phase: "starting",
-      analysisRequests: state.analysisRequests + 1,
+      phase: "opening",
       reportRequests: state.reportRequests + 1,
       overridesRequests: state.overridesRequests + 1,
     };
@@ -237,27 +313,34 @@ export function groceryReducer(
         ? leaveStarting(state, { phase: "running", taskId: action.taskId })
         : state;
     case "analysis_rejected":
-      return state.phase === "starting"
-        ? leaveStarting(state, {
-            phase: "failed",
-            errorText: describeError(action.error),
-          })
-        : state;
+      return applyAnalysisRejected(state, action.error);
     case "task_finished":
       return applyTaskFinished(state, action.finished);
     case "report_loaded":
-      return { ...state, report: action.report };
+      return recordStartupAnswer(
+        { ...state, report: action.report },
+        "reportAnswered",
+      );
     case "report_failed":
       // A busy answer is not an error: the request is sent again when the task ends.
-      return action.error.code === CODE_BUSY
-        ? { ...state, reportWaiting: true }
-        : { ...state, errorText: describeError(action.error) };
+      return recordStartupAnswer(
+        action.error.code === CODE_BUSY
+          ? { ...state, reportWaiting: true }
+          : { ...state, errorText: describeError(action.error) },
+        "reportAnswered",
+      );
     case "overrides_loaded":
-      return { ...state, overrides: action.overrides };
+      return recordStartupAnswer(
+        { ...state, overrides: action.overrides },
+        "overridesAnswered",
+      );
     case "overrides_failed":
-      return action.error.code === CODE_BUSY
-        ? { ...state, overridesWaiting: true }
-        : { ...state, errorText: describeError(action.error) };
+      return recordStartupAnswer(
+        action.error.code === CODE_BUSY
+          ? { ...state, overridesWaiting: true }
+          : { ...state, errorText: describeError(action.error) },
+        "overridesAnswered",
+      );
     case "correction_submitted":
       return { ...state, correcting: action.description, notice: null };
     case "correction_done":

@@ -39,13 +39,23 @@ import {
 
 const BUSY = { code: -32007, message: "busy" };
 
-/** Let pending promise chains settle inside `act`. */
-async function settle(): Promise<void> {
+/** Let the pending promise chains of one request-answer-render step settle inside `act`. */
+async function settleRound(): Promise<void> {
   await act(async () => {
     await Promise.resolve();
     await Promise.resolve();
     await Promise.resolve();
   });
+}
+
+/**
+ * Let pending promise chains settle. The open takes three steps: the status read, the
+ * two start-up reads, and the analysis start that follows their answers.
+ */
+async function settle(): Promise<void> {
+  await settleRound();
+  await settleRound();
+  await settleRound();
 }
 
 /** Render the view over `api` and let the open requests settle. */
@@ -361,14 +371,40 @@ describe("GroceryReportView", () => {
   it("shows the error when the analysis request is rejected", async () => {
     // Arrange
     const api = new FakeGroceryApi();
-    api.runAnalysis.mockResolvedValueOnce({ ok: false, error: BUSY });
+    api.runAnalysis.mockResolvedValueOnce({
+      ok: false,
+      error: { code: -32002, message: "storage is not available" },
+    });
 
     // Act
     await renderView(api);
 
     // Assert
-    expect(screen.getByRole("alert")).toHaveTextContent(BUSY_TEXT);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "storage is not available",
+    );
     expect(screen.queryByText(ANALYZING_TEXT)).toBeNull();
+  });
+
+  it("starts the analysis again after a busy answer when a task finishes", async () => {
+    // Arrange
+    const api = new FakeGroceryApi();
+    api.runAnalysis.mockResolvedValueOnce({ ok: false, error: BUSY });
+    await renderView(api);
+    const callsWhileBusy = api.runAnalysis.mock.calls.length;
+    const alertsWhileBusy = screen.queryAllByRole("alert").length;
+    const analyzingWhileBusy = screen.queryByText(ANALYZING_TEXT);
+
+    // Act
+    await finish(api, { taskId: "task-9", outcome: "succeeded" });
+
+    // Assert
+    expect(callsWhileBusy).toBe(1);
+    expect(alertsWhileBusy).toBe(0);
+    expect(analyzingWhileBusy).toBeNull();
+    expect(api.runAnalysis).toHaveBeenCalledTimes(2);
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+    expect(screen.getByText(ANALYZING_TEXT)).toBeInTheDocument();
   });
 
   it("shows a report error and the fatal status text", async () => {

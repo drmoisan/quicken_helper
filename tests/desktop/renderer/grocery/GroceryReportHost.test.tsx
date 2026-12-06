@@ -8,6 +8,16 @@ import { GroceryReportHost } from "../../../../desktop/renderer/grocery/GroceryR
 import { FakeQuickenHelperApi } from "../../support/fake-quicken-helper-api";
 import { OVERRIDES, REPORT } from "./groceryFixtures";
 
+/** Let the pending promise chains of one request-answer-render step settle inside `act`. */
+async function settleRound(): Promise<void> {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+}
+
 afterEach(() => {
   cleanup();
   Reflect.deleteProperty(window, "quickenHelper");
@@ -45,12 +55,11 @@ describe("GroceryReportHost", () => {
 
     // Act
     render(<GroceryReportHost />);
-    await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
+    // One round per step of the open: the status read, the two start-up reads, and the
+    // analysis start that follows their answers.
+    await settleRound();
+    await settleRound();
+    await settleRound();
 
     // Assert
     const methods = bridge.invoke.mock.calls.map(([method]) => method);
