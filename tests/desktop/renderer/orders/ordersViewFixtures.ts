@@ -143,17 +143,16 @@ export function queueLists(
   api.respond("orders.match.list", matchList);
 }
 
-/** Render OrdersView over `api` (with injected `sources` when given) and settle. */
+/**
+ * Render OrdersView over `api` with the injected `sources` and settle. The default is an
+ * empty registry, so a test never mounts the shipped panels, whose bridge calls the
+ * unscripted fake would reject.
+ */
 export async function renderOrders(
   api: FakeMergeApi,
-  sources?: readonly OrderSourceEntry[],
+  sources: readonly OrderSourceEntry[] = [],
 ): Promise<void> {
-  renderWithApi(
-    api,
-    sources === undefined
-      ? createElement(OrdersView)
-      : createElement(OrdersView, { sources }),
-  );
+  renderWithApi(api, createElement(OrdersView, { sources }));
   await settle();
 }
 

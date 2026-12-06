@@ -1,6 +1,21 @@
 import type { ReactElement } from "react";
 
 import { AmazonImportPanel } from "./amazon/AmazonImportPanel";
+import {
+  RECEIPT_SOURCE_ID,
+  RECEIPT_SOURCE_LABEL,
+  ReceiptImportPanel,
+} from "./receipts/ReceiptImportPanel";
+import {
+  TARGET_SOURCE_ID,
+  TARGET_SOURCE_LABEL,
+  TargetSyncPanel,
+} from "./target/TargetSyncPanel";
+import {
+  WALMART_SOURCE_ID,
+  WALMART_SOURCE_LABEL,
+  WalmartSyncPanel,
+} from "./walmart/WalmartSyncPanel";
 
 /** Properties every order source panel receives. */
 export interface OrderSourcePanelProps {
@@ -64,7 +79,22 @@ export function validateOrderSources(
   return entries;
 }
 
-/** The registered order sources: the Amazon export import (E14). */
+/**
+ * The registered order sources: the Amazon export import (E14), then Target, Walmart,
+ * and receipts. Each entry's panel is defined in its own component file (spec
+ * `### Renderer panels`).
+ */
 export const ORDER_SOURCES: readonly OrderSourceEntry[] = validateOrderSources([
   { id: "amazon", label: "Amazon export", Panel: AmazonImportPanel },
+  { id: TARGET_SOURCE_ID, label: TARGET_SOURCE_LABEL, Panel: TargetSyncPanel },
+  {
+    id: WALMART_SOURCE_ID,
+    label: WALMART_SOURCE_LABEL,
+    Panel: WalmartSyncPanel,
+  },
+  {
+    id: RECEIPT_SOURCE_ID,
+    label: RECEIPT_SOURCE_LABEL,
+    Panel: ReceiptImportPanel,
+  },
 ]);

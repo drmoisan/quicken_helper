@@ -55,6 +55,7 @@ from quicken_helper.orders.adapters.amazon.source import (
     ExportSource,
     ZipExportSource,
 )
+from quicken_helper.orders.adapters.sync_history import SyncHistoryRepository
 from quicken_helper.orders.match_repository import MatchRepository
 from quicken_helper.orders.matching.service import OrderMatchService
 from quicken_helper.orders.repository import OrderRepository
@@ -73,6 +74,7 @@ from quicken_helper.utilities.progress import CancellationToken, ProgressReporte
 
 if TYPE_CHECKING:
     from quicken_helper.categorization.settings import CategorizationSettings
+    from quicken_helper.credentials.store import CredentialStore
     from quicken_helper.settings.store import SettingsSnapshot
     from quicken_helper.storage.database import Database
     from quicken_helper.storage.selection import StorageStatus
@@ -261,6 +263,37 @@ def default_orders_backend(
     )
 
 
+def default_credential_store() -> CredentialStore:
+    """Return the production credential store of ``default_foundation()``.
+
+    The store is built on first use by the foundation, not at import time.
+
+    Returns:
+        CredentialStore: The keyring-backed store.
+    """
+    return default_foundation().credential_store()
+
+
+def default_sync_history(
+    *,
+    database: Callable[[], Database] = default_orders_database,
+    clock: Callable[[], datetime] = default_orders_clock,
+) -> SyncHistoryRepository:
+    """Build the retailer sync-history repository over the storage database.
+
+    Args:
+        database: Returns the storage database (the same one as the orders).
+        clock: The ``updated_at`` clock of the repository.
+
+    Returns:
+        SyncHistoryRepository: The repository.
+
+    Raises:
+        StorageUnavailableError: When storage is not ready.
+    """
+    return SyncHistoryRepository(database(), clock=clock)
+
+
 def default_review_repository() -> SplitReviewRepository:
     """Build the split review repository over the storage database.
 
@@ -397,6 +430,11 @@ class SidecarServices:
         open_category_services: Builds the category services on the first
             ``categories.*`` call; the default is
             ``binding.open_category_services``.
+        credential_store: Returns the credential store of the stored retailer
+            login (``orders.sync.*``); the default is the keyring-backed store.
+        sync_history: Builds the retailer sync-history repository over the
+            storage database; called per ``orders.sync.submit`` and
+            ``orders.sync.status`` request.
         import_amazon_export: ``(path, progress, token)`` Amazon export import
             (``orders.amazon.import``); the default is
             ``default_import_amazon_export``.
@@ -440,6 +478,8 @@ class SidecarServices:
     storage_status: Callable[[bool], StorageStatus] = default_storage_status
     orders_backend: Callable[[], OrdersBackend] = default_orders_backend
     open_category_services: Callable[[], CategoryServices] = open_category_services
+    credential_store: Callable[[], CredentialStore] = default_credential_store
+    sync_history: Callable[[], SyncHistoryRepository] = default_sync_history
     import_amazon_export: Callable[
         [str, ProgressReporter, CancellationToken], AmazonImportResult
     ] = default_import_amazon_export

@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 54,
+  "method": "orders.sync.set_login",
+  "params": {
+    "retailer": "target",
+    "username": "synthetic-user",
+    "password": "synthetic-password"
+  }
+}

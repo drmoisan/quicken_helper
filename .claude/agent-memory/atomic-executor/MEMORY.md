@@ -13,6 +13,11 @@
 - [Storage catalog registration](project_storage_catalog_registration.md) — table-owning epic children must edit storage/catalog.py MIGRATION_PROVIDERS and its pinned test
 - [Contract Session seeded backend](project_sidecar_contract_session_backend.md) — contract test seeds orders_backend without a factory; dropping it rebuilds from real storage
 - [Fan-in merge pitfalls](project_fan_in_merge_pitfalls.md) — dirty agent-memory blocks merge; contracts JSON not Prettier-formatted; whole-index diff --check hits integration whitespace
+- [Order model has no review flags](project_order_model_no_review_flags.md) — child 3 Order rejects unreconciled totals and stores no flags; #69 stopped at P0-T4
+- [ORDER_SOURCES default consumers](project_order_sources_default_consumers.md) — shipping a source panel breaks OrdersView/App tests that render the default registry
+- [pypdf and S106 pitfalls](project_pypdf_and_s106_pitfalls.md) — pypdf logs input bytes for non-PDF data; S106 on `password=` test keywords
+- [pytest dir after file collapse](project_pytest_dir_after_file_collapse.md) — a file listed before its directory makes pytest skip the rest of that directory; list dirs first
+- [jsdom and renderer test pitfalls](project_jsdom_and_renderer_test_pitfalls.md) — no TextEncoder in jsdom; spy members trip unbound-method; partial coverage hits clock.ts
 - [Worktree guard and file split](project_worktree_guard_and_file_split.md) — heredoc or git-after-loop Bash is refused in an isolated worktree; one-file plan tasks often need a second file under the 500-line limit
 - [TS test fs reads, no suppression](project_ts_test_fs_reads_no_suppression.md) — use literal repo-relative paths for Jest source reads; plans forbid eslint-disable; textContent is non-null
 - [Final-QA restart causes](project_final_qa_restart_causes.md) — uncovered closures in a 100% file fail `--compare`; count new-file lines and read spec log levels at task time

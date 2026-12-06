@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/orders.sync.clear_login.schema.json",
+  "title": "orders.sync.clear_login method",
+  "$defs": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "retailer": {
+          "enum": [
+            "target",
+            "walmart"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailer"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "cleared": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cleared"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "orders.sync.clear_login"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

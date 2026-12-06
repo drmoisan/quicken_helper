@@ -8,6 +8,7 @@ from sqlalchemy import inspect
 
 from quicken_helper.categorization import migrations as categorization_migrations
 from quicken_helper.orders import migrations as orders_migrations
+from quicken_helper.orders.adapters import sync_history_migrations
 from quicken_helper.splits import migrations as splits_migrations
 from quicken_helper.storage import catalog
 from quicken_helper.storage.catalog import (
@@ -20,7 +21,7 @@ from quicken_helper.storage.migrations import SchemaVersion
 
 
 def test_build_registry_registers_core_v1() -> None:
-    """The registry runs core version 1 first, then the three downstream packages."""
+    """The registry runs core version 1 first, then the four downstream packages."""
     # Arrange / Act
     registry = build_registry()
     ordered = registry.ordered()
@@ -34,6 +35,7 @@ def test_build_registry_registers_core_v1() -> None:
     assert {m.package for m in ordered[1:]} == {
         "quicken_helper.categorization",
         "quicken_helper.orders",
+        "quicken_helper.orders.adapters",
         "quicken_helper.splits",
     }
 
@@ -58,7 +60,7 @@ def test_core_migration_creates_storage_identity() -> None:
 
 
 def test_migration_providers_is_explicit_tuple() -> None:
-    """The provider list holds the core, orders, categorization, and splits ``register``."""
+    """The tuple holds the core, orders, categorization, splits, and adapters hooks."""
     # Arrange / Act
     providers = MIGRATION_PROVIDERS
 
@@ -69,4 +71,5 @@ def test_migration_providers_is_explicit_tuple() -> None:
         orders_migrations.register,
         categorization_migrations.register,
         splits_migrations.register,
+        sync_history_migrations.register,
     )

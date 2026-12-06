@@ -3,6 +3,8 @@ import {
   CHANNEL_INVOKE,
   CHANNEL_NOTIFICATION,
   CHANNEL_OPEN_FILE,
+  CHANNEL_RETAILER_SYNC,
+  CHANNEL_RETAILER_SYNC_STATUS,
   CHANNEL_SAVE_FILE,
   CHANNEL_STATUS,
   isAllowedMethod,
@@ -23,6 +25,8 @@ describe("ipc channels", () => {
       "quicken-helper:save-file",
       "quicken-helper:notification",
       "quicken-helper:status",
+      "quicken-helper:retailer-sync",
+      "quicken-helper:retailer-sync-status",
     ];
 
     // Act
@@ -33,6 +37,8 @@ describe("ipc channels", () => {
       CHANNEL_SAVE_FILE,
       CHANNEL_NOTIFICATION,
       CHANNEL_STATUS,
+      CHANNEL_RETAILER_SYNC,
+      CHANNEL_RETAILER_SYNC_STATUS,
     ];
 
     // Assert
@@ -47,7 +53,7 @@ describe("ipc channels", () => {
     const results = methods.map((method) => isAllowedMethod(method));
 
     // Assert
-    expect(methods).toHaveLength(42);
+    expect(methods).toHaveLength(46);
     expect(results.every((result) => result)).toBe(true);
   });
 
@@ -57,6 +63,8 @@ describe("ipc channels", () => {
       "system.handshake",
       "system.ping",
       "system.shutdown",
+      "orders.sync.submit",
+      "orders.sync.login_secret",
       "unknown.method",
       42,
     ];
@@ -65,6 +73,7 @@ describe("ipc channels", () => {
     const results = candidates.map((name) => isAllowedMethod(name));
 
     // Assert
-    expect(results).toEqual([false, false, false, false, false]);
+    expect(results).toEqual([false, false, false, false, false, false, false]);
+    expect(isAllowedMethod("orders.sync.status")).toBe(true);
   });
 });

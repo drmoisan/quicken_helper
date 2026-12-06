@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/methods/orders.sync.status.schema.json",
+  "title": "orders.sync.status method",
+  "$defs": {
+    "params": {
+      "$ref": "../common.schema.json#/$defs/empty_params"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "retailers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "retailer": {
+                "enum": [
+                  "target",
+                  "walmart"
+                ]
+              },
+              "last_success_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              "last_result": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "orders_parsed": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "orders_created": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "orders_updated": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "orders_unchanged": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "orders_before_start_date": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "orders_not_imported": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "not_imported": {
+                        "type": "array",
+                        "maxItems": 200,
+                        "items": {
+                          "$ref": "orders.sync.submit.schema.json#/$defs/not_imported_entry"
+                        }
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "orders_parsed",
+                      "orders_created",
+                      "orders_updated",
+                      "orders_unchanged",
+                      "orders_before_start_date",
+                      "orders_not_imported",
+                      "not_imported"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "last_error": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "integer"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "rule": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "code",
+                      "reason",
+                      "rule"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sync_start_date": {
+                "$ref": "../common.schema.json#/$defs/date"
+              },
+              "store_password": {
+                "type": "boolean"
+              },
+              "login_stored": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "retailer",
+              "last_success_at",
+              "last_result",
+              "last_error",
+              "sync_start_date",
+              "store_password",
+              "login_stored"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retailers"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/request"
+        }
+      ],
+      "properties": {
+        "method": {
+          "const": "orders.sync.status"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        }
+      }
+    },
+    "response": {
+      "allOf": [
+        {
+          "$ref": "../envelope.schema.json#/$defs/success_response"
+        }
+      ],
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    }
+  }
+}

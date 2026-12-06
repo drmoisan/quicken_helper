@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": 56,
+  "method": "orders.receipts.import",
+  "params": {
+    "source": {
+      "kind": "text",
+      "text": "EXAMPLE MARKET\n2026-01-15\nExample Widget 6 PK 4.00\nSUBTOTAL 4.50\nTAX 0.25\nTOTAL 4.25"
+    }
+  }
+}

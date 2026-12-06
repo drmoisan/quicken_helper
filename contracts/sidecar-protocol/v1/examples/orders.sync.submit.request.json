@@ -1,0 +1,16 @@
+{
+  "jsonrpc": "2.0",
+  "id": 51,
+  "method": "orders.sync.submit",
+  "params": {
+    "retailer": "target",
+    "captured_at": "2026-01-20T09:30:00+00:00",
+    "captures": [
+      {
+        "kind": "json",
+        "rule": "order_history",
+        "body": "{\"orders\":[{\"order_number\":\"SYN-ORDER-0001\",\"placed_date\":\"2026-01-15\",\"order_status\":\"DELIVERED\",\"order_lines\":[{\"item_title\":\"Example Widget 6 PK\",\"quantity\":1,\"line_total\":4.0}],\"order_summary\":{\"subtotal\":4.0,\"total_tax\":0.25,\"shipping_total\":0.0,\"grand_total\":4.25},\"payment_transactions\":[{\"amount\":4.25,\"transaction_date\":\"2026-01-15\"}]}]}"
+      }
+    ]
+  }
+}

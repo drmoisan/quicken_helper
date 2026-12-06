@@ -3,7 +3,10 @@ import path from "node:path";
 
 import Ajv2020 from "ajv/dist/2020";
 
-import { RENDERER_METHOD_ALLOWLIST } from "../../../desktop/shared/ipc/channels";
+import {
+  MAIN_ONLY_METHODS,
+  RENDERER_METHOD_ALLOWLIST,
+} from "../../../desktop/shared/ipc/channels";
 import { isJsonObject } from "../../../desktop/shared/protocol/json-rpc";
 import {
   METHOD_NAMES,
@@ -19,6 +22,7 @@ import {
   type SettingsDocument,
   type ValidationResultDocument,
 } from "../../../desktop/shared/protocol/v1-methods";
+import { orderSyncFixtures } from "./order-sync-fixtures";
 
 import { categorizeMethodFixtures } from "./categorize-fixtures";
 import { reviewMethodFixtures } from "./reviewFixtures";
@@ -416,6 +420,7 @@ const methodFixtures: {
     result: { task_id: "task-8" },
   },
   "orders.match.unpair": { params: orderTarget, result: { matches: [] } },
+  ...orderSyncFixtures,
   "session.load_excel": {
     params: { path: "book.xlsx" },
     result: { task_id: "task-4" },
@@ -607,10 +612,10 @@ describe("sidecar protocol v1 contract", () => {
     expect(methodMapKeys).toEqual(schemaMethods);
   });
 
-  it("renderer allowlist equals method map keys minus system methods", () => {
+  it("renderer allowlist equals method map keys minus main-only methods", () => {
     // Arrange
     const expected = METHOD_NAMES.filter(
-      (name) => !name.startsWith("system."),
+      (name) => !MAIN_ONLY_METHODS.has(name),
     ).sort();
 
     // Act
@@ -618,7 +623,14 @@ describe("sidecar protocol v1 contract", () => {
 
     // Assert
     expect(allowlist).toEqual(expected);
-    expect(allowlist).toHaveLength(METHOD_NAMES.length - 3);
+    expect(allowlist).toHaveLength(METHOD_NAMES.length - 5);
+    expect([...MAIN_ONLY_METHODS].sort()).toEqual([
+      "orders.sync.login_secret",
+      "orders.sync.submit",
+      "system.handshake",
+      "system.ping",
+      "system.shutdown",
+    ]);
   });
 
   it("session.save finished_result types transfers_skipped", () => {

@@ -9,14 +9,32 @@ import {
   CHANNEL_INVOKE,
   CHANNEL_NOTIFICATION,
   CHANNEL_OPEN_FILE,
+  CHANNEL_RETAILER_SYNC,
+  CHANNEL_RETAILER_SYNC_STATUS,
   CHANNEL_SAVE_FILE,
   CHANNEL_STATUS,
 } from "../../../desktop/shared/ipc/channels";
+import type { SyncRetailer } from "../../../desktop/shared/protocol/v1-methods";
+import type {
+  RetailerSyncCommand,
+  RetailerSyncStatus,
+} from "../../../desktop/shared/retailer-sync/sync-command";
 
 const failure = {
   ok: false,
   error: { code: -32603, message: "internal error", data: { reason: "x" } },
 };
+
+/** A valid `syncing` status of `retailer`. */
+function syncingStatus(retailer: SyncRetailer): RetailerSyncStatus {
+  return {
+    retailer,
+    state: "syncing",
+    origin: "user",
+    phase: "navigating",
+    captureCount: 0,
+  };
+}
 
 /** A bridge over a fresh fake ipcRenderer. */
 function setup(): {
@@ -32,7 +50,7 @@ describe("createBridge", () => {
     jest.resetAllMocks();
   });
 
-  it("exposes exactly the six members", () => {
+  it("exposes exactly the eight members", () => {
     // Arrange
     const { bridge } = setup();
 
@@ -48,8 +66,105 @@ describe("createBridge", () => {
         "getStatus",
         "openFile",
         "saveFile",
+        "retailerSync",
+        "onRetailerSyncStatus",
       ].sort(),
     );
+  });
+
+  it("retailerSync forwards a valid command and returns the outcome", async () => {
+    // Arrange
+    const { ipc, bridge } = setup();
+    const command: RetailerSyncCommand = {
+      action: "start",
+      retailer: "target",
+    };
+    const status = syncingStatus("target");
+
+    // Act
+    ipc.reply(CHANNEL_RETAILER_SYNC, { ok: true, result: status });
+    const first = await bridge.retailerSync(command);
+    ipc.reply(CHANNEL_RETAILER_SYNC, failure);
+    const second = await bridge.retailerSync(command);
+
+    // Assert
+    expect(first).toEqual({ ok: true, result: status });
+    expect(second).toBe(failure);
+    expect(ipc.invokeCalls.at(0)).toEqual({
+      channel: CHANNEL_RETAILER_SYNC,
+      args: [command],
+    });
+  });
+
+  it("retailerSync rejects a malformed reply or result", async () => {
+    // Arrange
+    const { ipc, bridge } = setup();
+    const command: RetailerSyncCommand = {
+      action: "get_status",
+      retailer: "walmart",
+    };
+
+    // Act
+    ipc.reply(CHANNEL_RETAILER_SYNC, "text");
+    const reply = bridge.retailerSync(command);
+    await expect(reply).rejects.toThrow(
+      `${CHANNEL_RETAILER_SYNC} returned a malformed reply.`,
+    );
+    ipc.reply(CHANNEL_RETAILER_SYNC, {
+      ok: true,
+      result: { ...syncingStatus("walmart"), url: "https://shop.example/" },
+    });
+    const result = bridge.retailerSync(command);
+
+    // Assert
+    await expect(result).rejects.toThrow(
+      `${CHANNEL_RETAILER_SYNC} returned a malformed result.`,
+    );
+  });
+
+  it.each<[string, unknown]>([
+    ["unknown action", { action: "submit", retailer: "target" }],
+    ["unknown retailer", { action: "start", retailer: "example-retailer" }],
+    ["extra key", { action: "start", retailer: "target", url: "x" }],
+    ["non-object payload", "start"],
+  ])(
+    "retailerSync rejects a malformed command without an IPC call (%s)",
+    async (_label, payload) => {
+      // Arrange: the renderer is untyped at run time, so the bridge is called through a
+      // view whose method accepts any value (method parameters are bivariant).
+      const { ipc, bridge } = setup();
+      const untyped: { retailerSync(command: unknown): Promise<unknown> } =
+        bridge;
+
+      // Act
+      const result = untyped.retailerSync(payload);
+
+      // Assert
+      await expect(result).rejects.toThrow(
+        `${CHANNEL_RETAILER_SYNC} rejected a malformed command.`,
+      );
+      expect(ipc.invokeCalls).toEqual([]);
+    },
+  );
+
+  it("onRetailerSyncStatus delivers a valid status and drops a malformed one", () => {
+    // Arrange
+    const { ipc, bridge } = setup();
+    const listener = jest.fn<undefined, [RetailerSyncStatus]>();
+    const off = bridge.onRetailerSyncStatus(listener);
+    const status = syncingStatus("walmart");
+
+    // Act
+    ipc.emit(CHANNEL_RETAILER_SYNC_STATUS, status);
+    ipc.emit(CHANNEL_RETAILER_SYNC_STATUS, { ...status, body: "{}" });
+    ipc.emit(CHANNEL_RETAILER_SYNC_STATUS, { retailer: "walmart" });
+    ipc.emit(CHANNEL_RETAILER_SYNC_STATUS, "text");
+    off();
+    ipc.emit(CHANNEL_RETAILER_SYNC_STATUS, status);
+
+    // Assert
+    expect(listener.mock.calls).toEqual([[status]]);
+    expect(ipc.listenersOf(CHANNEL_RETAILER_SYNC_STATUS)).toEqual([]);
   });
 
   it("invoke returns the CHANNEL_INVOKE outcome unchanged", async () => {

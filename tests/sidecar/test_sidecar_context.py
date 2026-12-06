@@ -23,6 +23,8 @@ from quicken_helper.controllers.category_match_session import CategoryMatchSessi
 from quicken_helper.controllers.conversion_pipeline import ConversionRequest
 from quicken_helper.controllers.data_session import DataSession
 from quicken_helper.controllers.match_session import MatchSession
+from quicken_helper.credentials.store import InMemoryCredentialStore
+from quicken_helper.orders.adapters.sync_history import SyncHistoryRepository
 from quicken_helper.sidecar import context
 from quicken_helper.sidecar.context import SidecarServices, SidecarState
 from quicken_helper.sidecar.framing import RpcError
@@ -230,6 +232,43 @@ def test_default_review_repository_builds_over_orders_database(
 
     # Assert
     assert isinstance(repository, SplitReviewRepository)
+
+
+def test_order_sync_services_have_production_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The credential store and sync-history fields default to lazy production factories."""
+    # Arrange
+    store = InMemoryCredentialStore()
+    foundation_calls: list[str] = []
+
+    class FakeFoundation:
+        """Stands in for the production foundation services."""
+
+        def credential_store(self) -> InMemoryCredentialStore:
+            """Record the call and return the in-memory store."""
+            foundation_calls.append("credential_store")
+            return store
+
+    monkeypatch.setattr(context, "default_foundation", FakeFoundation)
+    memory = memory_backend()
+    services = SidecarServices()
+
+    # Act
+    built_store = context.default_credential_store()
+    history = context.default_sync_history(
+        database=lambda: memory.database, clock=lambda: FIXED_TIME
+    )
+    entries = history.read_all()
+
+    # Assert
+    assert services.credential_store is context.default_credential_store
+    assert services.sync_history is context.default_sync_history
+    assert built_store is store
+    assert foundation_calls == ["credential_store"]
+    assert isinstance(history, SyncHistoryRepository)
+    assert [entry.retailer for entry in entries] == ["target", "walmart"]
+    memory.database.engine.dispose()
 
 
 class FoundationRecorder:
