@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 66,
+  "method": "review.settings.set_split_mode",
+  "params": {
+    "split_mode": "per_item"
+  }
+}

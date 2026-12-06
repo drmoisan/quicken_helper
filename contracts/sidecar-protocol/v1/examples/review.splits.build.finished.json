@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "method": "task.finished",
+  "params": {
+    "task_id": "task-1",
+    "outcome": "succeeded",
+    "result": {
+      "built": 1,
+      "unchanged": 0,
+      "flagged": 0
+    }
+  }
+}

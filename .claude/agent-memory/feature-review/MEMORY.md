@@ -1,4 +1,4 @@
 - [Review validator format](project_review_validator_format.md) — exact heading, per-language line, and numeric new-code coverage forms the MCP validator requires
 - [Desktop epic review checks](project_desktop_epic_review_checks.md) — Electron loadFile needs Vite relative base; TS coverage path; pre-PR CI criteria handling
-- [All-in-one epic review checks](project_all_in_one_epic_review_checks.md) — epic #62 integration_only CI criteria are non-blocking pending items; #63 invalid-settings fix; #64 stale cached backend; #65 U2 display halt
+- [All-in-one epic review checks](project_all_in_one_epic_review_checks.md) — epic #62 integration_only CI criteria are non-blocking pending items; #63 invalid-settings fix; #64 stale cached backend; #65 U2 display halt; #68 privacy range PRV006 on accepted trailers
 - [Legacy modified-file findings](project_legacy_modified_file_findings.md) — legacy modules trigger coverage/size findings when modified; thresholds 85/75; utils.py deleted in #34; scaling/convert_tab/app still below

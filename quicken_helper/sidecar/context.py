@@ -67,6 +67,7 @@ from quicken_helper.sidecar.foundation_services import (
 )
 from quicken_helper.sidecar.framing import INVALID_STATE, JsonObject, RpcError
 from quicken_helper.sidecar.tasks import DeferredStart, TaskManager
+from quicken_helper.splits.repository import SplitReviewRepository
 from quicken_helper.storage.errors import StorageUnavailableError
 from quicken_helper.utilities.progress import CancellationToken, ProgressReporter
 
@@ -260,6 +261,15 @@ def default_orders_backend(
     )
 
 
+def default_review_repository() -> SplitReviewRepository:
+    """Build the split review repository over the storage database.
+
+    Raises:
+        StorageUnavailableError: When storage is not ready.
+    """
+    return SplitReviewRepository(default_orders_database(), clock=default_orders_clock)
+
+
 def amazon_export_source(path: str) -> ExportSource:
     """Return the export source of a ZIP archive or an extracted folder path.
 
@@ -393,6 +403,8 @@ class SidecarServices:
         categorization: Returns a ``CategorizationService`` for the
             ``categorize.*`` handlers; the default builds one lazily and
             performs no I/O.
+        review_repository: Builds the split review repository for one
+            ``review.*`` request.
     """
 
     load_qif: Callable[
@@ -432,6 +444,7 @@ class SidecarServices:
         [str, ProgressReporter, CancellationToken], AmazonImportResult
     ] = default_import_amazon_export
     categorization: Callable[[], CategorizationService] = default_categorization_service
+    review_repository: Callable[[], SplitReviewRepository] = default_review_repository
 
 
 def _invalid_state(required: str) -> RpcError:

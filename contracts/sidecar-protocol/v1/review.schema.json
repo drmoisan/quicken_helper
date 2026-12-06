@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quicken-helper.invalid/contracts/sidecar-protocol/v1/review.schema.json",
+  "title": "Shared definitions of the review.* methods of the sidecar protocol v1",
+  "$defs": {
+    "flag_reason": {
+      "type": "string",
+      "enum": [
+        "order_unreconciled",
+        "charge_mismatch",
+        "multi_charge_unreconciled",
+        "tax_inconsistent",
+        "sub_cent_amount",
+        "missing_category",
+        "zero_amount",
+        "deposit_unlinked",
+        "charge_items_unknown",
+        "fee_kinds_unknown",
+        "category_field_too_long",
+        "item_low_confidence",
+        "item_review"
+      ]
+    },
+    "split_mode": {
+      "$ref": "common.schema.json#/$defs/splits_mode"
+    },
+    "review_state": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "flagged",
+        "approved"
+      ]
+    },
+    "review_split": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "category": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "common.schema.json#/$defs/decimal"
+        },
+        "item_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "category",
+        "tag",
+        "memo",
+        "amount",
+        "item_keys"
+      ]
+    },
+    "review_item": {
+      "type": "object",
+      "properties": {
+        "item_key": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "$ref": "common.schema.json#/$defs/decimal_or_null"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flag_reason"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "item_key",
+        "description",
+        "category",
+        "amount",
+        "flags"
+      ]
+    },
+    "review_row": {
+      "type": "object",
+      "properties": {
+        "transaction_key": {
+          "type": "string"
+        },
+        "date": {
+          "$ref": "common.schema.json#/$defs/date_or_null"
+        },
+        "payee": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "common.schema.json#/$defs/decimal"
+        },
+        "review_state": {
+          "$ref": "#/$defs/review_state"
+        },
+        "flag_reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flag_reason"
+          }
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/review_split"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/review_item"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "transaction_key",
+        "date",
+        "payee",
+        "amount",
+        "review_state",
+        "flag_reasons",
+        "splits",
+        "items"
+      ]
+    },
+    "row_result": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "$ref": "#/$defs/review_row"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "row"
+      ]
+    }
+  }
+}

@@ -101,11 +101,13 @@ def test_postgres_migrations_apply_once(engine: Engine) -> None:
         (CORE_PACKAGE, 1),
         ("quicken_helper.categorization", 1),
         ("quicken_helper.orders", 1),
+        ("quicken_helper.splits", 1),
     ]
     assert second == ()
     assert runner.applied(database) == (
         SchemaVersion("quicken_helper.categorization", 1),
         SchemaVersion("quicken_helper.orders", 1),
+        SchemaVersion("quicken_helper.splits", 1),
         SchemaVersion(CORE_PACKAGE, 1),
     )
 

@@ -1,0 +1,32 @@
+[
+  {
+    "stage": "S5_atomic_execution",
+    "attempt": 1,
+    "started_at": "2026-12-05T13:42:00Z",
+    "ended_at": "2026-12-05T22:11:02Z"
+  },
+  {
+    "stage": "S5_atomic_execution",
+    "attempt": 2,
+    "started_at": "2026-12-05T22:11:02Z",
+    "ended_at": "2026-12-05T23:17:00Z"
+  },
+  {
+    "stage": "S5_atomic_execution",
+    "attempt": 3,
+    "started_at": "2026-12-06T00:24:00Z",
+    "ended_at": "2026-12-06T00:28:00Z"
+  },
+  {
+    "stage": "S7_feature_review",
+    "attempt": 1,
+    "started_at": "2026-12-06T00:28:00Z",
+    "ended_at": "2026-12-06T00:48:54Z"
+  },
+  {
+    "stage": "S9_local_qc_gate",
+    "attempt": 1,
+    "started_at": "2026-12-06T00:48:54Z",
+    "ended_at": "2026-12-06T00:48:54Z"
+  }
+]
