@@ -29,7 +29,7 @@ One records-only change, with no production code and no test code:
 - [x] `.dev/epics/gui-modernization/epic-status.md` is committed and agrees with the merged state of that epic on `main`.
 - [x] Each of the 34 unchecked acceptance criteria in the `spec.md` and `user-story.md` files of issues 63, 65, 66, 67, 68, 69, and 70 is either checked with cited evidence or left unchecked with a recorded reason, in one evidence file under the feature folder.
 - [x] The branch diff against `main` changes no file outside `.dev/` and `.claude/agent-memory/`.
-- [ ] The `CI` workflow passes on the pull request head, including `Privacy scan`.
+- [x] The `CI` workflow passes on the pull request head, including `Privacy scan`.
 
 ## Constraints & Risks
 
