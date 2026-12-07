@@ -47,7 +47,7 @@ US-2: keep-last-valid editing
 US-3: local family profile
 
 - [x] The profile is stored only at `<data_dir>/family-profile.json` and every profile field is validated with a precise path (spec AC-25 to AC-28).
-- [ ] Tests use only `child-N` labels and invented dates, create no temporary files, and the privacy scanner stays green (spec AC-47, AC-48).
+- [x] Tests use only `child-N` labels and invented dates, create no temporary files, and the privacy scanner stays green (spec AC-47, AC-48).
 
 US-4: date-rule engine
 
@@ -64,7 +64,7 @@ US-6: settings panel
 
 - [x] The six `categories.*` sidecar methods are additive with `protocol_version` `1.0`, schemas, examples, and contract tests in Python and Jest (spec AC-35 to AC-38).
 - [x] The panel shows status, validation issues, and versions; reload rejections are shown with the unchanged active version; the profile editor validates before Save and reports server errors and busy state (spec AC-41 to AC-45).
-- [ ] Every new or modified production file meets 85% line and 75% branch coverage, and the toolchains and CI pass (spec AC-49 to AC-51).
+- [x] Every new or modified production file meets 85% line and 75% branch coverage, and the toolchains and CI pass (spec AC-49 to AC-51).
 
 ## Non-Goals
 

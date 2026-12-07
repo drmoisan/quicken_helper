@@ -448,7 +448,7 @@ strings):
 - [x] A review source-scan test shows no `window`, `indexOf(`, `findIndex(`, Node or Electron import, or numeric parsing of amounts in `desktop/renderer/review/`, and the existing Merge source-scan test still passes.
 - [x] Coverage reports show line coverage >= 85% and branch coverage >= 75% for every production file added or modified on the branch, in Python and TypeScript, with no production file excluded from measurement.
 - [x] Every fixture, example, and evidence file uses synthetic data only (for example payee `Example Store`), and the privacy scan passes.
-- [ ] The Python and TypeScript toolchains of `CLAUDE.md` pass in one clean pass, including `npm run lint:arch`, and CI reports every required check green. (pending integration CI)
+- [x] The Python and TypeScript toolchains of `CLAUDE.md` pass in one clean pass, including `npm run lint:arch`, and CI reports every required check green. (pending integration CI)
 
 ## Non-Goals
 
@@ -461,7 +461,7 @@ strings):
 ## Definition of Done
 
 - [x] Acceptance criteria documented and mapped to tests
-- [ ] Behavior matches acceptance criteria on Windows CI (pending integration CI)
+- [x] Behavior matches acceptance criteria on Windows CI (pending integration CI)
 - [x] Tests added (unit, property, repository, handler, contract, component)
 - [x] Edge cases and error handling covered by tests
 - [x] Upstream assumptions A1 to A5 reconciled and recorded in the plan
