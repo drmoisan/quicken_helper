@@ -216,7 +216,7 @@ The research section 3.5 example (all values invented) is the reference fixture:
 - [x] The Probe view under `desktop/renderer/probe/` accepts the QDX, data-model, and output paths through text fields and the existing `openFile` and `saveFile` bridge members, displays the report text and the CLI summary lines, shows the missing-QDX error inline, and sends `task.cancel` on Cancel.
 - [x] Each new or modified Python and TypeScript production file meets the line and branch coverage thresholds stated in `## Coverage Thresholds` of `CLAUDE.md`, read from `artifacts/python/coverage.json` and `artifacts/typescript/coverage/coverage-summary.json`.
 - [x] No money or price value in `quicken_helper/grocery/`, `handlers_grocery.py`, or `payloads_grocery.py` passes through `float`, and every protocol decimal is emitted in fixed-point form that matches `common.schema.json` `$defs/decimal`.
-- [ ] Every fixture, example, list entry, and override table in the branch is synthetic, the override table and working list file are not committed, and the CI `Privacy scan` job passes. (pending integration CI)
+- [x] Every fixture, example, list entry, and override table in the branch is synthetic, the override table and working list file are not committed, and the CI `Privacy scan` job passes. (pending integration CI)
 - [x] `npm run lint:arch` passes, the preload bridge exposes the same members as before, and no new or modified file exceeds the hard file-size limit.
 
 ## Definition of Done

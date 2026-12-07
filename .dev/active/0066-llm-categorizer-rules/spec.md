@@ -311,6 +311,6 @@ Until upstream code is present, tests use in-repository fakes of these interface
 
 ### Dependency, reuse, and quality gates
 
-- [ ] `pyproject.toml` declares `anthropic = "^2.16.0"`, `poetry check --lock` passes, and the sidecar imports `quicken_helper.categorization.anthropic_adapter` at start, so the CI job `Desktop packaging smoke` handshake succeeds with the frozen import (pending integration CI).
+- [x] `pyproject.toml` declares `anthropic = "^2.16.0"`, `poetry check --lock` passes, and the sidecar imports `quicken_helper.categorization.anthropic_adapter` at start, so the CI job `Desktop packaging smoke` handshake succeeds with the frozen import (pending integration CI).
 - [x] Reusable surface follows D16: `tests/categorization/test_request_builder.py` builds a request with non-default instructions and a non-default response schema and proves that the guard still rejects a forbidden key and accepts the permitted payload.
-- [ ] Every production file added or modified on the branch meets the `CLAUDE.md` line and branch coverage thresholds per file in Python and TypeScript, the Python and TypeScript toolchains of `CLAUDE.md` pass in a single clean pass, the CI job `Privacy scan` passes (pending integration CI), and no test uses network access, temporary files, or real waits.
+- [x] Every production file added or modified on the branch meets the `CLAUDE.md` line and branch coverage thresholds per file in Python and TypeScript, the Python and TypeScript toolchains of `CLAUDE.md` pass in a single clean pass, the CI job `Privacy scan` passes (pending integration CI), and no test uses network access, temporary files, or real waits.

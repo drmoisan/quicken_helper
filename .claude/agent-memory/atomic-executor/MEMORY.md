@@ -39,3 +39,4 @@
 - [Grocery wiring test pitfalls](project_grocery_wiring_test_pitfalls.md) — return adapters from a public compose function; inject a file store; multi-line python -c is a silent no-op
 - [Integration-sync merge pins](project_integration_sync_merge_pins.md) — provider position, listener count, and file count pins merge cleanly but wrong; `node --check jest.config.cjs` is refused
 - [App request-order tests](project_app_request_order_tests.md) — same-step fake bridge answers hide cross-view order defects; deliver one answer per act step
+- [Records closeout pitfalls](project_records_closeout_pitfalls.md) — rewritten ids pair by tree; Postgres CI job selects tests/storage only; clock-read stamps; gh hangs; chr(92) in heredoc regexes

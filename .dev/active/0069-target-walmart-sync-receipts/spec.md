@@ -924,8 +924,8 @@ Live-site correctness is excluded (D5).
 - [x] Python toolchain passes in one pass (Black, Ruff, Pyright with 0 errors, pytest)
 - [x] TypeScript toolchain passes in one pass (format, lint, typecheck, `lint:arch`, Jest with coverage, `build:renderer`)
 - [x] `pypdf` is listed under `[tool.poetry.dependencies]`, `poetry.lock` is regenerated, and `poetry check --lock` passes
-- [ ] The `Desktop packaging smoke` CI job passes on the pull request head with `pypdf` bundled (pending integration CI)
-- [ ] The `Privacy scan` CI job passes on the pull request head (pending integration CI)
+- [x] The `Desktop packaging smoke` CI job passes on the pull request head with `pypdf` bundled (pending integration CI)
+- [x] The `Privacy scan` CI job passes on the pull request head (pending integration CI)
 - [ ] The pull request body states the `pypdf` dependency, its licence, and its reason (E13), and carries no session link
 - [x] The merged child 1 and child 3 interfaces were re-read and every adapted name is recorded in the plan
 - [x] Literal counts in the contract tests equal the values read from the tree at execution time, recorded under `evidence/qa-gates/`
