@@ -9,6 +9,8 @@
 - [Preflight state-machine rows](project_preflight_state_machine_rows.md) — test each source state of "any"/multi-state rows and guards, and composed-module wiring, in round one
 - [Progress-hook preflight traps](project_progress_hook_preflight_traps.md) — kwargs stubs across expect-fail, QIF account block, per-rule tests, auto_match local registry
 - [Hypothesis storage writes](project_hypothesis_storage_writes.md) — constants cache and charmap write .hypothesis/ even with database=None; Glob misses it
+- [Design-check enumeration](project_preflight_design_check_enumeration.md) — list every unchecked spec parameter in round one; round two cannot add assertion tokens
+- [Lock compare vs groups](project_lock_compare_groups.md) — dev-dependency add rewrites `groups` of shared lock entries; compare name and version only
 - [Commenting rule on touched code](project_commenting_rule_touched_code.md) — add docstrings/loop comments to edited legacy functions in the edit task, or self-review restarts final QA
 - [Desktop toolchain routes](project_desktop_toolchain_routes.md) — `format` rewrites (use `format:check`); launcher defaults; git rm leaves __pycache__
 - [Packaging and hook pitfalls](project_packaging_and_hook_pitfalls.md) — pyinstaller needs a python marker; no pytest in SCRATCH scripts; git loops go in a script
