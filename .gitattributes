@@ -11,3 +11,11 @@ package-lock.json text eol=lf
 tsconfig.json text eol=lf
 .prettierrc.json text eol=lf
 .nvmrc text eol=lf
+
+# GitHub language statistics: the PowerShell files are agent-harness tooling
+# under .claude/ and a few helpers, not the application. Exclude them so the
+# Python application code is reported as the primary language.
+.claude/** linguist-detectable=false
+*.ps1 linguist-detectable=false
+*.psm1 linguist-detectable=false
+*.psd1 linguist-detectable=false
