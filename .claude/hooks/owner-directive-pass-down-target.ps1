@@ -24,7 +24,7 @@
 .NOTES
     PowerShell 7+. Every file read, the worktree listing, the resolvers, and the clock are
     injectable script-block parameters with defaults, so tests supply in-memory content and a
-    fixed time. Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    fixed time. Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
 #>
 
 

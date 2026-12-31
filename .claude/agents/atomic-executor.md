@@ -18,11 +18,12 @@ tools:
   - "Bash(env -u VIRTUAL_ENV sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh *)"
   - "Bash(pwsh *)"
   - "Bash(git *)"
-  - "mcp__drm-copilot__run_poshqc_format"
-  - "mcp__drm-copilot__run_poshqc_analyze"
-  - "mcp__drm-copilot__run_poshqc_test"
-  - "mcp__drm-copilot__run_poshqc_analyze_autofix"
-  - "mcp__drm-copilot__validate_orchestration_artifacts"
+  - "mcp__drm-harness__run_poshqc_format"
+  - "mcp__drm-harness__run_poshqc_analyze"
+  - "mcp__drm-harness__run_poshqc_test"
+  - "mcp__drm-harness__run_poshqc_analyze_autofix"
+  - "mcp__drm-harness__validate_orchestration_artifacts"
+  - "mcp__drm-harness__resolve_policy_audit_template_asset"
 skills:
   - policy-compliance-order
   - atomic-plan-contract
@@ -74,13 +75,15 @@ For each task:
 
 `[expect-fail]` tasks: a failing test is the expected outcome for that task only. Formatting, linting, and type checks remain normal pass/fail gates unless the task text explicitly waives them. See `atomic-plan-contract` for full `[expect-fail]` evidence requirements.
 
+**Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
+
 ## Toolchain Commands
 
 Use the scoped tool patterns for quality gates:
 
 - **Python**: `poetry run black`, `poetry run ruff`, `poetry run pyright`, and the launcher `pytest` suite (`env -u VIRTUAL_ENV sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest`), which runs `poetry run pytest -n auto`
 - **TypeScript**: `npx prettier`, `npx eslint`, `npx tsc`, and the launcher `jest` suite (`sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest`)
-- **PowerShell**: MCP server functions (`mcp__drm-copilot__run_poshqc_format`, `mcp__drm-copilot__run_poshqc_analyze`, `mcp__drm-copilot__run_poshqc_analyze_autofix`), and one `Invoke-PoshQCParallelTest` run as the Pester gate through the launcher `pester` suite (`sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester`)
+- **PowerShell**: MCP server functions (`mcp__drm-harness__run_poshqc_format`, `mcp__drm-harness__run_poshqc_analyze`, `mcp__drm-harness__run_poshqc_analyze_autofix`), and one `Invoke-PoshQCParallelTest` run as the Pester gate through the launcher `pester` suite (`sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester`)
 - **Git**: `git diff`, `git status`, `git log`
 
 Run toolchain in order: format, lint, type-check, test. Restart from step 1 if any step fails or changes files. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
@@ -115,7 +118,7 @@ A run is a preflight run when its delegation prompt carries the directive `DIREC
   - `PREFLIGHT-DEFECT: <task id or heading> | <defect class> | <required change>`
   - `preflight-fix-record: <path>` when at least one fix was made.
 - `PREFLIGHT: ALL CLEAR` carries no `PREFLIGHT-DEFECT:` line; `PREFLIGHT: REVISIONS REQUIRED` carries at least one and lists every substantive defect found. A plan returns to the planner at most once; do not request or expect a further round.
-- Validate the plan with `mcp__drm-copilot__validate_orchestration_artifacts` (`artifact_type: "plan"`), or with `poetry run python -m scripts.dev_tools.validate_orchestration_artifacts plan <path>` when branch-current rules are required (see the `execution-environment` skill).
+- Validate the plan with `mcp__drm-harness__validate_orchestration_artifacts` (`artifact_type: "plan"`), or with `poetry run python -m scripts.dev_tools.validate_orchestration_artifacts plan <path>` when branch-current rules are required (see the `execution-environment` skill).
 
 ## Blocking Protocol
 

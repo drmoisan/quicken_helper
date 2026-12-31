@@ -37,7 +37,7 @@
 .NOTES
     PowerShell 7+. Functions and literals only: no file, process, network, clock, or
     environment access, no dot-source, and no import. Byte-identical at .claude/hooks,
-    .codex/hooks, and both bundle mirrors under extensions/drm-copilot/resources/.
+    .codex/hooks, and both bundle mirrors under extensions/drm-harness/resources/.
 #>
 
 $script:CleanupContextBranch = 'documentationandmemories'

@@ -30,7 +30,7 @@ source "$SCRIPT_DIR/cleanup_worktrees_actions_lib.sh"
 # shellcheck source=.claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_detached_lib.sh
 # shellcheck disable=SC1091
 source "$SCRIPT_DIR/cleanup_worktrees_detached_lib.sh"
-# None of the four libraries below requires being sourced last, and none claims to be.
+# None of the five libraries below requires being sourced last, and none claims to be.
 # Each library's source-time work is limited to function definitions plus constant and
 # environment-default variable assignments; none of them calls a function while being
 # sourced, and no function name is defined by more than one library, so no later source can
@@ -43,6 +43,10 @@ source "$SCRIPT_DIR/cleanup_worktrees_detached_lib.sh"
 # shellcheck source=.claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_dirt_lib.sh
 # shellcheck disable=SC1091
 source "$SCRIPT_DIR/cleanup_worktrees_dirt_lib.sh"
+# The memory library verifies relocated agent memory before a MEMORY_ONLY clear (issue #1273).
+# shellcheck source=.claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_memory_lib.sh
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/cleanup_worktrees_memory_lib.sh"
 # The merge library holds the preserve staging decision. It is sourced before the
 # line-ending library so that library stays immediately before the preserve library.
 # shellcheck source=.claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_preserve_merge_lib.sh
@@ -113,8 +117,10 @@ DIRTY|<path>|<status>; ACTION|<verb>|<target>|<result> (apply mode);
 DIRTFILE|<worktree>|<verdict>|<detail>|<xy>|<path>, one per dirty entry in porcelain order;
 DIRTSUM|<worktree>|<aggregate>|<detail>, exactly one per dirty worktree. The verdicts are
 DISPOSABLE_BUILD_ARTIFACT, DISPOSABLE_SESSION_ARTIFACT, CONTENT_ON_MAIN, CONTENT_IN_HISTORY,
-STAGED_TREE_IS_COMMIT, and UNIQUE; the aggregate is ALL_DISPOSABLE or HAS_UNIQUE. Both are
-read-only records and neither unlocks a destructive action on its own.
+STAGED_TREE_IS_COMMIT, AGENT_MEMORY (a path strictly below .claude/agent-memory/), and
+UNIQUE; the aggregate is ALL_DISPOSABLE, HAS_UNIQUE, or MEMORY_ONLY (every entry is agent
+memory; mixed dirt is HAS_UNIQUE). Both are read-only records and neither unlocks a
+destructive action on its own.
 
 PRESERVE|<worktree-path>|<source-path>|<verdict> (preserve mode), a manifest
 preserved_files[] finding staged onto the consolidation branch, whose per-file outcome is

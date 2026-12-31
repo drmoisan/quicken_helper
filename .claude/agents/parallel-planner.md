@@ -21,7 +21,7 @@ tools:
   - "Bash(bash .claude/lib/bash/validate-parallel-manifest.sh*)"
   - "Bash(bash .claude/lib/bash/report-lane-assertion.sh*)"
   - "Bash(pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1*)"
-  - "mcp__drm-copilot__validate_orchestration_artifacts"
+  - "mcp__drm-harness__validate_orchestration_artifacts"
 skills:
   - policy-compliance-order
   - parallel-plan
@@ -147,6 +147,8 @@ Each `items[]` entry carries `issue_num`, `feature_folder`, `kind`, `state`, `co
 (issue #1164). No `epic_worthiness` analogue, no `depends_on` field, and no `wave` field is
 written at any level.
 
+Agent memory commit duty (issue #1273): commit `.claude/agent-memory/` notes on `parallel/<slug>-plan` with the manifest commit and at each halt, after `Invoke-AgentMemoryCommitCheck.ps1` lists the paths, following `## Agent Memory Commit Points` in the `orchestrate` skill. Workers do not commit memory. Ignored mode records "ignored, nothing to commit"; a privacy finding or invalid configuration stages nothing and halts.
+
 ## Completion Requirements
 
 Do not report completion until:
@@ -161,11 +163,11 @@ Do not report completion until:
    recomputation-parity check defined in the `parallel-plan` skill passed.
 4. The manifest at `.dev/parallel/<slug>/parallel.md` is committed to
    `parallel/<slug>-plan` in fully resolved form, with no negative `issue_num` remaining.
-5. The checkpoint validates through `mcp__drm-copilot__validate_orchestration_artifacts` with
+5. The checkpoint validates through `mcp__drm-harness__validate_orchestration_artifacts` with
    `artifact_type: "parallel-planner-state"`, and `next_step` is exactly
    `PARALLEL_EXECUTION_READY`.
 6. The kickoff artifact exists at both paths and validates through
-   `mcp__drm-copilot__validate_orchestration_artifacts` with `artifact_type: "parallel-kickoff"`.
+   `mcp__drm-harness__validate_orchestration_artifacts` with `artifact_type: "parallel-kickoff"`.
 7. The final report lists, per item, the `plan-path:`, branch name, preflight status, and
    radius-validation result; plus the cohort table, the manifest path, both kickoff paths, and the
    statement that execution has NOT started. It also lists each combination (issue #1013) with its

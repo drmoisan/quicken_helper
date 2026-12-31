@@ -237,12 +237,14 @@ function Test-ExemptOrchestrationOperand {
         is exempt only when it matches the plain ASCII allowlist A-Z a-z 0-9 . _ / - (which
         excludes pathspec magic, drive letters, backslashes, globs, braces, and non-ASCII
         look-alikes), is not rooted, carries no '..' segment, and starts with an exempt tree.
+        An AdditionalTree entry (issue #1273, the declared bookkeeping roots) admits an operand
+        only when the operand is strictly longer than the entry, so the bare root never matches.
     .OUTPUTS
         System.Boolean
     #>
     [CmdletBinding()]
     [OutputType([bool])]
-    param([Parameter(Mandatory)][AllowEmptyString()][string] $Operand)
+    param([Parameter(Mandatory)][AllowEmptyString()][string] $Operand, [AllowNull()][AllowEmptyCollection()][string[]] $AdditionalTree = @())
 
     if ($Operand -cnotmatch '^[A-Za-z0-9._/-]+$' -or $Operand.StartsWith('/')) {
         return $false
@@ -254,6 +256,9 @@ function Test-ExemptOrchestrationOperand {
         if ($Operand.StartsWith($tree)) {
             return $true
         }
+    }
+    foreach ($tree in @($AdditionalTree)) {
+        if ($tree -and $Operand.Length -gt $tree.Length -and $Operand.StartsWith($tree, [System.StringComparison]::Ordinal)) { return $true }
     }
     return $false
 }
@@ -334,7 +339,7 @@ function Test-ExemptOrchestrationSegmentToken {
     #>
     [CmdletBinding()]
     [OutputType([bool])]
-    param([Parameter(Mandatory)][AllowEmptyCollection()][AllowEmptyString()][string[]] $Token)
+    param([Parameter(Mandatory)][AllowEmptyCollection()][AllowEmptyString()][string[]] $Token, [AllowNull()][AllowEmptyCollection()][string[]] $AdditionalTree = @())
 
     if ($Token.Count -lt 2) {
         return $false
@@ -411,7 +416,7 @@ function Test-ExemptOrchestrationSegmentToken {
 
     # Row 19: all-operands-exempt is the invariant; one non-exempt operand denies the set.
     foreach ($operand in $operands) {
-        if (-not (Test-ExemptOrchestrationOperand -Operand $operand)) {
+        if (-not (Test-ExemptOrchestrationOperand -Operand $operand -AdditionalTree $AdditionalTree)) {
             return $false
         }
     }
@@ -435,13 +440,14 @@ function Test-ExemptOrchestrationStagingCommand {
         even when another segment on the same line would have qualified on its own.
 
         Consumed allow-side only. A false result restores the caller's unchanged
-        classification; it never suppresses the trigger.
+        classification; it never suppresses the trigger. AdditionalTree (issue #1273) adds
+        the declared bookkeeping roots; omitted, the decision is unchanged.
     .OUTPUTS
         System.Boolean
     #>
     [CmdletBinding()]
     [OutputType([bool])]
-    param([Parameter(Mandatory)][AllowEmptyString()][string] $CommandText)
+    param([Parameter(Mandatory)][AllowEmptyString()][string] $CommandText, [AllowNull()][AllowEmptyCollection()][string[]] $AdditionalTree = @())
 
     if (-not $CommandText) {
         return $false
@@ -469,7 +475,7 @@ function Test-ExemptOrchestrationStagingCommand {
     try {
         foreach ($segment in $segments) {
             $tokens = @(ConvertTo-OrchestrationCommandToken -Segment $segment)
-            if (-not (Test-ExemptOrchestrationSegmentToken -Token $tokens)) {
+            if (-not (Test-ExemptOrchestrationSegmentToken -Token $tokens -AdditionalTree $AdditionalTree)) {
                 return $false
             }
         }

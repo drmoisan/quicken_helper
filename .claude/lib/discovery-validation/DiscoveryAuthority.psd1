@@ -5,9 +5,9 @@
     RootModule        = 'DiscoveryAuthority.psm1'
     ModuleVersion     = '2.0.0'
     GUID              = '5d0b8e5e-3b7f-4a2a-9f8e-2f9f0b9a7c11'
-    Author            = 'drm-copilot'
-    CompanyName       = 'drm-copilot'
-    Copyright         = '(c) drm-copilot. All rights reserved.'
+    Author            = 'drm-harness'
+    CompanyName       = 'drm-harness'
+    Copyright         = '(c) drm-harness. All rights reserved.'
     Description       = 'Protected discovery authority location, activation decoding, input-manifest freshness and host envelope normalization for native discovery hooks.'
     PowerShellVersion = '7.0'
     NestedModules     = @('DiscoveryEncoding.psm1', 'DiscoveryManifest.psm1', 'DiscoveryPayload.psm1', 'DiscoveryAuthorization.psm1', 'DiscoveryStartRecord.psm1', 'DiscoveryStart.psm1', 'DiscoveryStop.psm1', 'DiscoveryPlanning.psm1', 'DiscoveryCapability.psm1')

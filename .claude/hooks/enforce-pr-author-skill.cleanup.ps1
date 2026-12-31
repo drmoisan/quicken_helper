@@ -52,7 +52,7 @@
     Get-PrAuthorDocsOnlyBaseName, Invoke-PrAuthorDocsOnlyGitExe, ConvertFrom-DocsOnlyNameList,
     Test-CommandLineInvocation, and Get-CommandLineStructuralMatch. git runs only through
     Invoke-PrAuthorDocsOnlyGitExe, and every git call is wrapped so a throwing seam denies.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
 #>
 [CmdletBinding()]
 param()

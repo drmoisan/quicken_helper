@@ -82,7 +82,7 @@ manifest is committed in final, resolved form before the kickoff artifact is wri
 
 ## Epic-Level Issue Promotion
 
-Issue #663. Before the first preparation-mode child delegation, `epic-planner` promotes one epic-level GitHub issue for the epic itself. It authors a potential entry under `.dev/potential/` describing the epic and promotes it through `mcp__drm-copilot__potential_to_issue` with `promotion_type: epic`; `gh issue create` is not used. It records the resulting number as `epic_issue_num` in the epic planning checkpoint (`artifacts/orchestration/epic-planner-state.json`) and in the kickoff prompt artifact, and `epic-orchestrator` copies it into the epic checkpoint `artifacts/orchestration/epic-orchestrator-state.json` at its first checkpoint write. The integration-to-`main` pull request uses `epic_issue_num` as its canonical issue number.
+Issue #663. Before the first preparation-mode child delegation, `epic-planner` promotes one epic-level GitHub issue for the epic itself. It authors a potential entry under `.dev/potential/` describing the epic and promotes it through `mcp__drm-harness__potential_to_issue` with `promotion_type: epic`; `gh issue create` is not used. It records the resulting number as `epic_issue_num` in the epic planning checkpoint (`artifacts/orchestration/epic-planner-state.json`) and in the kickoff prompt artifact, and `epic-orchestrator` copies it into the epic checkpoint `artifacts/orchestration/epic-orchestrator-state.json` at its first checkpoint write. The integration-to-`main` pull request uses `epic_issue_num` as its canonical issue number.
 
 ## Complexity Assessment
 
@@ -114,7 +114,9 @@ consume.
 
 Each delegation prompt includes the literal preparation-mode kickoff line:
 
-> `Preparation mode: true. route_id: preparation. epic_feature_folder: <epic-slug>. integration_branch: epic/<epic-slug>-integration. Perform promotion, research, feature documents (spec.md, user-story.md), atomic planning, and preflight clearance only. Atomic execution, PR authoring, and CI monitoring are out of scope for this run and are executed later by epic-orchestrator. After the atomic-executor preflight returns PREFLIGHT: ALL CLEAR, commit the feature folder and plan to the current branch, set out-of-scope step statuses to not-applicable, set next_step to S5_atomic_execution, and stop, reporting the plan-path and preflight status.`
+> `Preparation mode: true. route_id: preparation. epic_feature_folder: <epic-slug>. integration_branch: epic/<epic-slug>-integration. Perform promotion, research, feature documents (spec.md, user-story.md), atomic planning, and preflight clearance only. Atomic execution, PR authoring, and CI monitoring are out of scope for this run and are executed later by epic-orchestrator. After the atomic-executor preflight returns PREFLIGHT: ALL CLEAR, commit the feature folder and plan to the current branch, set out-of-scope step statuses to not-applicable, set next_step to S5_atomic_execution, and stop, reporting the plan-path and preflight status. model_budget.fable_policy: <value>.`
+
+`<value>` is the owner-specified `model_budget.fable_policy` value, or else the value of `model_budget.fable_policy` in `config/orchestration-routing.json`, the single authority for the default; the coordinator never omits the marker.
 
 The prompt must also reference the child's target feature folder path once promotion assigns it,
 or the promotion inputs (potential entry path, short name) when it does not exist yet. The
@@ -161,12 +163,24 @@ As each child preparation completes:
    outputs live in disjoint `.dev/active/<feature>/` trees, so conflicts indicate a
    decomposition defect; on conflict, halt fan-in and record blocked state rather than resolving
    ad hoc.
+   Additive index pass (issue #1273): when the merge conflicts in `.claude/agent-memory/**/MEMORY.md`
+   index files, resolve those files through `mcp__drm-harness__resolve_additive_index_conflicts`
+   before the conflict halts fan-in. Note files are never passed to it, and a same-note conflict
+   follows the existing conflict procedure. Until the installed extension carries the tool,
+   today's procedure runs unchanged.
 2. Back-fill the child's `issue_num` (and resolved `feature_folder`) into the epic manifest.
 3. Update the planning checkpoint's `features[]` entry (`preparation_status`, `plan_path`,
    `preflight_status`).
 4. Remove the child worktree once its branch is merged, following `## Preparation Worktree Records`.
 
 After the final fan-in, push the integration branch.
+
+Agent memory (issue #1273): the epic planner commits its own `.claude/agent-memory/` notes on
+`epic/<epic-slug>-integration` with each fan-in commit and at halt or completion, using the
+commit point sequence of `## Agent Memory Commit Points` in the `orchestrate` skill
+(`Invoke-AgentMemoryCommitCheck.ps1`, then `git add -- <paths>`). Ignored mode records
+"ignored, nothing to commit" and continues; a privacy finding or invalid configuration stages
+nothing and halts. It never commits memory directly to the trunk (`main`).
 
 ## Preparation Worktree Records
 
@@ -202,7 +216,7 @@ Do not emit a kickoff until the manifest is valid and every child has a promoted
 folder, `issue.md`, research, `spec.md`, `user-story.md`, approved atomic plan, `PREFLIGHT: ALL
 CLEAR` evidence, and a pushed preparation commit fanned in to the integration branch.
 
-Invoke `mcp__drm-copilot__validate_orchestration_artifacts` for `epic-planner-state` with
+Invoke `mcp__drm-harness__validate_orchestration_artifacts` for `epic-planner-state` with
 `require_ready_for_execution: true` and the explicit workspace root. Do not write the kickoff
 until this canonical gate succeeds.
 
@@ -259,6 +273,8 @@ orchestration-bookkeeping trees:
 - `.dev/potential/`
 - `artifacts/orchestration/`
 
+The declared bookkeeping roots are also admitted (issue #1273): an operand strictly below a root named in `bookkeeping_roots` of the optional `config/preimplementation-gate.json` (default `.claude/agent-memory/`) is exempt as well.
+
 Use one of the two pathspec-bearing spellings:
 
 - the message option followed by a double-dash separator and then the exempt path operands, or
@@ -266,7 +282,7 @@ Use one of the two pathspec-bearing spellings:
 
 A pathless integration invocation — a message option with no path operand — is denied (D4 row 4),
 as are whole-tree operands, tree-wide flags, pathspec-from-file options, history-rewriting or
-content-widening options, and any operand that resolves outside the five exempt trees. Mixing one
+content-widening options, and any operand that resolves outside the five exempt trees and the declared bookkeeping roots. Mixing one
 exempt operand with one production operand denies the whole invocation. Name each exempt path
 explicitly; the exemption is allow-side only and every parse ambiguity denies.
 

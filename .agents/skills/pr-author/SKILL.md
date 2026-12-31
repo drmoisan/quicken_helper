@@ -157,6 +157,37 @@ Preconditions, each checked by the leg before it allows the delegation:
 When the worktree holds a checkpoint, this leg does not apply and the routing receipt in that
 checkpoint governs.
 
+## Checkpoint-Free Records Delegation (issue #1296)
+
+A records-only branch (the records route of the feature-promotion-lifecycle skill, `## Committing Promotion Records`) writes no orchestration checkpoint. Its session delegates pr-author through the records-only delegation leg of the model-routing gate, which stands in for the routing receipt. The delegation prompt carries each of these lines exactly once:
+
+- `branch: <branch>`: the records branch, recommended as `records/<yyyy-MM-dd>-<slug>`; it must name the branch checked out in the worktree.
+- `base: main`.
+
+Preconditions, each checked by the leg before it allows the delegation:
+
+1. No orchestration checkpoint exists at the worktree root.
+2. The `origin/main...HEAD` name-status diff is non-empty and every entry is a record (intake records, new promoted folders, follow-ups in a finished folder, or agent memory).
+3. No live worktree checkpoint holds a touched folder open.
+
+The receipt Write of `artifacts/pr_body_<N>.receipt.json` beneath that root is admitted by the records receipt sub-leg over the same diff, and the pull request is created with this command form, which passes the docs-only exemption, whose admitted set includes `.dev/` and `.claude/agent-memory/`:
+
+```text
+gh pr create --head <branch> --base main --body-file <absolute body path>
+```
+
+A failing precondition appends ` Records-only delegation leg not applied: RECORDS_ONLY_DELEGATION_<CODE>: <detail>` to the deny. A stale `origin/main` declines with `RECORDS_ONLY_DELEGATION_STAGED_INDEX_UNREADABLE` or a folder code; the delegating session (not pr-author, whose command allowlist has no fetch) refreshes it with the fetch below, then retries:
+
+```text
+git fetch origin main
+```
+
+The merge is outside the pr-author role; it uses this form, with the `--match-head-commit` head pin required by policy:
+
+```text
+gh pr merge <N> --merge --match-head-commit <head sha>
+```
+
 ## Checkpoint-Free Release Delegation (issue #1231)
 
 A destination repository that commits `.claude/release-commit-allowance.json` can open a release

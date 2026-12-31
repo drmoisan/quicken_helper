@@ -48,9 +48,9 @@
     "default_band": "C1",
     "append_only_paths": [
       "**/CHANGELOG.md",
-      "extensions/drm-copilot/resources/claude-customizations/pack-manifests/core.json",
+      "extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json",
       "quality-tiers.yml",
-      "extensions/drm-copilot/resources/**"
+      "extensions/drm-harness/resources/**"
     ],
     "combination_threshold_percent": 400
   },
@@ -60,8 +60,20 @@
     "config": [
       "config/**"
     ],
+    "contracts": [
+      "contracts/**"
+    ],
+    "deploy": [
+      "deploy/**"
+    ],
+    "desktop": [
+      "desktop/**"
+    ],
     "quicken_helper": [
       "quicken_helper/**"
+    ],
+    "scripts": [
+      "scripts/**"
     ]
   },
   "over_breadth_fraction": 0.25

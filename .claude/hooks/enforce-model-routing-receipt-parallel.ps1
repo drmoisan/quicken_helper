@@ -28,7 +28,7 @@
 
 .NOTES
     PowerShell 7+. Claude only; mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/. A policy-level control, not a security
+    extensions/drm-harness/resources/claude-customizations/. A policy-level control, not a security
     control: a writer in the same session can forge the parallel checkpoint and its receipt
     (same-session forgery). Never throws. Call-time dependencies loaded by the gate:
     Get-ParallelRecordsSlug and Get-ParallelRecordsCheckpointDecision

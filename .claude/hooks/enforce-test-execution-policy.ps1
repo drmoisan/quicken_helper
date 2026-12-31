@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Invoked by the Claude Code PreToolUse hook on the "Bash" matcher and on the
-    mcp__drm-copilot__run_poshqc_test and mcp__drm-copilot__run_poshqc_suite matcher. For a Bash
+    mcp__drm-harness__run_poshqc_test and mcp__drm-harness__run_poshqc_suite matcher. For a Bash
     call, every command record of Read-CommandLineInvocationSegment is normalized by
     test-execution-command-form.ps1 (spec D25), and the hook denies a direct test runner, a hidden
     wrapper script that starts a suite, a launcher or runner call that selects an excluded local
@@ -35,7 +35,7 @@ try { . (Join-Path $PSScriptRoot 'test-execution-command-form.ps1') } catch { Ad
 
 $script:TestExecutionHookRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $script:TestExecutionLauncherCommand = 'sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh'
-$script:TestExecutionMcpToolName = @('mcp__drm-copilot__run_poshqc_test', 'mcp__drm-copilot__run_poshqc_suite')
+$script:TestExecutionMcpToolName = @('mcp__drm-harness__run_poshqc_test', 'mcp__drm-harness__run_poshqc_suite')
 $script:TestExecutionScriptReadLimit = 262144
 
 function Get-TestExecutionLauncherHint {

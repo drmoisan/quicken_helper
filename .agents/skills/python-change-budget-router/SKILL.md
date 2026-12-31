@@ -36,7 +36,7 @@ If `python-typed-engineer` is invoked directly and the estimated scope, or the s
 
 When routed through the orchestrator, the small path still requires lifecycle scaffolding before implementation:
 
-- invoke promotion and folder lifecycle steps through the `drm-copilot` MCP tools required by `repo-automation-adapter`. If the MCP server or required tool is unavailable, stop before promotion.
+- invoke promotion and folder lifecycle steps through the `drm-harness` MCP tools required by `repo-automation-adapter`. If the MCP server or required tool is unavailable, stop before promotion.
 - promote the potential item to a GitHub issue with `--work-mode minor-audit`,
 - create the active feature folder with `--work-mode minor-audit`,
 - delegate minimal-audit plan creation to `atomic_planner` with `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`,

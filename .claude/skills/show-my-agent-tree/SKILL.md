@@ -4,7 +4,7 @@ description: Render the current session's subagent call tree and print it in the
 allowed-tools:
   - Read
   - Bash
-  - mcp__drm-copilot__render_subagent_tree
+  - mcp__drm-harness__render_subagent_tree
 ---
 
 # Show My Agent Tree
@@ -18,7 +18,7 @@ side-conversations and needs no VS Code host API.
 1. **Resolve the session id.** Follow the `identify-session-id` skill to obtain
    the current session id and note which source supplied it.
 
-2. **Call the MCP tool.** Invoke `mcp__drm-copilot__render_subagent_tree` with:
+2. **Call the MCP tool.** Invoke `mcp__drm-harness__render_subagent_tree` with:
    - `session_id`: the id resolved in step 1.
    - `workspace_root`: an explicit absolute path to the current workspace root
      (do not rely on the tool's default; pass it explicitly).

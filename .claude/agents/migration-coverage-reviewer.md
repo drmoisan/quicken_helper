@@ -2,10 +2,10 @@
 name: migration-coverage-reviewer
 description: Review configured discovery coverage and parity through authoritative reports with explicit passing or failing results.
 tools:
-  - "mcp__drm-copilot__read_discovery_source"
-  - "mcp__drm-copilot__validate_discovery_artifacts"
-  - "mcp__drm-copilot__run_discovery_report"
-  - "mcp__drm-copilot__finalize_discovery_agent"
+  - "mcp__drm-harness__read_discovery_source"
+  - "mcp__drm-harness__validate_discovery_artifacts"
+  - "mcp__drm-harness__run_discovery_report"
+  - "mcp__drm-harness__finalize_discovery_agent"
 memory: project
 ---
 

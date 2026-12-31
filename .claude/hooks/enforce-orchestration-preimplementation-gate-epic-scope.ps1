@@ -49,7 +49,7 @@
     and WorktreeRunResolution.psm1 before EpicScopeResolution.psm1, so the nested import
     inside EpicScopeResolution reuses the same module instance, and HookTargetWorktree.psm1
     (Resolve-HookTargetWorktree, issue #1009) last. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
 #>
 
 try { Import-Module (Join-Path $PSScriptRoot '../lib/worktree-resolution/WorktreeResolution.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'WorktreeResolution.psm1' -ErrorRecord $_ }
@@ -65,6 +65,9 @@ try { . (Join-Path $PSScriptRoot 'hook-epic-regeneration.ps1') } catch { Add-Hoo
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-operands.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-operands.ps1' -ErrorRecord $_ }
 # Per-segment target resolution for the epic-scope decision (issue #738).
 . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-targets.ps1')
+# Bound-child step-aside and child recovery leg for a target-mixed verdict (issue #1274).
+try { . (Join-Path $PSScriptRoot 'hook-epic-bound-child.ps1') } catch { Add-HookDependencyFailure -Name 'hook-epic-bound-child.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-child-recovery.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-child-recovery.ps1' -ErrorRecord $_ }
 
 # The three checkpoint read seams. Each takes the absolute path composed beneath a
 # resolved worktree root; an absent file returns an empty string, which the readiness
@@ -366,10 +369,17 @@ function Get-OrchestrationEpicScopeDecision {
         (issue #1141): for that same failure, the target also passes when
         Get-EpicMergedFeatureFollowUpAllowance reports Allowed. Regeneration allowance (issue #1156):
         for that same failure, the target also passes when Get-EpicRegenerationAllowance reports Allowed.
+        Bound-child step-aside and child recovery leg (issue #1274): only for a deny verdict with
+        ReasonCode target-mixed, Get-OrchestrationEpicBoundChildAdmission may admit the call (the
+        decision returns $null so the single-feature path runs); otherwise, for a Bash command leg,
+        Get-OrchestrationChildRecoveryResult may allow it, and a Denied result appends
+        " Child recovery leg not applied: <CODE>: <detail>" to the unchanged deny text.
     .PARAMETER Command
         The Bash command line; empty for a path leg.
     .PARAMETER FilePath
         The Write/Edit file path; empty for a command leg.
+    .PARAMETER Envelope
+        The hook payload envelope (agent_id, transcript_path); optional.
     .OUTPUTS
         System.Collections.Specialized.OrderedDictionary, or $null outside epic scope.
     #>
@@ -377,7 +387,8 @@ function Get-OrchestrationEpicScopeDecision {
     [OutputType([System.Collections.Specialized.OrderedDictionary])]
     param(
         [AllowNull()][AllowEmptyString()][string] $Command = '',
-        [AllowNull()][AllowEmptyString()][string] $FilePath = ''
+        [AllowNull()][AllowEmptyString()][string] $FilePath = '',
+        [AllowNull()][object] $Envelope = $null
     )
 
     # A call carrying neither a command nor a path has no leg to decide.
@@ -414,7 +425,24 @@ function Get-OrchestrationEpicScopeDecision {
         return $null
     }
     if ($outcome.Outcome -eq 'deny') {
-        return Get-OrchestrationPreimplementationGateBlockDecision -Reason $outcome.Reason
+        $reason = $outcome.Reason
+        if ($verdict.Verdict -eq 'deny' -and $verdict.ReasonCode -ceq 'target-mixed') {
+            $sessionScope = Resolve-EpicScopeCheckpoint -Text $epicScopeText -SessionRoot $epicScopeSessionRoot -WorktreeSelector '' -MatchWorktreeHead
+            $admission = Get-OrchestrationEpicBoundChildAdmission -Verdict $verdict -TargetResult $targetResult -SessionRoot $epicScopeSessionRoot -SessionScope $sessionScope -Envelope $Envelope
+            if ($admission.Admitted) {
+                return $null
+            }
+            if ($Command -and -not $FilePath) {
+                $recovery = Get-OrchestrationChildRecoveryResult -Command $epicScopeText -SessionRoot $epicScopeSessionRoot -TargetResult $targetResult -SessionScope $sessionScope
+                if ($recovery.Status -eq 'Allowed') {
+                    return Get-OrchestrationPreimplementationGateAllowDecision
+                }
+                if ($recovery.Status -eq 'Denied') {
+                    $reason = $reason + " Child recovery leg not applied: $($recovery.Code): $($recovery.Detail)"
+                }
+            }
+        }
+        return Get-OrchestrationPreimplementationGateBlockDecision -Reason $reason
     }
     return Get-OrchestrationPreimplementationGateAllowDecision
 }

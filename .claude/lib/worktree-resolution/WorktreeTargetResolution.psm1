@@ -17,7 +17,7 @@
     Compatible with PowerShell 7+. Pure given its sibling WorktreeResolution.psm1,
     which owns every filesystem read. No subprocess, no network, no clock read, and
     no environment read. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

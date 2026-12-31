@@ -28,7 +28,7 @@ function ConvertTo-TestCadenceJUnitPath {
     param([AllowNull()][AllowEmptyString()][string] $Path)
     if ([string]::IsNullOrWhiteSpace($Path)) { return $null }
     $slashed = $Path.Replace('\', '/')
-    # Routing table: a GitHub runner workspace (Windows D:/a/<repo>/<repo>/ or Linux /home/runner/work/<repo>/<repo>/) is stripped; another rooted path is unmappable.
+    # Routing table: a GitHub runner workspace (Windows D:/a/<repo>/<repo>/ or Linux /home/<runner>/work/<repo>/<repo>/) is stripped; another rooted path is unmappable.
     if ($slashed -match '^(?:[A-Za-z]:)?/(?:a|home/runner/work)/[^/]+/[^/]+/(?<rest>.+)$') { return $Matches['rest'] }
     if ($slashed.StartsWith('/') -or $slashed -match '^[A-Za-z]:') { return $null }
     return $slashed.TrimStart('.', '/')

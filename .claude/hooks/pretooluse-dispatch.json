@@ -53,7 +53,7 @@
         ]
       },
       {
-        "matcher": "Bash|mcp__drm-copilot__run_poshqc_test|mcp__drm-copilot__run_poshqc_suite",
+        "matcher": "Bash|mcp__drm-harness__run_poshqc_test|mcp__drm-harness__run_poshqc_suite",
         "hooks": [
           {
             "type": "command",

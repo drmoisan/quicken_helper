@@ -22,7 +22,7 @@
     Issue #1033. Requires PowerShell 7.4 or later. No external module dependencies.
     Get-DocsScannerPrecisionLimit is the shipped statement of this scanner's precision limit
     (CSHARP_DECLARATION_UNRECOGNIZED, CSHARP_CONDITIONAL_COMPILATION).
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

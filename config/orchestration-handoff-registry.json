@@ -16,35 +16,35 @@
     "completion"
   ],
   "semantic_tools": {
-    "drm-copilot.validate_orchestration_artifacts": {
+    "drm-harness.validate_orchestration_artifacts": {
       "operation": "validate_orchestration_artifacts",
       "transport_aliases": [
-        "mcp__drm-copilot__validate_orchestration_artifacts",
-        "mcp__drm_copilot__validate_orchestration_artifacts"
+        "mcp__drm-harness__validate_orchestration_artifacts",
+        "mcp__drm_harness__validate_orchestration_artifacts"
       ],
       "mutating": false
     },
-    "drm-copilot.resolve_orchestration_topology": {
+    "drm-harness.resolve_orchestration_topology": {
       "operation": "resolve_orchestration_topology",
       "transport_aliases": [
-        "mcp__drm-copilot__resolve_orchestration_topology",
-        "mcp__drm_copilot__resolve_orchestration_topology"
+        "mcp__drm-harness__resolve_orchestration_topology",
+        "mcp__drm_harness__resolve_orchestration_topology"
       ],
       "mutating": false
     },
-    "drm-copilot.resolve_provider_routing": {
+    "drm-harness.resolve_provider_routing": {
       "operation": "resolve_provider_routing",
       "transport_aliases": [
-        "mcp__drm-copilot__resolve_provider_routing",
-        "mcp__drm_copilot__resolve_provider_routing"
+        "mcp__drm-harness__resolve_provider_routing",
+        "mcp__drm_harness__resolve_provider_routing"
       ],
       "mutating": false
     },
-    "drm-copilot.transition_prepared_orchestration": {
+    "drm-harness.transition_prepared_orchestration": {
       "operation": "transition_prepared_orchestration",
       "transport_aliases": [
-        "mcp__drm-copilot__transition_prepared_orchestration",
-        "mcp__drm_copilot__transition_prepared_orchestration"
+        "mcp__drm-harness__transition_prepared_orchestration",
+        "mcp__drm_harness__transition_prepared_orchestration"
       ],
       "mutating": true
     }

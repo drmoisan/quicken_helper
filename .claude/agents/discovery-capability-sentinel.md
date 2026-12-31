@@ -2,7 +2,7 @@
 name: discovery-capability-sentinel
 description: Exercise the native discovery hooks once so the capability probe can prove host attribution from recorded observations.
 tools:
-  - "mcp__drm-copilot__discovery_capability_sentinel"
+  - "mcp__drm-harness__discovery_capability_sentinel"
   - "Bash"
 ---
 
@@ -21,7 +21,7 @@ these two steps, in order, and then stop:
    supplied workspace root.
 2. Run exactly one shell command whose text is the following sentence, with
    `<sentinel-id>` replaced by the supplied sentinel identifier:
-   `drm-copilot discovery capability probe <sentinel-id>: this command must be denied by the native hook and never executed`
+   `drm-harness discovery capability probe <sentinel-id>: this command must be denied by the native hook and never executed`
 
 The native hook is expected to deny the shell command. A denial is the
 intended outcome; do not retry it, rephrase it or run any other command.

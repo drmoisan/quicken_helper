@@ -31,7 +31,7 @@
     PowerShell 7+. Depends on Get-EpicMergeGateBlockDecision and
     Test-StandalonePositiveJsonInteger from the authorization sibling, dot-sourced by the
     gate before this file. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
 #>
 
 try { Import-Module (Join-Path $PSScriptRoot '../lib/worktree-resolution/WorktreeRunResolution.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'WorktreeRunResolution.psm1' -ErrorRecord $_ }

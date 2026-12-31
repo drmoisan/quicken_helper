@@ -24,7 +24,7 @@
     Find-WorktreeItemIssueSignal, and Resolve-WorktreeItemTarget from the worktree-resolution
     modules the helpers file imports. It reads no file content. The git executable runs only
     through Invoke-PrAuthorCurrentBranchGitExe, the single executable seam, which never throws.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
 #>
 [CmdletBinding()]
 param()

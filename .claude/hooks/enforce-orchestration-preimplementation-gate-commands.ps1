@@ -58,7 +58,7 @@
     Skip-CommandLineTransparentWrapper, ConvertTo-CommandLineLeafWord,
     Test-CommandLineWordPresent, ConvertTo-CommandLineNormalizedText,
     Split-CommandLinePosixWord, and Get-CommandLineWrapperPayload (hook-command-payload.ps1).
-    Byte-identical at .claude/hooks/, .codex/hooks/, and both extensions/drm-copilot/resources/ mirrors.
+    Byte-identical at .claude/hooks/, .codex/hooks/, and both extensions/drm-harness/resources/ mirrors.
     AUTHORITY: PowerShell-authoritative. This hook file starts no interpreter process.
 #>
 

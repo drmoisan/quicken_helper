@@ -28,7 +28,7 @@
     under the guarded single-statement pattern. The file reads are Read-TranscriptHead and the
     default CheckpointIssueReader; the worktree list, the transcript reader, and the checkpoint
     issue reader are injectable script-block parameters, so tests supply in-memory content.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
 #>
 
 try { Import-Module (Join-Path $PSScriptRoot '../lib/worktree-resolution/HookTargetWorktree.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'HookTargetWorktree.psm1' -ErrorRecord $_ }

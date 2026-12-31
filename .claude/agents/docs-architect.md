@@ -5,9 +5,9 @@ tools:
   - Read
   - Grep
   - Glob
-  - "mcp__drm-copilot__run_docs_inventory"
-  - "mcp__drm-copilot__run_docs_coverage"
-  - "mcp__drm-copilot__run_docs_check"
+  - "mcp__drm-harness__run_docs_inventory"
+  - "mcp__drm-harness__run_docs_coverage"
+  - "mcp__drm-harness__run_docs_check"
 skills:
   - docs-inventory-surface
   - docs-plan-ia

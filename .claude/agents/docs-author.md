@@ -7,8 +7,8 @@ tools:
   - Glob
   - Write
   - Edit
-  - "mcp__drm-copilot__generate_docs_reference"
-  - "mcp__drm-copilot__run_docs_check"
+  - "mcp__drm-harness__generate_docs_reference"
+  - "mcp__drm-harness__run_docs_check"
 skills:
   - docs-author-page
 ---

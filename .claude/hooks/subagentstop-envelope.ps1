@@ -15,7 +15,7 @@
 
 .NOTES
     PowerShell 7.5 or later (ConvertFrom-Json -DateKind). Byte-identical bundled mirror at
-    extensions/drm-copilot/resources/claude-customizations/.claude/hooks/subagentstop-envelope.ps1.
+    extensions/drm-harness/resources/claude-customizations/.claude/hooks/subagentstop-envelope.ps1.
 #>
 
 function Get-SubagentStopEnvelopeAnomalyReason {

@@ -27,7 +27,7 @@
     read, and no clock read; the only process is the default WorktreeListInvoker body.
     Functions reference no module-scope state, so the Codex twin
     .codex/hooks/hook-target-worktree.ps1 carries byte-identical function text.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

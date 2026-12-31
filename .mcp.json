@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "drm-copilot": {
+    "drm-harness": {
       "command": "npx",
-      "args": ["-y", "@danmoisan/drm-copilot-mcp"]
+      "args": ["-y", "@dmoisan/drm-harness-mcp"]
     }
   }
 }

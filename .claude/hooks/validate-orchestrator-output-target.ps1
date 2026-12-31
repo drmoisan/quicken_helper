@@ -20,7 +20,7 @@
     Test-OrchestratorOutputCheckpointLeafShape (validate-orchestrator-output-resolution.ps1),
     Resolve-SubagentStopTargetWorktree (subagentstop-target-worktree.ps1), and
     Resolve-WorktreeOperandTarget (WorktreeRunResolution.psm1), which the main hook loads.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
 #>
 
 function Resolve-OrchestratorOutputItemTarget {

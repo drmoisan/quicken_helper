@@ -17,7 +17,7 @@ Generate a single conventional commit message from staged Git changes or a provi
 ## Context Gathering
 
 1. Use the supplied commit-context artifact first when present.
-2. When the `drm-copilot` MCP commit-context tool is available for the workflow, collect commit context through that tool and stop if the MCP call fails.
+2. When the `drm-harness` MCP commit-context tool is available for the workflow, collect commit context through that tool and stop if the MCP call fails.
 3. Otherwise inspect read-only staged Git state only:
    - `git diff --cached --stat`
    - `git diff --cached`

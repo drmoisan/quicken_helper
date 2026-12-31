@@ -23,7 +23,7 @@
       "type": "object", "additionalProperties": false,
       "required": ["tool", "version"],
       "properties": {
-        "tool": {"const": "drm-copilot-docs"},
+        "tool": {"const": "drm-harness-docs"},
         "version": {"$ref": "urn:drm-copilot:docs:1.0.0:common#/$defs/text"}
       }
     }

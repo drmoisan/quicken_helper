@@ -142,6 +142,9 @@ function Get-EpicProgressBlockage {
         'blocked_remediation_loop_limit' or step9_status is 'blocked_ci_loop_limit'; or when the
         epic row merge status is 'blocked_conflict_loop_limit'. A run with no new checked task
         is never a blockage signal, because no field here depends on the tick rate.
+        Gate denial (issue #1274, GD-4): a policy_hold reason with a gate_denial object whose
+        reason_code is set renders as 'policy_hold (gate: <reason_code>; recovery: <recovery>)',
+        omitting the recovery part when it is empty; any other reason is unchanged.
     .PARAMETER Checkpoint
         The parsed item checkpoint; null when the item has none.
     .PARAMETER MergeStatus
@@ -166,6 +169,11 @@ function Get-EpicProgressBlockage {
             $reason = 'blocked_remediation_loop_limit'
         } elseif ([string] $Checkpoint.step9_status -eq 'blocked_ci_loop_limit') {
             $reason = 'blocked_ci_loop_limit'
+        }
+        $denial = $Checkpoint.gate_denial
+        if ($reason -ceq 'policy_hold' -and $denial -is [System.Management.Automation.PSCustomObject] -and -not [string]::IsNullOrWhiteSpace([string] $denial.reason_code)) {
+            $recovery = [string] $denial.recovery
+            $reason = if ([string]::IsNullOrWhiteSpace($recovery)) { "policy_hold (gate: $($denial.reason_code))" } else { "policy_hold (gate: $($denial.reason_code); recovery: $recovery)" }
         }
     }
     if (-not $reason -and $MergeStatus -eq 'blocked_conflict_loop_limit') { $reason = 'blocked_conflict_loop_limit' }

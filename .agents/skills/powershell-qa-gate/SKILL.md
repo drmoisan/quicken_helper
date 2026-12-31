@@ -27,8 +27,8 @@ Before invoking this gate, the agent must have:
 
 Run the full toolchain in this exact order. If any step fails or modifies files, fix the issue and restart from step 1. Do not stop the loop until all steps complete without errors in a single pass. In a remediation gate, the test step runs the cycle's test selection in coverage mode (the selected test files appended to the test command, or `-TestPath` for the launcher `pester` suite); the full suite runs only in the final QA loop.
 
-1. `mcp__drm-copilot__run_poshqc_format`
-2. `mcp__drm-copilot__run_poshqc_analyze`
+1. `mcp__drm-harness__run_poshqc_format`
+2. `mcp__drm-harness__run_poshqc_analyze`
 3. One `Invoke-PoshQCParallelTest` run, through the route in the `execution-environment` brief. Read `ExitCode` first.
 4. Coverage check (when enforced by task/repo flow) — use the Pester coverage output of the run in step 3.
 

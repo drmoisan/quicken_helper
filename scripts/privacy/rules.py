@@ -100,7 +100,7 @@ DEV_ROOT = ".dev/"
 # (configuration, not owner patterns): the public GitHub handle, matched as a whole
 # token, and the package scope and extension identifier.
 PUBLIC_HANDLE = "drmoisan"
-PUBLIC_TOKENS = ("@danmoisan", "danmoisan.drm-copilot")
+PUBLIC_TOKENS = ("@danmoisan", "@dmoisan", "danmoisan.drm-copilot")
 
 
 @dataclass(frozen=True)

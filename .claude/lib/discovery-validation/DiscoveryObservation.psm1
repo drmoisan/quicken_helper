@@ -33,7 +33,7 @@ $script:ObservationPartition = 'observations'
 $script:SentinelAgentType = 'discovery-capability-sentinel'
 $script:SentinelToolName = 'discovery_capability_sentinel'
 $script:SentinelOperation = 'sentinel'
-$script:SentinelCommandPrefix = 'drm-copilot discovery capability probe '
+$script:SentinelCommandPrefix = 'drm-harness discovery capability probe '
 $script:CorrelationIdPattern = '^[A-Za-z0-9][A-Za-z0-9._:-]*$'
 # Schema timestamp spelling for observed_at and expires_at.
 $script:TimestampFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'"

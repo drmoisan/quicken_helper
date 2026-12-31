@@ -1,0 +1,72 @@
+{
+  "items": [
+    {
+      "detail": {
+        "new_token": "drm-harness",
+        "occurrences": 3,
+        "old_token": "drm-copilot"
+      },
+      "id": "legacy-name:.claude/agent-memory/epic-orchestrator/feedback_commit_push_memory_before_pr.md#drm-copilot",
+      "kind": "legacy-name",
+      "path": ".claude/agent-memory/epic-orchestrator/feedback_commit_push_memory_before_pr.md",
+      "resolution_options": [
+        "convert-to-new-name",
+        "keep-legacy-name"
+      ],
+      "source": "push-down"
+    },
+    {
+      "detail": {
+        "new_token": "drm-harness",
+        "occurrences": 1,
+        "old_token": "drm-copilot"
+      },
+      "id": "legacy-name:.claude/agent-memory/orchestrator/feedback_commit_push_memory_before_pr.md#drm-copilot",
+      "kind": "legacy-name",
+      "path": ".claude/agent-memory/orchestrator/feedback_commit_push_memory_before_pr.md",
+      "resolution_options": [
+        "convert-to-new-name",
+        "keep-legacy-name"
+      ],
+      "source": "push-down"
+    },
+    {
+      "detail": {
+        "expected": "26.13.0",
+        "found": [
+          "22"
+        ],
+        "job_id": "desktop-package-smoke",
+        "key": "node-version"
+      },
+      "id": "version-matrix-difference:.github/workflows/ci.yml#desktop-package-smoke.node-version",
+      "kind": "version-matrix-difference",
+      "path": ".github/workflows/ci.yml",
+      "resolution_options": [
+        "align-to-harness-version",
+        "keep-destination-version"
+      ],
+      "source": "push-down"
+    },
+    {
+      "detail": {
+        "expected": "26.13.0",
+        "found": [
+          "22"
+        ],
+        "job_id": "typescript-checks",
+        "key": "node-version"
+      },
+      "id": "version-matrix-difference:.github/workflows/ci.yml#typescript-checks.node-version",
+      "kind": "version-matrix-difference",
+      "path": ".github/workflows/ci.yml",
+      "resolution_options": [
+        "align-to-harness-version",
+        "keep-destination-version"
+      ],
+      "source": "push-down"
+    }
+  ],
+  "payload_version": "2.0.6",
+  "schema_version": "1.0.0"
+}

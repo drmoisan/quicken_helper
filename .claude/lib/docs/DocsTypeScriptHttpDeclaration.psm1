@@ -16,7 +16,7 @@
 .NOTES
     Issue #1033. Requires PowerShell 7.4 or later. No external module dependencies.
     Split from DocsTypeScriptHttpSupport.psm1 under the plan's 500-logical-line rule.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

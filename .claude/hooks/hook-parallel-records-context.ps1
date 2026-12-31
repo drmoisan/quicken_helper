@@ -29,7 +29,7 @@
 
 .NOTES
     PowerShell 7+. Claude only; mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/. Pure: reads no file, starts no
+    extensions/drm-harness/resources/claude-customizations/. Pure: reads no file, starts no
     process, reads no clock, and never throws. Both legs are policy-level controls, not security
     controls: a writer in the same session can forge the parallel checkpoint and its receipt
     (same-session forgery), as for the epic receipt and the standalone-merge authorization.

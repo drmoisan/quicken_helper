@@ -24,7 +24,7 @@
     HTTP_ROUTE_TOKEN_UNRESOLVED, HTTP_ENDPOINT_KIND_UNSUPPORTED,
     DOTNET_ROUTE_INHERITED_UNRESOLVED, DOTNET_CONVENTIONAL_ROUTING_UNRESOLVED,
     CSHARP_CONDITIONAL_COMPILATION).
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

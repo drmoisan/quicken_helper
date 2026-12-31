@@ -27,7 +27,7 @@
     text from the seam Get-DocsWriteScopeProfileText (docs/documentation-estate/docs-profile.json),
     parsed with ConvertFrom-Json -AsHashtable; the hook imports nothing from .claude/lib/docs/.
     Byte-identical bundled mirror at
-    extensions/drm-copilot/resources/claude-customizations/.claude/hooks/enforce-docs-role-write-scope.ps1.
+    extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-docs-role-write-scope.ps1.
 #>
 [CmdletBinding()]
 param()

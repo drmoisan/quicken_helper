@@ -17,6 +17,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop
+# Issue #1296: the shared records-only classifier (path classes R1 to R5); a failed load stops the import.
+. (Join-Path -Path $PSScriptRoot -ChildPath '../../hooks/hook-records-only-context.ps1')
 
 $script:FactRequiredCode = 'REVIEW_VERDICT_FACT_REQUIRED'
 $script:ObjectIdPattern = '^(?:[0-9a-f]{40}|[0-9a-f]{64})\z'
@@ -24,10 +26,6 @@ $script:MaximumDescriptionLength = 140
 $script:StatusContext = 'review/verdict'
 # Every known development-docs root and its areas (issue #1035); a matched path keeps its own root.
 $script:FeatureRoot = [string[]]@(Get-DevelopmentDocsKnownRoot | ForEach-Object { "$_/" })
-$script:PotentialRoot = [string[]]@(Get-DevelopmentDocsKnownRootPrefix -Area 'potential')
-$script:PotentialTemplate = [string[]]@($script:PotentialRoot | ForEach-Object { "${_}template.md" })
-$script:TemplateRoot = [string[]]@(Get-DevelopmentDocsKnownRootPrefix -Area 'templates')
-$script:ActiveFolderPattern = '^(' + (@(Get-DevelopmentDocsKnownRootPrefix -Area 'active' | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')([^/]+)/.'
 $script:IntegrationBranchPattern = '^epic/[A-Za-z0-9][A-Za-z0-9._-]*-integration\z'
 $script:PromotionBranchPattern = '^(?:feature|bug)/[a-z0-9][a-z0-9-]*-([0-9]+)\z'
 $script:RecordsBranch = 'documentationandmemories'
@@ -127,13 +125,16 @@ function Test-ReviewVerdictFeatureFolder {
 function Test-ReviewVerdictRecordsOnlyPath {
     <#
     .SYNOPSIS
-        Return true when a listed path lies under the feature folder, the records-only rule of D4.
+        Return true when a listed path lies under the feature folder, the records-only rule of D4,
+        or strictly below .claude/agent-memory/, where agent memory is a record (issue #1273).
     #>
     [CmdletBinding()]
     [OutputType([bool])]
     param([string] $Path, [string] $FeatureFolder)
 
     $prefix = "$FeatureFolder/"
+    $memoryRoot = '.claude/agent-memory/'
+    if ($Path.Length -gt $memoryRoot.Length -and $Path.StartsWith($memoryRoot, [System.StringComparison]::Ordinal)) { return $true }
     return $Path.Length -gt $prefix.Length -and $Path.StartsWith($prefix, [System.StringComparison]::Ordinal)
 }
 
@@ -436,18 +437,14 @@ function Get-ReviewVerdictBaseListing {
 function Test-ReviewVerdictRecordsPrPath {
     <#
     .SYNOPSIS
-        Return true for a records path: under a known development-docs root except its templates
-        area and the potential template, or under .claude/agent-memory/.
+        Return true for a records path: a path in one of the lexical records classes R1 to R5 of
+        hook-records-only-context.ps1 (issue #1296).
     #>
     [CmdletBinding()]
     [OutputType([bool])]
     param([string] $Path)
 
-    $ordinal = [System.StringComparison]::Ordinal
-    if ($Path.StartsWith('.claude/agent-memory/', $ordinal)) { return $true }
-    $underRoot = @($script:FeatureRoot | Where-Object { $Path.StartsWith($_, $ordinal) }).Count -gt 0
-    $underTemplates = @($script:TemplateRoot | Where-Object { $Path.StartsWith($_, $ordinal) }).Count -gt 0
-    return $underRoot -and -not $underTemplates -and $script:PotentialTemplate -cnotcontains $Path
+    return $null -ne (Get-RecordsOnlyPathClass -Path $Path)
 }
 
 function Get-ReviewVerdictRecordsPrDecision {
@@ -478,9 +475,10 @@ function Get-ReviewVerdictPromotionPrDecision {
     .SYNOPSIS
         Decide mode PromotionPr: a promotion-record pull request into main.
     .DESCRIPTION
-        Every name-status entry lies under docs/features/potential/ (not template.md) or is an
-        added file under exactly one folder docs/features/active/<name>-<branch number>/ that does
-        not exist at the merge base.
+        Every name-status entry is an intake record (R1) or an added file directly in a new
+        promoted folder (R2) of hook-records-only-context.ps1, and the change adds one or more such
+        folders. Each folder name carries an issue number (ConvertFrom-FeatureFolderName, issue
+        first or trailing), and no folder exists at the merge base; one ls-tree reads all folders.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -489,26 +487,25 @@ function Get-ReviewVerdictPromotionPrDecision {
     $branch = Get-ReviewVerdictBranchDecision -PrNumber $PrNumber -Fact $Fact -Pattern $script:PromotionBranchPattern -Expected '<feature|bug>/<name>-<number>'
     if ($null -ne $branch) { return $branch }
     $pullRequest = Get-ReviewVerdictPullRequest -Fact $Fact
-    $number = ([regex]::Match($pullRequest.headRefName, $script:PromotionBranchPattern)).Groups[1].Value
     $listing = Get-ReviewVerdictBaseListing -Fact $Fact -Head $pullRequest.headRefOid -Name 'NameStatus' -ListFlag '--name-status'
     if (Test-ReviewVerdictIsDecision -Value $listing) { return $listing }
     $code = 'REVIEW_VERDICT_NOT_PROMOTION_RECORD'
     if ($listing.Entry.Count % 2 -ne 0) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code $code -Detail 'the name-status listing is not status and path pairs' }
-    $folder = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $folder = [System.Collections.Generic.List[string]]::new()
     for ($index = 0; $index -lt $listing.Entry.Count; $index += 2) {
         $status = $listing.Entry[$index]; $path = $listing.Entry[$index + 1]
-        $isPotential = @($script:PotentialRoot | Where-Object { $path.StartsWith($_, [System.StringComparison]::Ordinal) }).Count -gt 0
-        if ($isPotential -and $script:PotentialTemplate -cnotcontains $path) { continue }
-        $match = [regex]::Match($path, $script:ActiveFolderPattern)
-        $isRecord = $status -ceq 'A' -and $match.Success -and $match.Groups[2].Value.EndsWith("-$number", [System.StringComparison]::Ordinal)
-        if (-not $isRecord) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code $code -Detail "'$status $path' is not a potential record or an added file of the promoted folder" }
-        # The promoted folder keeps the root its path was matched under.
-        [void]$folder.Add("$($match.Groups[1].Value)$($match.Groups[2].Value)")
+        $class = Get-RecordsOnlyPathClass -Path $path
+        if ($class -ceq 'Intake' -and @('A', 'M', 'D') -ccontains $status) { continue }
+        # The promoted folder keeps the root its path was matched under; its issue number comes from its name.
+        $promoted = if ($class -ceq 'NewFolderCandidate' -and $status -ceq 'A') { Get-RecordsOnlyFeatureFolder -Path $path } else { $null }
+        $issue = if ($null -ne $promoted) { (ConvertFrom-FeatureFolderName -Name (Get-RecordsOnlyFolderName -Folder $promoted)).IssueNumber } else { $null }
+        if ($null -eq $issue) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code $code -Detail "'$status $path' is not an intake record or an added file of a promoted folder" }
+        if (-not $folder.Contains($promoted)) { $folder.Add($promoted) }
     }
-    if ($folder.Count -ne 1) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code $code -Detail "the pull request adds $($folder.Count) promoted folders, not 1" }
-    $promoted = @($folder)[0]
-    if (-not $Fact.ContainsKey('FolderTree')) { return Get-ReviewVerdictFactRequest -Name 'FolderTree' -Tool 'git' -Arguments @('ls-tree', '-d', '--name-only', $listing.Base, '--', $promoted) }
+    if ($folder.Count -eq 0) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code $code -Detail 'the pull request adds no promoted folder' }
+    if (-not $Fact.ContainsKey('FolderTree')) { return Get-ReviewVerdictFactRequest -Name 'FolderTree' -Tool 'git' -Arguments (@('ls-tree', '-d', '--name-only', $listing.Base, '--') + $folder.ToArray()) }
     if ([int]$Fact.FolderTree.ExitCode -ne 0) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code 'REVIEW_VERDICT_GIT_FAILED' -Detail "git ls-tree exited $($Fact.FolderTree.ExitCode)" }
-    if (-not [string]::IsNullOrWhiteSpace([string]$Fact.FolderTree.Output)) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code $code -Detail "$promoted already exists at the merge base" }
+    $existing = [string]$Fact.FolderTree.Output
+    if (-not [string]::IsNullOrWhiteSpace($existing)) { return ConvertTo-ReviewVerdictDecision -Eligible $false -Code $code -Detail "$(($existing -split '\r?\n' | Where-Object { $_ }) -join ', ') already exists at the merge base" }
     return ConvertTo-ReviewVerdictDecision -Eligible $true -Code 'REVIEW_VERDICT_ELIGIBLE' -Detail $pullRequest.headRefOid -Description 'promotion-record pull request'
 }

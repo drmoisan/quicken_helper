@@ -1,6 +1,6 @@
 ---
 name: cleanup-merged-worktrees
-description: 'Detect, consolidate, and delete git worktrees/branches that are fully merged into main; use after an epic or feature''s PRs have merged and stale drm-copilot-wt-* branches/worktrees remain, driving the detect -> report -> consolidate -> pr-author handoff -> post-merge deletion workflow.'
+description: 'Detect, consolidate, and delete git worktrees/branches that are fully merged into main; use after an epic or feature''s PRs have merged and stale drm-harness-wt-* branches/worktrees remain, driving the detect -> report -> consolidate -> pr-author handoff -> post-merge deletion workflow.'
 allowed-tools:
   - Read
   - Grep
@@ -19,9 +19,9 @@ allowed-tools:
   - "Bash(git worktree list*)"
   - "Bash(git worktree remove *)"
   - "Bash(gh issue view *)"
-  - mcp__drm-copilot__new_potential_bug_entry
-  - mcp__drm-copilot__potential_to_issue
-  - mcp__drm-copilot__resolve_additive_index_conflicts
+  - mcp__drm-harness__new_potential_bug_entry
+  - mcp__drm-harness__potential_to_issue
+  - mcp__drm-harness__resolve_additive_index_conflicts
 ---
 
 # Cleanup Merged Worktrees
@@ -43,7 +43,7 @@ and is out of the script's scope.
 ## When to Use This Skill
 
 - After an epic or feature's PRs have all merged and two to five stale
-  `drm-copilot-wt-*` branches or worktrees remain.
+  `drm-harness-wt-*` branches or worktrees remain.
 - When you need a trustworthy, machine-parseable report of which branches/worktrees are
   safe to delete (`MERGED_CLEAN`, `MERGED_CONTENT_NEUTRAL`, `MERGED_EQUIVALENT`) versus
   which carry unmerged or unique work (`NOT_MERGED`, `HAS_UNIQUE_RESIDUALS`).
@@ -84,9 +84,9 @@ The script emits pipe-delimited, `LC_ALL=C`-ordered records, one per line:
   `git status --porcelain` entry in a dirty worktree, emitted by report mode in porcelain
   order immediately after that worktree's `WORKTREE|` record. `verdict` is exactly one of
   `DISPOSABLE_BUILD_ARTIFACT | DISPOSABLE_SESSION_ARTIFACT | CONTENT_ON_MAIN |
-  CONTENT_IN_HISTORY | STAGED_TREE_IS_COMMIT | UNIQUE`, and no other verdict token is ever
+  CONTENT_IN_HISTORY | STAGED_TREE_IS_COMMIT | AGENT_MEMORY | UNIQUE`, and no other verdict token is ever
   produced. `detail` carries the commit SHA that justifies the verdict for
-  `STAGED_TREE_IS_COMMIT` and `CONTENT_IN_HISTORY`, and is empty for the other four
+  `STAGED_TREE_IS_COMMIT` and `CONTENT_IN_HISTORY`, and is empty for the other five
   verdicts. `xy` is the porcelain two-character status field, preserved verbatim including
   its space. The file path is the last field, so a path containing a pipe character cannot
   shift any later field. A classification read that fails maps its entry to `UNIQUE`: that
@@ -99,14 +99,17 @@ The script emits pipe-delimited, `LC_ALL=C`-ordered records, one per line:
   content only and would leave the differing staged blob unaccounted for.
   `DISPOSABLE_SESSION_ARTIFACT` matches three fixed
   repository paths under `artifacts/`, is repository-agnostic, and cannot fire in a checkout
-  that gitignores `artifacts/` — which drm-copilot does at `.gitignore:6` — because the
+  that gitignores `artifacts/` — which drm-harness does at `.gitignore:6` — because the
   status read never carries `--ignored`; the verdict is retained for consumer checkouts
   where those paths are not ignored, and it must not be made reachable by adding
-  `--ignored`.
+  `--ignored`. `AGENT_MEMORY` (issue #1273) is decided by path alone for an entry strictly
+  below `.claude/agent-memory/`; it issues no read and is never disposable.
 - `DIRTSUM|<worktree-path>|<aggregate>|<detail>` — exactly one record per dirty worktree,
   emitted by report mode immediately after that worktree's `DIRTFILE|` records.
   `aggregate` is `ALL_DISPOSABLE` if and only if the worktree has at least one status
-  entry and none of them is `UNIQUE`, and `HAS_UNIQUE` otherwise. `detail` carries the
+  entry and none of them is `UNIQUE`, and `HAS_UNIQUE` otherwise. The one exception (issue
+  #1273) is `MEMORY_ONLY`, emitted when every status entry is `AGENT_MEMORY`; in mixed dirt each
+  `AGENT_MEMORY` entry counts as unique, so the aggregate is `HAS_UNIQUE`. `detail` carries the
   first non-empty per-entry detail. A worktree with zero status entries emits neither this
   record nor any `DIRTFILE|` record. Both records are read-only: an `ALL_DISPOSABLE`
   aggregate unlocks nothing on its own, and clearing happens only when the operator
@@ -179,7 +182,7 @@ The script emits pipe-delimited, `LC_ALL=C`-ordered records, one per line:
 
    **Additive index pass (issue #1248).** After a `COMMIT|<branch>|<sha>|CONFLICT|` record, the
    session re-runs `git -C <consolidation root> cherry-pick -x <sha>` in the consolidation root
-   and calls `mcp__drm-copilot__resolve_additive_index_conflicts` with `workspace_root` set to
+   and calls `mcp__drm-harness__resolve_additive_index_conflicts` with `workspace_root` set to
    the consolidation root. When `refused` and `untouched` are empty and no unmerged path remains
    (`git -C <consolidation root> diff --name-only --diff-filter=U` is empty), it runs
    `git -c core.editor=true -C <consolidation root> cherry-pick --continue`, which keeps the
@@ -209,7 +212,7 @@ The script emits pipe-delimited, `LC_ALL=C`-ordered records, one per line:
    The push precedes `gh pr create`: the PR-author gate requires
    `refs/remotes/origin/documentationandmemories` to resolve to the same commit as the
    consolidation worktree `HEAD`, so push again after any later commit in that worktree. Refresh the
-   PR-context bundle with `mcp__drm-copilot__collect_pr_context` using base branch `main` and
+   PR-context bundle with `mcp__drm-harness__collect_pr_context` using base branch `main` and
    `workspace_root` set to the consolidation worktree, so that
    `artifacts/pr_context.summary.txt` and `artifacts/pr_context.appendix.txt` exist beneath the
    consolidation worktree. A consolidation pull request has no orchestrator-state checkpoint and
@@ -311,6 +314,22 @@ giving that entry's verdict, and one `DIRTSUM|` record per worktree giving the a
 least one `UNIQUE` verdict, which are exactly the ones the classifier could not establish
 as disposable and which therefore still require human editorial judgement.
 
+**Agent memory (issue #1273).** An entry strictly below `.claude/agent-memory/` is reported
+`AGENT_MEMORY`, and a worktree whose every entry is agent memory is reported `MEMORY_ONLY`.
+Agent memory is never discarded: preserve mode relocates each note and its `MEMORY.md` index
+line to the memory home through a `preserved_files[]` record, and apply mode with
+`--clear-disposable` clears a `MEMORY_ONLY` worktree only after `clear_agent_memory_dirt`
+verifies each note's content and each index line at the memory home; otherwise it refuses
+with `ACTION|dirt-clear|<path>|REFUSED-UNIQUE` and the worktree stays. The memory home is
+chosen as follows: for an epic preparation child, the operator sets
+`CLEANUP_WT_CONSOLIDATION_PATH` to the epic's integration worktree before preserve and apply
+mode; otherwise the memory home is the `documentationandmemories` consolidation worktree that
+`consolidation_worktree_path` derives. Trunk rule: a standalone main session on the trunk
+never commits memory to `main`; it commits memory through the `documentationandmemories`
+consolidation branch. Ignored-mode limitation: in a checkout that ignores
+`.claude/agent-memory/`, the notes are not status entries, so the notes in a removed child
+worktree are deleted with it.
+
 Steps 1-7 are read-only investigation. Run them per worktree, or fan out one
 `Agent(general-purpose)` investigation per worktree (or small batch) concurrently per
 step 8, each returning a `SAFE_TO_DELETE` / `PRESERVE` verdict with justification citing
@@ -386,8 +405,8 @@ specific files or commit SHAs, before step 9 acts on any finding.
    Workflow above) before that worktree's dirty content is discarded. If a finding
    describes unresolved product scope rather than a process lesson, promote it to a
    real follow-up issue instead of folding it into the docs/memory PR: file it with
-   `mcp__drm-copilot__new_potential_bug_entry` and promote with
-   `mcp__drm-copilot__potential_to_issue` per
+   `mcp__drm-harness__new_potential_bug_entry` and promote with
+   `mcp__drm-harness__potential_to_issue` per
    `.claude/skills/feature-promotion-lifecycle/SKILL.md`. For a `SAFE_TO_DELETE`
    verdict, discard the content as a distinct, individually confirmed manual action —
    clear the dirty working tree, delete a disposable `NOT_MERGED`/`HAS_UNIQUE_RESIDUALS`
@@ -486,6 +505,10 @@ never traverse preserve data.
 - `evidence` — string, required, non-empty. The justification step 9 requires, citing specific
   files or commit SHAs. Absent, empty, or whitespace-only and the record does not authorize.
 
+A worktree that no epic or parallel checkpoint recorded is
+removed through the cleanup-manifest route: this skill lists it in `removals[]`, and the
+worktree-removal gates authorize the removal from that record.
+
 ### `preserved_files[]` record fields
 
 These records serve the consolidation consumer and are never read by either gate.
@@ -521,8 +544,8 @@ These records serve the consolidation consumer and are never read by either gate
   "run_id": "cleanup-2026-09-07T03-40-00Z-a47a5e33",
   "removals": [
     {
-      "worktree_path": "C:/Users/DanMoisan/repos/drm-copilot/.claude/worktrees/agent-0f1c2d",
-      "branch": "drm-copilot-wt-2026-08-14T09-02",
+      "worktree_path": "<repo-root>/.claude/worktrees/agent-0f1c2d",
+      "branch": "drm-harness-wt-2026-08-14T09-02",
       "branch_state": "HAS_UNIQUE_RESIDUALS",
       "removal_disposition": "SAFE_TO_DELETE",
       "verdict": "ALREADY_SOLVED_ELSEWHERE",
@@ -531,7 +554,7 @@ These records serve the consolidation consumer and are never read by either gate
   ],
   "preserved_files": [
     {
-      "worktree_path": "C:/Users/DanMoisan/repos/drm-copilot/.claude/worktrees/agent-91ee43",
+      "worktree_path": "<repo-root>/.claude/worktrees/agent-91ee43",
       "source_path": ".claude/agent-memory/general-purpose/hook-payload-anomaly.md",
       "change_class": "untracked",
       "disposition": "PRESERVE",
@@ -640,7 +663,7 @@ and is prohibited by this skill, which is the term the residual rests on.
   `ACTION|delete|main|BLOCKED-PROTECTED-BASE` before any re-verification, worktree
   removal, or branch deletion runs.
 - Never use commit-message text matching as a classification input, and never
-  auto-resolve cherry-pick conflicts that `mcp__drm-copilot__resolve_additive_index_conflicts`
+  auto-resolve cherry-pick conflicts that `mcp__drm-harness__resolve_additive_index_conflicts`
   does not resolve.
 - Never delete an origin branch, or run plain filesystem removal on an orphaned
   worktree-tracking directory, without explicit per-item user confirmation — both are

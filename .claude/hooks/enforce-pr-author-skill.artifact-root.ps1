@@ -21,7 +21,7 @@
     PowerShell 7+. Depends, at call time, on Get-PrAuthorBodyFileValue and
     Get-PrAuthorTargetCheckpointResolution from the helpers file and on the worktree-resolution
     modules it imports. It reads no file. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
 #>
 [CmdletBinding()]
 param()

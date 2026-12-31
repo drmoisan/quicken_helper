@@ -360,7 +360,10 @@ function Get-PlannerWorktreeRemovalDecision {
         return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "branch '$branch': git status exited $($Facts.StatusExitCode)"
     }
     if (-not [string]::IsNullOrWhiteSpace([string] $Facts.StatusOutput)) {
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code DIRTY -Detail "branch '$branch' has uncommitted or untracked changes"
+        # Issue #1273: name the paths when every porcelain v1 entry (both sides of a rename) is agent memory.
+        $dirtyPaths = @(([string] $Facts.StatusOutput) -split "`r?`n" | Where-Object { $_.Length -gt 3 } | ForEach-Object { $_.Substring(3) -split ' -> ' })
+        $memoryNote = if ($dirtyPaths.Count -gt 0 -and @($dirtyPaths | Where-Object { -not ($_.Length -gt '.claude/agent-memory/'.Length -and $_.StartsWith('.claude/agent-memory/', [System.StringComparison]::Ordinal)) }).Count -eq 0) { "; every change is agent memory under .claude/agent-memory/: $($dirtyPaths -join ', ')" } else { '' }
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code DIRTY -Detail "branch '$branch' has uncommitted or untracked changes$memoryNote"
     }
     if ($null -eq $Facts.HeadExitCode) { return Get-PlannerWorktreeOutcome -Outcome Pending -Pending Head }
     if ([int] $Facts.HeadExitCode -ne 0 -or [string]::IsNullOrWhiteSpace([string] $Facts.Head)) {

@@ -5,9 +5,9 @@ tools:
   - Read
   - Grep
   - Glob
-  - "mcp__drm-copilot__run_docs_coverage"
-  - "mcp__drm-copilot__update_docs_ledger"
-  - "mcp__drm-copilot__validate_docs_artifacts"
+  - "mcp__drm-harness__run_docs_coverage"
+  - "mcp__drm-harness__update_docs_ledger"
+  - "mcp__drm-harness__validate_docs_artifacts"
 skills:
   - docs-reconcile-behavior
 ---

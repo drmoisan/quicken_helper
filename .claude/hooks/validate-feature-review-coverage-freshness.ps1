@@ -25,7 +25,7 @@
     PowerShell 7+. Holds no script-scope state and invokes no Python. File times come from the
     Get-FeatureReviewReportLastWriteUtc seam and git output from the GitInvoker script-block
     parameter, so tests supply both in memory. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
 #>
 
 function Get-FeatureReviewCoverageReportPath {

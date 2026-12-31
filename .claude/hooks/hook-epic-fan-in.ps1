@@ -36,7 +36,7 @@
     and ConvertTo-OrchestrationCommandToken (helpers file) and
     Get-HookTargetWorktreeRelativePath (HookTargetWorktree.psm1 on Claude,
     hook-target-worktree.ps1 on Codex), and the development-docs module (issue #1035). Byte-identical at .claude/hooks/, .codex/hooks/, and
-    both bundle mirrors under extensions/drm-copilot/resources/. The allowance is a
+    both bundle mirrors under extensions/drm-harness/resources/. The allowance is a
     policy-level control, not a security control.
     AUTHORITY: PowerShell-authoritative. This hook file starts no interpreter process.
 #>

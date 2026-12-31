@@ -14,7 +14,7 @@
 
 .NOTES
     Issue #1020. Requires PowerShell 7.4 or later. No external module dependencies.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

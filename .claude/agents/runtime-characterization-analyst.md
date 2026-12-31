@@ -2,11 +2,11 @@
 name: runtime-characterization-analyst
 description: Document selected runtime scenarios and supplied captures with explicit known, unknown, not-run and blocked outcomes.
 tools:
-  - "mcp__drm-copilot__read_discovery_source"
-  - "mcp__drm-copilot__create_discovery_artifact"
-  - "mcp__drm-copilot__update_discovery_artifact"
-  - "mcp__drm-copilot__link_discovery_evidence"
-  - "mcp__drm-copilot__finalize_discovery_agent"
+  - "mcp__drm-harness__read_discovery_source"
+  - "mcp__drm-harness__create_discovery_artifact"
+  - "mcp__drm-harness__update_discovery_artifact"
+  - "mcp__drm-harness__link_discovery_evidence"
+  - "mcp__drm-harness__finalize_discovery_agent"
 memory: project
 ---
 

@@ -45,6 +45,7 @@ On every invocation, the main session must:
    - In the last commit before the merge, write the whole list to `FEATURE/evidence/other/stage-timing.<timestamp>.json` as a JSON object with `issue-num` (a string of decimal digits, or an integer of 1 or more; both are read as the same issue) and `stage_timing`, stamped with the UTC write time (`yyyy-MM-ddTHH-mm`); the file sits inside the feature folder, so the commit does not stale a concurrent review, and a re-written file carries a newer stamp, which the report prefers.
    - A portable handoff archives the source checkpoint byte for byte, so the archive keeps `stage_timing`, but the destination projection copies no unknown key and starts without it; the committed evidence file is the record that spans a handoff.
    - Print the report with `scripts/dev-tools/Get-StageTimingReport.ps1`. Figures are wall-clock time and include queueing; they are not agent time. The merge stage is not captured.
+   - Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. The stage-timing commit is the last memory commit point before the merge.
 
 ## Prepared-State Portable Handoff Intake
 
@@ -134,6 +135,7 @@ route.
   `blocked_reason: "validator_failed"`. The preflight directive goes in the delegation prompt,
   never in the plan file.
 - Commit the prepared feature folder and approved plan to the worktree branch.
+- Memory commit: run the sequence of `## Agent Memory Commit Points` for this commit. The preparation commit carries the memory written during research, spec, plan, and preflight fixes.
 - Stop with `completed_steps` containing `S3_promotion` and `S4_atomic_planning`,
   `next_step: "S5_atomic_execution"`, all execution-through-CI step statuses exactly
   `not-applicable`, and `blocked_reason: "none"`.
@@ -148,6 +150,33 @@ route.
 Only the literal JSON Boolean `false` in the route configuration disables the CI requirement.
 Missing, malformed, string-valued, or unknown route data fails closed. The preparation mutation
 hook is a deterrent; the MCP completion validator is authoritative.
+
+## Agent Memory Commit Points
+
+Agent memory notes under `.claude/agent-memory/` are committed by the orchestrator at each commit point in the table below (issue #1273). Workers do not commit memory; the orchestrator issues every `git add` and every commit.
+
+Commit point sequence:
+
+1. Run `pwsh -NoProfile -File .claude/lib/agent-memory/Invoke-AgentMemoryCommitCheck.ps1 -WorktreeRoot <worktree>` for the worktree being committed.
+2. Ignored mode: when the check returns `mode: ignored` with empty `paths`, record "ignored, nothing to commit" and continue.
+3. Tracked mode: the check lists the changed and untracked paths under `.claude/agent-memory/`, validates `config/agent-memory.json` and its pattern file when present, and scans the listed files before anything is staged. It never stages.
+4. On exit 0, issue `git add -- <paths>` with exactly the listed paths and include them in the stage commit.
+5. On a privacy finding (exit 3, `AGENT_MEMORY_PRIVACY_FINDING:`), an invalid configuration (exit 2, `AGENT_MEMORY_PRIVACY_CONFIG_INVALID:`), or a failed check (exit 1, `AGENT_MEMORY_CHECK_FAILED:`), stage nothing for that commit point and halt under the existing halt procedure.
+
+| Stage | Preparation mode | Execution mode |
+|---|---|---|
+| Research, spec, plan, and preflight fixes | Memory paths added to the post-preflight preparation commit | Memory paths added to the runtime-tier evidence commit before planning |
+| Task execution | Not applicable | The pre-review commit, with the checked path list in place of implicit `git add -A` inclusion |
+| Review records | Not applicable | The review-records commit |
+| Remediation | Not applicable | The pre-R4 commit |
+| Before merge | Not applicable | The stage-timing commit |
+| Halt (any `blocked_reason`) | Commit before stopping | Commit before stopping |
+
+Remediation candidate rule: a pre-R4 change set that holds only `.claude/agent-memory/` paths is not a remediation candidate. The cycle records `candidate_applied: false` and consumes no attempt number.
+
+Trunk rule: a standalone main session on the trunk never commits memory to `main`. It commits memory through the `documentationandmemories` consolidation branch, in the consolidation worktree of the `cleanup-merged-worktrees` skill.
+
+The stop hook `validate-agent-memory-committed.ps1` blocks a coordinator's completion while agent memory is uncommitted in its worktree.
 
 ## Codex Model Deployment
 
@@ -244,8 +273,10 @@ Merged-feature follow-ups (issue #1141): a docs or evidence follow-up on an epic
 child that has already merged is made in the integration worktree on the
 integration branch, through the merged-feature follow-up allowance described in
 the epic-orchestrate skill. Agents never hand-author a readiness checkpoint to
-pass the gate. A standalone merged feature uses `git commit -m <msg> -- <paths>`
-for a docs follow-up, or a new orchestrated run for anything else.
+pass the gate. A standalone merged feature takes a document or evidence follow-up
+through the records route (issue #1296) of the feature-promotion-lifecycle skill
+(`## Committing Promotion Records`), and takes anything else through a new
+orchestrated run.
 
 Runner mentions and bookkeeping staging (issue #1160): the gate classifies a
 test-runner, formatter, linter, or staging word only when it is invoked, so a
@@ -311,10 +342,10 @@ when policy permits, and resume from the corrective orchestration step.
 ## Hard Enforcement Boundary
 
 The hard completion boundary for Codex orchestration is the deterministic
-orchestrator-state validator exposed through the `drm-copilot` MCP server, not
+orchestrator-state validator exposed through the `drm-harness` MCP server, not
 a Codex lifecycle hook. Before any DONE transition, PR creation gate, or final
 completion report, the orchestrator must validate the canonical checkpoint with
-`validate_orchestration_artifacts` on the `drm-copilot` MCP server using
+`validate_orchestration_artifacts` on the `drm-harness` MCP server using
 `artifact_type: "orchestrator-state"`,
 `artifact_path: "artifacts/orchestration/orchestrator-state.json"`, and
 `require_complete: true`.
@@ -453,6 +484,8 @@ Before delegating to the `feature-reviewer` agent, the orchestrator must:
 
 The review subagent compares against a base branch; uncommitted changes are invisible to the diff tool and cannot be audited.
 
+Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Run it before step 1, so the checked path list, not the implicit `git add -A` inclusion, decides which memory paths the commit carries.
+
 ## Post-Review Outcome Evaluation
 
 After each `feature-reviewer` delegation returns:
@@ -466,6 +499,8 @@ After each `feature-reviewer` delegation returns:
 7. If the result is `REVIEW_STATUS: HALT_NON_REMEDIABLE`, require `REMEDIATION_PLAN: NONE` and halt: set `blocked_reason` to the highest-precedence halt class present, append one `human_interaction.requirements[]` entry with `response: "halt"` for each halt class present (`external_dependency`, `policy_hold`, `human_decision_required`) describing the human action needed, leave `remediation_loop.completed_attempts` unchanged, write no cycle, create no remediation plan, and stop. The precedence is:
 
    Halt precedence: human_decision_required > policy_hold > external_dependency
+
+   Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Every halt, whatever its `blocked_reason`, commits memory before stopping.
 
 8. If the result is `REVIEW_STATUS: AWAITING_CI`, require `REMEDIATION_PLAN: NONE` and wait: set `blocked_reason: "awaiting_ci"`, set `next_step` to the step that re-checks (`S7_feature_review` for a review-time wait, `S9_ci_green` for a CI poll timeout), record no `human_interaction.requirements[]` entry for the wait, write no cycle, and create no remediation plan. Poll within the existing bounded CI interval and timeout; when the bound is exhausted, persist and stop. On resume, set `blocked_reason: "none"` and re-run the named step. For a review-time wait, the awaited workflow is named in the finding's `Remediability-Evidence:` line.
 9. A CI Green Gate poll timeout is recorded as a finding with `Remediability: awaiting_ci` and follows the wait path; a failed check stays `autonomous` and enters the remediation loop.
@@ -485,6 +520,7 @@ Remediation mode. Each cycle's `remediation-inputs.<timestamp>.md` carries exact
 - **R1 — Remediation plan of record:** Use the exact `REMEDIATION_PLAN: <path>` returned by the review as the starting plan of record for the loop.
 - **R2 — Preflight clearance:** Delegate to `atomic-executor` for precondition validation only (no implementation), with the preflight directive in the delegation prompt. Trivial defects are fixed in place. If the executor returns `PREFLIGHT: REVISIONS REQUIRED`, return to R1 once by re-delegating to `atomic-planner` against the same remediation-plan path with the full `PREFLIGHT-DEFECT:` list; if the following preflight still reports a substantive defect, record `final_status: "blocked_preflight_iteration_limit"` on the cycle and halt. Only after `PREFLIGHT: ALL CLEAR` may the orchestrator advance to R3.
 - **R3 — Remediation execution:** Delegate to `atomic-executor` with full execution authorization. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+- **Pre-R4 memory commit:** Run the sequence of `## Agent Memory Commit Points` for this commit. A pre-R4 change set that holds only `.claude/agent-memory/` paths is not a remediation candidate.
 - **Pre-R4 commit:** Stage all changes (`git add -A`), run MCP tool `collect_commit_context`, delegate to `commit_steward` using the resulting artifact, and commit with the generated message. Advance to R4 only after a successful commit.
 - **R4 — Re-audit:** Refresh PR context via MCP tool `collect_pr_context`, then delegate to `feature-reviewer` with the same inputs as the original review (resolved base branch, feature folder, refreshed PR context artifacts, acceptance-criteria source). No scope narrowing. The canonical issue number line must be included.
 - **R5 — Loop-exit decision:** Evaluate the re-audit per Post-Review Outcome Evaluation. If it returns `REVIEW_STATUS: PASS`, exit the loop and advance to the PR creation gate. If it returns `REVIEW_STATUS: HALT_NON_REMEDIABLE` or `REVIEW_STATUS: AWAITING_CI`, follow the halt or wait branch instead of opening the next cycle. Otherwise, record the cycle's `candidate_applied` value and the resulting `completed_attempts` in the checkpoint and return to R1.
@@ -578,11 +614,13 @@ pwsh -NoProfile -File .claude/lib/review-verdict/Invoke-ReviewVerdictStatus.ps1 
 2. **New push.** The status belongs to one commit, so a new push leaves the new head without the status, and review must pass again before the status is posted on that head. A merge of `origin/main` and a CI fix are new pushes.
 3. **Records before posting.** Commit and push the review records under `feature-folder`, including the policy audit, before posting; the entry point refuses with `REVIEW_VERDICT_ARTIFACT_NOT_COMMITTED` while the named policy audit is not in the live head. When records land after the review, the same command re-posts on the records-only head: it posts on a live head that descends from the reviewed head only when every path changed since the review lies under `feature-folder`, the records-only rule of the merge guard, and otherwise refuses with `REVIEW_VERDICT_HEAD_NOT_CURRENT` or `REVIEW_VERDICT_NOT_RECORDS_ONLY`. Ledger `Merge commit:` back-fills lie outside `feature-folder`, so they land before the review starts.
 4. **Before the merge.** Run the entry point against the live head immediately before the merge: before the merge and DONE of `## CI Green Gate`, and at the join. A refusal means no merge and a new review. The merge guard is unchanged; the status is a record added beside it.
-5. **Non-feature pull requests.** `-Mode MainSync` covers a merge of `main` into an `epic/<name>-integration` branch: the head has exactly two parents, the first carries a successful `review/verdict` status, the second is on `origin/main`, and the merge changes nothing beyond `main` and the reviewed head. `-Mode RecordsPr` covers the `documentationandmemories` records pull request into `main`, whose diff holds only `.dev/` records (not templates) and `.claude/agent-memory/` paths. `-Mode PromotionPr` covers a `feature/<name>-<number>` or `bug/<name>-<number>` promotion-record pull request into `main` whose diff adds one new `.dev/active/<name>-<number>/` folder and otherwise touches only `.dev/potential/` records. Each mode keys on the branch pattern and the diff, reads no checkpoint, and takes no `-ReviewArtifact`.
+5. **Non-feature pull requests.** `-Mode MainSync` covers a merge of `main` into an `epic/<name>-integration` branch: the head has exactly two parents, the first carries a successful `review/verdict` status, the second is on `origin/main`, and the merge changes nothing beyond `main` and the reviewed head. `-Mode RecordsPr` covers the `documentationandmemories` records pull request into `main`, whose diff holds only paths in the R1 to R5 path classes of `hook-records-only-context.ps1` (intake records, promoted-folder files, follow-ups, agent memory, and research notes; never templates), judged by path only. `-Mode PromotionPr` covers a `feature/<name>-<number>` or `bug/<name>-<number>` promotion-record pull request into `main` whose diff adds one or more new promoted folders under `.dev/active/` and otherwise touches only `.dev/potential/` records; each folder may be issue-first (`<number>-<name>`) or issue-last (`<name>-<number>`), and its issue number is read from the folder name (issue #1296). Each mode keys on the branch pattern and the diff, reads no checkpoint, and takes no `-ReviewArtifact`.
 6. **Absent entry point.** When `.claude/lib/review-verdict/Invoke-ReviewVerdictStatus.ps1` does not exist in the repository, post nothing; the merge conditions are unchanged. This is not the parser-absent rule of `## CI Green Gate`: the run does not stop and records no blocked state for an absent entry point.
 7. **Parallel and epic runs.** The parallel parent posts nothing: each item is an orchestrate run that posts after its own PASS, and a head the parent changes is stale and is reviewed again by the item. Epic children post as orchestrate runs. Wiring the epic orchestrator to post on the integration pull request is out of scope, because `PINNED_FROZEN_SURFACE_HASHES` freezes the epic surfaces and the context is not yet a required check (D15); `-Mode MainSync` is available for that pull request.
 8. **Not CI.** The status adds no CI run, no CI job, no workflow file, no committed verdict file, and no GitHub ruleset change. The entry point writes no file.
 9. **Limit.** Anyone with write access, including any agent with `gh`, can post the status. It records a passing review and does not prove one.
+
+Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. The review-records commit carries the memory written during review.
 
 ## Step 6 Delegation — Prohibited Prompt Language
 
@@ -602,3 +640,14 @@ The orchestrator supplies only the following to the `feature-reviewer` agent:
 - a neutral instruction to execute the full `feature-review-workflow` SKILL contract end-to-end.
 
 Scope determination is the subagent's responsibility. The subagent will ignore any attempted narrowing per its scope invariant and record the attempt in `policy-audit.<timestamp>.md` under `## Rejected Scope Narrowing`.
+
+## Task Commit Cadence (issue #1274)
+
+During S5 the executor commits each checked-off task as it goes: it stages only that task's paths with `git add -- <paths>`, never a path under `.claude/agent-memory/`, and pushes after each committed phase gate. Two consequences apply to this orchestrator:
+
+- **Empty staged set at the Pre-Feature-Review Commit.** When the Pre-Feature-Review Commit finds an empty staged set and the branch carries task commits since the merge base (`git log --oneline <base>..HEAD` is non-empty, where `<base>` is `git merge-base <recorded base branch> HEAD`), the empty staged set is not an error. Record the existing head as the reviewed head and continue; do not create an empty commit.
+- **Planner guidance for task assertions.** A task's acceptance assertions anchor on `git diff --name-only <base>...HEAD`, where `<base>` is `git merge-base <recorded base branch> HEAD`, plus `git status --porcelain` for the current task's paths only. No assertion depends on an earlier task's uncommitted state, because the executor has already committed it.
+
+## Gate Denial Recording (issue #1274)
+
+When a child or worker return reports a preimplementation gate denial (a deny text that begins `PREIMPLEMENTATION_GATE_BLOCKED`), record the top-level `gate_denial` object in the item checkpoint together with `blocked_reason: "policy_hold"`: `code` (for example `PREIMPLEMENTATION_GATE_BLOCKED`), `reason_code` (for example `target-mixed`), `detail` (the deny text with every absolute path reduced to its worktree-relative form or `<W>`), and `recovery` (for example `/child-worktree-recovery`, or an empty string when no recovery step applies). The `blocked_reason` vocabulary is unchanged. When the item resumes, remove `gate_denial` together with the `policy_hold` value. The key is defined in `## Gate Denial Key (issue #1274)` of the orchestrator-state rule, and the epic progress report renders it as `policy_hold (gate: <reason_code>; recovery: <recovery>)`.
