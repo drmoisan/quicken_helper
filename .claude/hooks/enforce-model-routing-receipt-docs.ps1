@@ -34,7 +34,7 @@
 
 .NOTES
     PowerShell 7+. Claude only; mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/. A policy-level control, not a security
+    extensions/drm-harness/resources/claude-customizations/. A policy-level control, not a security
     boundary. Call-time dependency: Test-CleanupConsolidationRelativePath (hook-cleanup-context.ps1,
     which the gate loads).
 #>

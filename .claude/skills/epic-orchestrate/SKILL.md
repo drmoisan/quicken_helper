@@ -133,7 +133,7 @@ function of the DAG.
 6. At epic completion (every feature in the final wave has `merge_status: "merged"`),
    `epic-orchestrator` drives a final PR merging `epic/<epic-slug>-integration` into `main`,
    delegating PR authoring to `Agent(pr-author)` and refreshing context via
-   `mcp__drm-copilot__collect_pr_context`. `epic-orchestrator` runs the same S9 CI-green
+   `mcp__drm-harness__collect_pr_context`. `epic-orchestrator` runs the same S9 CI-green
    procedure (`pwsh -NoProfile -File .claude/lib/ci-gate/Invoke-CiGateParser.ps1`) directly against this PR, records
    the result under the epic checkpoint's `epic_merge_pr` object, then executes
    `gh pr merge --merge` once green, gated by `enforce-epic-merge-gate.ps1`. Under a merge queue
@@ -155,6 +155,14 @@ When a feature carries `cross_epic_depends_on`, `epic-orchestrator` runs
 `Invoke-EpicCrossReadiness.ps1` with `-Mode main` before step 6 opens the integration-to-main PR;
 on release the main sync runs first (step 3), and the check is re-run immediately before
 `gh pr merge` (`## Cross-Epic Dependencies (cross_epic_depends_on)`).
+
+Agent memory (issue #1273): `epic-orchestrator` commits its own `.claude/agent-memory/` notes on
+`epic/<epic-slug>-integration` in the integration worktree with each status-document or sync
+commit, after each child merge (each fan-in commit), and at halt or completion, using the
+commit point sequence of `## Agent Memory Commit Points` in the `orchestrate` skill
+(`Invoke-AgentMemoryCommitCheck.ps1`, then `git add -- <paths>`). Ignored mode records
+"ignored, nothing to commit" and continues; a privacy finding or invalid configuration stages
+nothing and halts. It never commits memory directly to the trunk (`main`).
 
 ## Merge-on-Green Kickoff Parameter
 
@@ -250,7 +258,10 @@ judgment-based `complexity_band`, records `complexity_assessments[]` and `model_
 and resolves each delegation's model tier under the given `fable_policy`. The two canonical, tested
 reference implementations are `.claude/lib/model-routing/ModelRouting.psm1`
 (`Get-ComplexityFloor`) and `.claude/lib/model-routing/ModelRouting.psm1`
-(`Resolve-DelegationModel`). Default `fable_policy` is `disabled` when the marker is absent.
+(`Resolve-DelegationModel`). When the marker is absent, the value is `model_budget.fable_policy`
+in `config/orchestration-routing.json`, the single authority for the default. Every child
+delegation prompt carries the resolved `model_budget.fable_policy: <value>.` line, and the
+coordinator never omits it.
 
 When `epic-orchestrator` itself spawns `Agent(orchestrator)` or `Agent(pr-author)`, it applies
 the same per-delegation resolution and passes `model` equal to the routing receipt's `model` on
@@ -332,6 +343,13 @@ Procedure, triggered by S9 step 6's merge failure:
 6. A resolved conflict produces a new child head, so S9 runs again against it, and the fan-in
    merge is accepted only with a green `CI` run on that new head (issue #1130).
 
+Additive index pass (issue #1273): when the conflicted file list names
+`.claude/agent-memory/**/MEMORY.md` index files, those files are resolved through
+`mcp__drm-harness__resolve_additive_index_conflicts` before the conflict halts or enters the
+remediation loop. Note files are never passed to it, and a same-note conflict follows the
+existing conflict procedure. Until the installed extension carries the tool, today's procedure
+runs unchanged.
+
 Fast mode (issue #1246): a conflicting direct merge is never resolved on the integration branch.
 The epic orchestrator runs `git merge --abort` in the integration worktree, records
 `merge_status: "merge_conflict"` for the child, and resumes the child at S9 with the conflict as a
@@ -358,7 +376,7 @@ cross-call/conversation-state visibility.
   epic checkpoint through `WorktreeRunResolution.psm1`. The hook starts no Python process. Parity
   with `validate_epic_orchestrator_state_text` is pinned by the shared fixtures under
   `tests/fixtures/epic_wave_barrier/`, and the Python validator remains the authority used through
-  the `mcp__drm-copilot__validate_orchestration_artifacts` call. It checks only a dependent feature
+  the `mcp__drm-harness__validate_orchestration_artifacts` call. It checks only a dependent feature
   that is treated as started: one with a string `worktree_created_at`, or with a `merge_status`
   other than `not_started` (a missing or non-string `merge_status` counts as started). It appends
   exactly one error per violated dependency edge. When the dependency's `merge_status` is not
@@ -645,7 +663,7 @@ and `gh pr view --json state,mergedAt,headRefOid` — the checkpoint is a cache 
 state, not the source of truth.
 
 Validate the checkpoint through the
-`mcp__drm-copilot__validate_orchestration_artifacts` call with
+`mcp__drm-harness__validate_orchestration_artifacts` call with
 `artifact_type: "epic-orchestrator-state"`, supplying the `require_complete` argument on
 that same call at the completion gate. The validation is implemented in
 `scripts/dev_tools/validate_epic_orchestrator_state.py`.

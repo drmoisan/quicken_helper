@@ -23,7 +23,7 @@
     ".agents/skills/atomic-plan-contract/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "e185b118176b6d74413d764bf379024171964b7acff13c08178bebefe934160a"
+      "sha256": "7a256f776b0ee32955591592e72362532d0e85e59f533a3133fad51fd065e3cd"
     },
     ".agents/skills/atomic-plan-contract/references/standard.md": {
       "layer": "shared",
@@ -43,7 +43,7 @@
     ".agents/skills/commit-message/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "8f69e12d849277f34985f64a9ca9cd73cb131e3f3e1a8dc2c9330a3fd82a7012"
+      "sha256": "4bda438761f68138868f3baee70f4adf8945170f318d20443812699db93d21e3"
     },
     ".agents/skills/commit-message/references/standard.md": {
       "layer": "shared",
@@ -53,7 +53,7 @@
     ".agents/skills/csharp-change-budget-router/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "f56111a8a952860d7ddf8d96a67b1dc32c03be4637f827281e1398ea0be20ada"
+      "sha256": "fe1582163f3c8854365b492f980c4a855f35f18ee42a0b2a8f0f1ef930363ba6"
     },
     ".agents/skills/csharp-change-budget-router/references/standard.md": {
       "layer": "shared",
@@ -313,7 +313,7 @@
     ".agents/skills/epic-orchestrate/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "831b30b5627f96dd0f6782118e11f2dd4107b856cd3ddc78886ac317a2206277"
+      "sha256": "e285128a6c0a8e75a1ca7b907623aab9006842ab5f435fb5d85f06f577113517"
     },
     ".agents/skills/epic-orchestrate/references/standard.md": {
       "layer": "shared",
@@ -323,7 +323,7 @@
     ".agents/skills/epic-plan/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "f0e9fcac2b6f0f253545f9990ea22beff63eaeeeca0a0368f2e9a445e0251d01"
+      "sha256": "b5c2e417c9f00dd11916828130762e0e5f99e0083291c1e0435fc89a2c115eb0"
     },
     ".agents/skills/epic-plan/references/standard.md": {
       "layer": "shared",
@@ -353,7 +353,7 @@
     ".agents/skills/execute-hard-lock/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "0b2df584e515b35bf878de1b47a0cdfb6b82c2860e1d0f9140d84525e940d04b"
+      "sha256": "0ddf75492bdacc260ac7ff138dddcd8da000b7d25e53cdc83c8cd76bc2dc4e0a"
     },
     ".agents/skills/execute-hard-lock/references/standard.md": {
       "layer": "shared",
@@ -363,7 +363,7 @@
     ".agents/skills/execution-environment/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "e6d1be3552c06d4ce5e09dc4f95728b7db65d9ba8d06cfd9c00ebfab56175dc2"
+      "sha256": "e352c3b750e13340343ecffdc751cc10cf982dc57da528eda6ed476bf013789e"
     },
     ".agents/skills/execution-environment/references/standard.md": {
       "layer": "shared",
@@ -383,7 +383,7 @@
     ".agents/skills/feature-promotion-lifecycle/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "fad1bd2ac089179a4d3dbc74e0f85a303a486e6a79f69a74023ca0419f37a008"
+      "sha256": "672307fea8a6ccb844b9eea17516220b4b2720d46010d52b7d1e1941513db540"
     },
     ".agents/skills/feature-promotion-lifecycle/references/standard.md": {
       "layer": "shared",
@@ -498,7 +498,7 @@
     ".agents/skills/orchestrate/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "4a5e4c87e4cee19ce275ee047fdd0fc3d2b1fb8783ff4f570488189400e1a77c"
+      "sha256": "fb10e54ed1b31520f336e6589792d78e759577f4f53879b345d466a09cb36c7a"
     },
     ".agents/skills/orchestrate/references/standard.md": {
       "layer": "shared",
@@ -508,7 +508,7 @@
     ".agents/skills/owner-directives/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "85b54d4b5d3210294fc1f0ebc5d7a6fb3709ea30e5573eba7d6298efe8341f6f"
+      "sha256": "3f46fd5bc3bffe9b27c72dfe24af7ef1eecf3ff7676c30b7c37a59b6cc072976"
     },
     ".agents/skills/owner-directives/references/standard.md": {
       "layer": "shared",
@@ -518,7 +518,7 @@
     ".agents/skills/policy-audit-template-usage/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "33e1e2aae4c963eb4ade559f5b6dfd39fd9d95cd5555474986b5756e94261d4d"
+      "sha256": "6284f9a3a0aedf4d57bba585a1e650ab13be66db4963aee81e7b4e8fd83d64a7"
     },
     ".agents/skills/policy-audit-template-usage/references/standard.md": {
       "layer": "shared",
@@ -538,7 +538,7 @@
     ".agents/skills/powershell-change-budget-router/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "6fa856e3f692e8131fbe4e65b3aebb5a8d527fab36a35656f8bef3b51638a2ac"
+      "sha256": "130a0feb2aabd4da8e00fe5bc47bbe0f4e99fb7a6c6ed6f341d69f7d9c8e981d"
     },
     ".agents/skills/powershell-change-budget-router/references/standard.md": {
       "layer": "shared",
@@ -558,7 +558,7 @@
     ".agents/skills/powershell-qa-gate/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "8c810036469b0c7e9374572eea53d80783cde88dfbcb507a0addc5264bdc30ee"
+      "sha256": "bfafd1b05e051fa40dd70abda0acf31f6e145184a8f37afbdb08e4719d027921"
     },
     ".agents/skills/powershell-qa-gate/references/standard.md": {
       "layer": "shared",
@@ -568,7 +568,7 @@
     ".agents/skills/pr-author/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "ff62987c8e198794c98e2b23ea92b603be5324fd7c3fb013cc2af648cf152627"
+      "sha256": "af68b3fada6157495a045991cf61868eb04b0abb57cb488da6813d041495ad6a"
     },
     ".agents/skills/pr-author/references/standard.md": {
       "layer": "shared",
@@ -578,7 +578,7 @@
     ".agents/skills/pr-base-branch-merge-base/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "2bbd468b4fd17cc4a8a64c69d9f56c128cfcdf071289b99ef2a17295947c7aed"
+      "sha256": "a5b74c30226e6b8df3b8ce6b19fc23667866b56f6e882ac16749b40de5d2e40b"
     },
     ".agents/skills/pr-base-branch-merge-base/references/standard.md": {
       "layer": "shared",
@@ -598,7 +598,7 @@
     ".agents/skills/push-down-integration/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "7a43116e8845a7e90acd8f7ec9bfbb1d6c0825d25ca4765079d10cf6177dc79c"
+      "sha256": "6bd06a8ced51cfbb4214e672e400e3ae402ee6de5a1dcddb51f5eaee6f810bab"
     },
     ".agents/skills/push-down-integration/references/standard.md": {
       "layer": "shared",
@@ -608,7 +608,7 @@
     ".agents/skills/python-change-budget-router/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "2e02f97c7ed06dd69dfb8b3f1e38875282ae8d437bc4f256d3434370584a6994"
+      "sha256": "356e0277224473cd07e7bf7ce11ffcae8cbe679bf7e2909b4c07abce3d59b144"
     },
     ".agents/skills/python-change-budget-router/references/standard.md": {
       "layer": "shared",
@@ -638,7 +638,7 @@
     ".agents/skills/remediation-handoff-atomic-planner/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "335dcdf1be9a63b05cdaa236a81c832f5d7a0ae46184a061c123800a5931802b"
+      "sha256": "6aebab3389c33e0aae89cac486904bdbad963c51b9bf1c81ba7fa09da7f8d9eb"
     },
     ".agents/skills/remediation-handoff-atomic-planner/references/standard.md": {
       "layer": "shared",
@@ -708,7 +708,7 @@
     ".agents/skills/test-execution-policy/SKILL.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "838026fe39ceff6611311965f4716a2a7e72bd51542bdf9fc177e925640a1910"
+      "sha256": "6d82ecc8fac5bb1ea5b905bd73ecc9874e00de9a1abec1340057443676ab39b0"
     },
     ".agents/skills/test-execution-policy/references/standard.md": {
       "layer": "shared",
@@ -803,12 +803,12 @@
     ".claude/agents/atomic-executor.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1d9b774f4db439e37f1a2103bf220e43ba200addc9a98b1fda02ead375158452"
+      "sha256": "1f95e3a97464c403db1856b566223e80c6c7ec10939c3602ecd84fbcbf543f02"
     },
     ".claude/agents/atomic-planner.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "cba93a3467d72642d839a9fd1a9eb6572de34c20a92eb7b8d936d9e16778f2b1"
+      "sha256": "0d8ddf1a9a3fb575267fbeef912e09072061f44838e06e192c2840a7e83a5622"
     },
     ".claude/agents/commit-message.md": {
       "layer": "claude",
@@ -818,37 +818,37 @@
     ".claude/agents/discovery-capability-sentinel.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "f68b315f63421a8bd5ef611faa5d2561f40aa918a6359195c280d763fdc0834e"
+      "sha256": "413f28a6793ce62dd0cc1e83361a2edf54287b4a98a0dc4c38cfd81f3f84003e"
     },
     ".claude/agents/docs-architect.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "9cb0bf72d5365048481e771ca297bca1bfa1a9451fa4c0cfbc89544e2f472484"
+      "sha256": "4408795865000c3e3bd2aa85ca74971454df4fa40b0a9439bc1edb38a2860145"
     },
     ".claude/agents/docs-author.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "addbc05d791e03d1150edae69408752bfcbfaa207459939095ae0dd13b70a86c"
+      "sha256": "0cda835dd10b1eafc0c108f8e15a1caf6b66c1b49e186c62e2a88727f282f125"
     },
     ".claude/agents/docs-coverage-reviewer.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "0a3f1433171ba960ed479ce7c746590575993a2286882132e120b787ceb2c616"
+      "sha256": "2df87e340e10e3d9f80b60c2d08b94912e0b9e8a000d9156079f61d4211ea615"
     },
     ".claude/agents/docs-reconciler.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "094c8776648287e505f336e6a4c4fe51dd35451abdc2dd27d792d2aa5cf90dc6"
+      "sha256": "2687865b64bb860a0c8dc70612a090bda6bbbcc94d08a277c5faa504296a946e"
     },
     ".claude/agents/epic-orchestrator.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "47c4c5925c0ecbd53bcbbcab9672355826b971052939d3a81d2c7b82b00b549f"
+      "sha256": "af67b4070bdfed9065e98c3a85c904e4eb5e385b7ba4f1aae1eeff3ccf0f3350"
     },
     ".claude/agents/epic-planner.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "835ca9a672df160ba3bde3680073b2041e328bf3ad2aef68b309aca5c804bdbf"
+      "sha256": "54405d45653f6d5ee6137776b004ef0d6e598509c76e1a20af9ef53ce35f97c4"
     },
     ".claude/agents/epic-review.md": {
       "layer": "claude",
@@ -858,7 +858,7 @@
     ".claude/agents/feature-review.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "edd17ac7537d66d830506658b1e51be014e974955a5f44931135a3646690c559"
+      "sha256": "a7b3abc3817d05b06a1c18c93cecadd0e28f6391cb7c43b328d5746501db5c8b"
     },
     ".claude/agents/human-exception-runbook.md": {
       "layer": "claude",
@@ -868,32 +868,32 @@
     ".claude/agents/legacy-parity-analyst.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "35a6faeab7abfdf592c00700ac04145d0f557f1c9951fb85d0485308887b823c"
+      "sha256": "0ba4114ceaf8522c20ffc50fb4acc4d9c23fc945c59306a505b2f1560c3f5658"
     },
     ".claude/agents/migration-coverage-reviewer.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "d4b62743628d84e8ead2d700880bd33167f73ec6ac999ed0e9d3353ed87f711b"
+      "sha256": "0d303cabc2798acf87419c87bad555b28477505b826ada58a05cd844d92657cd"
     },
     ".claude/agents/orchestrator.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "df056d24a9504362af055d00282f87e79bbff70fbb2185432cec7c312ba782a6"
+      "sha256": "901b42453d0114192878dab2391eac5ef962b0a8abb30597d793f5068aaaaccf"
     },
     ".claude/agents/parallel-orchestrator.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "30cad3a16c97a03f746470a1f23ed9c00a3c6a54d729941da966aa212cd7a5a9"
+      "sha256": "3b4ed9dbddf83bd7e50b532c2729d0c7e092ea99e33a77a69daf1686d38cdbda"
     },
     ".claude/agents/parallel-planner.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "824945d5a0d64c06f5bc065093d6821f4f41bdaf5a079eedfdc7b997a3e87f7b"
+      "sha256": "3c327084f99cd253c213e5577f47ac5618249a638526b1cf2ff751380e9b1301"
     },
     ".claude/agents/powershell-typed-engineer.md": {
       "layer": "claude",
       "pack": "powershell",
-      "sha256": "d9d477ab5d66541753956d3bde6dc86a000882e7d1569175a95e0eced392191f"
+      "sha256": "694d69b2904cb50031f67dedd49b25e8cb34881d3c03805b4ec02c8664a84d8d"
     },
     ".claude/agents/pr-author.md": {
       "layer": "claude",
@@ -913,12 +913,12 @@
     ".claude/agents/requirements-reconciler.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "9e406a8b359fae11cdd8ad9fa110755b7ad07c2f48463bd1549faa716adbd67c"
+      "sha256": "e1bb22e5e58b50c643a93250cfa3db4bb83d856175a089e6f328fb0a6792e4db"
     },
     ".claude/agents/runtime-characterization-analyst.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "666cc0f1818d1ec27f4b5fc433a0aec3defa4fcd03b36b47e5c56490c9517b39"
+      "sha256": "c0b83dbd9050ef2b670eeba638d3cbfb1c058f968f50926ca734140c2e33e819"
     },
     ".claude/agents/staged-review.md": {
       "layer": "claude",
@@ -963,7 +963,7 @@
     ".claude/hooks/docs-role-contract.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "996e6ffe1e25d95f3add325db85fb8c83162152760600a02bccd9a6f473d8dd8"
+      "sha256": "6cc56f3ee95f19fde614b2a61ef51a37dbe5fb783e12e110ec7937d5ac674001"
     },
     ".claude/hooks/enforce-batch-budget-route.ps1": {
       "layer": "claude",
@@ -1008,7 +1008,7 @@
     ".claude/hooks/enforce-docs-role-write-scope.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "3e045baba4ad08fef7bc2fa38766a7da9f6b4f7d49abbd678ac2808d1ae021ee"
+      "sha256": "e7637a817252f3f6a121a57c0bb2e5d814fcf9b3d94134123f7cd7f216e58466"
     },
     ".claude/hooks/enforce-epic-invocation-origin.ps1": {
       "layer": "claude",
@@ -1048,17 +1048,17 @@
     ".claude/hooks/enforce-epic-merge-gate-release.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "fb22d8ae1382d8068c14792ba08ac58debbaed5bcb3c271cbd696cebbc269b80"
+      "sha256": "c9e3c5ef3e389289cace8bee81e28819a00062d75992893976dc918aa095558b"
     },
     ".claude/hooks/enforce-epic-merge-gate-resolution.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "a2eee93306d201a80a8e7bf524ec50b4c4b6534f064ac00f6f02115be8a5f53c"
+      "sha256": "5bf2b372934c146cd8cb48cf719d5b95143df851ee2eecf28a38ee2b5484a7c9"
     },
     ".claude/hooks/enforce-epic-merge-gate-review.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "55caa98641ab480200b14f99a31fb7b9fea0512c5ac503638997f2f1186f0f10"
+      "sha256": "1397d5142f2c16271c2515bb64a975dcf79ea8c03cd6769930d5914aebe77109"
     },
     ".claude/hooks/enforce-epic-merge-gate.ps1": {
       "layer": "claude",
@@ -1073,7 +1073,7 @@
     ".claude/hooks/enforce-epic-worktree-removal-gate-resolution.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "6afa0e9d955c7bb53bd12d71a364a6fc087f3cfb4afb4f1c1ecdfa9468702400"
+      "sha256": "ccebbcab3660aa5944bcf5c69efd5360d3cb6cc4314d8ecd8d75948d10079888"
     },
     ".claude/hooks/enforce-epic-worktree-removal-gate.ps1": {
       "layer": "claude",
@@ -1103,27 +1103,37 @@
     ".claude/hooks/enforce-model-routing-receipt-docs.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "125d4210a39309d71d6dcf2bd51d67c03cab4ddc86c6e1f846940e18c5ed8d74"
+      "sha256": "3d5e4991c9e690c4401797ff64495ec1cd261cc7c42805a34a35934fdb6e44ac"
     },
     ".claude/hooks/enforce-model-routing-receipt-parallel.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "af7a72afb7431c66312572e070401fdb07001bb9448dffe5896d706f737d6781"
+      "sha256": "4be0d04a64ee1d0796e82f1520ca61127c6370099a865cb07b2d9e143fb9f62a"
+    },
+    ".claude/hooks/enforce-model-routing-receipt-records.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "c38baee2c8d0b9a2b53618207a70c6017003d32d46f286cb8921502895194219"
     },
     ".claude/hooks/enforce-model-routing-receipt-release.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "171bb625f3decbb81c2521eeb78b79650de1b6a8e7efb4cefe706f9b3fb87eb9"
+      "sha256": "dd8925c7f70933b0878202fc2c770f7fb0b572763486db97ef28a70931305845"
     },
     ".claude/hooks/enforce-model-routing-receipt.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "e0ea1336a045ad8ebb8e981e0c891033158186387f03a09b1bbca98a923620af"
+      "sha256": "6b2c4f4e4daaf914088eaa85919faee26cc2c4efc14163a875c62781ba54261c"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-bookkeeping.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "bb0c5e848c7b4deb8bc776dc6658d902fdbbe712a281511f4eddaefade161173"
+      "sha256": "76897b7d72a08040eb4b5176c2dee55ef5f70f4553d80b5e6c4fe4000c0fd8f7"
+    },
+    ".claude/hooks/enforce-orchestration-preimplementation-gate-child-recovery.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "8f389c632c6506c62f1a947255ee97ec2c672af7bfd489692336edef9a0ad338"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-classify.ps1": {
       "layer": "claude",
@@ -1138,7 +1148,7 @@
     ".claude/hooks/enforce-orchestration-preimplementation-gate-commands.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "588836fb03c2dda9c6fddf967858d3c497a0a4b12d4d3934f2f600b033e91e83"
+      "sha256": "85604004684d87e10c6ea65ad8491a28eaeffbe53c20cbab63a4ea5eb7718ebf"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-docs.ps1": {
       "layer": "claude",
@@ -1148,12 +1158,12 @@
     ".claude/hooks/enforce-orchestration-preimplementation-gate-epic-scope.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c33363461d2552b2ea50942c299fc3c9b8682137b7d1d64480922befc740ca9a"
+      "sha256": "8395f1ebe78de0a353222f8cf75c85d1e4e47b83c37fd5f26c46c27df6051086"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-helpers.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "dce33121eb86734a3168ff793ef1bddb114608befbeb1b227015118d5e271687"
+      "sha256": "7be87829de9400aaa017430f1975edb75462c7a924ee16a8f424258fc9877ae9"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-modes.ps1": {
       "layer": "claude",
@@ -1168,17 +1178,22 @@
     ".claude/hooks/enforce-orchestration-preimplementation-gate-parallel-records.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "13f36869c4401ef5b43314777b5404cddfd0579c92c1d6423c7539de13025319"
+      "sha256": "4c219e7cbf4ed4f5764fa80d3910b21212bbc209e1cee83bf68675f8565ddc1f"
+    },
+    ".claude/hooks/enforce-orchestration-preimplementation-gate-records.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "370d04f75cc037b246c1b8537c429caa5e9444de1fc4e5e75f3f80e1f5e30089"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-release-receipt.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "03f6bfeffda267594bffc892c0dbb0a68cc9f1cbb9bebb0a32fa2026d2820b63"
+      "sha256": "f2db1804bcc0262ea7fd084d3ebc24178d4493ddc5d41e9fb03446abb26f1f4d"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-release.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "0f461b40b053bdafe047d5cdad81bbf281af2330ec7fa7b6b4580029a088d832"
+      "sha256": "180eedb8967f9ff97459390221db013046d678e295ce8e519fdeb341c6da8d13"
     },
     ".claude/hooks/enforce-orchestration-preimplementation-gate-targets.ps1": {
       "layer": "claude",
@@ -1188,12 +1203,12 @@
     ".claude/hooks/enforce-orchestration-preimplementation-gate.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "08c741fd7c4e0c4daa36ca7332de17222cef0e5a1a1516d595411cd818499d15"
+      "sha256": "b06922a21658bad2ede835e2dd24fe1cc575053255d5ac60a660aa5c569754d3"
     },
     ".claude/hooks/enforce-owner-directive-pass-down.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "3f1b6c40e73d347d9bfbea31dfbef65d381340c8e82f39e68949219f5e4628d3"
+      "sha256": "7810dbbb31340a7f0166af25220a9cf5caf94abe047b6cde24b95f9fac7604c8"
     },
     ".claude/hooks/enforce-parallel-abandon-gate.ps1": {
       "layer": "claude",
@@ -1238,27 +1253,27 @@
     ".claude/hooks/enforce-pr-author-skill-helpers.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7b751508417f484bf7dbf25ca8fcaccc4463399ce93fb6c0b44e8efa86f93a40"
+      "sha256": "aa71d73ce233c4a0d132da1f4b0b862a1230ce9b81e457fa5b4e80d18ca8d847"
     },
     ".claude/hooks/enforce-pr-author-skill.artifact-root.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "8ad849dffdbf24953b7528a245d4dc962f296461481a2a5df317ed62f052329b"
+      "sha256": "264d900bd6800c086bce8f3825a87819f71601db3c8f15b69834859543433b09"
     },
     ".claude/hooks/enforce-pr-author-skill.cleanup.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7be30169a21a2691eed68bf15685589d38e2ca1af2edd1e77a9eb38467ff830b"
+      "sha256": "318ef5803238f1ed7b2432de51bb0ba659ef0e8393b2d12588f05597faa23d7e"
     },
     ".claude/hooks/enforce-pr-author-skill.current-branch.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "069e13760925a9d7ba683abd7d46bcdf1b22cbb146df1a10a36cd215851543f7"
+      "sha256": "6836f3338cc9da4334d02338d833e53c4d2605cd759e6355d73ff0e1c145fed3"
     },
     ".claude/hooks/enforce-pr-author-skill.docs-only.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "aeae2c367caddda36f156b63b4d51956ce225ecc6c9dd7ea916b526c5a96b3cc"
+      "sha256": "746d38bd0815647742bd5f18fe59a0d08bfff3459bb76678baf605974fe3f0dc"
     },
     ".claude/hooks/enforce-pr-author-skill.epic-base-branch.ps1": {
       "layer": "claude",
@@ -1268,12 +1283,12 @@
     ".claude/hooks/enforce-pr-author-skill.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "99c938f83a2870a77160705a03027142eb490875e4e75c0cb53d7494fb9596c2"
+      "sha256": "d8a26dff91ae7ae5a05d8726800ddf9221104daefe3764b5a4213ebf60d37bc0"
     },
     ".claude/hooks/enforce-pr-author-skill.release.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "fa722ba5491ad8385b22951ebdec09cbd2f3449088e90bee970f4d6b3ed1f7c8"
+      "sha256": "69eacb842f2ba44895a8d5d5826ebb8fef800931ef303f681df4351862b77238"
     },
     ".claude/hooks/enforce-prd-feature-before-planner-helpers.ps1": {
       "layer": "claude",
@@ -1288,7 +1303,7 @@
     ".claude/hooks/enforce-promotion-mcp-only.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "14fbb123e5ce329eb9d1010b5343554c7aef686a892125720300d05ce63ab7b8"
+      "sha256": "e8f6777473326900ac73ee56f3cc894d5a2b8e4f71e02cf837ade34304ccb84b"
     },
     ".claude/hooks/enforce-python-batch-budget.ps1": {
       "layer": "claude",
@@ -1298,7 +1313,7 @@
     ".claude/hooks/enforce-test-execution-policy.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "341ec4d645c718a1c5adb64d7ed506b380e3193180321e9632940a74f3bb5f65"
+      "sha256": "3acbc91efdac00210789f405df4ab67d1cda094566da37cc5b833abdd42b4ecf"
     },
     ".claude/hooks/enforce-worktree-poetry-venv.ps1": {
       "layer": "claude",
@@ -1308,7 +1323,7 @@
     ".claude/hooks/enforce-worktree-removal-gate-planner.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "b803a4a86e4b7b8ac27e4d360fe0516e0e7daf5dce10abc41a7c76dba73b83c7"
+      "sha256": "0cf3c207c7d4f4460474133a0173fd590c02cf698e78a2722adaa7902b3ec918"
     },
     ".claude/hooks/epic-invocation-nesting-depth.ps1": {
       "layer": "claude",
@@ -1333,7 +1348,7 @@
     ".claude/hooks/hook-cleanup-context.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1e24ac68aa4735563f10bd3c7ebbbe78486a0fc441dc0d30371eccbe81021f65"
+      "sha256": "e70402171c0c6f3fb2748ac76ad8baa4310bfa5fba1074b5481591b08d791487"
     },
     ".claude/hooks/hook-command-heredoc.ps1": {
       "layer": "claude",
@@ -1378,12 +1393,17 @@
     ".claude/hooks/hook-docs-only-diff.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "f4c7369848de052107432c337f57e0f925122bb95f595a38df15743b0deff330"
+      "sha256": "7de8e50ca82a27883b23f45feab487c0bf6cc4ad026ad73bf22d0ea28064087d"
+    },
+    ".claude/hooks/hook-epic-bound-child.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "9f2e1fbf12a9355a9d797581436938afdebbd4da164df1527f9fa6b0a1c67656"
     },
     ".claude/hooks/hook-epic-fan-in.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "207050739aea425ae25cebea4477364c3398780189048a4eb4fd7aea3cd51096"
+      "sha256": "15211cabf72c665afce3da0f588d822e08f62ee3dd0b809332e6042278802e39"
     },
     ".claude/hooks/hook-epic-regeneration.ps1": {
       "layer": "claude",
@@ -1393,22 +1413,27 @@
     ".claude/hooks/hook-parallel-records-context.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "123bdd9ea5b5bc85576a627b41ca6e197b6d5abdefc6bca87b71c335229b8e59"
+      "sha256": "b50597c4768a632a86d31fd97a9d97408f6f9d42f94a65d7cdc3d7d4bc005e05"
     },
     ".claude/hooks/hook-planner-worktree-removal.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c3cf432dcf6119fca5818c2252d028cd2f663acabe8989edcfcc79ed27456049"
+      "sha256": "8203f7e594008d868b788e6bcdf151b430cd2e2f19fd09ac5a3cb2d4d963bb25"
+    },
+    ".claude/hooks/hook-records-only-context.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "b205604baf79c986e44740f8c8c79b5187b2b5b95c980a1ae38c32b717a36cb8"
     },
     ".claude/hooks/hook-release-allowance-context.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "597f46fa06c2b17c68d005f19ac2dc4d5218ba3b36f7e3d1f596e1999033d526"
+      "sha256": "def780cb5ee9696e0569e9f2f2f9cc7eada6a1f976d016c147c39a4e3609763d"
     },
     ".claude/hooks/hook-release-pull-request-context.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "9143374952ce5a0a2702f9b1661a322039784f526dac94e9de2fd7bcd5a76ae7"
+      "sha256": "fb83a01028fe95fdbf7cd0903444d23dd73961510875ed07c4d4be8cc871eed0"
     },
     ".claude/hooks/invoke-pretooluse-dispatch.ps1": {
       "layer": "claude",
@@ -1418,7 +1443,7 @@
     ".claude/hooks/owner-directive-pass-down-target.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "0fb994e2666241b7735b9c6b8e8775dd7af7ac9d9e944b9288e0ffc129cea2bf"
+      "sha256": "03588dd9ca6a66f1110b003c2bbafa1fb29b068f1f02bec7bdbf3dfc5109cc48"
     },
     ".claude/hooks/persist-session-id.ps1": {
       "layer": "claude",
@@ -1433,7 +1458,7 @@
     ".claude/hooks/pretooluse-dispatch.json": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "707940f0f7f880d54a37380a1aa488339d67e8b639d5274349a1001b0f4383f8"
+      "sha256": "43337fab8e059eee99375e6ea5bd2b1c7b793b65479986659eb66a0fcfa8ff34"
     },
     ".claude/hooks/record-discovery-agent-start.ps1": {
       "layer": "claude",
@@ -1443,12 +1468,12 @@
     ".claude/hooks/subagentstop-envelope.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "b0e44cae9208d22fc99f9b0d5079381668c7e4642b6853a96cbe57c4cf90dff7"
+      "sha256": "1384fdc037f8497a089f31b7ba18726040d41fdf8f7215fc20a3946776449f60"
     },
     ".claude/hooks/subagentstop-target-worktree.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "37f868cd5fd64c19eb72a9f042f5ccefc5d43013698139b0d1f131ca3ef5b450"
+      "sha256": "7498acb874c6c56405e85f82626d5ee6048d079411d2ed72641f2b2377dbca9e"
     },
     ".claude/hooks/test-execution-command-form.ps1": {
       "layer": "claude",
@@ -1470,6 +1495,11 @@
       "pack": "core",
       "sha256": "f38e8588fad3d95e0c207c8c4c2a0a1ccdc8f7875b61a4770119bd37bbd7bd6b"
     },
+    ".claude/hooks/validate-agent-memory-committed.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "286c0c7f07db08fa455da61436283c7d6a90ffc9d422be9af8fb861986d64966"
+    },
     ".claude/hooks/validate-bash.ps1": {
       "layer": "claude",
       "pack": "core",
@@ -1483,17 +1513,17 @@
     ".claude/hooks/validate-docs-role-output.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "47f0b04d23f4f470e4bfda682fde48e3082b88826cfe5d92328f0033c6c2d24f"
+      "sha256": "15c55c3e716ee417ac7a51bab5b85d75be3cf271bd23ce42be37023b772492d8"
     },
     ".claude/hooks/validate-executor-output.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "31131437a26beb51b6af42c9a9f150e1e77834f601ef6bd9ce3bb239fe77ea18"
+      "sha256": "c55bd6a2c41952d70ab1915456dd447bf04de2ac367dca3ba43b494439694789"
     },
     ".claude/hooks/validate-feature-review-coverage-freshness.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "fc7abdf8a124ab7fd1c1467fb8ac41f6c9d08019f1350c100eb2b2d03077b208"
+      "sha256": "a095350ac9e4bb4ecf12d8d8ebd3e27b0f8775d2ceda7b492a4b64622ab49b88"
     },
     ".claude/hooks/validate-feature-review-coverage-metrics.ps1": {
       "layer": "claude",
@@ -1523,7 +1553,7 @@
     ".claude/hooks/validate-orchestrator-output-owner-pass-down.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "bc61fab629243cd79260f22cf77cc1c814989c444562bf0db70e0bafb4e55547"
+      "sha256": "0af7b0082a46b338025eaea77ce82f22bc1b6a9af4ae0a4365e9d96471a7c99e"
     },
     ".claude/hooks/validate-orchestrator-output-rejection.ps1": {
       "layer": "claude",
@@ -1543,7 +1573,7 @@
     ".claude/hooks/validate-orchestrator-output-target.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "35fc640a31073e5743789f405a8334624c4db25aee4c97d58fb2e59241326286"
+      "sha256": "ca2415209d7ce9fb9635378c13456b38e82e9c239eb9e6c0c44d6c239e95ccfa"
     },
     ".claude/hooks/validate-orchestrator-output.ps1": {
       "layer": "claude",
@@ -1579,6 +1609,16 @@
       "layer": "claude",
       "pack": "core",
       "sha256": "4878aa87e44d2760e265337bd50c12f7bbd91d69d2706e5c9e395a26758f4466"
+    },
+    ".claude/lib/agent-memory/AgentMemoryCommit.psm1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "c2e584704ef9a26def1befbd46a243dc8ce56dd63d93528a8d5648c5ceacb939"
+    },
+    ".claude/lib/agent-memory/Invoke-AgentMemoryCommitCheck.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "7a7d31d724ac3a0d6b772bbb670aabc7dc6adc83cc71dea503b99713ef8343c4"
     },
     ".claude/lib/bash/abandon-parallel-item.sh": {
       "layer": "claude",
@@ -1735,6 +1775,16 @@
       "pack": "core",
       "sha256": "dc55bcd3c046b3ca9f0b30c371169d77918217c2f3e9b86da3beb982c6e958d4"
     },
+    ".claude/lib/child-recovery/ChildWorktreeRecovery.psm1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "7ad442ac65f50bc079d473949bdefefb570799a8007e597dd813b684f4830180"
+    },
+    ".claude/lib/child-recovery/Invoke-ChildWorktreeRecovery.ps1": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "c7a37f72587d981aad110f4d77a85090ef3f960ce55b219ea2c2be7d85366118"
+    },
     ".claude/lib/ci-gate/Invoke-CiGateParser.ps1": {
       "layer": "claude",
       "pack": "core",
@@ -1748,7 +1798,7 @@
     ".claude/lib/cleanup-manifest/CleanupWorktreeManifest.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "3a4d4e1751c76d352bf65aa9635d0fb73a4fb20dd151168474ac9f2f4c0c1682"
+      "sha256": "a4cc654871c18dfdeefc30cb8097aaaa24f34aeb2d1f830b8b00382ee2648bc4"
     },
     ".claude/lib/codex-routing/CodexDeployment.psm1": {
       "layer": "claude",
@@ -1768,17 +1818,17 @@
     ".claude/lib/development-docs/DevelopmentDocsRoot.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "aa940395035afc6c27baf760e438c20f2f186e74b3ce7002dfdb47ac8e41b12a"
+      "sha256": "ddb6d0cbc585261d40ba95fd3c150d1b8cc1f5809ddf1736e7a2053e7b42841a"
     },
     ".claude/lib/discovery-validation/DiscoveryAuthority.psd1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "936636fb95c1ed3709a9a4a4e19f7d515216f776767ad0d28da0c5a9357092f8"
+      "sha256": "fb46d1647d24d8a8b86d3ae679837b0b3132ee9ed645fd76cc45ca2036c8add8"
     },
     ".claude/lib/discovery-validation/DiscoveryAuthority.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "b731f8b05ec982c1a635531ed6e452431eec65f5f7503ddb54d75e5b6dd61bca"
+      "sha256": "d5e8d788d8501076158383e95637ab0d592f898a31e05e5a31db2d3e42fbb187"
     },
     ".claude/lib/discovery-validation/DiscoveryAuthorization.psm1": {
       "layer": "claude",
@@ -1788,12 +1838,12 @@
     ".claude/lib/discovery-validation/DiscoveryCapability.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "908c99a20168bc714f9761945cea4b3aa362996b4b86aace297de8e3e0b99820"
+      "sha256": "a8967bd11d7572553a91274fa3742aa73368ef1d8c2fcc374f54aa65698b57f6"
     },
     ".claude/lib/discovery-validation/DiscoveryEncoding.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "2b960b1ed080ab65d44de395fc0a1b0f6924497c5383244ac349c043c68537c6"
+      "sha256": "af8a366e56c8957a86b1645e0259d4a6a728ce9ae69332aac0d00221f9ae562f"
     },
     ".claude/lib/discovery-validation/DiscoveryManifest.psm1": {
       "layer": "claude",
@@ -1803,7 +1853,7 @@
     ".claude/lib/discovery-validation/DiscoveryObservation.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1e02042bfd5877f875e09a2e17e528ed13814616f553db36300610c8be947981"
+      "sha256": "a46c54f843bd31a4fb906fe9540b5ef7c51214ef43cb9309727257cbea45d6b9"
     },
     ".claude/lib/discovery-validation/DiscoveryPayload.psm1": {
       "layer": "claude",
@@ -1838,7 +1888,7 @@
     ".claude/lib/discovery-validation/DiscoveryToolRouting.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "a6041960099ed9040b4f1711acd24b3edf87f2e72ec9197eb4543f359838ef54"
+      "sha256": "25487f1b85af90b678aa4ed1b96dc4df50b792b2530f62966ef060e289e91b14"
     },
     ".claude/lib/discovery-validation/DiscoveryValidation.psm1": {
       "layer": "claude",
@@ -1848,412 +1898,412 @@
     ".claude/lib/docs/DocsAnalyzerArchitecture.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "349bdcdea840775e2bd1523e0bf27ef7f2f26a309fd4aabab737f0c4ecd65ac2"
+      "sha256": "7895ed1dc8fb6878507b3fdf3459bdccc770e9fa909d23d6219496f52fb9fdf4"
     },
     ".claude/lib/docs/DocsAnalyzerConfigFiles.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "db086e5c7a239b501d0d21f90bbba2f2f76394cc14c725dd6c62a7d2a6afff6c"
+      "sha256": "442c6c109ebd38cfdf5f2968cb64f4f425e0384e78d71221299e56f002300aa5"
     },
     ".claude/lib/docs/DocsAnalyzerDotnetApi.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "92ab3fc911ef9d138dab0d5620337079a2b14e2046f7272b52a8dec013a5d1bc"
+      "sha256": "6dccb6fd5a182c8ead5a4a0633f8c66c0386a2a5fea9c45d93fabe093f4a43d5"
     },
     ".claude/lib/docs/DocsAnalyzerDotnetConfig.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "fd9e605988b001418a077cec748843045801da63983564eda7fa7a680311f2f0"
+      "sha256": "1cce49beba2b19a6cadd3dbab0c33ca876b7ec132a057e83bc03cd314fd7c86a"
     },
     ".claude/lib/docs/DocsAnalyzerDotnetHttp.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "8534b89ded6f65c2a781ad40704c4daaed3f5a3064f1ccf850d57b0e21d20b3f"
+      "sha256": "a2607de61cecea50d0a3f0d1d3dbf36da7802d3fe51429b3242ac890e941f39f"
     },
     ".claude/lib/docs/DocsAnalyzerExtensionImport.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7cdcb12c5d8b0aa12c80ea52e8f80e1b1f92ab3347bfaf6f111bdf965730da43"
+      "sha256": "f89a64fe41ed69a6260a032d5a2f4fd636e317bc40094467935ee112f7484525"
     },
     ".claude/lib/docs/DocsAnalyzerPythonApi.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "6605d93b4496a6a93e8f308131e7995680e29d012f8dadcba6213f31a8db7278"
+      "sha256": "8127b6fb0cf2d23ebdac6b6fa5e06a6a61ea8680d8c11b688e4c740be8b5a04f"
     },
     ".claude/lib/docs/DocsAnalyzerPythonCli.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "cf358f77f25acc259298c0ba7e86b399009839f2b3a4253c0f05793f5aab87f8"
+      "sha256": "e5427ea9b51b14dcc1a94f14c8b9bb819f84e06648059d51c3e56dd0ae62ffd5"
     },
     ".claude/lib/docs/DocsAnalyzerPythonHttp.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "28f7d6920b34d06d4c3c8476c72869577bf6839aca8e3cd66898173832d50d68"
+      "sha256": "49a4b24b3853ceae21c81a5718212edd8cae6eb93a7b4c3116adc6ec8b8428aa"
     },
     ".claude/lib/docs/DocsAnalyzerPythonNative.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "18a112293233ec80f4b0077622a305df8cc1b1d4050941d136a101bc492001f8"
+      "sha256": "5baf23d4878f685f785bd297321d315521ad35e03dba555a165046ff3e443c4e"
     },
     ".claude/lib/docs/DocsAnalyzerRegistry.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "60d6babc82b486af919f00df742e775f1ba7c4a1425b994365b969088e662af7"
+      "sha256": "7de515975359c1c2cb35d8447d9b630c425d15bd66be39e577dd87e42f7dd878"
     },
     ".claude/lib/docs/DocsAnalyzerTypeScriptCli.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "68a7ef850cd5a175a960cadc5d2210060d4bb910193dc50346f4c1fa551ceba5"
+      "sha256": "bd9aba0299b5eb156905286f1a574b997aa6f5e4a396fb2ffd8a56d015d27003"
     },
     ".claude/lib/docs/DocsAnalyzerTypeScriptExports.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "9fdb234b66f888645e34a1f0980315fee89adabbb3b72a21b9e7dfd24ae62a7f"
+      "sha256": "e94833f731904920c180d0a188f64db7ca657d21762afe6c20de4c20b56aaa79"
     },
     ".claude/lib/docs/DocsAnalyzerTypeScriptHttp.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "eaa91261849bee3e9a9661bbe0694caa10f46aac0b083a8cda72de162d2cfd0c"
+      "sha256": "242fdf703babde51c16ced672b0c0596db02ad5f8599d72e6020e53cc732f30d"
     },
     ".claude/lib/docs/DocsCSharpMember.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "bfae43d78368405e5274990166645de11cbeb6cc2100549451ccaf066bea8d47"
+      "sha256": "5c0f73c9a61d8d7f4c43c9c5cdd38bf7d7c6297a758192d9721208e635604b15"
     },
     ".claude/lib/docs/DocsCSharpSyntax.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "6cb6f7f6bfd7c7a2115e34e1d8462d73a99560078d2f87fac2b76791f3eeaea3"
+      "sha256": "1192dbb10a8c6164ef7d863f374d2e03847daa407d4e5666c7237568a4e7f9a2"
     },
     ".claude/lib/docs/DocsCSharpTokens.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "bf1a0cf944a1c3ad9ee87f1594dbfc5ed933c7f4af070df733638f89be1632cd"
+      "sha256": "106e2b6ed841006ee2373977c4fa73d418c55c389b5b40accc7fddf82f4b0cec"
     },
     ".claude/lib/docs/DocsCompleteGate.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1566d35ce8993080d12b6627e1f74c4af05a1495ba713bf905645353e64629a4"
+      "sha256": "607b8e1367bb682054dadcfd9b091e0f5f38c77c420ff75f9ee4b5a10b0de26b"
     },
     ".claude/lib/docs/DocsCoverageReport.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "e3c6e5d26be6b76fef76c4d1a3f2b525b71e25cfe83b3d821392040b7303fae9"
+      "sha256": "237560b056d96cd4c1fe0aee3d35abb3a9ca6e63379affb823034344f2537f4d"
     },
     ".claude/lib/docs/DocsEvidencePins.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c1264d45061077b650adb2922410eee4c3c7039b32d97f1c6ef01615849fc5d7"
+      "sha256": "f8e4835c359480cf8b4b90c638fae9100cac6e2da34ad353933235b1342ad442"
     },
     ".claude/lib/docs/DocsExtensionShape.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "df562893fac898cbcb51e38cf16029cf6943bfd86681b1f55ec960be47edf850"
+      "sha256": "5297db002128da553367fa4bb444e491b1c927fc2f86a93f68417dbff89c1620"
     },
     ".claude/lib/docs/DocsFamilyCheck.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "423649e55e70b8bdf6c0e95c496d60f6cabcd42dee2e7a0b2f72e80282b4d26c"
+      "sha256": "fb624f3c7170ee5fcb30551ea103610456b7b7e67f6d185f4dd1688d632b1e50"
     },
     ".claude/lib/docs/DocsFinding.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "8165050be4f00ae8c7c9e2fac64073c008d0070d5a768620143c0dc6981f2ceb"
+      "sha256": "5bf50091e70146b4b7d727e4fb4be555beb230403bf9e6f0fb99f0d136b6b001"
     },
     ".claude/lib/docs/DocsInventory.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c5670cb554ee613edef1ad2c658ada484b3ed86e72dd49cc7fc139012758a3dc"
+      "sha256": "22b8810c19dc0de08bac76bd328e3624dde3f8473d9b79bfd182a5d95b00e382"
     },
     ".claude/lib/docs/DocsInventorySnapshot.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "519141b353c268ee467d2cba37292300d15a82cdacf9b7767b079370318bf081"
+      "sha256": "84aad87b3094b35eb02bb20c93b845219efeae144ecb8ed61daef1c47c6c8200"
     },
     ".claude/lib/docs/DocsJson.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "56549181c0e2cd10ee122280c115e1a2ead469a23349aa826552761c9cc1b383"
+      "sha256": "ebd070f246b25a90e82ab316adb67d33c7e79c748c68dd97388918b645424a58"
     },
     ".claude/lib/docs/DocsJsonSchemaKeys.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "a96a41aeab144b7cf323da12bf2dd17ad7676a3b46e625381b2ed33f3e1d3367"
+      "sha256": "745a4d6b30f1db16dff35d819ff43d7f1450b6f0d2d45040ed16b07e390c67b2"
     },
     ".claude/lib/docs/DocsLedger.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7f0be2befe3f1e9fbf9d8492d6824e44f036e99b77188141fe8b888bb8252d4a"
+      "sha256": "aafb0da4ff7aab72bb6804a5d03cef374cbcd3912cf34d166fed68ca1793469c"
     },
     ".claude/lib/docs/DocsLedgerBatch.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1b9828e18489b336bac2d61bf05e39c6f6b39573db512149ed414f45b7725ee8"
+      "sha256": "df6819c1ca52d29245183263647ca09da77f9d7703815a5405d19e2ac7b956a7"
     },
     ".claude/lib/docs/DocsLedgerBindRefs.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1fb21570e6a601b81bd2b89a12335acfe9070e4fc71cea3410e5b30f4b9b4a13"
+      "sha256": "d38dd8d3f1e786bc859891bf5be753222b85f4649f844a8c148a0f7320f929d0"
     },
     ".claude/lib/docs/DocsLedgerCommands.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "45227f691ed779857040e1e4507d6a9852f37308ff70a13d7b61b621320cf142"
+      "sha256": "c118994b49433371f04c90687fc6295c417e65336bcadac05572645fe994b93d"
     },
     ".claude/lib/docs/DocsLedgerMutation.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "4a76481fd2acd7e10122ecaae21403ae83f6bfdccfec29ed00bf5a1345b12fe8"
+      "sha256": "9c27b7e075fd5d567c83ddc269e673685e804611c0f1e15c5115da4216aa5353"
     },
     ".claude/lib/docs/DocsLedgerRules.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "f55d888f6322b7e5a3b33e44c3c826705cbdb71f355af11f8bb2997118dda147"
+      "sha256": "9cd6f7009a1867d8f97d074834e74384b593429d9da512e7c655660c187f17f8"
     },
     ".claude/lib/docs/DocsPageCheck.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1fa574078cb8c0895762b2e34a760ee8fcd5d05aee22e846fcba04508b4b9761"
+      "sha256": "b79c842a3e41d40a259629528cfe69ce7181c590fe4337240c072b3c7cac6a4b"
     },
     ".claude/lib/docs/DocsPageDiataxis.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "38867744d332091c33957a133cd383123c67d42f2a8d09536e7d83e74f7fb5ee"
+      "sha256": "91baf48232bb3a7ad4bf356c6de909434f7a9def43fd1fd2c7e1f1128ae88eac"
     },
     ".claude/lib/docs/DocsPageFrontMatter.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "58843a84eb741309a63d38f0333769910a6b572bea06a50b763e860518329fe4"
+      "sha256": "74d67011ac34669f6cfe32110956e370656494f5666bc39b0aab452a83963777"
     },
     ".claude/lib/docs/DocsPageLinks.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c9f1f6d52d95bf402d35d21aa7976f280db5d8ba6fd70f0bcdad0bbc0178972c"
+      "sha256": "fdc7b008d8feef22440410e4d5e767a388ad632ce6220528586601db9686713a"
     },
     ".claude/lib/docs/DocsPageMarkdown.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "31d9ca4c232554afa2f9227d5020e358f86b647f53830b769adc3e5714a5f3ea"
+      "sha256": "110a4a49ea52f3e0197f23d339dfa629fb80fb272e2d7bb609e1a941ae150374"
     },
     ".claude/lib/docs/DocsPageMetadata.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "eca4fac5e4f6b0bc91e03210077d8939a1c9acf00a857ee527cbde02b904558b"
+      "sha256": "c55953ee52e7701802afa8fb954120da9a41ca0bb152fc34da15c0f0bad4f956"
     },
     ".claude/lib/docs/DocsPageOrphans.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "69d18d394cd4094fe458feb413d403d15505549d137fd5215d1d2cb83c7a13f6"
+      "sha256": "27392d183422221c7d97958e4f4bf2a9ee93a49768b3507b0fb30c63548631a0"
     },
     ".claude/lib/docs/DocsPagePlaceholder.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "6e1ea93049365c4f1d76fc201606f07e6967b882aafd7ccf1d5d22ddd4c1bab6"
+      "sha256": "c9895bcafd3fdc5a5a10e6a8f28c837bf89ace940a88098ea68ec16f36b6dfcf"
     },
     ".claude/lib/docs/DocsParity.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "65bf0004d7895a80b169ce9bcc3764f0dd82a8662f1e529152fc51ae532da4f6"
+      "sha256": "f256ba62f47dc1aa444879470db2c37f6f6f7833e5c618858bbebbac37f04ca6"
     },
     ".claude/lib/docs/DocsProfile.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "252ae2dca5b63596d83ec62e7b2d9284a6124d4a7f4b5b847f2b8c7d9f7768ca"
+      "sha256": "b0e12d8b4515cf380f26fdd8ee178d2a5e158479db5d7b788496cdab30072a64"
     },
     ".claude/lib/docs/DocsProfileCommands.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "cb82bb54b331d7c2d54841866c4e845e3a364cf41baaf32b1ead032a25e0fe52"
+      "sha256": "2a843a2b6fff837e95f28c7304a8c630e54da681e08134607b396d9a51d119dc"
     },
     ".claude/lib/docs/DocsProfileFamilies.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "29153bc1baa4a50320af40894434aa578ede6f75cdd100bc6bc9680e59c4d1b6"
+      "sha256": "9dac13fc5880b15dff1582d0ac28b5ced83fb379e1e841bb4e2bd9238389fe90"
     },
     ".claude/lib/docs/DocsProfileSourceRoot.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "21133d75f792abfb94567d77dc45dbeec03884f36d24c231fa5fd2508c4a045a"
+      "sha256": "cb78d99b5e72f7df25e3a700aabd1d151950c846d13a80b0fcc099d39b190d22"
     },
     ".claude/lib/docs/DocsPythonBindings.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "153df2d2dbf37a1284e6ba7ff62bdfaeafdf9b33f289279a0a548779a28a6d8a"
+      "sha256": "331d29aec09d65e9e17d38ef700677210654f15cfb7f8698da7b5f433655eb42"
     },
     ".claude/lib/docs/DocsPythonCliArgparse.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "6a9e50a1c1f25a62c0c3ad6141e8a9d2ecf0204244855210dce8c2d8dc1be43e"
+      "sha256": "23b06f66e19be53e313890e2df95f0e0894927a9125a2a65672c42d6e0040e40"
     },
     ".claude/lib/docs/DocsPythonCliClick.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "dd2a4dff0f0ab9069611ec9484a2598d36059087b277e38be3a444d5744292c6"
+      "sha256": "cbd1ea2c62e1155cd5ddf7f521998482ea1cb8758852c843b20ed8f97ed6e957"
     },
     ".claude/lib/docs/DocsPythonCliTyper.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "583c7911f33f2a34a3277b452a10839ea5474af75be5b06ddfe83e290181702f"
+      "sha256": "15e51835d2844266889b519ce8684513369f8976fa6496ad5b5fbc0ab1e800b3"
     },
     ".claude/lib/docs/DocsPythonHttpSites.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "72fbc83252c706411282d5b578f43ca22a537210bd11db8f047e32c99a2ac293"
+      "sha256": "e92b77497a8b16e0243ca46c7a1a8b44978d7ccf7294057ea3b22a43ea8ba8fc"
     },
     ".claude/lib/docs/DocsPythonNativeProtocol.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "3b33616d0467a5931c166f1783ee7effe2b915e36c9b5a50efdb4c12cb146f08"
+      "sha256": "d6a9a7c14965d84f6f2dffaecfa7630e1bf1f53738e66bb402a5ee949b05fcfc"
     },
     ".claude/lib/docs/DocsPythonSyntax.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "69d68f52b54efe07d4f85b3d9b91bb9ff1df601552f437dcd95ac5ab83fa0249"
+      "sha256": "ca2bbb05ad838bea1f309055093d743b965bdb77ee00d4fe3a8d9d79a1d3e961"
     },
     ".claude/lib/docs/DocsPythonTokens.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "015c38363874b798b35ea2afae62c276f346199047337890e661d84927d77702"
+      "sha256": "afcd4e696f1d7748a2fbe5eef0a05903d67b13cfd8f9370bb20f942107b56ed8"
     },
     ".claude/lib/docs/DocsReceipt.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "42a892e1235e0e428f3a493cfb9f0f590f7f82d1c2f05a963c2c7e8337484ad2"
+      "sha256": "30660eb8fc4997e5e0884b2105074aaaa3d6507e1d406b747d6b6b1c0e3ea01f"
     },
     ".claude/lib/docs/DocsReceiptRevision.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "174597e410c84ad846a8a6ab7b38384e458d2381f862ae2dfd3500c519c583d8"
+      "sha256": "3669d5d8efb643f974486dde7de54e5d459cf91e270605ff0ddeb6066ee0e977"
     },
     ".claude/lib/docs/DocsReferenceFrontMatter.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "b5e877a502bba7b7c4e5c9af3b5743468eaf74fd4af27a2a8f2d800bf70c345e"
+      "sha256": "5c8594dcb4db993de3c3ba73655c48e8ea288593f0c09021544ec48ac93c2f8f"
     },
     ".claude/lib/docs/DocsReferenceMarkers.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "dfd645cf3c64e5947332588550b592f4cf2a6f0fa34690c9855dc0830c3d593b"
+      "sha256": "2583815381027c87229f9b01b6ca2681abc57f5854e09e01e56715ce791bf5eb"
     },
     ".claude/lib/docs/DocsReferencePlan.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "3948cb775bfe8b45bac5674f3d7fd841a04d31baf6c77b9ccbf5c0d6827dbaaa"
+      "sha256": "2556991b3a9fa94ce9dad0e79934ffe91fb73c5d4b12b32e9baec92b27bfa728"
     },
     ".claude/lib/docs/DocsReferenceRender.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7ca88bcdc750071cf45f06212d760750c642f8e6a422b9378c027a237d55e906"
+      "sha256": "c167ca1220df47d5b4da4d3dafe1ef13d349a7389aced8fccd8310bc3a77aa69"
     },
     ".claude/lib/docs/DocsReferenceReport.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "dbe89d2eccbb63505fc56a96b55cb9548d987e7d202981a50008d8fa6f6553fb"
+      "sha256": "881c016f1db99f00cd8c5e5a4098e5e65c7b3a86c511b192cfb3821b3ef69766"
     },
     ".claude/lib/docs/DocsReferenceSplit.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "fe296ca1e7c96307747c8a209779a4373e6800083f571b6d496b9f55c519d046"
+      "sha256": "7ddeb057d7b82932dd2d0510df6c985d04938149dc7c3a61ff1f91f609da8dbb"
     },
     ".claude/lib/docs/DocsReferenceWriter.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "0bc240658d574299f77a69f2ad2ddf573741793fc69f5992050e80aa3694ef3b"
+      "sha256": "8d20c3e0d9d29a1d00ddcdde79c0d3f0f9026d3f52109e526ea369c897e5d2a2"
     },
     ".claude/lib/docs/DocsReviewCadence.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "2cd5da0c13d235639ad36f8b9fbb7732d1ec295ee20e36fb67a35114bf1fd475"
+      "sha256": "c0d14aa2a85dd0a5176ab8a3a9d13335233661f395693c37b9d809cc4b5961ed"
     },
     ".claude/lib/docs/DocsScannerCommon.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c0631d4318bb228d89e40d5a804a2c95834a35a7e4498b81f060e00853aa186f"
+      "sha256": "cf83cf3f92a1b559d03411197325c5c2c4ee3df9ab1aae42d65c1eb3e030924a"
     },
     ".claude/lib/docs/DocsSchema.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "681e926e8a355ffdab852a7a87e25237913aba3f658505ce94d5fada10523efd"
+      "sha256": "dc6502a9c0d91e428ca0dadadbc407e10674d49ea12b91e4c378489e2c589799"
     },
     ".claude/lib/docs/DocsSchemaWalk.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1f16337dcf3deacfe6f19947b8d5115922bfa369e63868ce9360c9f346b7f90e"
+      "sha256": "d2f68d14cddad40a7b40a47944cbc12c41d96806af96686afc889e7000256a5f"
     },
     ".claude/lib/docs/DocsSourceText.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "efb0337b2d679bdae5c8463521a4af605139f72450d5fa020a434080d13265f4"
+      "sha256": "f994e04176cc8b7547b548d4e5796e5b6056e64cc7880ddea1e8035e9a345525"
     },
     ".claude/lib/docs/DocsStaleness.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1fa728e712f79e241764ba3d43b5068ebee93f1eed61643a0bedc438fdc204d2"
+      "sha256": "99caa84212edede6b96f29b4672548b026943bbbc8f668633ce56d95f54e0aba"
     },
     ".claude/lib/docs/DocsSurface.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "a7b760b4e28e57a3bc2ec6729c67067fb3cd59d2446f8a8ff14f56e0a6bf28ad"
+      "sha256": "8d7bae3e103e03548387f3f4b2786f7252ee3cfb1af079c4b90dce7fde3ff995"
     },
     ".claude/lib/docs/DocsSurfaceDelta.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "3446e7034cee1b877727ae1e22673d50d3086ce7ffe12ca2d4c0d6a8ad7e7029"
+      "sha256": "11c7f5132412fa79c7c5e90dbc9edd2e1178518561912594fff44e2ab36cd65b"
     },
     ".claude/lib/docs/DocsSurfaceDeltaCommands.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "21069baa49213b7710366b92ca3e9c2349fc41a1c5c05ec3ee4d331e8fb2c4fe"
+      "sha256": "6a0fd09ab38db5ac7a03d828eeb8103ec04c35507bc910a99f223dfc65062c93"
     },
     ".claude/lib/docs/DocsTomlKeys.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "8e2b2151be6c33c9c9a8f7c2b6c5f9ca487e811b8d9474f3ea2ce13ad2560cff"
+      "sha256": "8260de29d588393e1b21b7b40298bbaec58a924fb2e25b4f13a2d59f468edb8b"
     },
     ".claude/lib/docs/DocsTypeScriptCliSupport.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "04c17cdf0bd8cc92cec3bf159669a1948424e315105b94afb90b853b43b935e7"
+      "sha256": "808f22e44cb6130f0e8b8c3f2a2ffe7c35ccc275252e1cf8aab6f0eba6da2cb1"
     },
     ".claude/lib/docs/DocsTypeScriptHttpDeclaration.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "bce21af6e393376130f6989a2082134adbb39b32b90bf11c3f193178315b3e45"
+      "sha256": "8a72a4d4846f2370baeea4613f96fde14f9914ab6b20ff62cf720d66e3dd1968"
     },
     ".claude/lib/docs/DocsTypeScriptHttpSupport.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1aed2a6ac9e7313061e0805a1ce7826a6cab603df687ad1d7cad277585f52a84"
+      "sha256": "ce10654fd3cbe1800e285d8e1f595549f83c09c541667d319557558ea162754f"
     },
     ".claude/lib/docs/DocsTypeScriptSyntax.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "8e614cd488a7df8722fa2a1604cba72b891445e5ac7459832c0c62dc40c47e12"
+      "sha256": "d2b07ad6806cf73226df17b3f2840c99f6262baf8760832895496e9d59fab224"
     },
     ".claude/lib/docs/DocsTypeScriptTokens.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c09b2a99b7d24ad93be40fc423514383ad33c43c948d15978b696bda5cc72577"
+      "sha256": "3f920147848f9bfff8c20be5477641ae8e0824ff2b95f0d4fbcab840e1a3ee8e"
     },
     ".claude/lib/docs/DocsValidateCommands.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c0c574298e585e8dea5052a8d1cfec141608a648ce5327e2b076f4576e957106"
+      "sha256": "e36e03db5dddf32ef7ac02f7290f169e101ad4f90218af115ce2c391840d789d"
     },
     ".claude/lib/docs/DocsValidation.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "84e9d45996c55ef9d230de9b077b459d89cb4f8ec0d75922f0fcc2672e3ff9a0"
+      "sha256": "4c947e9014f84df22a01269fbac9766a841d4a350c5a0a9ce8d5eeaaa6a5c493"
     },
     ".claude/lib/docs/DocsYamlKeys.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1fe331b0cc41be59c30f6ba4ba5fd631e02f93f28a61365aff9049c49430e9e0"
+      "sha256": "29cc0ca4b5601e8f00767822d825acefd1b4d5e61057646d032782de498bbe03"
     },
     ".claude/lib/docs/Invoke-DocsCommand.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "f32cd54964fa3c3ca63fcd3dd8e505ad898c306bb11fbddc17a714b1ef7923e1"
+      "sha256": "d39418ef27cbcd2ac07ebdf7bcc942ae384f07619e0e808256289ee221d02e5f"
     },
     ".claude/lib/docs/python/docs_python_native/__init__.py": {
       "layer": "claude",
@@ -2378,7 +2428,7 @@
     ".claude/lib/docs/schemas/v1/docs-validation-receipt.schema.json": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "ec77894a038b27fc16826f4d51aef5cdb77da7d7442bed55a25db3ae8f4b2dc6"
+      "sha256": "aa242957189356feb3ae1697ee421f6781fe7161dd9aa12aa8a45e1708cdf871"
     },
     ".claude/lib/docs/schemas/v1/page-metadata.schema.json": {
       "layer": "claude",
@@ -2448,12 +2498,12 @@
     ".claude/lib/epic-wave/EpicCrossDependency.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7d90c1b2b4008b6e5ba7eaede126feb956611dfb2c1901989251013e476487b2"
+      "sha256": "eee8ec2089480fbdeaee2c44bfb71f1047dc9eed0f8f426bc819b9504cdd23bd"
     },
     ".claude/lib/epic-wave/EpicWave.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7ce92744137036c37f212317f26210519e3968cacbe9b48ef8d9a90a66b70ff1"
+      "sha256": "a5bdd5f0aa3daaaa1aa4a723183dee5631578d5f80e55eca5bdda11838284342"
     },
     ".claude/lib/epic-wave/Invoke-EpicCrossReadiness.ps1": {
       "layer": "claude",
@@ -2483,7 +2533,7 @@
     ".claude/lib/hook-payload/HookPayload.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "44a92fdd655e9e66fc4ba3230b082f40f81818d6708dabb508233ea0d1ca2782"
+      "sha256": "ae4aa4da23adbfc5fd5e1bed6df5490ed54ec92b81aea2aa78ae3f622607c0bf"
     },
     ".claude/lib/mermaid/MermaidGrammar.psm1": {
       "layer": "claude",
@@ -2513,7 +2563,7 @@
     ".claude/lib/orchestrator-state/OrchestratorState.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "2cf1255279a0ae910fa152f9aa279db1d6058e89954ff4e0d74cc131048ee2a1"
+      "sha256": "322227dc696d5b14a88c1421e9c8ca97198e53f858cbc65dcaf7013fc3702c87"
     },
     ".claude/lib/orchestrator-state/OrchestratorStateCheckpointValue.psm1": {
       "layer": "claude",
@@ -2603,7 +2653,7 @@
     ".claude/lib/orchestrator-state/OrchestratorStateRoutingMatrix.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "40b99f27aad351c04ca2d79bf67261013e0473060135cf2bb3bb8a0627381f40"
+      "sha256": "105451e6953b18c8964337d088d6ade3d4e2ee108ed3f854c3e5d147b09fb0f0"
     },
     ".claude/lib/orchestrator-state/OrchestratorStateUnconditional.psm1": {
       "layer": "claude",
@@ -2703,7 +2753,7 @@
     ".claude/lib/review-verdict/ReviewVerdictEligibility.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "6f2acb3c9617217ae831340f3715ac561abc15b9f1a5035fe166a857806edee6"
+      "sha256": "e38ae4b35279d0f031b831d1829a8a13c7925aaf1d653ded10f9fe9ef97c1797"
     },
     ".claude/lib/runbook/RunbookCommandVersion.psm1": {
       "layer": "claude",
@@ -2713,22 +2763,22 @@
     ".claude/lib/worktree-resolution/AgentTargetWorktree.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "66e7023c6c02100a1d268210fe231ffd94d7d97ba61dc0fde231e3ba99401cba"
+      "sha256": "073e59188b8d0e250c102a123cda0d324b4090ce7ae9c423924db77f6105f1ea"
     },
     ".claude/lib/worktree-resolution/EpicScopeReadiness.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "d04d41562a202635a52b4bdd990e3f859e7a2a841d5c15b34532a0218b729015"
+      "sha256": "ce9c169dcfa6520c8a8a632c33de2d26c8028271e2d575fc8d77b664e6f34a0d"
     },
     ".claude/lib/worktree-resolution/EpicScopeResolution.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1169a3b25dd3298e836956319164c36da217a0a416852906970d1d381fd89f47"
+      "sha256": "a0eed7ab1b6892929670ace4b9859a8ffae63331fbd39a8dc4fb96390e6a0139"
     },
     ".claude/lib/worktree-resolution/HookTargetWorktree.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1df32add07d2eafbfb1cef260603afd648f8335a5c9d79633811a9602a54f3e3"
+      "sha256": "f4288628294ca00c09f1a6757e2474b293700ee7fc33392e4b97b0e7237fc39e"
     },
     ".claude/lib/worktree-resolution/WorktreeItemResolution.psm1": {
       "layer": "claude",
@@ -2738,7 +2788,7 @@
     ".claude/lib/worktree-resolution/WorktreeResolution.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "2d655a4cb47334f1e8075eb35dcebdec8cde5e21f4eaafaf0e7a68fc0b5d4c65"
+      "sha256": "6915da496350e4a1e6432bf1a2a7e9c00b7e0ad6321eb3c41c13b7529b78e057"
     },
     ".claude/lib/worktree-resolution/WorktreeRunRecordPath.psm1": {
       "layer": "claude",
@@ -2753,7 +2803,12 @@
     ".claude/lib/worktree-resolution/WorktreeTargetResolution.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "55536f9a2acd5c93eb63a64abb68e944a04ffb218538011f290790675245f690"
+      "sha256": "8fb56a2ebb5aea79bcc4c10e444dbd9f5e10510d492fa9d7863a04839d7c60f7"
+    },
+    ".claude/rules/agent-memory.md": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "43b4e86cb563f89f858d9a59ded4b7a73d41e57b477f00e32e19f212e3c9ba2b"
     },
     ".claude/rules/architecture-boundaries.md": {
       "layer": "claude",
@@ -2793,22 +2848,22 @@
     ".claude/rules/orchestrator-state.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "1ee064718c230694e74b272e00c78103801da2afb660ff6681686ebbb98542f5"
+      "sha256": "5ebc22ece49e6b146202e646bb5ddcab22454a359b1051dffb656fc765b95b7f"
     },
     ".claude/rules/parallel-orchestration.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "585a9383928d17bb3886b094731bfb3132e2e1061fd649b31bcfe02bd4050a5c"
+      "sha256": "2aae79ea296cc83c716c062a2923b1f724df2c592c778184b334302e35552850"
     },
     ".claude/rules/plan-acceptance-gates.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "b7a57a22f24bff0313d718e3f666017353065a51ff6a73176308c2ed7fa71755"
+      "sha256": "a5e9a270df5c79b573d46dd2605d8f26245eccf93ec69842914eb9568f0ee6ed"
     },
     ".claude/rules/powershell.md": {
       "layer": "claude",
       "pack": "powershell",
-      "sha256": "44fdbfdbaef4ffebeb9255c4bfcc2db10d2f74efd52e403215b7b9a51ddbcf14"
+      "sha256": "2755c3f4529871b68783c1c2fba39497b035529e3d3d9e729542223e68093db2"
     },
     ".claude/rules/python-suppressions.md": {
       "layer": "claude",
@@ -2853,7 +2908,7 @@
     ".claude/settings.json": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "2a4ba4f647c6f22b383b39bc85748424f52092652f72f24a5b1306af6fab930e"
+      "sha256": "3a28504abbb29ed90a061935bb2d07f9d31d04c28bdd108dd7efd713c6aa5bf6"
     },
     ".claude/skills/acceptance-criteria-tracking/SKILL.md": {
       "layer": "claude",
@@ -2868,22 +2923,27 @@
     ".claude/skills/atomic-plan-contract/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "46bcb311611f36335a624add648aff0ba695ea5f65554b858c241d793dc28fdb"
+      "sha256": "b7737004c56d4aa8b6e5245f3fb188c3da53ee14d632f6d5a7909a24762b89f1"
     },
     ".claude/skills/characterize-runtime-behavior/SKILL.md": {
       "layer": "claude",
       "pack": "core",
       "sha256": "f6a4bb02d7814a89c7c333aecce852d8d09236c4460ca5b91972192f23bb5f95"
     },
+    ".claude/skills/child-worktree-recovery/SKILL.md": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "628331c3c0d1d29b25c4396b241d0476dac2e1b9500f2280de1dd704cf513dd1"
+    },
     ".claude/skills/cleanup-merged-worktrees/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "bf3e1b0ce7982a566043e834ba1fe5bc1621df84435105281a2a171ad099117c"
+      "sha256": "6010ea0b1064768328ff250e6fd097cb7eab2c2f61a566f1e85ea510070395cb"
     },
     ".claude/skills/cleanup-merged-worktrees/scripts/cleanup-worktrees.sh": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "4d5088cc2e81ea89a308560186d502368776ba4f91c4d044292e7026aa323023"
+      "sha256": "12a8f3acd31462e84ccac88d40bd9b3bd34072477e4c3d0ecb79a887e05f08e9"
     },
     ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_actions_lib.sh": {
       "layer": "claude",
@@ -2898,7 +2958,7 @@
     ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_dirt_lib.sh": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "0033f992970764a8d35e914f82965c08fba91825ccc5f1ec84b7405bbf5ac111"
+      "sha256": "f0da58d197af77f6f65d7789042ac0d074c48b8c6cfe90b606667513b3f00bc8"
     },
     ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_enumerate_lib.sh": {
       "layer": "claude",
@@ -2909,6 +2969,11 @@
       "layer": "claude",
       "pack": "core",
       "sha256": "b9d1367a5adf5bca0980fb939c482e60209e01edfeccda1d00b1f07e8210664e"
+    },
+    ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_memory_lib.sh": {
+      "layer": "claude",
+      "pack": "core",
+      "sha256": "7d009c1f7965af54c0b48240d48d0dc26cdcac87dbff937e0f7dcaf4e24dab31"
     },
     ".claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_preserve_eol_lib.sh": {
       "layer": "claude",
@@ -3098,12 +3163,12 @@
     ".claude/skills/epic-orchestrate/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "4903337a39afbf024eda99acac4cd2de86c3335b435800111da348f98d1d8740"
+      "sha256": "2a6d56329fc8c8a30f4d5399cec2f899afc1d75b8fa76ecbf8c19ae9c895875d"
     },
     ".claude/skills/epic-plan/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "b661b67aabe8e88e0bf2744c6a560ad1e975b320882a83cd25b5e5dc11e72636"
+      "sha256": "ccbb703c0575221e9ef7502dce86cbd4e8b34c7c05003dff5786199aecfcf487"
     },
     ".claude/skills/epic-progress-report/SKILL.md": {
       "layer": "claude",
@@ -3153,7 +3218,7 @@
     ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Stages.ps1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "52f063ff8203950159ae66aca4a58cfc7f42175a535a37dd5c40cb967b074659"
+      "sha256": "fa2fa82362750c454f71d47c2ae6149367d2e7fb7e0d4b6f0e6b6159da4e5403"
     },
     ".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.State.ps1": {
       "layer": "claude",
@@ -3178,7 +3243,7 @@
     ".claude/skills/epic-run/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "c593e4c91f506abb90e5197e5d20b028971bfc2b1487f0017fc9cb50dec127cf"
+      "sha256": "f58d914d730a667bf4f3def981a935c9859c961b8d7020d90dd41ccc3dd703e6"
     },
     ".claude/skills/evidence-and-timestamp-conventions/SKILL.md": {
       "layer": "claude",
@@ -3188,12 +3253,12 @@
     ".claude/skills/execute-hard-lock/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "694921cc675c2547cf2117f2f86d9abfd7e7dfc7f3e74535765a77f446d37f88"
+      "sha256": "a29e89487bd2deac05b355c6982b8919878bc17bf1448b16588f1cb6a125b426"
     },
     ".claude/skills/execution-environment/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "e6d1be3552c06d4ce5e09dc4f95728b7db65d9ba8d06cfd9c00ebfab56175dc2"
+      "sha256": "e352c3b750e13340343ecffdc751cc10cf982dc57da528eda6ed476bf013789e"
     },
     ".claude/skills/extract-feature-contract/SKILL.md": {
       "layer": "claude",
@@ -3203,7 +3268,7 @@
     ".claude/skills/feature-promotion-lifecycle/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "5b33b2ef896ea1176d78af44c2145e41a834c5075b54cd0b55b610a95681184d"
+      "sha256": "9d57d7245008782301129078d40f2a5051fac588014778f02fea5db7c7f97f6b"
     },
     ".claude/skills/feature-review-workflow/SKILL.md": {
       "layer": "claude",
@@ -3313,12 +3378,12 @@
     ".claude/skills/orchestrate/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "ae9ecd4c37417c3857c6f6d792cbea27cede539de3639be0eb18b5ac07b1bd8b"
+      "sha256": "da95080b0c441253a9d10618bfb0f6de95ed3295c5b37c96f113a53e1ff303fb"
     },
     ".claude/skills/owner-directives/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "85b54d4b5d3210294fc1f0ebc5d7a6fb3709ea30e5573eba7d6298efe8341f6f"
+      "sha256": "3f46fd5bc3bffe9b27c72dfe24af7ef1eecf3ff7676c30b7c37a59b6cc072976"
     },
     ".claude/skills/parallel-add/SKILL.md": {
       "layer": "claude",
@@ -3333,12 +3398,12 @@
     ".claude/skills/parallel-orchestrate/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "39cca72dfd634410d61cd29000ee68255bc0651f8eeee95ddb8f9069d288b956"
+      "sha256": "a1a9aeb0c4b9a31e00021b55c7bf52f12a1d99e8ccde00a488c3fa23e4311fa2"
     },
     ".claude/skills/parallel-plan/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "5820db45876af2e90f95561a9ba8e8d829541904ee02f5733bcf3b7bc424298a"
+      "sha256": "8f33c25710e8b90abf37b5431b4e2db35d65974b8877843aade3077a057c80d1"
     },
     ".claude/skills/parallel-remove/SKILL.md": {
       "layer": "claude",
@@ -3353,7 +3418,7 @@
     ".claude/skills/policy-audit-template-usage/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "dbf8511775d24a78bbe433a1d1bf3d052d6c9718a694a501c60ca344535ac7e9"
+      "sha256": "144ff9cb7d82e2c20be443cc680af02a5de8c0c7b27c4dddd5e23261b597c0b8"
     },
     ".claude/skills/policy-compliance-order/SKILL.md": {
       "layer": "claude",
@@ -3373,17 +3438,17 @@
     ".claude/skills/powershell-qa-gate/SKILL.md": {
       "layer": "claude",
       "pack": "powershell",
-      "sha256": "1068fb85a125c87c296d992d1034841103c192f717348d4b7481962e4f53a6a7"
+      "sha256": "caae4e410e6465831949715ed7c847315cffbd1dfa75a3b3e41b2740727f5fef"
     },
     ".claude/skills/pr-author/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "a859ab78d0743d9363a9fa3437a389f5f4e99ad0fc6a4da79d0b34476cf1434a"
+      "sha256": "c787ddd2a2863b8679c179a6045c2c3a25f67eac44bb98fcea655b9e327bd1cb"
     },
     ".claude/skills/pr-base-branch-merge-base/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "46e6075792d22b10a64183a278cef297abaeca3f224e600b642183fe4dfb9c4b"
+      "sha256": "89262b9f4f21093d81fb1df80387ad66cfc684ddb79fde556177b0dbdea12cca"
     },
     ".claude/skills/pr-context-artifacts/SKILL.md": {
       "layer": "claude",
@@ -3393,7 +3458,7 @@
     ".claude/skills/push-down-integration/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "7a43116e8845a7e90acd8f7ec9bfbb1d6c0825d25ca4765079d10cf6177dc79c"
+      "sha256": "6bd06a8ced51cfbb4214e672e400e3ae402ee6de5a1dcddb51f5eaee6f810bab"
     },
     ".claude/skills/python-change-budget-router/SKILL.md": {
       "layer": "claude",
@@ -3418,7 +3483,7 @@
     ".claude/skills/remediation-handoff-atomic-planner/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "68d70c8865b87e2dc19ee261d357c0b052022ec271154010521561bea234b1b8"
+      "sha256": "3492255d21a4a43fb728c8a198749c4cddb0910304920ae5c25c773e7039de8b"
     },
     ".claude/skills/research-issue/SKILL.md": {
       "layer": "claude",
@@ -3448,7 +3513,7 @@
     ".claude/skills/show-my-agent-tree/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "f46210504e3cc3c467a317fbf49daa046395878d910c20dd6f14b83697bd34a7"
+      "sha256": "105ae53f4c26d761753d552a3e6e9b804d12230fcf7cf21c55f3cb0647fd160a"
     },
     ".claude/skills/skill-canonical-location-audit/SKILL.md": {
       "layer": "claude",
@@ -3458,7 +3523,7 @@
     ".claude/skills/test-execution-policy/SKILL.md": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "838026fe39ceff6611311965f4716a2a7e72bd51542bdf9fc177e925640a1910"
+      "sha256": "6d82ecc8fac5bb1ea5b905bd73ecc9874e00de9a1abec1340057443676ab39b0"
     },
     ".claude/skills/test-execution-policy/scripts/Invoke-PesterSuite.ps1": {
       "layer": "claude",
@@ -3483,7 +3548,7 @@
     ".claude/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "227516e6e6d7c1ac3cd8ac00bb74fec561e980e0a9b1e2e19aacd564d4de9622"
+      "sha256": "854fbf2096e6f6d8b376293a97031b4b31291830e4f383e371c52730ac67977f"
     },
     ".claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1": {
       "layer": "claude",
@@ -3513,17 +3578,17 @@
     ".mcp.json": {
       "layer": "claude",
       "pack": "core",
-      "sha256": "4447f148d81c6bf8bdd72878291ff1d0f4f167ff2b4a2a331667480c8bf269c8"
+      "sha256": "d5262a91b63ea6a091c6a610ff69377c30567ce922b7007f69a4509456d74ebb"
     },
     "AGENTS.md": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "b09214be42beb64a0e9b4e328f58608441eeb883d84a10b04d1407694b9c2418"
+      "sha256": "a10d41dd8b937364cb65e436f4d924bb114a6b88ddfe95757ae11ab64e382139"
     },
     "config/orchestration-handoff-registry.json": {
       "layer": "shared",
       "pack": "core",
-      "sha256": "a9533eb1d6153241166da7a96b76b6f003c1e6d3f5bbbc9355f6d25588f26ebe"
+      "sha256": "b38d3332ba924871f23e3681e8e5284374a51acec5145897427b466ef3056679"
     },
     "config/orchestration-handoff.schema.json": {
       "layer": "shared",
@@ -3531,7 +3596,7 @@
       "sha256": "b132beb3f37caef14db74cd569dde7d1447cf637f1704b860e6707a467bdfab6"
     }
   },
-  "payload_version": "2.0.2",
+  "payload_version": "2.0.6",
   "schema_version": "1.0.0",
   "selection": {
     "claude": {

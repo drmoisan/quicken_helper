@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Hand-authored standing guidance for every agent that works in this repository. Codex reads this file natively, and `CLAUDE.md` imports it with `@AGENTS.md` and adds Claude-only instructions. Edit this file directly; no tool generates it. Its bundle copy, `extensions/drm-copilot/resources/codex-and-agents-customizations/AGENTS.md`, is kept byte-identical.
+Hand-authored standing guidance for every agent that works in this repository. Codex reads this file natively, and `CLAUDE.md` imports it with `@AGENTS.md` and adds Claude-only instructions. Edit this file directly; no tool generates it. Its bundle copy, `extensions/drm-harness/resources/codex-and-agents-customizations/AGENTS.md`, is kept byte-identical.
 
 ## Tone Policy
 
@@ -39,7 +39,7 @@ The file-size tiers for production code, test code, and reusable script files ar
 
 ## Harness Sources and Generated Files
 
-The repository keeps one customization surface per tool: `.agents/skills/` and `.codex/` for Codex, `.claude/` for Claude Code, and `.github/` for GitHub Copilot. Each surface has a bundle copy under `extensions/drm-copilot/resources/` that the extension pushes down to destination repositories.
+The repository keeps one customization surface per tool: `.agents/skills/` and `.codex/` for Codex, `.claude/` for Claude Code, and `.github/` for GitHub Copilot. Each surface has a bundle copy under `extensions/drm-harness/resources/` that the extension pushes down to destination repositories.
 
 Surfaces that two tools share are generated from one source by `scripts/harness-generation/Invoke-HarnessGeneration.ps1`, and `config/harness-parity-matrix.json` records which file is generated, shared, or native to one tool. Change a generated file by editing its source and running the generator; a hand edit to a generated file is reported as drift by `-Check`.
 

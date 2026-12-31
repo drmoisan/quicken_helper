@@ -22,8 +22,8 @@ tools:
   - "Bash(poetry run python -m scripts.dev_tools.validate_orchestration_artifacts *)"
   - "Bash(pwsh -NoProfile -File .claude/lib/epic-wave/Invoke-EpicWave.ps1*)"
   - "Bash(pwsh -NoProfile -File .claude/lib/epic-wave/Invoke-EpicCrossReadiness.ps1*)"
-  - "mcp__drm-copilot__collect_pr_context"
-  - "mcp__drm-copilot__validate_orchestration_artifacts"
+  - "mcp__drm-harness__collect_pr_context"
+  - "mcp__drm-harness__validate_orchestration_artifacts"
 skills:
   - policy-compliance-order
   - epic-orchestrate
@@ -123,6 +123,11 @@ You delegate exclusively through two channels:
 You do not delegate directly to `atomic-planner`, `atomic-executor`, or `feature-review`; those
 delegations belong to each child's own `orchestrator` instance.
 
+Every child delegation prompt carries the resolved `model_budget.fable_policy: <value>.` line
+(`.claude/skills/epic-orchestrate/SKILL.md` `## Model Selection`), and the coordinator
+never omits it. When the marker is absent, the value is `model_budget.fable_policy` in
+`config/orchestration-routing.json`, the single authority for the default.
+
 ## Wave Scheduling
 
 Compute wave assignment from the manifest's `depends_on` edges via longest-path layering
@@ -140,7 +145,7 @@ retrospective wave-barrier ordering check, which runs at your own `SubagentStop`
 check inside `validate_epic_orchestrator_state_text` invoked by
 `.claude/hooks/validate-orchestrator-output.ps1`; parity is pinned by
 `tests/fixtures/epic_wave_barrier/`, and the Python validator remains the authority used through
-the `mcp__drm-copilot__validate_orchestration_artifacts` call. If the check reports a violation,
+the `mcp__drm-harness__validate_orchestration_artifacts` call. If the check reports a violation,
 report it to the operator and halt. The `SubagentStop` transport and exit-code defect this check
 previously depended on was resolved by epic #904 and issue #928: a violation blocks the stop with
 exit 2 and a stderr reason.
@@ -182,6 +187,8 @@ full schema enforced by `validate_epic_orchestrator_state_text`, implemented in
 lifecycle timestamps), `epic_merge_pr`, `epic_issue_num`, `model_routing_receipts[]` (including the `pr-author` receipt recorded before the integration-to-`main` pull request, issue #663), and the three receipt arrays
 (`delegation_receipts[]`, `skill_receipts[]`, `mcp_call_receipts[]`) populated with the `epic`
 route's required names from `config/orchestration-routing.json`.
+
+Agent memory commit duty (issue #1273): commit `.claude/agent-memory/` notes on `epic/<epic-slug>-integration` with each status-document or sync commit, after each child merge, and at halt or completion, never on the trunk, after `Invoke-AgentMemoryCommitCheck.ps1` lists the paths, following `## Agent Memory Commit Points` in the `orchestrate` skill. Workers do not commit memory. Ignored mode records "ignored, nothing to commit"; a privacy finding or invalid configuration stages nothing and halts.
 
 ## Documentation Maintenance
 

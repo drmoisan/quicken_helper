@@ -50,6 +50,8 @@ by `parallel-planner` on the planner-owned branch `parallel/<slug>-plan`. That b
 integration branch: no item branch merges into it, it merges into no item branch, and it holds
 only run-level artifacts under `.dev/parallel/<slug>/`.
 
+The one other permitted tree is `.claude/agent-memory/` (issue #1273): `parallel-orchestrator` commits its own agent memory notes on `parallel/<slug>-plan` at each halt and in Run Closing substep 3, using the commit point sequence of `## Agent Memory Commit Points` in the `orchestrate` skill (`Invoke-AgentMemoryCommitCheck.ps1`, then `git add -- <paths>`). Ignored mode records "ignored, nothing to commit" and continues; a privacy finding or invalid configuration stages nothing and halts. It never commits memory directly to the trunk (`main`).
+
 **This section is not a schema authority.** The manifest schema, the checkpoint schema, and all
 nine parallel enums are defined once as prose invariants in
 `.claude/rules/parallel-orchestration.md` (manifest invariants M1 through M7) and are enforced by
@@ -252,6 +254,12 @@ rather than an omission.
 
 **Checkpoint hygiene (issue #673).** The coordinating session never holds a per-feature checkpoint at its own root. Before the first item delegation of a run it moves any `artifacts/orchestration/orchestrator-state.json` at its root to `artifacts/orchestration/handoff/orchestrator-state.issue-<issue-num>.<yyyy-MM-ddTHH-mm>.json`, and writes none there for the rest of the run, because each item's checkpoint lives in that item's worktree. A gated call the coordinator issues on an item's behalf is resolved by the item's issue number and branch, never by the coordinator root.
 
+### Resuming a Stopped Item (issue #1274)
+
+- **No gate step-aside is needed.** A parallel coordinator root on `parallel/<slug>-plan` is not epic scope, so the target-mixed denial of an epic child does not arise for a parallel item, and neither the bound-child step-aside nor the child recovery leg of the preimplementation gate applies. The resume prompt shape still applies: the resumed item orchestrator's prompt carries one `branch: <branch_name>` line and the canonical issue line `Canonical issue number for this feature is <N>.`, repeated in its worker delegations, and the item and its workers use the sibling-worktree command forms of `.claude/rules/bash-command-shape.md`.
+- **Shared recovery steps.** The `child-worktree-recovery` skill and its script, the per-task executor commits, the branch-plus-issue stop-hook resolution, and the `gate_denial` record apply to parallel items unchanged.
+- **Item checkpoint not ready.** For a parallel item whose checkpoint is not ready, the recovery script still plans the receipt and prints the commands, but each printed `git -C <W>` command is decided by the item's own checkpoint in W and may be denied; make that item's own checkpoint ready, or resume the item, before running them.
+
 ## Parallel-Mode Kickoff Parameter
 
 When `parallel-orchestrator` delegates an item to `Agent(orchestrator)`, the delegation prompt
@@ -355,8 +363,10 @@ documented in `.claude/skills/orchestrate/SKILL.md` (`## Model Selection`): it a
 judgment-based `complexity_band`, records `complexity_assessments[]` and
 `model_routing_receipts[]`, and resolves each of its own delegations' model tier under the given
 `fable_policy`. The canonical, tested reference implementations are `Get-ComplexityFloor` and
-`Resolve-DelegationModel` in `.claude/lib/model-routing/ModelRouting.psm1`. Default `fable_policy`
-is `disabled` when the marker is absent.
+`Resolve-DelegationModel` in `.claude/lib/model-routing/ModelRouting.psm1`. When the marker is
+absent, the value is `model_budget.fable_policy` in `config/orchestration-routing.json`,
+the single authority for the default. Every child delegation prompt carries the resolved
+`model_budget.fable_policy: <value>.` line, and the coordinator never omits it.
 
 `parallel-orchestrator` spawns exactly one delegation channel, `Agent(orchestrator)`, one
 delegation per item. It applies the same per-delegation resolution to that channel and passes
@@ -550,7 +560,7 @@ parent first; the numbered steps below are the escalation path.
   `mergeable` value is `CONFLICTING`, the parent runs the two commands
   `git -C <worktree_path> fetch origin main` and
   `git -C <worktree_path> merge --no-commit origin/main`.
-- (b) The parent first calls `mcp__drm-copilot__resolve_additive_index_conflicts` with
+- (b) The parent first calls `mcp__drm-harness__resolve_additive_index_conflicts` with
   `workspace_root` set to `<worktree_path>` (issue #1248); the tool stages each purely additive
   index union and creates no commit. When no unmerged path remains
   (`git -C <worktree_path> diff --name-only --diff-filter=U` is empty), the parent skips the #643
@@ -675,15 +685,15 @@ repeat: a substep whose outcome already holds is skipped. The five substeps run 
    `git add -- .dev/parallel/<slug>/parallel-status.md .dev/potential/promoted/<promoted-file>.md`
    and
    `git commit -m "docs(parallel): close run <slug>" -- .dev/parallel/<slug>/parallel-status.md .dev/potential/promoted/<promoted-file>.md`,
-   in which every pathspec begins with `.dev/`. The `artifacts/` tree is gitignored, so Run
+   in which every pathspec begins with `.dev/`. The one exception is agent memory (issue #1273): run the commit point sequence of `## Agent Memory Commit Points` in the `orchestrate` skill (`Invoke-AgentMemoryCommitCheck.ps1`) and add each listed path to both commands, as in `git add -- .claude/agent-memory/<agent>/<note>.md`; ignored mode records "ignored, nothing to commit" and continues, and a privacy finding or invalid configuration stages nothing and halts. The `artifacts/` tree is gitignored, so Run
    Closing never stages it. Never use
    `git add -A` or `git add .`, and never stage a `.dev/active/<item>/` folder: each item
    folder lands through that item's own pull request. Before pushing, require that
-   `git diff --name-only origin/main...HEAD` lists only `docs/` paths; when it lists any other
+   `git diff --name-only origin/main...HEAD` lists only `docs/` paths and `.claude/agent-memory/` paths, the one other permitted tree; when it lists any other
    path, stop and report without forcing, rebasing, or splitting the branch. The coordinator holds
    no `artifacts/orchestration/orchestrator-state.json`, so the existing documentation-only
    exemptions apply to these commands. Push the branch. Before the delegation, refresh the PR
-   context with `mcp__drm-copilot__collect_pr_context` at the coordinator root with base `main`,
+   context with `mcp__drm-harness__collect_pr_context` at the coordinator root with base `main`,
    then record the pr-author model selection in `artifacts/orchestration/parallel-orchestrator-state.json`:
    one `complexity_assessments[]` entry for the records phase and one `model_routing_receipts[]`
    entry of shape `{ agent, phase, complexity_band, fable_policy, table_model, clamped_from, model }`
@@ -811,7 +821,7 @@ re-derivable on resume from `git worktree list --porcelain` for worktree existen
 pull-request state, merge time, and merge commit. Where the checkpoint disagrees with those three
 commands, the commands win and the checkpoint is rewritten from them.
 
-Validate through `mcp__drm-copilot__validate_orchestration_artifacts` with
+Validate through `mcp__drm-harness__validate_orchestration_artifacts` with
 `artifact_type: "parallel-orchestrator-state"`. At the completion gate, pass the
 `require_complete` argument on that same MCP call; no repository-local Python
 interpreter is required at a destination runtime.

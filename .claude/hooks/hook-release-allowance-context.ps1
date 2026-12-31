@@ -40,7 +40,7 @@
 
 .NOTES
     PowerShell 7+. Byte-identical at .claude/hooks, .codex/hooks, and both bundle mirrors under
-    extensions/drm-copilot/resources/. Script-scope names use the prefix ReleaseAllowance, because
+    extensions/drm-harness/resources/. Script-scope names use the prefix ReleaseAllowance, because
     the PreToolUse dispatcher dot-sources many hooks into one process. Call-time dependencies loaded
     by the gate: Split-OrchestrationCommandLine, ConvertTo-OrchestrationCommandToken, and
     Test-OrchestrationCommandTextUnresolvable (helpers sibling); ConvertTo-OrchestrationCleanupComparablePath

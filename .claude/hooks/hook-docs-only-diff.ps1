@@ -19,8 +19,9 @@
                                                is balanced; a structural gh pr merge; no inline
                                                VAR= prefix token (GH_REPO=, GH_HOST=); no
                                                single-dash token containing R; no --repo or
-                                               --repo= token; no --auto token; no token
-                                               containing /pull/ (a URL selector).
+                                               --repo= token; no --auto token; no --admin
+                                               token (issue #1296); no token containing
+                                               /pull/ (a URL selector).
       M2 DOCS_ONLY_EXEMPTION_PR_UNRESOLVED   - the worktree root is an existing directory.
       M3 DOCS_ONLY_EXEMPTION_PR_UNRESOLVED   - gh pr view <N> --json baseRefName,headRefOid
                                                exits 0 and returns a JSON object; headRefOid
@@ -38,7 +39,9 @@
       M9 DOCS_ONLY_EXEMPTION_NON_DOCS_PATH   - every listed path starts with docs/ (ordinal) or
                                                is ordinally equal to the docs-init workflow
                                                path $script:DocsOnlyInitWorkflowPath
-                                               (.github/workflows/_docs-quality.yml, #1169).
+                                               (.github/workflows/_docs-quality.yml, #1169),
+                                               or lies strictly below .claude/agent-memory/
+                                               (agent memory is a record, issue #1273).
 
     No-fetch policy: no function here fetches or writes a ref. A missing origin/<base> ref or
     a head commit that is not present locally denies, and the M5 reason names the command
@@ -108,7 +111,9 @@ function Get-DocsOnlyPathViolation {
         not start with docs/ or .dev/ (issue #1035) under ordinal comparison, or that is not longer
         than that prefix itself,
         returns DOCS_ONLY_EXEMPTION_NON_DOCS_PATH naming that path. A path ordinally equal to
-        $script:DocsOnlyInitWorkflowPath is admitted (issue #1169); no glob or prefix applies.
+        $script:DocsOnlyInitWorkflowPath is admitted (issue #1169); no glob or prefix applies. A
+        path strictly longer than .claude/agent-memory/ that starts with it is admitted as a record
+        (issue #1273); the bare root is not.
     .PARAMETER Path
         The changed paths, repository-relative, as git reports them.
     .OUTPUTS
@@ -125,7 +130,7 @@ function Get-DocsOnlyPathViolation {
         return 'DOCS_ONLY_EXEMPTION_EMPTY_DIFF: the branch diff lists no path.'
     }
     foreach ($entry in $paths) {
-        if ([string]::Equals($entry, $script:DocsOnlyInitWorkflowPath, [System.StringComparison]::Ordinal)) {
+        if ([string]::Equals($entry, $script:DocsOnlyInitWorkflowPath, [System.StringComparison]::Ordinal) -or ($entry.Length -gt '.claude/agent-memory/'.Length -and $entry.StartsWith('.claude/agent-memory/', [System.StringComparison]::Ordinal))) {
             continue
         }
         # docs/ and the .dev/ development-docs root are both documentation trees as a whole (issue #1035, OQ-3).
@@ -476,6 +481,12 @@ function Get-DocsOnlyMergeExemption {
     $shape = Get-DocsOnlyMergeShapeViolation -CommandText $CommandText -PrNumber $PrNumber
     if ($shape) {
         return [ordered]@{ Exempt = $false; Reason = $shape }
+    }
+    # M1 (issue #1296): an administrator merge bypasses branch protection, so the exemption refuses it here; the shared shape check above stays unchanged for the release and green-CI legs.
+    foreach ($token in @(@(Read-CommandLineSegment -CommandText $CommandText)[0].Tokens)) {
+        if ([string]$token -eq '--admin' -or ([string]$token).StartsWith('--admin=', [System.StringComparison]::OrdinalIgnoreCase)) {
+            return [ordered]@{ Exempt = $false; Reason = "DOCS_ONLY_EXEMPTION_PR_UNRESOLVED: the administrator override '$token' bypasses branch protection and is not accepted." }
+        }
     }
     if ([string]::IsNullOrWhiteSpace($WorktreeRoot) -or -not (Test-Path -LiteralPath $WorktreeRoot -PathType Container)) {
         return [ordered]@{ Exempt = $false; Reason = 'DOCS_ONLY_EXEMPTION_PR_UNRESOLVED: the worktree root for the lookup is not an existing directory.' }

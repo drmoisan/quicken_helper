@@ -13,7 +13,7 @@
     fail closed with a clear reason. Every other function is pure.
 
 .NOTES
-    PowerShell 7+. Mirrored byte-identically under extensions/drm-copilot/resources/.
+    PowerShell 7+. Mirrored byte-identically under extensions/drm-harness/resources/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

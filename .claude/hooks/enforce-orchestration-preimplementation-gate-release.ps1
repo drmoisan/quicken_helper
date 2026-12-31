@@ -33,7 +33,7 @@
     on Codex) and Get-OrchestrationGateStagedIndex (cleanup sibling). The checkpoint suffix comes from
     $script:CheckpointPaths (gate file) and the root derivation from
     Get-OrchestrationGateBookkeepingWorktreeRoot (bookkeeping sibling). Byte-identical at
-    .claude/hooks, .codex/hooks, and both bundle mirrors under extensions/drm-copilot/resources/.
+    .claude/hooks, .codex/hooks, and both bundle mirrors under extensions/drm-harness/resources/.
     Script-scope names use the prefix ReleaseAllowance. This hook file starts no interpreter process.
     A policy-level control, not a security control.
 #>

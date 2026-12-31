@@ -26,7 +26,7 @@
     DocsAnalyzerRegistry.psm1 is imported inside Invoke-DocsAnalyzerExtensionImport, without
     -Force, only when the selection carries no registered_analyzer_ids key (no load-time
     import, so the registry seam never re-enters this module).
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

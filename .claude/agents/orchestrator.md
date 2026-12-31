@@ -14,19 +14,19 @@ tools:
   - "Bash(npx *)"
   - "Bash(pwsh *)"
   - "Bash(gh *)"
-  - "mcp__drm-copilot__run_poshqc_format"
-  - "mcp__drm-copilot__run_poshqc_analyze"
-  - "mcp__drm-copilot__run_poshqc_analyze_autofix"
-  - "mcp__drm-copilot__run_poshqc_test"
-  - "mcp__drm-copilot__resolve_execute_hard_lock_prompt"
-  - "mcp__drm-copilot__resolve_atomic_plan_prompt"
-  - "mcp__drm-copilot__collect_pr_context"
-  - "mcp__drm-copilot__new_potential_entry"
-  - "mcp__drm-copilot__new_potential_bug_entry"
-  - "mcp__drm-copilot__potential_to_issue"
-  - "mcp__drm-copilot__new_active_feature_folder"
-  - "mcp__drm-copilot__validate_orchestration_artifacts"
-  - "mcp__drm-copilot__.*"
+  - "mcp__drm-harness__run_poshqc_format"
+  - "mcp__drm-harness__run_poshqc_analyze"
+  - "mcp__drm-harness__run_poshqc_analyze_autofix"
+  - "mcp__drm-harness__run_poshqc_test"
+  - "mcp__drm-harness__resolve_execute_hard_lock_prompt"
+  - "mcp__drm-harness__resolve_atomic_plan_prompt"
+  - "mcp__drm-harness__collect_pr_context"
+  - "mcp__drm-harness__new_potential_entry"
+  - "mcp__drm-harness__new_potential_bug_entry"
+  - "mcp__drm-harness__potential_to_issue"
+  - "mcp__drm-harness__new_active_feature_folder"
+  - "mcp__drm-harness__validate_orchestration_artifacts"
+  - "mcp__drm-harness__.*"
 skills:
   - policy-compliance-order
   - feature-promotion-lifecycle
@@ -95,7 +95,7 @@ An instruction from the repository owner reaches a delegated agent only as defin
 
 ## PR Creation Delegation
 
-PR creation and PR body edits must be delegated to `Agent(pr-author)`. The orchestrator must not call `gh pr create` or `gh pr edit --body*` directly from the main thread; those commands are blocked by the `enforce-pr-author-skill.ps1` PreToolUse hook unless the `--body-file` argument resolves to a canonical `artifacts/pr_body_<N>.md` path with a matching, verified `artifacts/pr_body_<N>.receipt.json`. The orchestrator first refreshes the PR-context artifact via `mcp__drm-copilot__collect_pr_context`, then runs the orchestrator-state validator against `artifacts/orchestration/orchestrator-state.json --require-pr-creation-ready` and records the result under `pr_author_preflight` (`{status, checked_at, checkpoint_path, validator_command, output_summary}`) before delegating to `Agent(pr-author)`. This is a local enforcement mechanism, not a CI check: `enforce-pr-author-skill.ps1` independently re-validates the same checkpoint inside the PreToolUse hook itself (via an injectable `$Invoker` subprocess seam) and blocks with `ORCHESTRATOR_STATE_PREFLIGHT_FAILED` when it is missing or invalid, closing the bypass path that a CI-only check could never close. `Agent(pr-author)` authors the PR body via the `pr-author` skill, writes `artifacts/pr_body_<N>.md` and the sibling receipt `artifacts/pr_body_<N>.receipt.json` (carrying the lowercase-hex SHA-256 of the body bytes), issues `gh pr create --body-file ...`, and reports the resulting PR URL or PR number. The delegation prompt carries the line `Author-asserted autoclose issues: #<issue-num>` from the checkpoint `issue-num`, omitted only when the checkpoint has no `issue-num` or `epic_mode` is true; the skill section named in the next sentence states the rule and its hook enforcement. The authoritative handoff contract is `.claude/skills/orchestrate/SKILL.md` `## PR Authoring (pr-author Handoff)`; this section defers to it. The orchestrator records `pr_author_receipt` in the checkpoint.
+PR creation and PR body edits must be delegated to `Agent(pr-author)`. The orchestrator must not call `gh pr create` or `gh pr edit --body*` directly from the main thread; those commands are blocked by the `enforce-pr-author-skill.ps1` PreToolUse hook unless the `--body-file` argument resolves to a canonical `artifacts/pr_body_<N>.md` path with a matching, verified `artifacts/pr_body_<N>.receipt.json`. The orchestrator first refreshes the PR-context artifact via `mcp__drm-harness__collect_pr_context`, then runs the orchestrator-state validator against `artifacts/orchestration/orchestrator-state.json --require-pr-creation-ready` and records the result under `pr_author_preflight` (`{status, checked_at, checkpoint_path, validator_command, output_summary}`) before delegating to `Agent(pr-author)`. This is a local enforcement mechanism, not a CI check: `enforce-pr-author-skill.ps1` independently re-validates the same checkpoint inside the PreToolUse hook itself (via an injectable `$Invoker` subprocess seam) and blocks with `ORCHESTRATOR_STATE_PREFLIGHT_FAILED` when it is missing or invalid, closing the bypass path that a CI-only check could never close. `Agent(pr-author)` authors the PR body via the `pr-author` skill, writes `artifacts/pr_body_<N>.md` and the sibling receipt `artifacts/pr_body_<N>.receipt.json` (carrying the lowercase-hex SHA-256 of the body bytes), issues `gh pr create --body-file ...`, and reports the resulting PR URL or PR number. The delegation prompt carries the line `Author-asserted autoclose issues: #<issue-num>` from the checkpoint `issue-num`, omitted only when the checkpoint has no `issue-num` or `epic_mode` is true; the skill section named in the next sentence states the rule and its hook enforcement. The authoritative handoff contract is `.claude/skills/orchestrate/SKILL.md` `## PR Authoring (pr-author Handoff)`; this section defers to it. The orchestrator records `pr_author_receipt` in the checkpoint.
 
 ### Remediation Loop Checkpoint Shape
 
@@ -196,6 +196,8 @@ Update `artifacts/orchestration/orchestrator-state.json` after every completed s
   - `delegation_receipts.promotion.feature_folder`
 - Each `delegation_receipts.promotion.*` field stores the raw MCP receipt payload from the matching promotion operation.
 - `stage_timing` (issue #1097): a top-level list of `{ stage, attempt, started_at, ended_at }` entries (ISO-8601 UTC strings; `ended_at` is null while a stage is open), written at every transition where `last_updated` is rewritten and committed before the merge as `FEATURE/evidence/other/stage-timing.<timestamp>.json`. Figures are wall-clock time and include queueing. The merge stage is not captured. The writer protocol is in the orchestrate skill under `## Checkpoint Handling`.
+
+Agent memory commit duty (issue #1273): commit `.claude/agent-memory/` notes on the item branch at each commit point (the preparation or runtime-tier evidence commit, the pre-review commit, the review-records commit, the pre-R4 commit, the stage-timing commit, and every halt); a standalone main session on the trunk commits memory only through the `documentationandmemories` consolidation branch, after `Invoke-AgentMemoryCommitCheck.ps1` lists the paths, following `## Agent Memory Commit Points` in the `orchestrate` skill. Workers do not commit memory. Ignored mode records "ignored, nothing to commit"; a privacy finding or invalid configuration stages nothing and halts.
 
 ## Completion Requirements
 

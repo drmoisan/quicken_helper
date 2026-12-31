@@ -23,7 +23,7 @@
 
 .NOTES
     Issue #1022. Requires PowerShell 7.4 or later. No external module dependencies.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
     Issue #1019: the measured per-call cost that grows with string argument length is in the
     PowerShell method-invocation layer (the same .NET call from compiled C# is flat). The AMSI

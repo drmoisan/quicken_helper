@@ -21,7 +21,7 @@
     yield a non-zero ExitCode with a non-empty Output message. The Python validator
     is the parity reference this module is measured against; as of issue #475 it is
     not consulted at runtime, and this module is the only implementation the hooks
-    run in every repository, drm-copilot included.
+    run in every repository, drm-harness included.
 
     This module also hosts the PR-creation preflight orchestration helper
     (Invoke-OrchestratorStatePreflight) consumed by

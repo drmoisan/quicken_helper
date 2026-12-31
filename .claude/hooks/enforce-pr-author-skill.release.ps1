@@ -33,7 +33,7 @@
 
 .NOTES
     PowerShell 7+. Claude only; mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/. Never throws: an unexpected error
+    extensions/drm-harness/resources/claude-customizations/. Never throws: an unexpected error
     declines with a $null reason and a Write-Debug record carrying PR_AUTHOR_RELEASE_LEG_ERROR.
     Call-time dependencies from the siblings the pr-author gate loads:
     Test-CommandLineInvocation, Test-PrAuthorDocsOnlyCheckpointPresence,

@@ -29,7 +29,7 @@
     PowerShell 7+. Depends on Get-EpicWorktreeGateBlockDecision,
     ConvertFrom-EpicWorktreeGateJson, and Find-EpicWorktreeFeatureRecord from the gate
     file, resolved at call time. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
 #>
 
 # Shared recorded-path matcher and main-checkout-root seam (issue #995).

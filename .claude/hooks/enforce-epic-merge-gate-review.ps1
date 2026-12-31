@@ -39,8 +39,8 @@
       9. feature-folder is not a clean path below docs/features/: REVIEW_GATE_HEAD_UNRESOLVED.
      10. git diff --name-only -z of the reviewed and live heads fails, or its non-empty output does
          not end with NUL: REVIEW_GATE_HEAD_UNRESOLVED.
-     11. A listed path does not start with <feature-folder>/ (ordinal): REVIEW_GATE_HEAD_STALE,
-         naming the path.
+     11. A listed path starts with neither <feature-folder>/ nor, strictly longer than it, the agent
+         memory root .claude/agent-memory/ (ordinal): REVIEW_GATE_HEAD_STALE, naming the path.
      12. Otherwise, including an empty listing: pass.
 
     A code change after the review is therefore stale, including a merge of origin/main, because
@@ -258,7 +258,7 @@ function Get-EpicMergeGateReviewHeadState {
     .DESCRIPTION
         Evaluates steps 6 to 12 of the file header in order. A later head is Current only when the
         reviewed head is its ancestor and every path changed since then lies inside the feature
-        folder, so review artifacts and evidence do not force a new review.
+        folder or below .claude/agent-memory/, so records and agent memory force no new review.
     .PARAMETER ReviewedHead
         The head_sha of the last review outcome.
     .PARAMETER LiveHead
@@ -306,7 +306,7 @@ function Get-EpicMergeGateReviewHeadState {
     }
 
     foreach ($path in @(ConvertFrom-DocsOnlyNameList -Text $listing)) {
-        if (-not (Test-EpicMergeGateReviewPathInFolder -Path $path -FeatureFolder $FeatureFolder)) {
+        if (-not (Test-EpicMergeGateReviewPathInFolder -Path $path -FeatureFolder $FeatureFolder) -and -not ($path.Length -gt '.claude/agent-memory/'.Length -and $path.StartsWith('.claude/agent-memory/', [System.StringComparison]::Ordinal))) {
             return [ordered]@{ State = 'Stale'; Detail = "the path $path changed after the reviewed head $ReviewedHead and lies outside $FeatureFolder." }
         }
     }

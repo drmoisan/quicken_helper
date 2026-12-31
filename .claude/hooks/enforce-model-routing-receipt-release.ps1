@@ -25,7 +25,7 @@
 
 .NOTES
     PowerShell 7+. Claude only; mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/. Never throws: an unexpected error
+    extensions/drm-harness/resources/claude-customizations/. Never throws: an unexpected error
     declines with an empty DenySuffix and a Write-Debug record carrying MODEL_ROUTING_RELEASE_LEG_ERROR.
     Every git call runs through the bounded Invoke-DocsOnlyGitExe (hook-docs-only-diff.ps1).
     Call-time dependencies loaded by the gate: Get-DocsEstateDelegationLabel

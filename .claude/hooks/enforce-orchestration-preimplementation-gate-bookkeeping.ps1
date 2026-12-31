@@ -21,6 +21,9 @@
       - Invalid file: the leg is disabled and the final deny text gains the suffix
         " Bookkeeping leg not applied: BOOKKEEPING_CONFIG_INVALID: <detail>.", placed after the
         cleanup suffix. With an absent or valid file no suffix is added.
+      - Classification (issue #1273): Get-OrchestrationBookkeepingDeclaredRoot feeds the same
+        roots to Test-ImplementationCommand as -AdditionalTree of the issue #539 exemption; an
+        invalid or unreadable file yields no root there.
 
     Leg rules (decisions D4, D5, D6, and D14):
       - The command must pass Get-EpicFanInAllowance (hook-epic-fan-in.ps1) with a path predicate
@@ -51,7 +54,7 @@
     Test-EpicMergedFeaturePath (hook-epic-fan-in.ps1), Split-OrchestrationCommandLine,
     ConvertTo-OrchestrationCommandToken, and Test-ExemptOrchestrationSelector (helpers file),
     and Get-OrchestrationGateStagedIndex (cleanup sibling). Byte-identical at .claude/hooks/,
-    .codex/hooks/, and both bundle mirrors under extensions/drm-copilot/resources/.
+    .codex/hooks/, and both bundle mirrors under extensions/drm-harness/resources/.
     AUTHORITY: PowerShell-authoritative. This hook file starts no interpreter process.
 #>
 
@@ -134,6 +137,35 @@ function ConvertFrom-OrchestrationGateBookkeepingConfig {
     }
     if ($detail) { return [pscustomobject]@{ Valid = $false; Roots = [string[]]@(); Detail = $detail } }
     return [pscustomobject]@{ Valid = $true; Roots = [string[]]$roots.ToArray(); Detail = '' }
+}
+
+function Get-OrchestrationBookkeepingDeclaredRoot {
+    <#
+    .SYNOPSIS
+        Return the declared bookkeeping roots for the classification-time exemption (issue #1273).
+    .DESCRIPTION
+        Test-ImplementationCommand passes the result to Test-ExemptOrchestrationStagingCommand
+        as -AdditionalTree. Returns the bookkeeping_roots of a valid configuration file,
+        $script:OrchestrationBookkeepingDefaultRoots when the file is absent, and an empty list
+        when the file is invalid or cannot be read, so an invalid file never widens the exemption.
+    .PARAMETER ConfigReader
+        Returns the configuration text or $null; default Get-OrchestrationGateBookkeepingConfigText.
+    .OUTPUTS
+        System.String[]
+    #>
+    [CmdletBinding()]
+    [OutputType([string[]], [System.Object[]])]
+    param([scriptblock] $ConfigReader = { Get-OrchestrationGateBookkeepingConfigText })
+
+    try {
+        $configText = & $ConfigReader
+        if ($null -eq $configText) { return , [string[]]@($script:OrchestrationBookkeepingDefaultRoots) }
+        $config = ConvertFrom-OrchestrationGateBookkeepingConfig -Text ([string]$configText)
+    } catch {
+        return , [string[]]@()
+    }
+    if (-not $config.Valid) { return , [string[]]@() }
+    return , [string[]]@($config.Roots)
 }
 
 function Get-OrchestrationGateBookkeepingWorktreeRoot {

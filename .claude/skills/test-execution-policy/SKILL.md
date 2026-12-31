@@ -27,7 +27,7 @@ The suite name is the first argument; extra arguments follow it and reach the su
 - Codex and humans: the same, or `pwsh -NoProfile -File .claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1 pytest` followed by the extra arguments.
 - Codex-only destinations use the same scripts under `.agents/skills/test-execution-policy/scripts/`.
 
-Built-in suites: `pytest` (`poetry run pytest -n auto`), `pester` (`Invoke-PesterSuite.ps1`, below), `jest` (`node run-jest.cjs` in the repository root), and `dotnet-test` (`dotnet test`). This repository's configuration adds `jest-extension` (`node run-jest.cjs` in `extensions/drm-copilot`) and `bats` (the shell QC script `scripts/bash/shell-qc.sh` with its `test` command).
+Built-in suites: `pytest` (`poetry run pytest -n auto`), `pester` (`Invoke-PesterSuite.ps1`, below), `jest` (`node run-jest.cjs` in the repository root), and `dotnet-test` (`dotnet test`). This repository's configuration adds `jest-extension` (`node run-jest.cjs` in `extensions/drm-harness`) and `bats` (the shell QC script `scripts/bash/shell-qc.sh` with its `test` command).
 
 ### The `pester` suite entry
 
@@ -112,7 +112,7 @@ The hook does not queue: a launcher command is allowed while the lock is busy, a
 
 ## MCP Gap
 
-`mcp__drm-copilot__run_poshqc_test` and `mcp__drm-copilot__run_poshqc_suite` are denied while the lock is busy, naming the holder. The MCP templates hold the lock and pass the lane exclusions only after the extension release that carries them is installed; until then an MCP Pester run does not itself hold the lock. An MCP result carries no exit code, so a template exit 75 is not visible in it, and an MCP Pester run is not gate evidence.
+`mcp__drm-harness__run_poshqc_test` and `mcp__drm-harness__run_poshqc_suite` are denied while the lock is busy, naming the holder. The MCP templates hold the lock and pass the lane exclusions only after the extension release that carries them is installed; until then an MCP Pester run does not itself hold the lock. An MCP result carries no exit code, so a template exit 75 is not visible in it, and an MCP Pester run is not gate evidence.
 
 ## Runtime Tier Commands
 

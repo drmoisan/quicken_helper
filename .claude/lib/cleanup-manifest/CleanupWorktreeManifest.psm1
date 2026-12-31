@@ -28,7 +28,7 @@
     WorktreeRunRecordPath.psm1 (issue #995); no subprocess and no network. The single filesystem read and the single wall-clock read each
     sit behind an injectable seam so tests drive them without writing a temporary
     file. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

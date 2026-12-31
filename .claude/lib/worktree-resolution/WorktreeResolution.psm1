@@ -19,7 +19,7 @@
     no network, no clock read, and no environment read. All filesystem contact
     passes through three exported seams so tests model any worktree topology
     without writing a temporary file. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

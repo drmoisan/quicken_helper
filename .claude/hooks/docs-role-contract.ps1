@@ -15,7 +15,7 @@
 
 .NOTES
     PowerShell 7+. Byte-identical bundled mirror at
-    extensions/drm-copilot/resources/claude-customizations/.claude/hooks/docs-role-contract.ps1.
+    extensions/drm-harness/resources/claude-customizations/.claude/hooks/docs-role-contract.ps1.
     A new documentation role extends Get-DocsRoleName, Get-DocsRoleRequiredToken, the SubagentStop
     matcher in .claude/settings.json and the docs_operations block of config/orchestration-routing.json
     together.

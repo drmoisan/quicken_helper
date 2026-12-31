@@ -31,9 +31,9 @@ tools:
   - "Bash(dotnet tool restore*)"
   - "Bash(dotnet csharpier check *)"
   - "Bash(dotnet build *)"
-  - "mcp__drm-copilot__collect_pr_context"
-  - "mcp__drm-copilot__validate_orchestration_artifacts"
-  - "mcp__drm-copilot__resolve_additive_index_conflicts"
+  - "mcp__drm-harness__collect_pr_context"
+  - "mcp__drm-harness__validate_orchestration_artifacts"
+  - "mcp__drm-harness__resolve_additive_index_conflicts"
 skills:
   - policy-compliance-order
   - parallel-orchestrate
@@ -109,7 +109,7 @@ bundled entry point `.claude/lib/bash/mutate-parallel-run.sh`, and the former mo
 grant was removed under issue #791; in both cases no skill in this agent's caller set still invokes
 Python through the grant. The skill's
 `## Parallel-Level Checkpoint` section validates through
-`mcp__drm-copilot__validate_orchestration_artifacts`; since issue #763 radius drift detection runs
+`mcp__drm-harness__validate_orchestration_artifacts`; since issue #763 radius drift detection runs
 through the destination-runtime PowerShell entry point
 `.claude/lib/parallel-drift/Invoke-ParallelDriftDetection.ps1` and the abandon disposition through the
 bundled entry point `.claude/lib/bash/abandon-parallel-item.sh`; since issue #791 the
@@ -282,7 +282,7 @@ The declared optional item fields are `mergeable_conflicts_resolved`, `preparati
 `precedence[]` (`## Prepared-Item Admission (issue #1047)` of the rule file).
 The `parallel-orchestrate` skill's `## Parallel-Level Checkpoint` section carries the
 full enumeration, the `merge_status` transition chain you write, and the arrays that are read-only
-to you. Validate through `mcp__drm-copilot__validate_orchestration_artifacts` with
+to you. Validate through `mcp__drm-harness__validate_orchestration_artifacts` with
 `artifact_type: "parallel-orchestrator-state"`.
 
 You run the project-file merge step of the `parallel-orchestrate` skill yourself rather than
@@ -298,6 +298,8 @@ fields when the later-merging item of a tolerated pair hits a merge conflict, an
 fields at that item's confirmed merge, per the skill's `## Per-Item Merge-Conflict Handling` and
 `## Per-Item Merge to Main (Merge-on-Green)` sections. Nothing reads it, and no weight changes
 from it.
+
+Agent memory commit duty (issue #1273): commit `.claude/agent-memory/` notes on `parallel/<slug>-plan` at each halt and in Run Closing substep 3, after `Invoke-AgentMemoryCommitCheck.ps1` lists the paths, following `## Agent Memory Commit Points` in the `orchestrate` skill. Workers do not commit memory. Ignored mode records "ignored, nothing to commit"; a privacy finding or invalid configuration stages nothing and halts.
 
 ## Documentation Maintenance
 

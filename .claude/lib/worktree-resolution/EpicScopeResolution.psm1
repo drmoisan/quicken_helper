@@ -29,7 +29,7 @@
     sibling WorktreeResolution.psm1 and WorktreeRunResolution.psm1, so tests model any
     topology by mocking those seams inside this module and create no file. No subprocess, no network, no clock read, and
     no environment read. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
     AUTHORITY: PowerShell-authoritative. The epic readiness predicates have no Python reference implementation, and no enforcement hook invokes Python (issue #663, D5).
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>

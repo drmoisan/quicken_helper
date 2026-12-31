@@ -17,7 +17,7 @@
     Every block writes a reason starting with DOCS_ROLE_OUTPUT_BLOCKED: to stderr and exits 2.
     File existence goes through Test-DocsRoleOutputFile so tests can mock the boundary without
     writing files. Byte-identical bundled mirror at
-    extensions/drm-copilot/resources/claude-customizations/.claude/hooks/validate-docs-role-output.ps1.
+    extensions/drm-harness/resources/claude-customizations/.claude/hooks/validate-docs-role-output.ps1.
 #>
 
 [CmdletBinding()]

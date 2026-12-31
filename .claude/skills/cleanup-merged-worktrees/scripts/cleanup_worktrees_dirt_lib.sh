@@ -64,10 +64,16 @@
 # Record contract (pipe-delimited, one record per line; the file path is LAST so a path
 # containing the delimiter is still recoverable):
 #   DIRTFILE|<worktree-path>|<verdict>|<detail>|<status-code>|<file-path>
-#   DIRTSUM|<worktree-path>|ALL_DISPOSABLE|HAS_UNIQUE|<detail>
+#   DIRTSUM|<worktree-path>|ALL_DISPOSABLE|HAS_UNIQUE|MEMORY_ONLY|<detail>
 # <verdict> is one of DISPOSABLE_BUILD_ARTIFACT, DISPOSABLE_SESSION_ARTIFACT,
-# CONTENT_ON_MAIN, CONTENT_IN_HISTORY, STAGED_TREE_IS_COMMIT, UNIQUE. <detail> carries a
-# commit sha for STAGED_TREE_IS_COMMIT and CONTENT_IN_HISTORY and is empty otherwise.
+# CONTENT_ON_MAIN, CONTENT_IN_HISTORY, STAGED_TREE_IS_COMMIT, AGENT_MEMORY, UNIQUE.
+# <detail> carries a commit sha for STAGED_TREE_IS_COMMIT and CONTENT_IN_HISTORY and is
+# empty otherwise.
+#
+# AGENT MEMORY (issue #1273). An entry strictly below .claude/agent-memory/ is AGENT_MEMORY:
+# a path authorization with no content inference. It is never disposable. When every entry
+# is AGENT_MEMORY the aggregate is MEMORY_ONLY; in mixed dirt each AGENT_MEMORY entry counts
+# toward the unique tally, so the aggregate is HAS_UNIQUE and a plain clear never deletes a note.
 #   ACTION|dirt-clear|<worktree-path>|OK|REFUSED-UNIQUE|FAILED
 
 # Opt-in gate for the destructive clearing path. Defaulted through parameter expansion
@@ -255,6 +261,13 @@ classify_dirt_entry() {
 		return 0
 	fi
 
+	# Agent memory: a path strictly below .claude/agent-memory/ is a record, decided by path
+	# alone with no content inference (issue #1273).
+	if [[ $rel == .claude/agent-memory/?* ]]; then
+		printf 'AGENT_MEMORY|\n'
+		return 0
+	fi
+
 	# Rung 1. Staged entries only: the X column is the index status, and a space,
 	# question mark, or exclamation mark there means the entry is not staged.
 	#
@@ -398,7 +411,7 @@ classify_worktree_dirt() {
 	# read failure.
 	local wt="$1" out srrc=0 line xy rel res verdict detail
 	local staged="" any_staged=0 prc=0 x
-	local entry_count=0 unique_count=0 agg_detail=""
+	local entry_count=0 unique_count=0 agg_detail="" memory_count=0
 	out=$(cleanup_wt_git --no-optional-locks -C "$wt" status --porcelain) || srrc=$?
 	if ((srrc != 0)); then # guard:status-read-hard-fail
 		return "$srrc"
@@ -440,9 +453,16 @@ classify_worktree_dirt() {
 		detail="${res#*|}"
 		entry_count=$((entry_count + 1))
 		[[ $verdict == "UNIQUE" ]] && unique_count=$((unique_count + 1)) # guard:unique-verdict-tally
+		[[ $verdict == "AGENT_MEMORY" ]] && memory_count=$((memory_count + 1))
 		[[ -z $agg_detail && -n $detail ]] && agg_detail="$detail"
 		printf 'DIRTFILE|%s|%s|%s|%s|%s\n' "$wt" "$verdict" "$detail" "$xy" "$rel"
 	done <<<"$out"
+	# Every entry is agent memory: MEMORY_ONLY. Otherwise each memory entry counts as unique.
+	if ((memory_count == entry_count && memory_count != 0)); then
+		printf 'DIRTSUM|%s|MEMORY_ONLY|%s\n' "$wt" "$agg_detail"
+		return 0
+	fi
+	unique_count=$((unique_count + memory_count))
 	((entry_count == 0)) && return 0 # guard:aggregate-empty-entry-set
 	if ((unique_count == 0)); then   # guard:aggregate-all-disposable-gate
 		printf 'DIRTSUM|%s|ALL_DISPOSABLE|%s\n' "$wt" "$agg_detail"
@@ -467,7 +487,9 @@ clear_disposable_dirt() {
 	# Anything other than an exact ALL_DISPOSABLE aggregate refuses: a HAS_UNIQUE
 	# aggregate, a hard status read (which emits no aggregate at all), and a worktree with
 	# no entries all take the same fail-closed branch, because none of them establishes
-	# that every entry is disposable.
+	# that every entry is disposable. The one exception is a MEMORY_ONLY aggregate whose
+	# notes clear_agent_memory_dirt (cleanup_worktrees_memory_lib.sh) has verified at the
+	# memory home; without that library or that verification it refuses as well.
 	#
 	# Args: $1 = worktree path. Returns 0 on a completed clear, 1 on a refusal or a
 	# failure.
@@ -475,6 +497,12 @@ clear_disposable_dirt() {
 	cout=$(classify_worktree_dirt "$wt") || crc=$?
 	if ((crc == 0)); then # guard:clear-classify-exit-gate
 		agg=$(printf '%s\n' "$cout" | awk -F'|' '/^DIRTSUM\|/{print $3; exit}')
+	fi
+	# A MEMORY_ONLY aggregate is cleared only when cleanup_worktrees_memory_lib.sh is sourced
+	# and clear_agent_memory_dirt verifies every note at the memory home; otherwise it refuses.
+	if [[ $agg == "MEMORY_ONLY" ]] && declare -F clear_agent_memory_dirt >/dev/null; then
+		clear_agent_memory_dirt "$wt" "$cout" || return 1
+		agg="ALL_DISPOSABLE"
 	fi
 	if [[ $agg != "ALL_DISPOSABLE" ]]; then # guard:clear-requires-all-disposable
 		printf 'ACTION|dirt-clear|%s|REFUSED-UNIQUE\n' "$wt"

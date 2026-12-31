@@ -7,7 +7,7 @@ tools:
   - Grep
   - Glob
   - "Bash(pwsh *)"
-  - mcp__drm-copilot__.*
+  - mcp__drm-harness__.*
   - Write
   - Edit
 skills:

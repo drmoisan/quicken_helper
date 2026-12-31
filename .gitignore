@@ -7,10 +7,10 @@ __pycache__/
 !.vscode/tasks.json
 *.pyc
 
-# BEGIN drm-copilot managed ignores
+# BEGIN drm-harness managed ignores
 .claude/state/
 .codex/state/
-# END drm-copilot managed ignores
+# END drm-harness managed ignores
 /artifacts/*
 !/artifacts/claude-customizations/
 /.claude/worktrees/

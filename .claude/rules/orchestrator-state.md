@@ -3,7 +3,7 @@ paths:
   - "artifacts/orchestration/*orchestrator-state.json"
   - "artifacts/orchestration/*planner-state.json"
   - "scripts/dev_tools/*orchestrator_state*"
-  - "extensions/drm-copilot/src/lib/validate/orchestrator-state-*"
+  - "extensions/drm-harness/src/lib/validate/orchestrator-state-*"
   - "scripts/dev_tools/compute_complexity_floor.py"
   - "scripts/dev_tools/resolve_delegation_model.py"
   - ".claude/hooks/validate-orchestrator-output.ps1"
@@ -34,7 +34,7 @@ This prohibition is specific to the disqualified foreign schema identified by th
 
 ## Required Top-Level Keys
 
-Plain validation requires every key below at the top level of the orchestrator-state checkpoint. The authority is `REQUIRED_STATE_KEYS` in `scripts/dev_tools/validate_orchestrator_state.py`. The TypeScript port in `extensions/drm-copilot/src/lib/validate/orchestrator-state-core.ts` and the PowerShell port in `.claude/lib/orchestrator-state/OrchestratorState.psm1` carry the same keys in the same order.
+Plain validation requires every key below at the top level of the orchestrator-state checkpoint. The authority is `REQUIRED_STATE_KEYS` in `scripts/dev_tools/validate_orchestrator_state.py`. The TypeScript port in `extensions/drm-harness/src/lib/validate/orchestrator-state-core.ts` and the PowerShell port in `.claude/lib/orchestrator-state/OrchestratorState.psm1` carry the same keys in the same order.
 
 - `objective`
 - `change_budget_estimate`
@@ -83,7 +83,7 @@ These invariants apply only when the checkpoint contains a top-level `remediatio
 
 7. **`completed_attempts` counts completed attempts (R7).** When `remediation_loop.completed_attempts` is present, it must be a non-negative integer (not a boolean) equal to the number of object cycles whose `candidate_applied` is `true` (zero when `cycles` is absent or not a list), and any other value is a malformed loop.
 
-8. **Light remediation (issue #1097).** When a cycle object carries `remediation_path`, the rules below run in the accounting stage, after the R7 checks, per cycle in order, with byte-identical messages in `scripts/dev_tools/_orchestrator_state_light_cycle.py`, `extensions/drm-copilot/src/lib/validate/orchestrator-state-light-cycle.ts`, and `Get-RemediationLightCycleError` in `.claude/lib/orchestrator-state/OrchestratorStateRemediationAccounting.psm1`, pinned by the corpus `tests/fixtures/orchestrator_state_remediation_loop/`. A cycle without the key reaches none of them, so every existing checkpoint validates as before. `scope` on a finding is read only by these rules.
+8. **Light remediation (issue #1097).** When a cycle object carries `remediation_path`, the rules below run in the accounting stage, after the R7 checks, per cycle in order, with byte-identical messages in `scripts/dev_tools/_orchestrator_state_light_cycle.py`, `extensions/drm-harness/src/lib/validate/orchestrator-state-light-cycle.ts`, and `Get-RemediationLightCycleError` in `.claude/lib/orchestrator-state/OrchestratorStateRemediationAccounting.psm1`, pinned by the corpus `tests/fixtures/orchestrator_state_remediation_loop/`. A cycle without the key reaches none of them, so every existing checkpoint validates as before. `scope` on a finding is read only by these rules.
    1. A value other than exactly `light` or `full`, null included: `Checkpoint remediation cycle #N remediation_path must be light or full.` Nothing further runs for the cycle, and nothing further runs for `full`.
    2. A `preflight` key, whatever its value: `Checkpoint remediation cycle #N remediation_path is light but the cycle carries preflight.`
    3. `opened_by_review` absent, or not naming a `REMEDIATION_REQUIRED` outcome by the R11 predicate: `Checkpoint remediation cycle #N remediation_path is light but opened_by_review does not name its opening review.` Rules 4 to 6 are then skipped.
@@ -139,7 +139,7 @@ These invariants apply only when the checkpoint contains a top-level `human_inte
 
 ## Blocked-Reason Vocabulary
 
-The checkpoint key `blocked_reason` accepts exactly the twelve members below. The authoritative definition is `scripts/dev_tools/_orchestrator_state_blocked_reason.py`; the TypeScript module `extensions/drm-copilot/src/lib/validate/orchestrator-state-blocked-reason.ts` and the grouped arrays in `.claude/lib/orchestrator-state/OrchestratorState.psm1` mirror it.
+The checkpoint key `blocked_reason` accepts exactly the twelve members below. The authoritative definition is `scripts/dev_tools/_orchestrator_state_blocked_reason.py`; the TypeScript module `extensions/drm-harness/src/lib/validate/orchestrator-state-blocked-reason.ts` and the grouped arrays in `.claude/lib/orchestrator-state/OrchestratorState.psm1` mirror it.
 
 | Member | Partition | Definition |
 |---|---|---|
@@ -204,7 +204,7 @@ Each entry records one delegation with the shape `{ agent, phase, complexity_ban
 
 ## Model-Budget Contract
 
-The session `model_budget.fable_policy` switch is a three-way enum `disabled | available | preferred` defined in `config/orchestration-routing.json`, defaulting to `disabled`. It governs only the delegation model tier and is not a route input. `disabled` removes `fable` from the consideration set and clamps `fable` cells to `opus`; `available` applies the base `complexity_to_model` table as-is; `preferred` applies the `preferred_overlay` (which redirects only the C3 cell to `fable` for the overlay agents `atomic-planner`, `prd-feature`, `feature-review`, `task-researcher`) and leaves `atomic-executor` and `pr-author` C3 cells at `opus`. `route` is never an input to model selection.
+The session `model_budget.fable_policy` switch is a three-way enum `disabled | available | preferred` defined in `config/orchestration-routing.json`. When the marker is absent, the value is `model_budget.fable_policy` in `config/orchestration-routing.json`, the single authority for the default. It governs only the delegation model tier and is not a route input. `disabled` removes `fable` from the consideration set and clamps `fable` cells to `opus`; `available` applies the base `complexity_to_model` table as-is; `preferred` applies the `preferred_overlay` (which redirects only the C3 cell to `fable` for the overlay agents `atomic-planner`, `prd-feature`, `feature-review`, `task-researcher`) and leaves `atomic-executor` and `pr-author` C3 cells at `opus`. `route` is never an input to model selection.
 
 ## Require-Model-Routing Mode Scope and Backward Compatibility
 
@@ -240,7 +240,7 @@ The evidence the gate demands — `launch_receipt_path`, `launch_status_path`, `
 
 The rest of the completion gate is unchanged. An epic whose feature is not merged, or whose `epic_merge_pr.merge_commit_sha` is missing or empty, still fails under `require_complete`.
 
-Enforcement is validator logic plus this prose, never an imported JSON Schema. The activation scope lives in `scripts/dev_tools/_epic_orchestrator_state_launch_binding.py`, and the TypeScript parity port at `extensions/drm-copilot/src/lib/validate/epic-orchestrator-state-launch-binding.ts` reproduces it with byte-identical error strings. No schema file is authored, imported, or read for it.
+Enforcement is validator logic plus this prose, never an imported JSON Schema. The activation scope lives in `scripts/dev_tools/_epic_orchestrator_state_launch_binding.py`, and the TypeScript parity port at `extensions/drm-harness/src/lib/validate/epic-orchestrator-state-launch-binding.ts` reproduces it with byte-identical error strings. No schema file is authored, imported, or read for it.
 
 ## Standalone-Merge-Authorization Scope and Backward Compatibility
 
@@ -366,7 +366,7 @@ These rules apply only when a checkpoint contains the top-level key `review_mode
 - **`head_sha`.** Each `remediation_loop.review_outcomes[]` entry of a concurrent run carries `head_sha`: the head the review ran against, a full lowercase object id of 40 or 64 characters. Plain validation does not read it.
 - **Last-entry semantics.** Only the final `review_outcomes[]` element counts, so an earlier `PASS` never satisfies a rule.
 - **Readiness.** Under the key, PR-creation readiness stops rejecting `step7_status` for the value `pending` only. `blocked`, and every other step, keep today's result. TypeScript has no readiness port.
-- **Completion.** Under the key, `require_complete` appends exactly one of these strings after the existing completion checks, byte-identical in `scripts/dev_tools/_orchestrator_state_concurrent_review.py`, `extensions/drm-copilot/src/lib/validate/orchestrator-state-concurrent-review.ts`, and `Get-OrchestratorStateCompletionConcurrentReviewError` in `.claude/lib/orchestrator-state/OrchestratorStateCompletionChecks.psm1`, and pinned by the corpus `tests/fixtures/orchestrator_state_concurrent_review/`. The second is reported only when the first does not apply. Validators do no git work.
+- **Completion.** Under the key, `require_complete` appends exactly one of these strings after the existing completion checks, byte-identical in `scripts/dev_tools/_orchestrator_state_concurrent_review.py`, `extensions/drm-harness/src/lib/validate/orchestrator-state-concurrent-review.ts`, and `Get-OrchestratorStateCompletionConcurrentReviewError` in `.claude/lib/orchestrator-state/OrchestratorStateCompletionChecks.psm1`, and pinned by the corpus `tests/fixtures/orchestrator_state_concurrent_review/`. The second is reported only when the first does not apply. Validators do no git work.
   - `Checkpoint completion validation failed: review_mode concurrent requires a last review_outcomes entry with verdict PASS.`
   - `Checkpoint completion validation failed: review_mode concurrent requires head_sha on the last review_outcomes entry.`
 - **Merge guard.** `.claude/hooks/enforce-epic-merge-gate-review.ps1`, byte-identical at `.codex/hooks/`, runs before every allow branch of both merge gates. It denies with `REVIEW_GATE_NOT_PASSED`, `REVIEW_GATE_HEAD_STALE`, or `REVIEW_GATE_HEAD_UNRESOLVED`, each after the token `EPIC_MERGE_GATE_BLOCKED`. A later head is current only when the reviewed head is its ancestor and every path changed since then lies inside `feature-folder`, so a code change after the review, including a merge of `origin/main`, is stale. A merge must be one plain `gh pr merge` of one number as its own Bash call: under the key, text that could be a merge and cannot be bound to one pull request is denied with `REVIEW_GATE_HEAD_UNRESOLVED`, before any process and before the out-of-scope allow of both gates.
@@ -414,7 +414,7 @@ Refused-class enforcement: the classes `gate_bypass`, `force_push`, `tag_or_publ
 
 Known limitations:
 
-- **Python and TypeScript parity gap.** `scripts/dev_tools/validate_orchestrator_state.py` and `extensions/drm-copilot/src/lib/validate/orchestrator-state-core.ts` ignore unknown top-level keys, so they neither validate nor reject the two keys. Precedents for PowerShell-only, key-gated checks are `standalone_merge_authorizations` and the feature-folder `HEAD` probe.
+- **Python and TypeScript parity gap.** `scripts/dev_tools/validate_orchestrator_state.py` and `extensions/drm-harness/src/lib/validate/orchestrator-state-core.ts` ignore unknown top-level keys, so they neither validate nor reject the two keys. Precedents for PowerShell-only, key-gated checks are `standalone_merge_authorizations` and the feature-folder `HEAD` probe.
 - **Codex enforcement gap.** Codex has no orchestrator stop hook equivalent to `validate-orchestrator-output.ps1`, so the check does not run for Codex runs, which follow the same documented policy.
 - **Same-session forgery.** Any writer of the checkpoint can author a block with a matching hash. The check proves internal consistency (no record without a recorded directive, no honored refused class), not owner origin; origin rests on the coordinator procedure, as disclosed for `standalone_merge_authorizations`.
 - **Policy-only conditions.** Autonomous mode for `merge_timing`, scope matching, and whether a deviation was recorded as non-blocking are not visible to the validator.
@@ -437,6 +437,25 @@ At start, argv[0] resolves to an application through PATH (and PATHEXT on Window
 - **Preimplementation allowance.** `Get-EpicRegenerationAllowance` in `hook-epic-regeneration.ps1`, byte-identical in `.claude/hooks/` and `.codex/hooks/`, is called by the epic-scope gate only for the exact `merge-in-progress` readiness failure. It admits one `git add` or `git commit` of configured generated paths on the integration branch, and nothing when the config is absent or invalid.
 
 Honest disclosure: the merge-gate check and the preimplementation allowance are policy-level controls, not security controls. A writer in the same session can author `regeneration_events[]` and a delta outcome; the controls prove internal consistency, not origin. The delta outcome is not a full review, and the review/verdict status names the last full review's audit file.
+
+## Gate Denial Key (issue #1274)
+
+An `orchestrator-state` checkpoint may carry the optional top-level key `gate_denial`, which records the preimplementation gate refusal that stopped an item.
+
+- **Fields.** `gate_denial` is an object with string fields `code` (for example `PREIMPLEMENTATION_GATE_BLOCKED`), `reason_code` (for example `target-mixed`), `detail` (the deny text with no absolute path; paths are reduced to their worktree-relative form or `<W>`), and `recovery` (for example `/child-worktree-recovery`, or an empty string).
+- **Vocabulary unchanged.** A checkpoint that carries `gate_denial` records `blocked_reason` `policy_hold`. The key adds no blocked-reason value, the existing validators accept it unchanged, and a checkpoint without the key validates exactly as before.
+- **Record and clear.** The orchestrator records `gate_denial` when a child or worker return reports a preimplementation gate denial, and clears it when the item resumes. The epic progress report renders `policy_hold (gate: <reason_code>; recovery: <recovery>)` from it.
+
+## Records-Only Legs (issue #1296)
+
+A branch whose changes are only records needs no orchestration checkpoint to be committed, delegated to pr-author, and merged. Records are intake records under `.dev/potential/`, new promoted folders under `.dev/active/` whose name carries an issue number and that are absent from `origin/main`, `.md`, `.txt`, `.log`, `.json`, or `.xml` follow-ups in a finished folder (on `origin/main` or under `completed/`, held open by no live checkpoint) with `evidence/` files added only, and paths below `.claude/agent-memory/`.
+
+- **No checkpoint key.** The legs read no orchestrator-state key and write none; they apply only when no checkpoint exists at the worktree root, and a live worktree checkpoint whose feature folder is a touched folder holds that folder open.
+- **Preimplementation leg.** `Get-OrchestrationRecordsOnlyResult` runs in both preimplementation gates directly after the bookkeeping leg for `git add -- <operands>` and `git commit` with `-m`, `--message`, `-F`, `--file`, or `--trailer`, and on Claude for the Write of `artifacts/pr_body_<N>.receipt.json`. A decline appends ` Records-only leg not applied: RECORDS_ONLY_<CODE>: <detail>` after the bookkeeping suffix.
+- **Delegation leg.** `Get-ModelRoutingRecordsOnlyDecision` runs in the model-routing gate after the docs-estate leg for a checkpoint-free `Agent(pr-author)` with exactly one `branch:` line naming the checked-out branch (recommended form `records/<yyyy-MM-dd>-<slug>`) and `base: main`. A decline appends ` Records-only delegation leg not applied: RECORDS_ONLY_DELEGATION_<CODE>: <detail>`.
+- **Merge.** The docs-only merge exemption refuses `--admin`; policy requires `gh pr merge <N> --merge --match-head-commit <sha>`, although the hook keeps the head pin optional. A stale `origin/main` declines; run `git fetch origin main`.
+
+Honest disclosure: the legs are a policy-level control, not a security control. Codex has the preimplementation leg and the shared docs-only merge branch, and no pr-author or model-routing gate in this flow.
 
 ## Release-Commit Allowance Scope
 
@@ -482,7 +501,7 @@ Honest disclosure: fast mode is a policy-level control, not a security control. 
 - The standalone-merge authorization invariants are enforced by the `PreToolUse` merge gate (`.claude/hooks/enforce-epic-merge-gate.ps1` with its dot-sourced helpers file, and `.codex/hooks/enforce-epic-merge-gate.ps1`) at merge time. The green-CI standalone merge conditions are enforced by the same Claude gate through its dot-sourced sibling `.claude/hooks/enforce-epic-merge-gate-green-ci.ps1`; the Codex gate has no green-CI branch. The epic-child CI verification stages (issue #1130) are enforced by both gates through the byte-identical dot-sourced helper `enforce-epic-merge-gate-child-ci.ps1` in `.claude/hooks/` and `.codex/hooks/`. The Python checkpoint validator
   does not currently validate standalone_merge_authorizations
   entries; adding that check is recorded as follow-up FU-3.
-- The `issue_adoption` invariants are enforced at completion by the routing-contract check in all three runtimes: `scripts/dev_tools/_orchestrator_state_issue_adoption.py` (Python authority), `extensions/drm-copilot/src/lib/validate/orchestrator-state-issue-adoption.ts`, and `.claude/lib/orchestrator-state/OrchestratorStateIssueAdoption.psm1`, with byte-identical error strings pinned by the shared corpus under `tests/fixtures/orchestrator_state_issue_adoption/`. Rules 10 and 11 live in the record modules `scripts/dev_tools/_orchestrator_state_feature_folder_record.py`, `extensions/drm-copilot/src/lib/validate/orchestrator-state-feature-folder-record.ts`, and `.claude/lib/orchestrator-state/OrchestratorStateFeatureFolderRecord.psm1`. The `HEAD` probe for a waived `new_active_feature_folder` lives in the hook sibling `.claude/hooks/validate-orchestrator-output-feature-folder.ps1`, loaded by `.claude/hooks/validate-orchestrator-output.ps1`.
+- The `issue_adoption` invariants are enforced at completion by the routing-contract check in all three runtimes: `scripts/dev_tools/_orchestrator_state_issue_adoption.py` (Python authority), `extensions/drm-harness/src/lib/validate/orchestrator-state-issue-adoption.ts`, and `.claude/lib/orchestrator-state/OrchestratorStateIssueAdoption.psm1`, with byte-identical error strings pinned by the shared corpus under `tests/fixtures/orchestrator_state_issue_adoption/`. Rules 10 and 11 live in the record modules `scripts/dev_tools/_orchestrator_state_feature_folder_record.py`, `extensions/drm-harness/src/lib/validate/orchestrator-state-feature-folder-record.ts`, and `.claude/lib/orchestrator-state/OrchestratorStateFeatureFolderRecord.psm1`. The `HEAD` probe for a waived `new_active_feature_folder` lives in the hook sibling `.claude/hooks/validate-orchestrator-output-feature-folder.ps1`, loaded by `.claude/hooks/validate-orchestrator-output.ps1`.
 - The batch-budget hooks (`.claude/hooks/enforce-python-batch-budget.ps1`, `.claude/hooks/enforce-powershell-batch-budget.ps1`, and the Codex copies under `.codex/hooks/`) read the checkpoint of the target worktree that `Resolve-HookTargetWorktree` resolves for the edited file, so a coordinating session never needs a checkpoint at its own root for them.
 - The owner-directive rules B1-B8 and R1-R10 are enforced only by the Claude stop hook `.claude/hooks/validate-orchestrator-output.ps1` through `Get-OrchestratorStateOwnerDirectiveError` in `.claude/lib/orchestrator-state/OrchestratorStateOwnerDirectives.psm1`, which blocks with `OWNER_DIRECTIVE_BLOCKED`; the Python and TypeScript validators and Codex do not evaluate them.
 - Owner-directive pass-down (issue #1157) is enforced only on Claude Code: the PreToolUse hook `.claude/hooks/enforce-owner-directive-pass-down.ps1` denies with `OWNER_DIRECTIVE_PASS_DOWN_BLOCKED:` a worker or `orchestrator` delegation that lacks a selected directive (`OWNER_DIRECTIVE_RELAY_REQUIRED`), holds an acknowledgement-set worker until it writes a valid decision file per pending directive (`OWNER_DIRECTIVE_DECISION_REQUIRED`, `OWNER_DIRECTIVE_DECISION_INVALID`), and denies a ledger write that is not a main-session append of valid lines (`OWNER_DIRECTIVE_LEDGER_WRITE_DENIED`); with no ledger and no `owner_directives` in any source it emits nothing. The stop-hook coverage check reports `OWNER_DIRECTIVE_RELAY_MISSING` and `OWNER_DIRECTIVE_LEDGER_INVALID`. There is no Codex or Copilot twin.

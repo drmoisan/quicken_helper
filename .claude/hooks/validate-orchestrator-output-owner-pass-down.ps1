@@ -27,7 +27,7 @@
     PowerShell 7+. File reads go through Get-CheckpointFileContent, the stop hook's file seam,
     which the stop-hook suites already mock. The clock, the parent resolver, the child resolver,
     and the item-branch reader are functions that tests mock. Mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/.
+    extensions/drm-harness/resources/claude-customizations/.
 #>
 
 function Get-OrchestratorOutputOwnerPassDownClock {
@@ -138,12 +138,17 @@ function Resolve-OrchestratorOutputOwnerPassDownChild {
         The child issue number.
     .PARAMETER SessionRoot
         The hook process location.
+    .PARAMETER Branch
+        The record branch_name (issue #1274); when non-empty, the prompt carries a branch label
+        before the issue line, so the resolver selects the branch worktree among duplicates.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
-    param([Parameter(Mandatory = $true)] [string] $Issue, [Parameter(Mandatory = $true)] [string] $SessionRoot)
+    param([Parameter(Mandatory = $true)] [string] $Issue, [Parameter(Mandatory = $true)] [string] $SessionRoot, [string] $Branch = '')
 
-    $result = Resolve-HookTargetWorktree -SessionRoot $SessionRoot -DelegationPrompt ("Canonical issue number for this feature is $Issue.") -CheckpointIssueReader { param($WorktreeRoot) Get-WorktreeItemCheckpointIssue -WorktreeRoot $WorktreeRoot }
+    $prompt = "Canonical issue number for this feature is $Issue."
+    if (-not [string]::IsNullOrEmpty($Branch)) { $prompt = "branch: $Branch`n$prompt" }
+    $result = Resolve-HookTargetWorktree -SessionRoot $SessionRoot -DelegationPrompt $prompt -CheckpointIssueReader { param($WorktreeRoot) Get-WorktreeItemCheckpointIssue -WorktreeRoot $WorktreeRoot }
     $status = if ($null -ne $result.ReasonCode) { [string] $result.ReasonCode } else { 'Resolved' }
     return [pscustomobject]@{ Status = $status; WorktreeRoot = $result.WorktreeRoot }
 }
@@ -274,7 +279,7 @@ function Get-OrchestratorOutputOwnerPassDownParentDecision {
         $gapArguments = @{ ParentKind = $Kind; ParentEntry = $sources; ParentIssue = $parentIssue; ParentBranch = $parentBranch; Now = $now }
         if (@(Get-OwnerDirectiveRunningChildGap -Child $probe @gapArguments).Count -eq 0) { continue }
         $resolved = $null
-        try { $resolved = Resolve-OrchestratorOutputOwnerPassDownChild -Issue $issue -SessionRoot $SessionRoot } catch { $resolved = $null }
+        try { $resolved = Resolve-OrchestratorOutputOwnerPassDownChild -Issue $issue -SessionRoot $SessionRoot -Branch $probe.Branch } catch { $resolved = $null }
         if ($null -eq $resolved -or [string] $resolved.Status -cne 'Resolved' -or [string]::IsNullOrWhiteSpace([string] $resolved.WorktreeRoot)) {
             $probe.Resolution = if ($null -eq $resolved) { 'NoTarget' } else { [string] $resolved.Status }
         }

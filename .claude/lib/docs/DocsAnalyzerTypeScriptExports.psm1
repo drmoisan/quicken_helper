@@ -22,7 +22,7 @@
     Get-DocsScannerPrecisionLimit is the shipped statement of this scanner's precision limit
     (TS_REEXPORT_UNRESOLVED, TS_EXPORT_PATTERN_UNSUPPORTED, TS_EXPORT_ASSIGNMENT,
     TS_AMBIENT_MODULE, TS_COMMONJS_EXPORT).
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

@@ -43,6 +43,8 @@ A path the destination owns from now on is declared destination-owned by listing
 | `destination-edited-file` | `revert-to-payload`, `declare-destination-owned` | The destination edited a managed file; `detail.is_hook` marks a hook. Revert it to the payload, or declare it destination-owned. |
 | `unmanaged-conflict` | `adopt-payload`, `declare-destination-owned` | A destination file the push-down does not manage differs from the payload. Adopt the payload, or declare the file destination-owned. |
 | `deleted-locally` | `restore-from-payload`, `declare-destination-owned` | The destination deleted a managed file. Restore it from the payload, or declare the path destination-owned. |
+| `legacy-name` | `convert-to-new-name`, `keep-legacy-name` | A destination file still names the product by its old name; `detail.old_token` and `detail.new_token` name the pair and `detail.occurrences` counts the matches. Replace each old token with the new token, or keep the old name on purpose, for example in a destination-owned note. |
+| `legacy-path` | `remove-legacy-file`, `keep-legacy-file` | A CI file from an earlier push-down remains at its old path; `detail.new_path` names the path the push-down now writes. Remove the old file so only the renamed file runs, or keep it on purpose; while both callers remain, V3 reports two workflows named `CI`. |
 | `yaml-unsupported` | `rewrite-in-supported-subset` | A workflow uses a construct outside the reader subset (`detail.construct` at `detail.line`). Rewrite it without anchors, aliases, tags, tab indentation, extra documents or complex keys. |
 
 ## What Validate Does Not Check

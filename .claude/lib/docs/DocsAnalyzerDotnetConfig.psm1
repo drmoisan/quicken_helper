@@ -21,7 +21,7 @@
     Issue #1033. Requires PowerShell 7.4 or later. No external module dependencies.
     Get-DocsScannerPrecisionLimit is the shipped statement of the scanner precision limit;
     dotnet-config has no precision-limit row because it parses the complete JSON document.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

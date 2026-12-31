@@ -24,8 +24,8 @@
 
 .NOTES
     PowerShell 7+. Byte-identical at .claude/hooks and .codex/hooks and mirrored under
-    extensions/drm-copilot/resources/claude-customizations/ and
-    extensions/drm-copilot/resources/codex-and-agents-customizations/. The release merge leg
+    extensions/drm-harness/resources/claude-customizations/ and
+    extensions/drm-harness/resources/codex-and-agents-customizations/. The release merge leg
     enforce-epic-merge-gate-release.ps1 (issue #1234), dot-sourced by the Claude and Codex epic
     merge gates, is a further consumer. Call-time dependencies loaded by the
     callers: ConvertFrom-ReleaseAllowanceConfig and Test-ReleaseAllowanceBranchMatch

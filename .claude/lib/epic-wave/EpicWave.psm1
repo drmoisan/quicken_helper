@@ -28,7 +28,7 @@
 
 .NOTES
     Compatible with PowerShell 7+. No external module dependencies and no network
-    access. Mirrored byte-identically under extensions/drm-copilot/resources/.
+    access. Mirrored byte-identically under extensions/drm-harness/resources/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

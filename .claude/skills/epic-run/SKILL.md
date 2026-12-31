@@ -90,3 +90,14 @@ Requirement: Claude Code 2.1.219 or later, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH
 Outcome when the depth is insufficient: an agent that starts without the `Agent` tool records `blocked_reason: "spawn_agent_unavailable"`, does no specialist work, and returns a line beginning `AGENT_TOOL_UNAVAILABLE`; a coordinator that receives that line from a child halts with the same reason instead of doing the child's work. The `enforce-epic-invocation-origin.ps1` hook also denies a chain delegation with `NESTING_DEPTH_INSUFFICIENT:` when the configured limit is below 3.
 
 Fallback: when the depth cannot be raised, the main session itself launches each per-feature `Agent(orchestrator)` with the same delegation prompt the coordinator would have sent, including `Preparation mode: true` on the preparation path, so each orchestrator runs at depth 1 and its specialists at depth 2.
+
+## Resuming a Stopped Child (issue #1274)
+
+When a child orchestrator stops before it finishes (an abnormal stop, a dropped session, or a gate denial recorded as `policy_hold`), resume it from the coordinator main session as follows.
+
+- **Resume prompt shape.** The resumed child orchestrator's prompt carries exactly one `branch: <branch_name>` line, with the `branch_name` of the child's `features[]` record, and the canonical issue line `Canonical issue number for this feature is <N>.`. The child repeats both lines in every worker delegation, so the preimplementation gate can bind each worker's calls to the child worktree.
+- **Sibling-worktree command forms.** The resumed child and its workers use the sibling-worktree forms of `.claude/rules/bash-command-shape.md`: absolute-path Read, Write, and Edit; `git -C <abs W>` for git; the test launcher `.claude/skills/test-execution-policy/scripts/run-test-suite.sh` by absolute path; and `sh <SCRATCH>/<file>.sh` for a formatter or any other multi-step command.
+- **Archive a superseded checkpoint.** Before a resume or a relaunch, move a superseded child checkpoint to `artifacts/orchestration/handoff/orchestrator-state.issue-<N>.<yyyy-MM-ddTHH-mm>.json` in the child's own worktree, so the resumed run writes a fresh checkpoint.
+- **Uncommitted child work.** When the stopped child left modified, staged, or untracked files in its worktree, run `/child-worktree-recovery` (the `child-worktree-recovery` skill) from the main session to commit and push them under a short-lived receipt before the resume.
+
+The bound-child step-aside and the child recovery leg of the preimplementation gate are a policy-level control, not a security control: a writer in the same session can author the prompt lines and the receipt they read.

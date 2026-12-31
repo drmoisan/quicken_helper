@@ -18,8 +18,8 @@ tools:
   - "Bash(git *)"
   - "Bash(gh *)"
   - "Bash(pwsh -NoProfile -File .claude/lib/epic-wave/Invoke-EpicWave.ps1*)"
-  - "mcp__drm-copilot__validate_orchestration_artifacts"
-  - "mcp__drm-copilot__potential_to_issue"
+  - "mcp__drm-harness__validate_orchestration_artifacts"
+  - "mcp__drm-harness__potential_to_issue"
 skills:
   - policy-compliance-order
   - epic-plan
@@ -123,7 +123,9 @@ the main checkout), `purpose` (`preparation`), `preparation_status` (`preparing`
 `recorded_at` (optional). Never record an absolute path.
 When a manifest feature carries `cross_epic_depends_on` (issue #1162), copy that value into the
 same `features[]` entry as `cross_epic_depends_on`; the validator checks its shape only.
-`epic_issue_num` is the epic-level issue `epic-planner` promotes at planning time through `mcp__drm-copilot__potential_to_issue` with `promotion_type: epic` (issue #663; see `## Epic-Level Issue Promotion` in the `epic-plan` skill).
+`epic_issue_num` is the epic-level issue `epic-planner` promotes at planning time through `mcp__drm-harness__potential_to_issue` with `promotion_type: epic` (issue #663; see `## Epic-Level Issue Promotion` in the `epic-plan` skill).
+
+Agent memory commit duty (issue #1273): commit `.claude/agent-memory/` notes on `epic/<epic-slug>-integration` with each fan-in commit and at halt or completion, never on the trunk, after `Invoke-AgentMemoryCommitCheck.ps1` lists the paths, following `## Agent Memory Commit Points` in the `orchestrate` skill. Workers do not commit memory. Ignored mode records "ignored, nothing to commit"; a privacy finding or invalid configuration stages nothing and halts.
 
 ## Completion Requirements
 

@@ -22,7 +22,7 @@
 
 .NOTES
     Issue #980. Compatible with PowerShell 7+. No external module dependencies.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/
     and published to the Codex bundle under .codex/lib/discovery-validation/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>

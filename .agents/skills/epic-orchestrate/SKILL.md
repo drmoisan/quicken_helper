@@ -387,6 +387,21 @@ The epic orchestrator runs `git merge --abort` in the integration worktree, reco
 synthetic Blocking finding; after the child syncs, its concurrent review and `local_qc_gate` are
 re-established at the new head before the direct merge is retried.
 
+Additive index pass (issue #1273): when the conflicted file list names
+`.claude/agent-memory/**/MEMORY.md` index files, those files are resolved through
+`mcp__drm-harness__resolve_additive_index_conflicts` before the conflict halts or enters the
+remediation loop. Note files are never passed to it, and a same-note conflict follows the
+existing conflict procedure. Until the installed extension carries the tool, today's procedure
+runs unchanged.
+
+Agent memory (issue #1273): `epic-orchestrator` commits its own `.claude/agent-memory/` notes on
+`epic/<epic-slug>-integration` in the integration worktree with each status-document or sync
+commit, after each child merge (each fan-in commit), and at halt or completion, using the
+commit point sequence of `## Agent Memory Commit Points` in the `orchestrate` skill
+(`Invoke-AgentMemoryCommitCheck.ps1`, then `git add -- <paths>`). Ignored mode records
+"ignored, nothing to commit" and continues; a privacy finding or invalid configuration stages
+nothing and halts. It never commits memory directly to the trunk (`main`).
+
 ## Worktree Cleanup
 
 After the child merge SHA is recorded and the epic checkpoint mirrors `merge_status: "merged"`,

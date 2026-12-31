@@ -20,7 +20,7 @@
     Issue #1033. Requires PowerShell 7.4 or later. No external module dependencies.
     Get-DocsScannerPrecisionLimit is the shipped statement of this scanner's precision limit
     (HTTP_DYNAMIC_ROUTE, HTTP_PREFIX_DYNAMIC, HTTP_MOUNT_UNRESOLVED).
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 

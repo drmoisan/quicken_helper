@@ -18,7 +18,7 @@
 .NOTES
     PowerShell 7+. Path comparisons use Test-WorktreeRunPathEqual and
     Test-WorktreeRunRecordedPathMatchesTarget from WorktreeRunRecordPath.psm1, which both
-    gates import. Mirrored byte-identically under extensions/drm-copilot/resources/.
+    gates import. Mirrored byte-identically under extensions/drm-harness/resources/.
 #>
 
 try { . (Join-Path $PSScriptRoot 'hook-planner-worktree-removal.ps1') } catch { Add-HookDependencyFailure -Name 'hook-planner-worktree-removal.ps1' -ErrorRecord $_ }

@@ -85,6 +85,8 @@ try { Import-Module (Join-Path $PSScriptRoot '../lib/worktree-resolution/Worktre
 try { Import-Module (Join-Path $PSScriptRoot '../lib/orchestrator-state/OrchestratorStateModelReceipts.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'OrchestratorStateModelReceipts.psm1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'hook-parallel-records-context.ps1') } catch { Add-HookDependencyFailure -Name 'hook-parallel-records-context.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-model-routing-receipt-parallel.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-model-routing-receipt-parallel.ps1' -ErrorRecord $_ }
+# Records-only delegation leg (issue #1296): the checkpoint-free Agent(pr-author) of a records-only branch.
+try { . (Join-Path $PSScriptRoot 'enforce-model-routing-receipt-records.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-model-routing-receipt-records.ps1' -ErrorRecord $_ }
 # Release delegation leg (issue #1231): the checkpoint-free Agent(pr-author) of a release run.
 try { . (Join-Path $PSScriptRoot 'enforce-model-routing-receipt-release.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-model-routing-receipt-release.ps1' -ErrorRecord $_ }
 function Get-ModelRoutingCheckpoint {
@@ -395,6 +397,7 @@ function Invoke-ModelRoutingReceiptDecision {
     # leg; without a docs profile beneath the resolved root its suffix is empty.
     $parallelSuffix = ''
     $docsSuffix = ''
+    $recordsSuffix = ''
     $releaseSuffix = ''
     if ($subagent -eq 'pr-author' -and $null -eq $checkpoint) {
         # Issue #1182: the Run Closing records delegation of a closed parallel run reads its receipt
@@ -409,6 +412,12 @@ function Invoke-ModelRoutingReceiptDecision {
             return $allow
         }
         $docsSuffix = [string]$docs.DenySuffix
+        # Issue #1296: the records-only delegation leg; any non-records prompt declines with its suffix.
+        $records = Get-ModelRoutingRecordsOnlyDecision -PromptText $prompt -WorktreeRoot $resolution.WorktreeRoot
+        if ($records.Allowed) {
+            return $allow
+        }
+        $recordsSuffix = [string]$records.DenySuffix
         # Issue #1231: the release delegation leg; without an allowance file its suffix is empty.
         $release = Get-ModelRoutingReleaseDecision -PromptText $prompt -WorktreeRoot $resolution.WorktreeRoot
         if ($release.Allowed) {
@@ -421,7 +430,7 @@ function Invoke-ModelRoutingReceiptDecision {
         hookSpecificOutput = [ordered]@{
             hookEventName            = 'PreToolUse'
             permissionDecision       = 'deny'
-            permissionDecisionReason = "MODEL_ROUTING_RECEIPT_BLOCKED: cannot delegate to '$subagent' before a model_routing_receipts entry for it is recorded in the orchestrator checkpoint. Perform Model Selection (record the complexity assessment and routing receipt) before delegating." + $parallelSuffix + $docsSuffix + $releaseSuffix
+            permissionDecisionReason = "MODEL_ROUTING_RECEIPT_BLOCKED: cannot delegate to '$subagent' before a model_routing_receipts entry for it is recorded in the orchestrator checkpoint. Perform Model Selection (record the complexity assessment and routing receipt) before delegating." + $parallelSuffix + $docsSuffix + $recordsSuffix + $releaseSuffix
         }
     }
 }

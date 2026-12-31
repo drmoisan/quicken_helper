@@ -1,6 +1,6 @@
 ---
 name: pr-base-branch-merge-base
-description: 'Resolve PRBaseBranch for mcp__drm-copilot__collect_pr_context using merge-base ancestry. Use when orchestrators or review workflows need the correct comparison base branch and must select the branch with the most recent common ancestor commit with HEAD.'
+description: 'Resolve PRBaseBranch for mcp__drm-harness__collect_pr_context using merge-base ancestry. Use when orchestrators or review workflows need the correct comparison base branch and must select the branch with the most recent common ancestor commit with HEAD.'
 ---
 
 # PR Base Branch (Merge-Base)
@@ -10,7 +10,7 @@ Deterministic branch-selection rules for PR context collection.
 ## When to Use This Skill
 
 Use this skill when:
-- running `mcp__drm-copilot__collect_pr_context`,
+- running `mcp__drm-harness__collect_pr_context`,
 - delegating post-implementation review that depends on `PRBaseBranch`,
 - constructing PR context artifacts where the base must not be hard-coded.
 
@@ -44,7 +44,7 @@ Definition of correct base:
 
 When invoking PR context collection, pass the resolved base explicitly:
 
-- `mcp__drm-copilot__collect_pr_context` with `base=<resolved-PRBaseBranch>`
+- `mcp__drm-harness__collect_pr_context` with `base=<resolved-PRBaseBranch>`
 
 ## Evidence Recommendation
 

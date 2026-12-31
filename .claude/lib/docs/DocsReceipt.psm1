@@ -22,7 +22,7 @@
 
 .NOTES
     Issue #1023. Requires PowerShell 7.4 or later. No external module dependencies.
-    Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
 #>
 
@@ -254,7 +254,7 @@ function New-DocsValidationReceipt {
         validation_result = $ValidationResult
         findings          = $findings
         issued_at         = $IssuedAt
-        writer            = [ordered]@{ tool = 'drm-copilot-docs'; version = (Get-DocsWriterVersion) }
+        writer            = [ordered]@{ tool = 'drm-harness-docs'; version = (Get-DocsWriterVersion) }
     }
 }
 

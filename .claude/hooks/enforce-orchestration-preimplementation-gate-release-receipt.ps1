@@ -30,7 +30,7 @@
 
 .NOTES
     PowerShell 7+. Claude only; mirrored byte-identically under
-    extensions/drm-copilot/resources/claude-customizations/. Never throws: an unexpected error
+    extensions/drm-harness/resources/claude-customizations/. Never throws: an unexpected error
     declines with an empty DenySuffix and a Write-Debug record carrying PREIMPL_RELEASE_RECEIPT_LEG_ERROR.
     Call-time dependencies loaded by the gate: Get-OrchestrationGateReleaseAllowanceConfigText and
     Test-OrchestrationGateReleaseAllowancePathIsContainer (release sibling), ConvertFrom-ReleaseAllowanceConfig

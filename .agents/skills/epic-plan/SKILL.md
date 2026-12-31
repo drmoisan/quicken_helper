@@ -72,7 +72,7 @@ must never use placeholders.
 
 ## Epic-Level Issue Promotion
 
-Issue #663. Before the first preparation-mode child delegation, `epic-planner` promotes one epic-level GitHub issue for the epic itself. It authors a potential entry under `.dev/potential/` describing the epic and promotes it through `mcp__drm-copilot__potential_to_issue` with `promotion_type: epic`; `gh issue create` is not used. It records the resulting number as `epic_issue_num` in the epic planning checkpoint (`artifacts/orchestration/epic-planner-state.json`) and in the kickoff prompt artifact, and `epic-orchestrator` copies it into the epic checkpoint `artifacts/orchestration/epic-orchestrator-state.json` at its first checkpoint write. The integration-to-`main` pull request uses `epic_issue_num` as its canonical issue number.
+Issue #663. Before the first preparation-mode child delegation, `epic-planner` promotes one epic-level GitHub issue for the epic itself. It authors a potential entry under `.dev/potential/` describing the epic and promotes it through `mcp__drm-harness__potential_to_issue` with `promotion_type: epic`; `gh issue create` is not used. It records the resulting number as `epic_issue_num` in the epic planning checkpoint (`artifacts/orchestration/epic-planner-state.json`) and in the kickoff prompt artifact, and `epic-orchestrator` copies it into the epic checkpoint `artifacts/orchestration/epic-orchestrator-state.json` at its first checkpoint write. The integration-to-`main` pull request uses `epic_issue_num` as its canonical issue number.
 
 ## Complexity Assessment
 
@@ -89,7 +89,7 @@ home before preparation. All prepared child outputs must fan into this branch.
 
 ## Integration Commit Form
 
-The epic planner's own commits of the epic manifest, the fanned-in child feature folders and approved plans, and the kickoff copy are orchestration bookkeeping. `.codex/hooks/enforce-orchestration-preimplementation-gate.ps1` exempts them without a ready feature checkpoint only when the invocation is pathspec-bearing and every path operand lies inside `.dev/epics/`, `.dev/parallel/`, `.dev/active/`, `.dev/potential/`, or `artifacts/orchestration/`. A pathless commit, a whole-tree operand, or any operand outside those trees is denied.
+The epic planner's own commits of the epic manifest, the fanned-in child feature folders and approved plans, and the kickoff copy are orchestration bookkeeping. `.codex/hooks/enforce-orchestration-preimplementation-gate.ps1` exempts them without a ready feature checkpoint only when the invocation is pathspec-bearing and every path operand lies inside `.dev/epics/`, `.dev/parallel/`, `.dev/active/`, `.dev/potential/`, or `artifacts/orchestration/`. The declared bookkeeping roots are also admitted (issue #1273): an operand strictly below a root named in `bookkeeping_roots` of the optional `config/preimplementation-gate.json` (default `.claude/agent-memory/`) is exempt as well. A pathless commit, a whole-tree operand, or any operand outside those trees and the declared bookkeeping roots is denied.
 
 Admitted commit forms, each followed by `--` and the exempt path operands:
 
@@ -203,6 +203,11 @@ dependency, with `not merged` in place of the merge facts:
 As each preparation finishes:
 
 1. Merge the child preparation branch into the integration branch.
+   Additive index pass (issue #1273): when the merge conflicts in `.claude/agent-memory/**/MEMORY.md`
+   index files, resolve those files through `mcp__drm-harness__resolve_additive_index_conflicts`
+   before the conflict halts fan-in. Note files are never passed to it, and a same-note conflict
+   follows the existing conflict procedure. Until the installed extension carries the tool,
+   today's procedure runs unchanged.
 2. Treat any conflict as a decomposition defect: abort fan-in, record blocked state, and do not
    resolve the conflict ad hoc.
 3. Backfill `issue_num` and `feature_folder` in `epic.md`.
@@ -214,6 +219,13 @@ As each preparation finishes:
    `## Preparation Worktree Records`.
 
 Push the integration branch after final fan-in.
+
+Agent memory (issue #1273): the epic planner commits its own `.claude/agent-memory/` notes on
+`epic/<epic-slug>-integration` with each fan-in commit and at halt or completion, using the
+commit point sequence of `## Agent Memory Commit Points` in the `orchestrate` skill
+(`Invoke-AgentMemoryCommitCheck.ps1`, then `git add -- <paths>`). Ignored mode records
+"ignored, nothing to commit" and continues; a privacy finding or invalid configuration stages
+nothing and halts. It never commits memory directly to the trunk (`main`).
 
 There is no mid-planning approval pause. The planner completes promotion, research, feature
 documents, atomic planning, and preflight before stopping at the user execution boundary.

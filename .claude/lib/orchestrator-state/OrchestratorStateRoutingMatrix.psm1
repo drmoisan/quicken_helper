@@ -17,7 +17,7 @@
     call. A missing-config crash, or a blanket block, is precisely the portability
     failure this feature exists to remove, so fail-closed-on-missing-config was
     rejected in favour of pinned constants. The config is read only by the static
-    config-parity Pester test, which runs in drm-copilot where the file exists and
+    config-parity Pester test, which runs in drm-harness where the file exists and
     is the oracle that keeps these constants honest.
 
     Route-value resolution is exported too, because two different Python rules

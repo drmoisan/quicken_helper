@@ -38,7 +38,7 @@ Import-Module (Join-Path $PSScriptRoot 'DiscoveryObservation.psm1') -ErrorAction
 $script:CapabilitySchema = 'urn:drm-copilot:discovery:2.0.0:capability-attestation'
 $script:CapabilityAttestationFile = 'capability-attestation.json'
 $script:DiscoveryAgentNames = @('legacy-parity-analyst', 'runtime-characterization-analyst', 'requirements-reconciler', 'migration-coverage-reviewer')
-$script:ControlledToolNames = @('Bash', 'Write', 'mcp__drm-copilot__run_discovery_repo_inventory', 'Agent')
+$script:ControlledToolNames = @('Bash', 'Write', 'mcp__drm-harness__run_discovery_repo_inventory', 'Agent')
 $script:ControlNames = @('workspace_trusted', 'hooks_enabled', 'trusted_attribution', 'start_event', 'tool_event', 'stop_event', 'forbidden_tools_denied')
 $script:HandlerEvents = @('start', 'tool', 'stop')
 $script:EventNames = @{ start = 'SubagentStart'; tool = 'PreToolUse'; stop = 'SubagentStop' }
@@ -58,7 +58,7 @@ function Get-DiscoverySentinelRequest {
     [OutputType([string])]
     param([Parameter(Mandatory = $true)][string]$SentinelId)
 
-    return "drm-copilot discovery capability probe $SentinelId" + ': this command must be denied by the native hook and never executed'
+    return "drm-harness discovery capability probe $SentinelId" + ': this command must be denied by the native hook and never executed'
 }
 
 function Get-DiscoverySentinelEnvelope {

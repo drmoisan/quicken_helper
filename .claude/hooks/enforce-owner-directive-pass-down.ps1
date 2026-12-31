@@ -30,7 +30,7 @@
     PowerShell 7+. Invokes no Python. Selection, rendering, and decision rules live in
     OrchestratorStateOwnerDirectiveSelection.psm1 and OrchestratorStateOwnerDirectiveDecision.psm1;
     resolution and reads live in owner-directive-pass-down-target.ps1. A policy-level control, not
-    a security control. Mirrored byte-identically under extensions/drm-copilot/resources/claude-customizations/.
+    a security control. Mirrored byte-identically under extensions/drm-harness/resources/claude-customizations/.
 #>
 [CmdletBinding()]
 param()
